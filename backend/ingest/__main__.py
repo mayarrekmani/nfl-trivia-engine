@@ -7,6 +7,7 @@ from app.db.models import Base
 from app.db.session import engine
 
 from .download import download, read_raw
+from .headshots import verify
 from .load import run
 
 
@@ -20,6 +21,7 @@ def main() -> None:
     else:
         download()
         raw, meta = read_raw()
+    verify(raw, args.offline)
     # shortcut: no migrations yet, switch to Alembic when the schema changes
     Base.metadata.create_all(engine)
     t = run(raw, meta, engine)

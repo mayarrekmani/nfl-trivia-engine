@@ -27,6 +27,9 @@ Built from `display_name` and from the first, common first and football names pl
 ## Players
 `first_season`, `last_season` come from the ingested weekly rows, not from the source's rookie year. `active` is false when the source status is RET or the player has no stat row in the two newest seasons, so injured, suspended and unsigned players are not shown as retired. Stat rows for players missing from `load_players` (61) and rows without a team (1: Steve Bono, 1999 week 9, -2 rushing yards) are dropped, counted and printed; more than 1% of rows aborts the import, and so does any duplicate weekly row.
 
+## Headshots
+The NFL image host answers 200 with one generic helmet picture for players it has no photo of, which covers nearly everyone whose last season was 2016 or earlier. The import therefore sends a HEAD request for each player with statistics (no image is downloaded or stored) and clears `headshot_url` when the link is broken or when more than 10 links share one picture. Links ask the host for a 480px version. Results are cached per link in `data/raw/headshots.json`; delete that file to check every link again. "Who's that player?" serves only players with a verified photo. The import stops if more than 5% of the checks get no answer.
+
 ## Refresh
 One transaction: teams, players and games are upserted (never deleted, since sessions and answers point at them); aliases and all stat tables are replaced by the new data. Any failed check rolls everything back.
 
