@@ -1,0 +1,27 @@
+# PLAN
+
+Order follows the brief: data, then question generation, then interface. Each milestone runs the loop in
+CLAUDE.md: failing tests, implementation, full gate, review, safety scan, push.
+
+| Milestone | Scope | Requirements | Owners and directories |
+|---|---|---|---|
+| M1 | Scaffold, CI, docker-compose, SQLAlchemy models for all 11 tables | R40 (layout) | devops: `.github/`, `docker-compose.yml`; backend: `backend/app/db/`; frontend: `frontend/` scaffold |
+| M2 | nflverse ingestion: players, teams, season stats, team history, games, headshot URLs | R24, R28, R30 | data-engineer: `backend/ingest/`, `docs/data-sources.md` |
+| M3 | Career aggregation, participation rule, cutoffs, data-quality tests | R25-R29 | data-engineer: `backend/ingest/`, `docs/data-rules.md`; tester: `backend/tests/data/` |
+| M4 | Challenge generator and answer validation | R3, R8-R10, R16, R20-R23 | backend: `backend/app/nfl/`, `backend/app/engine/`; tester: `backend/tests/unit/` |
+| M5 | FastAPI endpoints, no answer-key leakage | R31-R37 | backend: `backend/app/api/`; tester: `backend/tests/api/` |
+| M6 | Mode 1 end to end | R1-R7 | backend: `backend/app/`; frontend: `frontend/app/who/`; tester: `frontend/e2e/` |
+| M7 | Mode 2 end to end | R8-R13 | frontend: `frontend/app/roulette/`; tester: `frontend/e2e/` |
+| M8 | Mode 3 wheels, rerolls, range | R14-R16 | backend: `backend/app/nfl/`; frontend: `frontend/app/wheels/` |
+| M9 | Scoring, streaks, timer bonus, history, design polish | R17-R19, R38, R39 | backend: `backend/app/engine/`; frontend: `frontend/` |
+| M10 | Full QA, README, deployment docs, clean-clone test, release | all | tester, reviewer, devops |
+
+## Structure
+- `backend/ingest/`: download, transform, load. Never imported by the API.
+- `backend/app/engine/`: sport-neutral sessions, scoring, timers.
+- `backend/app/nfl/`: NFL categories, difficulty, generation, validation.
+- `backend/app/api/`: HTTP only.
+- `backend/app/db/`: models and engine.
+- `frontend/`: Next.js app and Playwright e2e tests.
+
+Phase 2 modes plug in as new generators beside `backend/app/nfl/`; nothing is built for them now.
