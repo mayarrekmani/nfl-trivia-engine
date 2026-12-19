@@ -17,3 +17,9 @@
 | D13 | The headshot's source URL is visible to the browser during a round | Proxy images | The images are linked, not redistributed; the URL must not contain a name |
 | D14 | Tier thresholds and minimum answer counts are in docs/api.md | Percentile only | A percentile alone can leave too few answers |
 | D15 | ESLint 9 | ESLint 10 | The plugins in eslint-config-next do not support 10 yet |
+| D16 | Reference tests allow 0.02% on career yards and nothing on other counts | Exact yards, or expected failures | nflverse differs from published yardage by 1 to 11 yards; an expected failure would also hide further drift |
+| D17 | Sacks stay a category although nflverse can differ by half a sack from published totals (Ware, Peppers) | Drop sacks, or patch values | All nflverse sources agree with each other; no number is edited by hand, and the rules text names the source |
+| D18 | The default cutoff needs a Super Bowl with a final score, through `games.game_type` | Latest postseason week | An unfinished postseason must not count as a completed season |
+| D19 | Team logo and colour columns stay although the UI shows no logos | Remove them | The brief lists a logo reference, and the API returns the colours |
+| D20 | Active means not marked retired and a stat row in the two newest seasons | Source status ACT only | Injured, suspended and unsigned players were shown as retired |
+| D21 | A small table of everyday first-name short forms adds aliases | Only names from the source | "Matt Stafford" is not in any source name column; it maps names to names, never to answers |

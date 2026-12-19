@@ -66,3 +66,29 @@ Errors: 404 unknown ID, 409 round already over or `no_valid_combination`, 422 in
 - Timer bonus: up to plus 50%, in proportion to the time left.
 - Points are rounded to a whole number. Duplicates and unknown names score nothing and leave the streak alone.
 - An incorrect answer, or a round ended with no correct answer, resets the streak.
+
+## Clarifications
+- `season_cutoff` always equals the end of the season range, including when that season is in progress.
+- `team` is an object: `{team_id, name, nickname, color, color2}`, or null without a team constraint.
+- `keep` keys: `team` (team_id), `position`, `season`, `category`, `difficulty`, `player` (player_id of the reference player). A kept player must fit the other wheels, otherwise 409.
+- Provenance holds `source, source_release, source_updated_at, imported_at, season_cutoff, season_type (REG or REG+POST), stat_category, validation_version, rules`. `rules` is the full rule set used to judge answers, without any eligible player.
+- The streak and timer bonuses add together: `round(100 * multiplier * (1 + streak_bonus + timer_bonus))`.
+- `expired` ends the round: `round_over` is true and the reveal is included.
+- `/game/session`, `/game/generate` and `/game/next` return 201.
+- `round_type: unlimited` with player_identification becomes `single`; the returned settings show it.
+- Session history lists every round; an open one has `status: "open"` and no answers.
+
+## Response fields
+Exact keys, from the Pydantic models in `backend/app/api/schemas.py`. `?` means the key is always present and may be null.
+- Settings: `mode, difficulty, round_type, time_limit_seconds, include_postseason, season_range [start, end], randomize_team, player_status`.
+- Stats: `score, streak, best_streak, correct, attempts`.
+- Session (`POST /game/session`): `session_id, settings, stats`. `GET /game/session/{id}` adds `history`.
+- History round: `challenge_id, mode, prompt, difficulty, created_at, status (open|finished), points, answers`. `answers` is empty while open; each is `{submitted, result, points}`.
+- Team: `team_id, name, nickname, logo_url?, color?, color2?` (`GET /teams` and the challenge's `team`).
+- Challenge: the keys listed under Game endpoints, with `reference_player {name, value}`, `team` as above, `season_range [start, end]`, and `provenance` (see Clarifications). Keys that do not apply to the mode are null.
+- Player details (`GET /players/{id}`, `/players/random`, and `reveal.player`): `player_id, name, position, birth_date, headshot_url, active, first_season, last_season, teams [{season, season_type, team_id, games}], career {REG: {...}, POST: {...}}`. A career block holds `games, passing_interceptions, passing_yards, passing_tds, rushing_yards, rushing_tds, receptions, receiving_yards, receiving_tds, def_sacks, def_interceptions`, or is empty when the player has no rows of that type.
+- Search hit: `player_id, name, position, first_season, last_season`.
+- Validate: `result, message, points, stats, attempts_left?, round_over, player? {player_id, name, position}, value?, played_for_team?, reveal?`.
+- Reveal: `player?` (player details, player identification), or `accepted [{player_id, name, value, points}]`, `eligible [{player_id, name, value}]`, `eligible_count` (statistical modes). Unused keys are null.
+- Leaderboard entry: `rank, mode, score, best_streak, correct, attempts, created_at`.
+- Category: `key, label, unit, position_groups`. Meta: `seasons, default_cutoff, data_release, imported_at, position_groups, difficulties`.

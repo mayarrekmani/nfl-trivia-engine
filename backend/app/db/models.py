@@ -124,10 +124,16 @@ class PlayerCareerStats(StatColumns, Base):
 
 class Game(Base):
     __tablename__ = "games"
-    __table_args__ = (CheckConstraint(SEASON_TYPE_CHECK, name="ck_games_season_type"),)
+    __table_args__ = (
+        CheckConstraint(SEASON_TYPE_CHECK, name="ck_games_season_type"),
+        CheckConstraint(
+            "game_type IN ('REG', 'WC', 'DIV', 'CON', 'SB')", name="ck_games_game_type"
+        ),
+    )
     game_id: Mapped[str] = mapped_column(primary_key=True)
     season: Mapped[int]
     season_type: Mapped[str] = mapped_column(String(4))
+    game_type: Mapped[str | None] = mapped_column(String(4))
     week: Mapped[int | None]
     game_date: Mapped[date | None] = mapped_column(Date)
     home_team: Mapped[str | None] = mapped_column(ForeignKey("teams.team_id"))
@@ -168,13 +174,13 @@ class Question(Base):
 class UserAnswer(Base):
     __tablename__ = "user_answers"
     __table_args__ = (
-        # one player can be accepted only once per question
+        # one player can be correct only once per question
         Index(
             "uq_accepted_answer",
             "question_id",
             "player_id",
             unique=True,
-            postgresql_where=text("result = 'accepted'"),
+            postgresql_where=text("result = 'correct'"),
         ),
     )
     id: Mapped[int] = mapped_column(primary_key=True)

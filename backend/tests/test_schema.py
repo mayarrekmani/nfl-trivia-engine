@@ -45,10 +45,10 @@ def test_R40_duplicate_accepted_answer_rejected(session: Session) -> None:
     q = Question(mode="x")
     session.add(q)
     session.flush()
-    session.add(UserAnswer(question_id=q.id, submitted="a", player_id="p1", result="accepted"))
+    session.add(UserAnswer(question_id=q.id, submitted="a", player_id="p1", result="correct"))
     session.add(UserAnswer(question_id=q.id, submitted="b", player_id="p1", result="rejected"))
     session.flush()  # only accepted rows are unique
-    session.add(UserAnswer(question_id=q.id, submitted="c", player_id="p1", result="accepted"))
+    session.add(UserAnswer(question_id=q.id, submitted="c", player_id="p1", result="correct"))
     with pytest.raises(IntegrityError):
         session.flush()
 

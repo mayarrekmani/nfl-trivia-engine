@@ -1,0 +1,37 @@
+# Data rules
+
+## Participation rule
+A player played for a team in a season and season type when at least one weekly stat row exists for that player, team, season and season type. Rows with zero stats count. Contracts, practice squads and rosters without a weekly row do not.
+
+## Season types
+`REG` and `POST` (wild card to Super Bowl) are separate rows in every table and are never summed unless a challenge's rules ask for it. `games.game_type` keeps the schedule's REG, WC, DIV, CON or SB; `season_type` is derived from it (REG to `REG`, the rest to `POST`).
+
+## Season and career rows
+- `player_season_stats`: weekly rows summed per player, season, season type and team. `games` is the number of games with a recorded stat, which can be lower than games played (Jason Witten: 261 of 271). `def_sacks` is `numeric(6,1)` so half sacks stay exact; every other stat is an integer.
+- `player_team_history`: the same keys, so a traded player (Randy Moss 2010: NE, MIN, TEN) has every team.
+- `player_career_stats`: cumulative sums per player and season type, one row per season played (`season_through`). A cutoff of year Y reads the row with the largest `season_through` not above Y. Seasons the player missed have no row.
+- Every import checks that every career row equals the running sum of the season rows; a mismatch aborts the import.
+
+## Cutoffs
+Nothing after the cutoff season is counted. The default cutoff is the latest complete season; the season in progress is partial.
+
+## Team mapping
+Stats already use LA, LAC and LV in every year. Schedules and `load_teams` also carry OAK, SD, STL and LAR. All are mapped to LV, LAC and LA (OAK to LV, SD to LAC, STL and LAR to LA), and the `teams` table holds the 32 canonical codes. Franchise relocations are one team in the data.
+
+## Position groups
+`players.position_group` is the nflverse value: QB, RB (includes FB), WR, TE, DL (DE, DT, NT), LB (ILB, MLB, OLB) and DB (CB, S, FS, SAF) map one to one to the groups in `docs/api.md`. OL and SPEC (K, P, LS) also occur and are not offered by any category. Nine players have none.
+
+## Aliases
+Built from `display_name` and from the first, common first and football names plus the last name, each with and without the suffix, plus everyday short forms (Matthew: Matt). Nicknames the source does not hold, such as Hollywood Brown, are not accepted. All are normalised by `app.nfl.names.normalize` (case, accents, punctuation, spacing, initials), the same function used for submitted answers. One normalised alias may belong to several players (for example "aaron brown" has 5); the game must treat that as ambiguous. Duplicate `gsis_id` values abort the import.
+
+## Players
+`first_season`, `last_season` come from the ingested weekly rows, not from the source's rookie year. `active` is false when the source status is RET or the player has no stat row in the two newest seasons, so injured, suspended and unsigned players are not shown as retired. Stat rows for players missing from `load_players` (61) and rows without a team (1: Steve Bono, 1999 week 9, -2 rushing yards) are dropped, counted and printed; more than 1% of rows aborts the import, and so does any duplicate weekly row.
+
+## Refresh
+One transaction: teams, players and games are upserted (never deleted, since sessions and answers point at them); aliases and all stat tables are replaced by the new data. Any failed check rolls everything back.
+
+## Known discrepancies
+- DeMarcus Ware sums to 139.0 regular-season sacks (2005-2016) against 138.5 in published records. Weekly rows, season-level rows and play-by-play sack credits (full plus half credits) all give 139.0 in every season, so the difference is not in the ingestion. It is a source difference; no number is patched by hand. Reference-record tests should allow for it or use another player.
+- Julius Peppers sums to 159.0 regular-season sacks (2002-2018) against 159.5 in published records, the same pattern: weekly rows, season-level rows and play-by-play credits agree in every season. Sack totals can therefore differ by half a sack from published records; use them with that tolerance, and never patch a number by hand.
+- Yardage differs slightly from recalled published totals in the weekly rows (regular season): Brady passing 89,216 vs 89,214, Brees passing 80,369 vs 80,358, Fitzgerald receiving 17,493 vs 17,492, Tomlinson rushing 13,686 vs 13,684. Career rows equal the weekly sums, so the difference is in the source; touchdown, reception and interception records match exactly. Yardage thresholds should allow a small tolerance.
+- 1999-2001 `def_sacks` totals are 1238, 1214 and 1190 against 1241, 1217 and 1196 sack plays in play-by-play; the gap is plays without an individual credit, so coverage is complete.
