@@ -25,3 +25,6 @@ data/processed
 spec.pdf
 docs/spec.txt
 PROMPT.md
+frontend/AGENTS.md
+frontend/CLAUDE.md
+.scratch*

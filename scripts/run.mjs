@@ -8,8 +8,14 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const backend = join(root, "backend");
 const frontend = join(root, "frontend");
 const win = process.platform === "win32";
+// Root .env for every child process; variables already set win.
+if (existsSync(join(root, ".env"))) process.loadEnvFile(join(root, ".env"));
 const py = join(backend, ".venv", win ? "Scripts" : "bin", win ? "python.exe" : "python");
-const q = (s) => (/[\s"]/.test(s) ? `"${s}"` : s);
+// Quote anything outside a safe set: "..." for cmd.exe, '...' for POSIX sh.
+const q = (s) => {
+  if (/^[\w@+=:,./-]+$/.test(s) || (win && /^[\w@+=:,./\\-]+$/.test(s))) return s;
+  return win ? `"${s.replace(/"/g, '\\"')}"` : `'${s.replace(/'/g, "'\\''")}'`;
+};
 const cmd = (...a) => a.map(q).join(" ");
 
 // Runs one command (shell, so npm.cmd resolves on Windows). Resolves {code, out}.
@@ -36,10 +42,10 @@ async function steps(list, opts) {
 
 function findPython() {
   for (const c of [["py", "-3"], ["python3"], ["python"]]) {
-    const r = spawnSync(cmd(...c, "-c", "import sys;print(sys.version_info>=(3,12))"), { shell: true, encoding: "utf8" });
+    const r = spawnSync(cmd(...c, "-c", "import sys;print(sys.version_info>=(3,14))"), { shell: true, encoding: "utf8" });
     if (r.status === 0 && r.stdout.trim() === "True") return c;
   }
-  throw new Error("Python 3.12 or newer not found (tried py -3, python3, python)");
+  throw new Error("Python 3.14 or newer is required but was not found (tried py -3, python3, python)");
 }
 
 const parts = {
@@ -74,20 +80,31 @@ async function report(names, quiet = true) {
 
 const tasks = {
   async setup() {
-    const python = findPython();
-    const venv = async () => {
-      const r = await steps([
-        [cmd(...python, "-m", "venv", join(backend, ".venv")), root],
-        [cmd(py, "-m", "pip", "install", "-r", "requirements.txt"), backend],
-      ]);
+    const part = async (name, fn) => {
+      const r = await fn();
+      console.log(`${r.code ? "FAIL" : "ok  "} ${name}`);
+      if (r.code) console.log(r.out.trimEnd().split("\n").slice(-40).join("\n"));
       return r.code;
     };
-    const node = async () => {
-      const r = await steps([[existsSync(join(frontend, "package-lock.json")) ? "npm ci" : "npm install", frontend]]);
-      return r.code || (await steps([["npx playwright install chromium", frontend]])).code;
-    };
-    const db = async () => (await steps([["docker compose up -d --wait", root]])).code;
-    const codes = await Promise.all([venv(), node(), db()]);
+    const cap = { capture: true };
+    const codes = await Promise.all([
+      part("Python", async () => {
+        try {
+          return await steps([
+            [cmd(...findPython(), "-m", "venv", join(backend, ".venv")), root],
+            [cmd(py, "-m", "pip", "install", "-r", "requirements.txt"), backend],
+          ], cap);
+        } catch (e) {
+          return { code: 1, out: e.message };
+        }
+      }),
+      part("Node", () =>
+        steps([
+          [existsSync(join(frontend, "package-lock.json")) ? "npm ci" : "npm install", frontend],
+          ["npx playwright install chromium", frontend],
+        ], cap)),
+      part("database", () => steps([["docker compose up -d --wait", root]], cap)),
+    ]);
     return codes.some(Boolean) ? 1 : 0;
   },
   async ingest(args) {

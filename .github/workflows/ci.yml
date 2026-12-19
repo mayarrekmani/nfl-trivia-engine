@@ -7,6 +7,7 @@ concurrency:
   cancel-in-progress: true
 env:
   DATABASE_URL: postgresql+psycopg://trivia:trivia@localhost:5433/trivia
+  NEXT_TELEMETRY_DISABLED: "1"
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -84,3 +85,40 @@ jobs:
           name: playwright-report
           path: frontend/playwright-report
           if-no-files-found: ignore
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: frontend/test-results
+          if-no-files-found: ignore
+  data:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: trivia, POSTGRES_PASSWORD: trivia, POSTGRES_DB: trivia }
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U trivia" --health-interval 2s --health-timeout 3s --health-retries 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - id: day
+        run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: nflverse-raw-${{ steps.day.outputs.d }}
+      # the cache holds the raw download; without it the ingest downloads again
+      - run: python -m ingest --offline || python -m ingest
+      - run: pytest -q tests/data
+        env:
+          REQUIRE_REFERENCE_DATA: "1"
