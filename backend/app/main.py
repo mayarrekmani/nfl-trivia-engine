@@ -1,16 +1,34 @@
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.api import game, reference
 from app.config import settings
 from app.db.session import get_session
 
 app = FastAPI(title="NFL Trivia Engine")
-app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allow_methods=["*"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.include_router(reference.router)
+app.include_router(game.router)
+app.include_router(game.board)
+
+
+@app.exception_handler(RequestValidationError)
+def invalid_input(_: Request, exc: RequestValidationError) -> JSONResponse:
+    """422 with a plain detail string; never echo the input (it may not be encodable)."""
+    detail = "; ".join(f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in exc.errors())
+    return JSONResponse({"detail": detail}, status_code=422)
 
 
 @app.get("/health")

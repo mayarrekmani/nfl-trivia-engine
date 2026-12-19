@@ -1,0 +1,206 @@
+import uuid
+from typing import Annotated, Any
+
+from fastapi import APIRouter, HTTPException, Query
+from sqlalchemy.orm import Session
+
+from app.api import schemas as s
+from app.api.deps import Db
+from app.db.models import GameSession, Player, Question
+from app.engine import clock, rounds
+from app.nfl import generation, validation
+from app.nfl.data import FIRST_SEASON, info
+
+router = APIRouter(prefix="/game")
+
+MESSAGES = {
+    "correct": "Correct.",
+    "incorrect": "Not an eligible answer.",
+    "duplicate": "Already accepted.",
+    "unknown_player": "No player goes by that name.",
+    "expired": "Time is up.",
+}
+
+
+def _resolve(db: Session, base: dict[str, Any], over: s.SettingsIn) -> dict[str, Any]:
+    """Defaults, then stored settings, then request overrides; invalid values are 422."""
+    i = info(db)
+    st: dict[str, Any] = {
+        "difficulty": "medium", "round_type": "single", "time_limit_seconds": 60,
+        "include_postseason": False, "season_range": [FIRST_SEASON, i.cutoff],
+        "randomize_team": True, "player_status": "any",
+    } | base | over.model_dump(exclude_none=True)  # fmt: skip
+    if "mode" not in st:
+        raise HTTPException(422, "mode is required")
+    start, end = st["season_range"]
+    if not FIRST_SEASON <= start <= end <= max(i.seasons[-1:] or [i.cutoff]):
+        raise HTTPException(422, "season_range is outside the loaded seasons")
+    st["season_range"] = [start, end]
+    if st["mode"] == "player_identification" and st["round_type"] != "timed":
+        st["round_type"] = "single"
+    return st
+
+
+def _challenge(db: Session, q: Question) -> s.Challenge:
+    assert q.session_id is not None and q.started_at is not None
+    return s.Challenge.model_validate(
+        q.payload["public"]
+        | {
+            "challenge_id": q.id,
+            "session_id": q.session_id,
+            "created_at": q.created_at,
+            "starts_at": q.started_at,
+            "ends_at": q.ends_at,
+            "server_now": clock.now(),
+            "attempts_left": rounds.attempts_left(db, q),
+        }  # fmt: skip
+    )
+
+
+def _stats(db: Session, session_id: uuid.UUID) -> s.StatsOut:
+    st = rounds.stats_of(db, session_id)
+    return s.StatsOut(
+        score=st.score, streak=st.streak, best_streak=st.best_streak, correct=st.correct,
+        attempts=st.attempts,
+    )  # fmt: skip
+
+
+def _session(db: Session, session_id: uuid.UUID) -> GameSession:
+    sess = db.get(GameSession, session_id)
+    if sess is None:
+        raise HTTPException(404, "unknown session")
+    return sess
+
+
+def _generate(
+    db: Session, sess: GameSession, over: s.SettingsIn, keep: dict[str, Any]
+) -> s.Challenge:
+    st = _resolve(db, sess.settings, over)
+    try:
+        q = generation.generate(db, sess, st, keep)
+    except generation.NoValidCombination:
+        db.rollback()
+        raise HTTPException(409, "no_valid_combination") from None
+    db.commit()
+    return _challenge(db, q)
+
+
+@router.post("/session", response_model=s.SessionOut, status_code=201)
+def create_session(body: s.SettingsIn, db: Db) -> s.SessionOut:
+    if body.mode is None:
+        raise HTTPException(422, "mode is required")
+    st = _resolve(db, {}, body)
+    sess = rounds.create_session(db, st["mode"], st)
+    db.commit()
+    return s.SessionOut(session_id=sess.id, settings=s.SettingsOut(**st), stats=_stats(db, sess.id))
+
+
+@router.get("/session/{session_id}", response_model=s.SessionDetail)
+def get_session_detail(session_id: uuid.UUID, db: Db) -> s.SessionDetail:
+    sess = _session(db, session_id)
+    return s.SessionDetail(
+        session_id=sess.id,
+        settings=s.SettingsOut(**sess.settings),
+        stats=_stats(db, sess.id),
+        history=[
+            s.HistoryRound.model_validate(
+                h | {"answers": [dict(submitted=a, result=r, points=p) for a, r, p in h["answers"]]}
+            )
+            for h in rounds.history(db, sess.id)
+        ],
+    )
+
+
+@router.post("/generate", response_model=s.Challenge, status_code=201)
+def generate(body: s.GenerateIn, db: Db) -> s.Challenge:
+    over = s.SettingsIn.model_validate(body.model_dump(include=set(s.SettingsIn.model_fields)))
+    if body.session_id:
+        sess = _session(db, body.session_id)
+    else:
+        if body.mode is None:
+            raise HTTPException(422, "mode is required")
+        st = _resolve(db, {}, over)
+        sess = rounds.create_session(db, st["mode"], st)
+        over = s.SettingsIn()
+    return _generate(db, sess, over, body.keep.model_dump(exclude_none=True))
+
+
+@router.post("/next", response_model=s.Challenge, status_code=201)
+def next_challenge(body: s.NextIn, db: Db) -> s.Challenge:
+    return _generate(db, _session(db, body.session_id), s.SettingsIn(), {})
+
+
+def _locked(db: Session, challenge_id: uuid.UUID) -> Question:
+    q = rounds.lock_question(db, challenge_id)
+    if q is None:
+        db.rollback()
+        raise HTTPException(404, "unknown challenge")
+    return q
+
+
+def _reveal(db: Session, q: Question) -> s.Reveal:
+    """Computed once when the round ends and stored, so a data refresh never changes it."""
+    if "reveal" not in q.payload:
+        built = s.Reveal.model_validate(validation.reveal(db, q))
+        q.payload = q.payload | {"reveal": built.model_dump(mode="json")}
+    return s.Reveal.model_validate(q.payload["reveal"])
+
+
+@router.post("/validate", response_model=s.ValidateOut)
+def validate(body: s.ValidateIn, db: Db) -> s.ValidateOut:
+    q = _locked(db, body.challenge_id)
+    assert q.session_id is not None
+    if q.revealed_at is not None:
+        db.rollback()
+        raise HTTPException(409, "round already over")
+    if rounds.expired(q):
+        rounds.end_round(db, q)
+        result, points, out = "expired", 0, rounds.Outcome("expired")
+    else:
+        result, points, out, _ = rounds.submit(
+            db, q, body.answer or body.player_id or "",
+            lambda acc: validation.evaluate(db, q, body.answer, body.player_id, acc),
+        )  # fmt: skip
+    over = rounds.is_over(q)
+    named = db.get(Player, out.player_id) if out.player_id else None
+    resp = s.ValidateOut(
+        result=result,  # type: ignore[arg-type]
+        message=MESSAGES[result],
+        points=points,
+        stats=_stats(db, q.session_id),
+        attempts_left=rounds.attempts_left(db, q),
+        round_over=over,
+        player=s.PlayerRef(
+            player_id=named.player_id, name=named.display_name, position=named.position_group
+        )
+        if named
+        else None,
+        value=out.info.get("value"),
+        played_for_team=out.info.get("played_for_team"),
+        reveal=_reveal(db, q) if over else None,
+    )
+    db.commit()
+    return resp
+
+
+@router.post("/reveal", response_model=s.Reveal)
+def reveal(body: s.RevealIn, db: Db) -> s.Reveal:
+    q = _locked(db, body.challenge_id)
+    rounds.end_round(db, q)
+    out = _reveal(db, q)
+    db.commit()
+    return out
+
+
+board = APIRouter()
+
+
+@board.get("/leaderboard", response_model=list[s.LeaderEntry])
+def leaderboard(db: Db, limit: Annotated[int, Query(ge=1, le=100)] = 10) -> list[s.LeaderEntry]:
+    return [
+        s.LeaderEntry(
+            rank=n, mode=sess.mode, score=st.score, best_streak=st.best_streak,
+            correct=st.correct, attempts=st.attempts, created_at=sess.created_at,
+        )
+        for n, (sess, st) in enumerate(rounds.leaderboard(db, limit), 1)
+    ]  # fmt: skip

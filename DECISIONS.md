@@ -23,3 +23,6 @@
 | D19 | Team logo and colour columns stay although the UI shows no logos | Remove them | The brief lists a logo reference, and the API returns the colours |
 | D20 | Active means not marked retired and a stat row in the two newest seasons | Source status ACT only | Injured, suspended and unsigned players were shown as retired |
 | D21 | A small table of everyday first-name short forms adds aliases | Only names from the source | "Matt Stafford" is not in any source name column; it maps names to names, never to answers |
+| D22 | The import checks every headshot link with a HEAD request and drops placeholders (one picture shared by more than 10 links) | Trust status 200, or check in the browser | The NFL host answers 200 with a generic helmet for players without a photo; no image is downloaded or stored |
+| D23 | Who's That Player mostly covers players active since 2017 | A second image source | nflverse has no real photo for almost anyone whose last season was 2016 or earlier, and other sources may not be scraped |
+| D24 | A name with a suffix matches that exact player first | Ignore suffixes | "Frank Gore Jr." and his father are different players |

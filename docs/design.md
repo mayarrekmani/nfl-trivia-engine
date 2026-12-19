@@ -9,7 +9,7 @@ Casual fans want to feel clever fast; hardcore fans want precise stat rules. Voi
 - Modes: "Who's that player?", "Statistical Roulette", "NFL Roulette".
 - Prompt: "Name a player with 4,000+ career passing yards who played for the Steelers." Reference: "Ben Roethlisberger is excluded."
 - Correct: "Good. +150, streak x3." Duplicate: "Already counted. No points, streak kept." Unknown: "No player by that name. Try the full name; no attempt used."
-- Wrong: "Not him. 2 attempts left." Expired: "Time. The round is over."
+- Wrong: "Not this player. 2 attempts left." Expired: "Time. The round is over."
 - Empty list: "No answers yet. Type a name above." Error: "Could not reach the game server. Check it is running, then retry." Loading: "Spinning up the next play".
 - Buttons: "Spin", "Reroll team", "Submit answer", "Give up", "Next round", "Play again". Keep names identical across the flow.
 

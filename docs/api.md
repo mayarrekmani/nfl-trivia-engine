@@ -35,7 +35,7 @@ Settings, used by `/game/session` and as optional overrides in `/game/generate`:
 
 Challenge: `challenge_id, session_id, mode, prompt, rules_text, difficulty, round_type, created_at, starts_at, ends_at, server_now,
 attempts_left`, then for stat modes `stat_category, scope (career|season), season, threshold, team, position, reference_player
-{name, value}, eligible_count, season_range, season_cutoff, include_postseason, provenance`, and for player_identification `headshot_url` only.
+{player_id, name, value}, eligible_count, season_range, season_cutoff, include_postseason, provenance`, and for player_identification `headshot_url` only.
 It never holds an eligible player's ID or name. The reference player is named because that player is excluded from the answers.
 
 Validate returns `{result, message, points, stats, attempts_left, round_over, player?, value?, played_for_team?, reveal?}` where result is
@@ -84,11 +84,16 @@ Exact keys, from the Pydantic models in `backend/app/api/schemas.py`. `?` means 
 - Stats: `score, streak, best_streak, correct, attempts`.
 - Session (`POST /game/session`): `session_id, settings, stats`. `GET /game/session/{id}` adds `history`.
 - History round: `challenge_id, mode, prompt, difficulty, created_at, status (open|finished), points, answers`. `answers` is empty while open; each is `{submitted, result, points}`.
-- Team: `team_id, name, nickname, logo_url?, color?, color2?` (`GET /teams` and the challenge's `team`).
-- Challenge: the keys listed under Game endpoints, with `reference_player {name, value}`, `team` as above, `season_range [start, end]`, and `provenance` (see Clarifications). Keys that do not apply to the mode are null.
-- Player details (`GET /players/{id}`, `/players/random`, and `reveal.player`): `player_id, name, position, birth_date, headshot_url, active, first_season, last_season, teams [{season, season_type, team_id, games}], career {REG: {...}, POST: {...}}`. A career block holds `games, passing_interceptions, passing_yards, passing_tds, rushing_yards, rushing_tds, receptions, receiving_yards, receiving_tds, def_sacks, def_interceptions`, or is empty when the player has no rows of that type.
+- Challenge `team`: `team_id, name, nickname?, color?, color2?`. `GET /teams` and `/teams/random` add `logo_url?`.
+- Challenge: the keys listed under Game endpoints, with `reference_player {player_id, name, value}`, `team` as above, `season_range [start, end]`, and `provenance` (see Clarifications). Keys that do not apply to the mode are null.
+- Player details (`GET /players/{id}`, `/players/random`, and `reveal.player`): `player_id, name, position, birth_date, headshot_url, active, first_season, last_season, teams [{season, season_type, team_id, games}], career {REG: {...}, POST: {...}}`. A career block holds `games` (games with a recorded stat, not games played), `passing_interceptions`, passing_yards, passing_tds, rushing_yards, rushing_tds, receptions, receiving_yards, receiving_tds, def_sacks, def_interceptions`, or is empty when the player has no rows of that type.
 - Search hit: `player_id, name, position, first_season, last_season`.
 - Validate: `result, message, points, stats, attempts_left?, round_over, player? {player_id, name, position}, value?, played_for_team?, reveal?`.
 - Reveal: `player?` (player details, player identification), or `accepted [{player_id, name, value, points}]`, `eligible [{player_id, name, value}]`, `eligible_count` (statistical modes). Unused keys are null.
 - Leaderboard entry: `rank, mode, score, best_streak, correct, attempts, created_at`.
 - Category: `key, label, unit, position_groups`. Meta: `seasons, default_cutoff, data_release, imported_at, position_groups, difficulties`.
+
+## Input rules
+- `keep` accepts only `team, position, season (integer), category, difficulty, player`; other keys or types give 422. An unknown team, position, category or player, a season outside the range or the data, or a kept player outside the difficulty's band gives 409 `no_valid_combination` at once. With `difficulty: random` a kept player gets a tier it fits.
+- Text with NUL or lone surrogates, or over 100 characters, gives 422. A 422 body is `{"detail": "<field>: <message>; ..."}` and never repeats the input.
+- An answer is matched by its exact normalised name first; the form without a suffix (Jr., III) is tried only when nobody has the exact one.

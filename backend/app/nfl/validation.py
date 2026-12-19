@@ -1,0 +1,72 @@
+"""Answer evaluation and the reveal."""
+
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.db.models import Player, Question, UserAnswer
+from app.engine.rounds import Outcome
+from app.nfl import eligibility as el
+from app.nfl import players
+from app.nfl.data import info
+
+
+def evaluate(
+    db: Session, q: Question, answer: str | None, player_id: str | None, accepted: set[str]
+) -> Outcome:
+    ids = players.resolve(db, answer, player_id)
+    if not ids:
+        return Outcome("unknown_player")
+    if q.mode == "player_identification":
+        target = q.payload["target_player_id"]
+        return Outcome(
+            "correct" if target in ids else "incorrect", target if target in ids else ids[0]
+        )
+    rules = q.payload["rules"]
+    hits = [pid for pid, _ in el.eligible(db, rules, ids=ids)]
+    fresh = [p for p in hits if p not in accepted]
+    if fresh:
+        result, pid = "correct", fresh[0]
+    elif hits:
+        result, pid = "duplicate", hits[0]
+    else:
+        result, pid = "incorrect", ids[0]
+    out = Outcome(result, pid)
+    if result in ("correct", "incorrect"):
+        value, played = el.player_info(db, rules, pid)
+        out.info = {"value": value, "played_for_team": played}
+    return out
+
+
+def _names(db: Session, ids: list[str]) -> dict[str, Player]:
+    return {p.player_id: p for p in db.scalars(select(Player).where(Player.player_id.in_(ids)))}
+
+
+def reveal(db: Session, q: Question) -> dict[str, Any]:
+    if q.mode == "player_identification":
+        p = db.get(Player, q.payload["target_player_id"])
+        assert p is not None
+        return {"player": players.detail(db, p, info(db).cutoff)}
+    rules = q.payload["rules"]
+    top = el.eligible(db, rules, limit=25)
+    acc = list(
+        db.execute(
+            select(UserAnswer.player_id, UserAnswer.points)
+            .where(UserAnswer.question_id == q.id, UserAnswer.result == "correct")
+            .order_by(UserAnswer.id)
+        )
+    )
+    accepted = [(a[0], a[1]) for a in acc if a[0]]
+    people = _names(db, [t[0] for t in top] + [a[0] for a in accepted])
+
+    def row(pid: str, value: Any) -> dict[str, Any]:
+        return {"player_id": pid, "name": people[pid].display_name, "value": value}
+
+    return {
+        "accepted": [
+            row(pid, el.player_info(db, rules, pid)[0]) | {"points": pts} for pid, pts in accepted
+        ],
+        "eligible": [row(pid, v) for pid, v in top],
+        "eligible_count": el.count(db, rules),
+    }
