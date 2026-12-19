@@ -1,0 +1,15 @@
+{
+  "name": "nfl-trivia-engine",
+  "private": true,
+  "scripts": {
+    "setup": "node scripts/run.mjs setup",
+    "ingest": "node scripts/run.mjs ingest",
+    "dev": "node scripts/run.mjs dev",
+    "check": "node scripts/run.mjs check",
+    "lint": "node scripts/run.mjs lint",
+    "typecheck": "node scripts/run.mjs typecheck",
+    "test": "node scripts/run.mjs test",
+    "build": "node scripts/run.mjs build",
+    "e2e": "node scripts/run.mjs e2e"
+  }
+}

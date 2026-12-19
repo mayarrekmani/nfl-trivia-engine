@@ -1,0 +1,68 @@
+# API and game rules
+
+JSON over HTTP, default port 8000. Statistics count from 1999 onward. All validation and scoring is server-side.
+
+## Reference endpoints
+- `GET /health`
+- `GET /players/random?position=&status=any|active|retired`: one player's details
+- `GET /players/{player_id}`: id, name, position, birth_date, headshot_url, active, first_season, last_season, teams by season, career totals for REG and POST separately
+- `GET /players/search?q=`: up to 8 `{player_id, name, position, first_season, last_season}`; at least 2 characters; never a headshot or any hint of eligibility
+- `GET /teams`, `GET /teams/random`
+- `GET /stats/categories`: key, label, unit, and the position groups each category is valid for
+- `GET /meta`: seasons available, default cutoff, data release and import time, position groups, difficulties
+
+## Game endpoints
+Settings, used by `/game/session` and as optional overrides in `/game/generate`:
+
+| Field | Values | Default |
+|---|---|---|
+| mode | `player_identification`, `statistical_roulette`, `random_generator` | required |
+| difficulty | `easy`, `medium`, `hard`, `expert`, `random` | `medium` |
+| round_type | `single`, `unlimited`, `timed` | `single`; always `single` for player_identification unless `timed` |
+| time_limit_seconds | 15 to 300 | 60, timed rounds only |
+| include_postseason | bool | false |
+| season_range | `[start, end]`, 1999 to the latest loaded season | 1999 to the default cutoff |
+| randomize_team | bool | true; false means no team constraint |
+| player_status | `any`, `active`, `retired` | `any`, player_identification only |
+
+- `POST /game/session`: settings in; `{session_id, settings, stats}` out, 201
+- `GET /game/session/{id}`: settings, stats, and history of finished rounds (an unfinished round shows no answers)
+- `POST /game/generate`: `{session_id?, ...settings, keep?}`; returns a Challenge. Without a session_id it creates a session
+- `POST /game/next`: `{session_id}`; next Challenge with the session's settings. Any open round is ended first
+- `POST /game/validate`: `{challenge_id, answer}` or `{challenge_id, player_id}`
+- `POST /game/reveal`: `{challenge_id}`; ends the round and returns the Reveal. Repeating it returns the same Reveal
+- `GET /leaderboard?limit=`: best local sessions, anonymous
+
+Challenge: `challenge_id, session_id, mode, prompt, rules_text, difficulty, round_type, created_at, starts_at, ends_at, server_now,
+attempts_left`, then for stat modes `stat_category, scope (career|season), season, threshold, team, position, reference_player
+{name, value}, eligible_count, season_range, season_cutoff, include_postseason, provenance`, and for player_identification `headshot_url` only.
+It never holds an eligible player's ID or name. The reference player is named because that player is excluded from the answers.
+
+Validate returns `{result, message, points, stats, attempts_left, round_over, player?, value?, played_for_team?, reveal?}` where result is
+`correct | incorrect | duplicate | unknown_player | expired`. `player` is only the player the user named. `reveal` is present only when round_over.
+Reveal: the correct player's details (player_identification), or `accepted`, `eligible` (best 25 by value) and `eligible_count`.
+
+Errors: 404 unknown ID, 409 round already over or `no_valid_combination`, 422 invalid input. Body: `{"detail": "..."}`.
+
+## Rules
+- Cutoff: the default is the last season whose Super Bowl has a result. A later season can be chosen; it is labelled in progress.
+- `include_postseason` false counts REG only. True counts REG plus POST, and the rules text says so.
+- Team constraint: the player has a participation row (docs/data-rules.md) for the team inside the season range and counted season types. It is not tied to when the statistic was earned.
+- Career scope sums the season range. Season scope sums one season across teams.
+- Categories are offered only for compatible positions: passing for QB; rushing for QB, RB, WR; receiving for RB, WR, TE; sacks for DL, LB; defensive interceptions for DB, LB.
+- Threshold: drawn from the tier's percentile band over players with a value above zero in the same scope, then rounded to a friendly number. Easy 25-50, medium 50-75, hard 75-90, expert 90-99.
+- Minimum eligible answers: easy 15, medium 8, hard 3, expert 1. If not met, the team or threshold is drawn again; a challenge below the minimum is never returned.
+- random_generator: wheels for team, position, season, category, difficulty and player. The player is a reference: name another player of that position with at least as many in that season, who also played for the team. The reference player's value is the threshold and falls in the tier's band. Minimum answers there: easy 5, medium 3, hard 2, expert 1.
+- `keep` holds the wheels to leave unchanged, e.g. `{"team": "PIT", "season": 2012}`. If nothing valid fits, 409 `no_valid_combination`.
+- player_identification tiers rank players with a headshot by their best category percentile within the position group: easy 90+, medium 75-90, hard 50-75, expert 25-50. Three attempts; an unknown name costs none.
+- No repeats: a session never repeats its last 50 players or last 20 stat challenges, as far as the pool allows.
+- An ambiguous name counts as correct if any player with that alias is eligible and not yet accepted. If the only eligible match was already accepted, it is a duplicate.
+- single: one correct answer, or three incorrect, ends the round. unlimited: ends on reveal. timed: the server rejects answers after ends_at, with 1 second of grace.
+- starts_at is 4 seconds after creation in timed rounds so the spin does not use up time. ends_at is starts_at plus the limit.
+
+## Scoring (sport-neutral)
+- Correct: 100 points, times 1, 1.5, 2 or 3 for easy, medium, hard, expert.
+- Streak: plus 10% for each earlier correct answer in a row, up to plus 50%.
+- Timer bonus: up to plus 50%, in proportion to the time left.
+- Points are rounded to a whole number. Duplicates and unknown names score nothing and leave the streak alone.
+- An incorrect answer, or a round ended with no correct answer, resets the streak.

@@ -1,0 +1,196 @@
+import uuid
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Any
+
+from sqlalchemy import (
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+SEASON_TYPE_CHECK = "season_type IN ('REG', 'POST')"
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+def _now() -> Any:
+    return mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DataImport(Base):
+    __tablename__ = "data_imports"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source: Mapped[str]
+    dataset: Mapped[str]
+    source_release: Mapped[str | None]
+    source_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    imported_at: Mapped[datetime] = _now()
+    row_count: Mapped[int | None]
+
+
+class Player(Base):
+    __tablename__ = "players"
+    player_id: Mapped[str] = mapped_column(primary_key=True)  # nflverse gsis_id
+    display_name: Mapped[str]
+    first_name: Mapped[str | None]
+    last_name: Mapped[str | None]
+    position: Mapped[str | None]
+    position_group: Mapped[str | None]
+    birth_date: Mapped[date | None] = mapped_column(Date)
+    headshot_url: Mapped[str | None]
+    first_season: Mapped[int | None]
+    last_season: Mapped[int | None]
+    active: Mapped[bool] = mapped_column(default=False)
+
+
+class PlayerAlias(Base):
+    __tablename__ = "player_aliases"
+    __table_args__ = (
+        Index("uq_player_alias", "player_id", "normalized", unique=True),
+        Index("ix_player_aliases_normalized", "normalized"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    player_id: Mapped[str] = mapped_column(ForeignKey("players.player_id"))
+    alias: Mapped[str]
+    normalized: Mapped[str]
+
+
+class Team(Base):
+    __tablename__ = "teams"
+    team_id: Mapped[str] = mapped_column(primary_key=True)  # canonical abbreviation
+    name: Mapped[str]
+    nickname: Mapped[str | None]
+    logo_url: Mapped[str | None]
+    color: Mapped[str | None]
+    color2: Mapped[str | None]
+
+
+class PlayerTeamHistory(Base):
+    __tablename__ = "player_team_history"
+    __table_args__ = (CheckConstraint(SEASON_TYPE_CHECK, name="ck_pth_season_type"),)
+    player_id: Mapped[str] = mapped_column(ForeignKey("players.player_id"), primary_key=True)
+    team_id: Mapped[str] = mapped_column(ForeignKey("teams.team_id"), primary_key=True)
+    season: Mapped[int] = mapped_column(primary_key=True)
+    season_type: Mapped[str] = mapped_column(String(4), primary_key=True)
+    games: Mapped[int] = mapped_column(default=0)
+
+
+class StatColumns:
+    """Shared by season and career stats."""
+
+    games: Mapped[int] = mapped_column(default=0)
+    passing_tds: Mapped[int] = mapped_column(default=0)
+    passing_yards: Mapped[int] = mapped_column(default=0)
+    passing_interceptions: Mapped[int] = mapped_column(default=0)
+    rushing_tds: Mapped[int] = mapped_column(default=0)
+    rushing_yards: Mapped[int] = mapped_column(default=0)
+    receptions: Mapped[int] = mapped_column(default=0)
+    receiving_tds: Mapped[int] = mapped_column(default=0)
+    receiving_yards: Mapped[int] = mapped_column(default=0)
+    def_sacks: Mapped[Decimal] = mapped_column(Numeric(6, 1), default=0)  # halves are real
+    def_interceptions: Mapped[int] = mapped_column(default=0)
+
+
+class PlayerSeasonStats(StatColumns, Base):
+    __tablename__ = "player_season_stats"
+    __table_args__ = (CheckConstraint(SEASON_TYPE_CHECK, name="ck_pss_season_type"),)
+    player_id: Mapped[str] = mapped_column(ForeignKey("players.player_id"), primary_key=True)
+    season: Mapped[int] = mapped_column(primary_key=True)
+    season_type: Mapped[str] = mapped_column(String(4), primary_key=True)
+    team_id: Mapped[str] = mapped_column(ForeignKey("teams.team_id"), primary_key=True)
+
+
+class PlayerCareerStats(StatColumns, Base):
+    """Cumulative through season_through."""
+
+    __tablename__ = "player_career_stats"
+    __table_args__ = (CheckConstraint(SEASON_TYPE_CHECK, name="ck_pcs_season_type"),)
+    player_id: Mapped[str] = mapped_column(ForeignKey("players.player_id"), primary_key=True)
+    season_type: Mapped[str] = mapped_column(String(4), primary_key=True)
+    season_through: Mapped[int] = mapped_column(primary_key=True)
+
+
+class Game(Base):
+    __tablename__ = "games"
+    __table_args__ = (CheckConstraint(SEASON_TYPE_CHECK, name="ck_games_season_type"),)
+    game_id: Mapped[str] = mapped_column(primary_key=True)
+    season: Mapped[int]
+    season_type: Mapped[str] = mapped_column(String(4))
+    week: Mapped[int | None]
+    game_date: Mapped[date | None] = mapped_column(Date)
+    home_team: Mapped[str | None] = mapped_column(ForeignKey("teams.team_id"))
+    away_team: Mapped[str | None] = mapped_column(ForeignKey("teams.team_id"))
+    home_score: Mapped[int | None]
+    away_score: Mapped[int | None]
+
+
+class Achievement(Base):
+    __tablename__ = "achievements"
+    player_id: Mapped[str] = mapped_column(ForeignKey("players.player_id"), primary_key=True)
+    season: Mapped[int] = mapped_column(primary_key=True)
+    award: Mapped[str] = mapped_column(primary_key=True)
+
+
+class GameSession(Base):
+    __tablename__ = "game_sessions"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    mode: Mapped[str]
+    settings: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = _now()
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Question(Base):
+    __tablename__ = "questions"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    session_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("game_sessions.id"))
+    mode: Mapped[str]
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    provenance: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = _now()
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revealed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class UserAnswer(Base):
+    __tablename__ = "user_answers"
+    __table_args__ = (
+        # one player can be accepted only once per question
+        Index(
+            "uq_accepted_answer",
+            "question_id",
+            "player_id",
+            unique=True,
+            postgresql_where=text("result = 'accepted'"),
+        ),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    question_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("questions.id"))
+    submitted: Mapped[str]
+    player_id: Mapped[str | None] = mapped_column(ForeignKey("players.player_id"))
+    result: Mapped[str]
+    points: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = _now()
+
+
+class UserStats(Base):
+    __tablename__ = "user_stats"
+    session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("game_sessions.id"), primary_key=True)
+    score: Mapped[int] = mapped_column(default=0)
+    streak: Mapped[int] = mapped_column(default=0)
+    best_streak: Mapped[int] = mapped_column(default=0)
+    correct: Mapped[int] = mapped_column(default=0)
+    attempts: Mapped[int] = mapped_column(default=0)
