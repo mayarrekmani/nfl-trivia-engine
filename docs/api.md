@@ -120,3 +120,10 @@ Exact keys, from the Pydantic models in `backend/app/api/schemas.py`. `?` means 
 - `POST /grid/start {session_id?}`: 201 grid with `rows, cols, cells, guesses_left`.
 - `POST /grid/guess {challenge_id, row, col, player_id | answer}`: the grid plus `result` (correct, incorrect, rejected) and `message`.
 - `POST /grid/finish {challenge_id}`: ends the round; empty squares list up to three players who fit.
+
+## Daily and sharing (feature `daily`; the rounds also need `detective`, the grid `grid`)
+- `POST /daily/state {session_id?}`: `{date, seconds_to_next, rounds: [{done, solved}], stats}`.
+- `POST /daily/start {index: 0-2, session_id?}`: the round's challenge; the same one while open, 409 once over.
+- `POST /grid/start {daily: true, session_id?}`: today's shared grid.
+- `POST /daily/share {session_id, kind: daily|grid}`: `{id, mode, day, score, total}`, computed from stored rounds; 409 until finished.
+- `GET /share/{id}`: the same five fields.

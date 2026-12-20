@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Mode, RoundType, Settings } from "@/lib/api";
 
 // Career Detective, Dream Team and the Grid have their own setup forms
-type SetupMode = Exclude<Mode, "career_detective" | "dream_team" | "grid">;
+type SetupMode = Exclude<Mode, "career_detective" | "dream_team" | "grid" | "daily">;
 import { useMeta } from "@/lib/useMeta";
 
 // What each mode lets the player choose.
