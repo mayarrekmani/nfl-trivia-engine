@@ -374,8 +374,9 @@ def test_R12_retrying_a_wrong_answer_costs_no_second_attempt(
 def test_R8_prompt_uses_the_singular_for_a_threshold_of_one(client: TestClient) -> None:
     for _ in range(40):
         ch = generate(
-            client, mode="statistical_roulette", difficulty="easy", include_postseason=False
-        )
+            client, mode="statistical_roulette", difficulty="easy", include_postseason=False,
+            keep={"category": "def_interceptions"},  # about one draw in three has a threshold of 1
+        )  # fmt: skip
         one = " at least 1 " in ch["prompt"]
         assert one == (ch["threshold"] == 1)
         if one:
