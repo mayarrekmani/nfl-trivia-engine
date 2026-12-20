@@ -67,7 +67,10 @@ def test_R55_guesses_rarity_and_one_use(client: TestClient, db: Session) -> None
     assert again["result"] == "rejected" and again["guesses_left"] == 8
     everyone = set(g.memberships(db, ch["cutoff"]))
     wrong = sorted(everyone - set(cells[2, 2]))
-    for p in [w for w in wrong if w != pid][:8]:
+    misses = [w for w in wrong if w != pid][:8]
+    first = guess(client, ch, 2, 2, misses[0])
+    assert guess(client, ch, 2, 2, misses[0])["guesses_left"] == first["guesses_left"]  # resent
+    for p in misses[1:]:
         out = guess(client, ch, 2, 2, p)
     assert out["over"] and out["guesses_left"] == 0
     empty = [c for c in out["cells"] if not c["player_id"]]

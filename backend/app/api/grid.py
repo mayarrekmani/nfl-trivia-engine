@@ -89,15 +89,8 @@ def _view(db: Session, q: Question) -> dict[str, Any]:
 
 def _end(db: Session, q: Question) -> None:
     if "examples" not in q.payload:
-        grid = q.payload["grid"]
-        q.payload = q.payload | {
-            "examples": {
-                f"{r},{c}": g.examples(db, grid, r, c)
-                for r in range(3)
-                for c in range(3)
-                if f"{r},{c}" not in q.payload["cells"]
-            }
-        }
+        empty = [(r, c) for r in range(3) for c in range(3) if f"{r},{c}" not in q.payload["cells"]]
+        q.payload = q.payload | {"examples": g.examples(db, q.payload["grid"], empty)}
     q.revealed_at = q.revealed_at or clock.now()
 
 
@@ -145,9 +138,6 @@ def _grid_round(db: Session, challenge_id: uuid.UUID) -> Question:
     if q.mode != MODE:
         db.rollback()
         raise HTTPException(404, "unknown challenge")
-    # a newer round in the same session closed this one without examples
-    if q.revealed_at is not None and "examples" not in q.payload:
-        _end(db, q)
     return q
 
 
@@ -176,6 +166,10 @@ def guess(body: GuessIn, db: Db) -> GuessOut:
     if all(i in used for i in ids):
         return reply("rejected", "That player is already on the grid. No guess used.")
 
+    tried = f"{key},{ids[0]}"
+    if tried in q.payload.get("wrong", []):  # a resent request costs nothing
+        return reply("incorrect", "That player does not meet both.")
+
     grid = q.payload["grid"]
     want = g.keys_of(grid, body.row, body.col)
     member = g.memberships(db, grid["cutoff"], ids)
@@ -199,7 +193,8 @@ def guess(body: GuessIn, db: Db) -> GuessOut:
             created_at=clock.now(),
         )
     )
-    q.payload = q.payload | {"cells": cells, "used": q.payload["used"] + 1}
+    wrong = q.payload.get("wrong", []) + ([] if fits else [tried])
+    q.payload = q.payload | {"cells": cells, "used": q.payload["used"] + 1, "wrong": wrong}
     if q.payload["used"] >= g.GUESSES or len(cells) == 9:
         _end(db, q)
     db.flush()
@@ -211,7 +206,7 @@ def guess(body: GuessIn, db: Db) -> GuessOut:
 @router.post("/finish", response_model=GridOut)
 def finish(body: s.RevealIn, db: Db) -> GridOut:
     q = _grid_round(db, body.challenge_id)
-    _end(db, q)
+    _end(db, q)  # also a grid that a newer round closed: it has no examples yet
     out = GridOut.model_validate(_view(db, q))
     db.commit()
     return out

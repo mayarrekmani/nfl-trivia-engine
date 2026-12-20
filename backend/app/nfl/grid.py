@@ -146,12 +146,18 @@ def keys_of(grid: dict[str, Any], row: int, col: int) -> set[str]:
     return {f"{c['kind']}:{c['value']}" for c in (grid["rows"][row], grid["cols"][col])}
 
 
-def examples(db: Session, grid: dict[str, Any], row: int, col: int, n: int = 3) -> list[str]:
-    """Names of a few players who fit a cell, for after the round; the most recent first."""
-    want = keys_of(grid, row, col)
-    ids = [p for p, keys in memberships(db, grid["cutoff"]).items() if want <= keys]
+def examples(
+    db: Session, grid: dict[str, Any], squares: list[tuple[int, int]], n: int = 3
+) -> dict[str, list[str]]:
+    """A few players who fit each square, most recent first. One scan serves every square."""
+    member = memberships(db, grid["cutoff"])
     q = text(
         "SELECT display_name FROM players WHERE player_id = ANY(:ids) "
         "ORDER BY last_season DESC NULLS LAST, display_name LIMIT :n"
     )
-    return list(db.scalars(q, {"ids": ids, "n": n}))
+    out = {}
+    for row, col in squares:
+        want = keys_of(grid, row, col)
+        ids = [p for p, keys in member.items() if want <= keys]
+        out[f"{row},{col}"] = list(db.scalars(q, {"ids": ids, "n": n}))
+    return out
