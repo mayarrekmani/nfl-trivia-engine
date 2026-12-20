@@ -63,7 +63,7 @@ class League:
         for r in srow:
             d = stats[(r["player_id"], r["season"], r["season_type"])]
             for col in STAT_COLUMNS:
-                d[col] += Decimal(r[col])
+                d[col] += Decimal(r[col] or 0)
         history = {(r["player_id"], r["team_id"], r["season"], r["season_type"]) for r in hrow}
         head = {r["headshot_url"]: r["player_id"] for r in prow if r["headshot_url"]}
         aliases: dict[str, list[str]] = defaultdict(list)

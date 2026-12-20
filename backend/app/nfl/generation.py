@@ -23,12 +23,12 @@ from app.nfl import players
 from app.nfl.categories import (
     BANDS,
     CATEGORIES,
-    available,
     DIFFICULTIES,
     ID_BANDS,
     MIN_ANSWERS,
     MIN_ANSWERS_M3,
     POSITION_GROUPS,
+    available,
     friendly,
 )
 from app.nfl.data import DataInfo, info
