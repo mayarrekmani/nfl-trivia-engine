@@ -2,6 +2,15 @@
 
 Nothing here is needed to keep the current site working: new features stay off until you do these.
 
+## Order for turning on everything at once (v1.1.0)
+
+Merging deploys the website and the API. With `FEATURES` empty they behave as v1.0.0 did, whichever deploys first.
+
+1. Migrate the live database and import (section 1), then lock the tables.
+2. Set `PROXY_SECRET` on Render and on Vercel (P8 below), then redeploy the website.
+3. Set `FEATURES=all` on Render and redeploy the API (section 2).
+4. Open the site and check the home page lists seven modes.
+
 ## 1. Migrate the live database (after P1, and again after any milestone that adds a migration)
 
 From your machine, in `backend`, with `DATABASE_URL` set to the Supabase session pooler string for this command only:

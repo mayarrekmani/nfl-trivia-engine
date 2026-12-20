@@ -1,3 +1,4 @@
+import axeCore from "axe-core";
 import type { Page } from "@playwright/test";
 import { answerBox, expect, noHorizontalOverflow, test } from "./helpers";
 
@@ -54,4 +55,8 @@ test("R59 the shared page shows the score and has a preview image", async ({ pag
   const image = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!);
   const got = await request.get(image.pathname + image.search);
   expect(got.headers()["content-type"]).toBe("image/png");
+  await page.evaluate(axeCore.source);
+  const found = await page.evaluate(async () => (await (window as unknown as { axe: typeof axeCore }).axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa"] })).violations.map((v) => v.id));
+  expect(found).toEqual([]);
+  await noHorizontalOverflow(page);
 });

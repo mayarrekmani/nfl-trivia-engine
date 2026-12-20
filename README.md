@@ -4,11 +4,22 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 
 **Play it: https://nfl-trivia-engine.vercel.app** (the free server sleeps when idle, so the first load can take up to a minute)
 
-## The three modes
+## The modes
 
 - **Who's that player?** You see a headshot and name the player. Three attempts. Difficulty changes how well known the players are.
 - **Statistical Roulette.** You get a statistic, a threshold and often a team, for example "Name a player with 4,000+ career passing yards who played for the Steelers." Any player who fits is a correct answer. A repeated player does not score twice.
 - **NFL Roulette.** Six wheels (team, player, position, season, category, difficulty) build a challenge card. You can reroll any wheel. The player wheel picks a reference player whose real total sets the target.
+
+- **Career Detective.** Clues about one career arrive one at a time; fewer clues score more. The photo comes last, blurred.
+- **Dream Team Builder.** Fill an eight-slot lineup under one rule (a random team, a season, a name theme) and compare it with the best possible one.
+- **Grid.** Nine squares, nine guesses: name a player who meets both the row and the column. Rarer picks score more.
+- **Daily Challenge.** The same three rounds and one grid for everyone each New York day, a streak, and a spoiler-free result you can share.
+
+Who's that player? also has an optional photo that sharpens with each wrong guess, and the statistics include tackles, forced fumbles and PPR fantasy points. Sounds are synthesized in the browser and can be muted.
+
+Accounts are optional: a username and password, no email. They put your scores on the Daily and All-time leaderboards and keep your streak across devices. There is no password reset.
+
+The modes after the first three are switched on by the `FEATURES` setting ([docs/DEPLOY-STEPS.md](docs/DEPLOY-STEPS.md)).
 
 Rounds can have one answer, unlimited answers or a time limit. Points, streaks and the timer bonus are computed on the server.
 
@@ -20,6 +31,14 @@ Player photos are left out of these pictures on purpose. The game shows them fro
 ![Who's that player?](docs/screenshots/who.png)
 ![Statistical Roulette](docs/screenshots/statistical-roulette.png)
 ![NFL Roulette](docs/screenshots/nfl-roulette.png)
+
+| Career Detective | Dream Team | Grid | Daily |
+|---|---|---|---|
+| ![Career Detective](docs/screenshots/detective-mobile.png) | ![Dream Team](docs/screenshots/dreamteam-mobile.png) | ![Grid](docs/screenshots/grid-mobile.png) | ![Daily Challenge](docs/screenshots/daily-mobile.png) |
+
+| Shared result | Photo that sharpens | Account | Leaderboard |
+|---|---|---|---|
+| ![Shared result](docs/screenshots/share-mobile.png) | ![Sharpening photo](docs/screenshots/progressive-mobile.png) | ![Account](docs/screenshots/account-mobile.png) | ![Leaderboard](docs/screenshots/leaderboard-mobile.png) |
 
 ## Prerequisites
 
@@ -66,6 +85,8 @@ Defaults work locally. Copy `.env.example` to `.env` only to override them.
 |---|---|---|
 | `DATABASE_URL` | `postgresql+psycopg://trivia:trivia@localhost:5433/trivia` | API, ingest, tests |
 | `CORS_ORIGINS` | `http://localhost:3000` | API (comma-separated list) |
+| `FEATURES` | empty (`npm run dev` and the tests use `all`) | API: comma-separated list of the newer modes |
+| `PROXY_SECRET` | empty | API and website server: lets signed-in requests be limited per visitor |
 | `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | frontend, read at build time |
 
 ## Testing
@@ -81,6 +102,7 @@ Backend tests need the database from `npm run setup`. Each test worker uses its 
 backend/app/      FastAPI app
   engine/         sport-neutral sessions, scoring, timers
   nfl/            NFL rules, names, categories
+  accounts/       accounts, sessions, leaderboards
 backend/ingest/   download, transform and load (never imported by the API)
 backend/tests/    pytest, named after requirement IDs
 frontend/         Next.js app and Playwright tests
@@ -91,7 +113,7 @@ data/             raw and processed downloads (git-ignored)
 
 ## Deployment
 
-A personal prototype: no accounts, basic rate limiting, live at https://nfl-trivia-engine.vercel.app. The website runs on Vercel, the API on Render and the database on Supabase. See [docs/deployment.md](docs/deployment.md).
+A personal prototype with basic rate limiting, live at https://nfl-trivia-engine.vercel.app. The website runs on Vercel, the API on Render and the database on Supabase. See [docs/deployment.md](docs/deployment.md).
 
 ## Data source and headshots
 
@@ -102,6 +124,8 @@ Headshots are linked from the URLs in the nflverse data. They are never download
 ## Known limitations
 
 - Only 1999 onward is covered.
+- No awards questions: there is no openly licensed awards source.
+- Leaderboards cannot stop players from looking answers up, or from using a second account.
 - Totals can differ slightly from published records: up to 11 career yards and half a sack.
 - The data source has real photos for few players whose last season was 2016 or earlier, so Who's that player? mostly covers recent players.
 - Nicknames the source does not hold, such as Hollywood Brown, are not accepted.
