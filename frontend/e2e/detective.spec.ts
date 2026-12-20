@@ -29,7 +29,7 @@ test("R47 clues arrive one at a time and the photo comes last, blurred", async (
 test("R47 guess, give up and play the next round", async ({ page }) => {
   await start(page);
   await answer(page, "Nobody Real");
-  await expect(page.getByText("No player goes by that name").first()).toBeVisible();
+  await expect(page.getByText("No player by that name").first()).toBeVisible();
   await page.getByRole("button", { name: "Give up" }).click();
   await expect(roundOver(page)).toBeVisible();
   await page.getByRole("button", { name: "Next round" }).click();

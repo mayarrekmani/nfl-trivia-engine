@@ -67,19 +67,19 @@ statistics before 1999, blurred or progressive images, other sports, redistribut
 Each line: requirement, acceptance criterion, test file (tests are named `test_R<n>_...` or carry `R<n>` in the title).
 
 ## Foundations (P1)
-- [ ] R41 Additive Alembic migrations. Accept: `upgrade head` works on an empty database and on a v1.0.0 database, and matches the models. Tests: `test_migrations.py`.
-- [ ] R42 Feature flags. Accept: with a feature off, its endpoints answer 404, its categories are hidden and `/meta` omits it. Tests: `test_features.py`.
-- [ ] R43 Daily seed and date. Accept: the puzzle date is the America/New_York date, stable across DST. Tests: `test_daily_seed.py`.
+- [x] R41 Additive Alembic migrations. Accept: `upgrade head` works on an empty database and on a v1.0.0 database, and matches the models. Tests: `test_migrations.py`.
+- [x] R42 Feature flags. Accept: with a feature off, its endpoints answer 404, its categories are hidden and `/meta` omits it. Tests: `test_features.py`.
+- [x] R43 Daily seed and date. Accept: the puzzle date is the America/New_York date, stable across DST. Tests: `test_daily_seed.py`.
 
 ## Defensive categories (P2, F9)
-- [ ] R44 Tackles and forced fumbles are ingested and aggregated. Accept: career rows equal season sums; known records match. Tests: `test_ingest.py`, `test_reference.py`.
-- [ ] R45 Defensive categories in Statistical Roulette and NFL Roulette. Accept: only defensive position groups, never an empty answer set. Tests: `test_features.py`.
+- [x] R44 Tackles and forced fumbles are ingested and aggregated. Accept: career rows equal season sums; known records match. Tests: `test_ingest.py`, `test_reference.py`.
+- [x] R45 Defensive categories in Statistical Roulette and NFL Roulette. Accept: only defensive position groups, never an empty answer set. Tests: `test_features.py`.
 
 ## Career Detective (P3, F1)
-- [ ] R46 Draft, college and body data are ingested. Accept: values match the source for reference players. Tests: `test_ingest.py`.
-- [ ] R47 Clues in fixed order, one per request. Accept: no response holds a later clue, the name or the ID before the round ends. Tests: `test_detective.py`, `detective.spec.ts`.
-- [ ] R48 Score falls with each clue and wrong guess, times difficulty, computed on the server. Accept: exact values. Tests: `test_detective.py`.
-- [ ] R49 Only players with all clue data and a real headshot, tiered by a documented prominence measure. Accept: tiers do not overlap. Tests: `test_detective.py`.
+- [x] R46 Draft, college and body data are ingested. Accept: values match the source for reference players. Tests: `test_ingest.py`.
+- [x] R47 Clues in fixed order, one per request. Accept: no response holds a later clue, the name or the ID before the round ends. Tests: `test_detective.py`, `detective.spec.ts`.
+- [x] R48 Score falls with each clue and wrong guess, times difficulty, computed on the server. Accept: exact values. Tests: `test_detective.py`.
+- [x] R49 Only players with all clue data and a real headshot, tiered by a documented prominence measure. Accept: tiers do not overlap. Tests: `test_detective.py`.
 
 ## Dream Team (P4, F6)
 - [ ] R50 Eight slots with position rules; a player once. Accept: wrong position and repeats are rejected with a reason. Tests: `test_dreamteam.py`, `dreamteam.spec.ts`.

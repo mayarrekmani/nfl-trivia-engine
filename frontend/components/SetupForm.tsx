@@ -1,10 +1,13 @@
 "use client";
 import { useState } from "react";
 import type { Mode, RoundType, Settings } from "@/lib/api";
+
+// Career Detective has its own setup form
+type SetupMode = Exclude<Mode, "career_detective">;
 import { useMeta } from "@/lib/useMeta";
 
 // What each mode lets the player choose.
-const fields: Record<Mode, { round: RoundType[]; postseason: boolean; range: boolean; status: boolean; team: boolean }> = {
+const fields: Record<SetupMode, { round: RoundType[]; postseason: boolean; range: boolean; status: boolean; team: boolean }> = {
   player_identification: { round: ["single", "timed"], postseason: false, range: false, status: true, team: false },
   statistical_roulette: { round: ["single", "unlimited", "timed"], postseason: true, range: true, status: false, team: true },
   random_generator: { round: ["single", "unlimited", "timed"], postseason: true, range: true, status: false, team: false },
@@ -13,7 +16,7 @@ const roundLabel: Record<RoundType, string> = { single: "One answer", unlimited:
 
 /** Settings form; shows only what applies to `mode`. onSubmit gets a partial Settings (mode included). */
 export default function SetupForm({ mode, initial, busy, submitLabel = "Start round", onSubmit }: {
-  mode: Mode; initial?: Partial<Settings> | null; busy?: boolean; submitLabel?: string; onSubmit: (s: Partial<Settings> & { mode: Mode }) => void;
+  mode: SetupMode; initial?: Partial<Settings> | null; busy?: boolean; submitLabel?: string; onSubmit: (s: Partial<Settings> & { mode: SetupMode }) => void;
 }) {
   const meta = useMeta();
   const f = fields[mode];

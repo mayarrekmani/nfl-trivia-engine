@@ -140,7 +140,7 @@ def start(db: Session, session: GameSession, st: dict[str, Any]) -> Question:
             "mode": "career_detective",
             "difficulty": tier,
             "round_type": "single",
-            "prompt": "Career Detective: who is this player?",
+            "prompt": "Who is this player?",
             "rules_text": (
                 f"Each extra clue costs {CLUE_COST} points and each wrong guess {WRONG_COST}, "
                 f"before the difficulty multiplier. Statistics run through {ctx.cutoff}."

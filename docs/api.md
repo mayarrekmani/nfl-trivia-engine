@@ -103,3 +103,8 @@ Exact keys, from the Pydantic models in `backend/app/api/schemas.py`. `?` means 
 - An answer is matched by its exact normalised name first; the form without a suffix (Jr., III) is tried only when nobody has the exact one.
 - Retrying an answer: if the same resolved player was already submitted in this round and judged `incorrect`, the same result comes back without using another attempt, scoring, or changing the streak or stored answers (a lost response can be retried safely). A player already judged `correct` stays `duplicate`.
 - One time limit (1.5 s) covers the whole generate request, not each difficulty tier.
+
+## Career Detective (feature `detective`)
+- `POST /detective/start {difficulty?, session_id?}`: 201 challenge with `clues` holding the first clue only.
+- `POST /detective/clue {challenge_id}`: `{clues, total}` with one more clue; 409 when the round is over or all are out.
+- Guess with `/game/validate` (five wrong guesses end the round); give up with `/game/reveal`.
