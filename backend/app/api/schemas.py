@@ -8,7 +8,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictInt, mo
 
 Mode = Literal["player_identification", "statistical_roulette", "random_generator"]
 # modes with their own endpoints; /game/generate does not accept them
-AnyMode = Mode | Literal["career_detective", "dream_team"]
+AnyMode = Mode | Literal["career_detective", "dream_team", "grid"]
 Difficulty = Literal["easy", "medium", "hard", "expert", "random"]
 RoundType = Literal["single", "unlimited", "timed"]
 Status = Literal["any", "active", "retired"]
