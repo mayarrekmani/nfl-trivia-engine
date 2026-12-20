@@ -82,10 +82,10 @@ Each line: requirement, acceptance criterion, test file (tests are named `test_R
 - [x] R49 Only players with all clue data and a real headshot, tiered by a documented prominence measure. Accept: tiers do not overlap. Tests: `test_detective.py`.
 
 ## Dream Team (P4, F6)
-- [ ] R50 Eight slots with position rules; a player once. Accept: wrong position and repeats are rejected with a reason. Tests: `test_dreamteam.py`, `dreamteam.spec.ts`.
-- [ ] R51 Constraints (all-time, team, name theme, decade, college) are never impossible. Accept: every slot has the threshold of eligible players. Tests: `test_dreamteam.py`.
-- [ ] R52 Scoring against the true optimal lineup, including FLEX. Accept: optimal equals brute force on a small pool. Tests: `test_dreamteam.py`.
-- [ ] R53 No eligible or optimal list before the lineup is finished. Tests: `test_dreamteam.py`.
+- [x] R50 Eight slots with position rules; a player once. Accept: wrong position and repeats are rejected with a reason. Tests: `test_dreamteam.py`, `dreamteam.spec.ts`.
+- [x] R51 Constraints (all-time, team, name theme, decade, college) are never impossible. Accept: every slot has the threshold of eligible players. Tests: `test_dreamteam.py`.
+- [x] R52 Scoring against the true optimal lineup, including FLEX. Accept: optimal equals brute force on a small pool. Tests: `test_dreamteam.py`.
+- [x] R53 No eligible or optimal list before the lineup is finished. Tests: `test_dreamteam.py`.
 
 ## Grid (P5, F2)
 - [ ] R54 3x3 grid where every cell has at least the minimum eligible players. Accept: checked for generated grids. Tests: `test_grid.py`.

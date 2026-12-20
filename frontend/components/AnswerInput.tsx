@@ -7,7 +7,10 @@ export interface Answer { answer?: string; player_id?: string; label: string }
 
 /** Accessible combobox (ARIA 1.2 list autocomplete). Enter submits the highlighted option by player_id, or the typed text.
  *  `busy` blocks submits without disabling the input. `flash` is a counter: bump it to flash the border after a wrong answer. */
-export default function AnswerInput({ onSubmit, disabled, busy, flash = 0 }: { onSubmit: (a: Answer) => void; disabled?: boolean; busy?: boolean; flash?: number }) {
+export default function AnswerInput({ onSubmit, disabled, busy, flash = 0, search = api.search, min = 2, label = "Your answer" }: {
+  onSubmit: (a: Answer) => void; disabled?: boolean; busy?: boolean; flash?: number;
+  search?: typeof api.search; min?: number; label?: string; // a mode may suggest only its own players
+}) {
   const id = useId();
   const [text, setText] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
@@ -29,11 +32,11 @@ export default function AnswerInput({ onSubmit, disabled, busy, flash = 0 }: { o
   const change = (v: string) => {
     setText(v); setActive(-1); setOpen(true);
     clearTimeout(timer.current); abort.current?.abort();
-    if (v.trim().length < 2) { setState("idle"); setHits([]); return; }
+    if (v.trim().length < min) { setState("idle"); setHits([]); return; }
     setState("loading");
     timer.current = setTimeout(() => {
       const ctl = (abort.current = new AbortController());
-      api.search(v.trim(), ctl.signal).then(
+      search(v.trim(), ctl.signal).then(
         (h) => { setHits(h); setState("done"); },
         (e) => { if (!ctl.signal.aborted) { setHits([]); setState("error"); } void e; },
       );
@@ -57,7 +60,7 @@ export default function AnswerInput({ onSubmit, disabled, busy, flash = 0 }: { o
 
   return (
     <div className="combo">
-      <label htmlFor={`${id}-in`}>Your answer</label>
+      <label htmlFor={`${id}-in`}>{label}</label>
       <div className="row">
         <div className="box" ref={box} style={{ flex: 1 }}>
           <input

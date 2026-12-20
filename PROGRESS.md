@@ -5,8 +5,8 @@
 - Phase 2 kickoff: SPEC R41-R66, PLAN phase 2, GitHub milestones and issues #13-#22
 
 ## Handoff (Phase 2)
-- P1 (#23) and P2 (#24) merged. P3 on branch `phase2/p3-detective` (PR, squash-merge after CI, close #15)
-- Next: P4 Dream Team on `phase2/p4-dreamteam` from main: `app/nfl/dreamteam.py`, feature `dreamteam`, `frontend/app/dreamteam/`; offense value = `fantasy_points_ppr`, defense from sacks, interceptions, tackles, forced fumbles
+- P1 (#23), P2 (#24), P3 (#25) merged. P4 on branch `phase2/p4-dreamteam` (PR, squash-merge after CI, close #16)
+- Next: P5 Grid on `phase2/p5-grid` from main: `app/nfl/grid.py`, `app/api/grid.py`, `frontend/app/grid/`, feature `grid`
 - Check: `npm run check`. Scratch helpers `.scratch*` are ignored by git
 - Rules: docs/phase2-decisions.md (features off by default; new player data in new tables, never new `players` columns)
 

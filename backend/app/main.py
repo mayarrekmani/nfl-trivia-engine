@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.api import detective, game, reference
+from app.api import detective, dreamteam, game, reference
 from app.config import settings
 from app.db.session import get_session
 from app.limits import RateLimit
@@ -25,6 +25,7 @@ app.include_router(reference.router)
 app.include_router(game.router)
 app.include_router(game.board)
 app.include_router(detective.router)
+app.include_router(dreamteam.router)
 
 
 @app.exception_handler(RequestValidationError)

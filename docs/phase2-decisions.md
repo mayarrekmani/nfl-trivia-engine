@@ -11,3 +11,7 @@
 | P-7 | Sample answer counts on the real data, team constraint on (easy to expert): tackles 261, 221, 50, 1; forced fumbles 32, 125, 8, 3. The existing tier minimums apply unchanged | Never-empty sets are enforced by the generator |
 | P-8 | Career Detective: 100 points, minus 15 per extra clue and 10 per wrong guess, at least 10, times the difficulty; five guesses; no streak or time bonus | The brief asks for clue and guess penalties; five guesses stops guessing through a position |
 | P-9 | The photo clue is blurred in the browser and uses the source image address | Same limit as D13: we link images and do not proxy or alter them, so a determined player can unblur it. It is only sent with the last clue |
+| P-10 | Name themes are Colors, Animals, Nature and Jobs. The food theme was dropped | On the real data it cannot fill a lineup (one quarterback, no tight end); month names cannot either |
+| P-11 | Dream Team suggestions start at three letters and are in name order | The brief asks for eligible players only; this keeps the list from showing who is valuable |
+| P-12 | Picks can be changed until the lineup is scored; no value is shown before then | Showing values early would let a player probe for the best ones |
+| P-13 | A lineup is scored as a percentage and adds nothing to the session score or the local leaderboard | The best lineup is shown at the end and a rule can be replayed, so points would be free |

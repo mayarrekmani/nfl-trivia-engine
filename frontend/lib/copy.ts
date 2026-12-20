@@ -5,4 +5,5 @@ export const modes = [
   { href: "/roulette", mode: "statistical_roulette", title: "Statistical Roulette", text: "Name players who cleared a statistical line for a team." },
   { href: "/wheels", mode: "random_generator", title: "NFL Roulette", text: "Spin six wheels and answer the challenge they build." },
   { href: "/detective", mode: "career_detective", title: "Career Detective", text: "Work out the player from clues. Fewer clues, more points.", feature: "detective" },
+  { href: "/dreamteam", mode: "dream_team", title: "Dream Team", text: "Build the best lineup you can under one rule.", feature: "dreamteam" },
 ] as const;

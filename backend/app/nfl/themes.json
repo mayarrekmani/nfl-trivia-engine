@@ -1,0 +1,6 @@
+{
+  "Colors": ["black", "blue", "brown", "gold", "gray", "green", "grey", "red", "rose", "silver", "white", "violet", "scarlett", "tan"],
+  "Animals": ["bear", "bird", "buck", "bull", "crow", "deer", "dove", "drake", "eagle", "fawn", "finch", "fish", "fox", "hart", "hawk", "lamb", "lion", "martin", "mink", "moose", "robin", "seals", "swan", "wolf", "wren"],
+  "Nature": ["bush", "field", "fields", "forest", "hill", "hills", "lake", "rivers", "river", "stone", "stones", "woods", "brooks", "snow", "rain", "frost", "banks", "moss", "branch", "flowers", "meadows", "waters", "winters", "summers"],
+  "Jobs": ["baker", "carpenter", "carter", "cook", "cooper", "fisher", "hunter", "mason", "miller", "shepherd", "smith", "taylor", "turner", "weaver", "butler", "bishop", "king", "knight", "marshall", "porter", "sailor", "page", "chandler"]
+}
