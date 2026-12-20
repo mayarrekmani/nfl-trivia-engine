@@ -26,7 +26,7 @@ export default function Detective() {
   const flash = g.last && g.last.result !== "correct" ? g.tries.length : 0;
 
   const ask = async () => {
-    if (!c || asking) return;
+    if (!c || asking || g.busy || clues.at(-1)?.kind === LAST) return;
     setAsking(true); setClueError(null);
     try { const r = await api.clue(c.challenge_id); setMore({ id: c.challenge_id, clues: r.clues }); }
     catch (e) { setClueError(e as ApiError); }
@@ -63,7 +63,8 @@ export default function Detective() {
               {c.attempts_left != null && <p className="muted small">{c.attempts_left} guesses left</p>}
               {clueError && <ErrorPanel error={clueError} onRetry={ask} />}
               <div className="row">
-                <button type="button" className="btn" onClick={ask} disabled={asking || g.busy || clues.at(-1)?.kind === LAST}>Next clue</button>
+                {/* aria-disabled keeps keyboard focus on the button between clues */}
+                <button type="button" className="btn" onClick={ask} aria-disabled={asking || g.busy || clues.at(-1)?.kind === LAST}>Next clue</button>
                 <button type="button" className="btn ghost" onClick={g.giveUp} disabled={g.busy}>Give up</button>
               </div>
             </div>

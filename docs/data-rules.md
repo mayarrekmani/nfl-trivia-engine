@@ -47,5 +47,5 @@ One transaction: teams, players and games are upserted (never deleted, since ses
 ## Career Detective (Phase 2)
 - Draft, college, height, weight, jersey number and rookie season come from the nflverse players dataset (`player_bio`). No draft year means undrafted. The jersey number is the one the source lists, usually the latest.
 - Eligible: rookie season 1999 or later (the whole career is in the data), every clue value present, a verified headshot.
-- Difficulty is the player's best career category total as a percentile within the position group: easy 90-100, medium 75-90, hard 50-75, expert 25-50. Lower bounds are included, upper bounds are not.
+- Difficulty is the player's best career category total as a percentile among the eligible players of the position group: easy 90-100, medium 75-90, hard 50-75, expert 25-50. Lower bounds are included, upper bounds are not.
 - There are no awards data yet, so clue 5 is height, weight and number.

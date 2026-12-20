@@ -1,7 +1,7 @@
 """Career Detective: one hidden player, described by clues that are released one at a time.
 
-Prominence is the player's best career category total as a percentile within the position group,
-the same measure as Who's That Player, cut into bands that do not overlap. Only players whose
+Prominence is the player's best career category total as a percentile among the eligible players
+of the same position group, cut into bands that do not overlap. Only players whose
 whole career is in the data (rookie season 1999 or later), who have every clue and a real
 headshot are eligible.
 """
@@ -48,6 +48,7 @@ def _pick(db: Session, tier: str, cutoff: int, avoid: list[str]) -> str:
   WHERE p.headshot_url IS NOT NULL AND p.position_group = :g
     AND b.rookie_season >= :first AND b.college IS NOT NULL AND b.height IS NOT NULL
     AND b.weight IS NOT NULL AND b.jersey_number IS NOT NULL
+    AND (b.draft_year IS NULL OR (b.draft_round IS NOT NULL AND b.draft_pick IS NOT NULL))
     AND s.season <= :cutoff AND s.season_type = 'REG'
   GROUP BY p.player_id
 ), r AS ({ranks}), best AS (
