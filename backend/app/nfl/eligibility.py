@@ -82,7 +82,7 @@ def distribution(db: Session, rules: Rules) -> list[tuple[str, int | float]]:
 
 
 def player_info(db: Session, rules: Rules, player_id: str) -> tuple[int | float, bool]:
-    """The named player's value in the scope, and whether he participated for the team."""
+    """The named player's value in the scope, and whether they participated for the team."""
     col = CATEGORIES[rules["category"]].key
     r0, r1 = rules["season_range"]
     a0, a1 = (rules["season"], rules["season"]) if rules["scope"] == "season" else (r0, r1)

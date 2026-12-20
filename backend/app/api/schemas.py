@@ -59,6 +59,16 @@ class Keep(BaseModel):
 class GenerateIn(SettingsIn):
     session_id: uuid.UUID | None = None
     keep: Keep = Field(default_factory=Keep)
+    avoid: Keep = Field(default_factory=Keep)  # same keys; the new challenge must not use them
+
+    @model_validator(mode="after")
+    def _disjoint(self) -> GenerateIn:
+        for k in Keep.model_fields:
+            if getattr(self.keep, k) is not None and getattr(self.keep, k) == getattr(
+                self.avoid, k
+            ):
+                raise ValueError(f"{k} is in both keep and avoid")
+        return self
 
 
 class NextIn(BaseModel):

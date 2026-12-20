@@ -82,3 +82,36 @@ def test_R10_R21_R22_R27_R29_reveal_matches_independent_oracle(
     assert made >= 18, "too many 409s for settings that always have a valid combination"
     lo_b, hi_b = BANDS[difficulty]
     assert lo_b - 12 <= statistics.median(pcts) <= hi_b + 12, pcts
+
+
+def test_R3_R10_namesake_tied_with_the_reference_player_still_counts(
+    client: TestClient, league: League
+) -> None:
+    """Two players share a name and a value; only the reference player's ID is excluded."""
+    ref, twin, season = next(
+        (a, b, s)
+        for ids in league.by_name.values()
+        for a in ids
+        for b in ids
+        for s in range(1999, CUTOFF + 1)
+        if a != b
+        and league.players[a]["position_group"] == league.players[b]["position_group"]
+        and league.players[a]["position_group"] in groups_for("receiving_tds")
+        and league.value(a, "receiving_tds", s, s, False) > 0
+        and league.value(a, "receiving_tds", s, s, False)
+        == league.value(b, "receiving_tds", s, s, False)
+    )
+    keep = {"player": ref, "season": season, "category": "receiving_tds"}
+    r = client.post(
+        "/game/generate",
+        json={
+            "mode": "random_generator", "difficulty": "random", "randomize_team": False,
+            "keep": keep,
+        },
+    )  # fmt: skip
+    assert r.status_code == 201, r.text
+    ch = r.json()
+    assert ch["reference_player"]["player_id"] == ref
+    want = league.eligible(ch)
+    assert twin in want and ref not in want
+    assert ch["eligible_count"] == len(want)

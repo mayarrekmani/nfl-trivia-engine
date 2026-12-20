@@ -1,0 +1,111 @@
+// Typed client for the game API. Field names match docs/api.md.
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+export type Mode = "player_identification" | "statistical_roulette" | "random_generator";
+export type Difficulty = "easy" | "medium" | "hard" | "expert" | "random";
+export type RoundType = "single" | "unlimited" | "timed";
+export type Result = "correct" | "incorrect" | "duplicate" | "unknown_player" | "expired";
+
+export interface Settings {
+  mode: Mode;
+  difficulty: Difficulty;
+  round_type: RoundType;
+  time_limit_seconds: number;
+  include_postseason: boolean;
+  season_range: [number, number];
+  randomize_team: boolean;
+  player_status: "any" | "active" | "retired";
+}
+export interface Stats { score: number; streak: number; best_streak: number; correct: number; attempts: number }
+export interface Team { team_id: string; name: string; nickname?: string | null; color?: string | null; color2?: string | null; logo_url?: string | null }
+export interface Session { session_id: string; settings: Settings; stats: Stats }
+export interface HistoryRound {
+  challenge_id: string; mode: Mode; prompt: string; difficulty: Difficulty; created_at: string;
+  status: "open" | "finished"; points: number; answers: { submitted: string; result: Result; points: number }[];
+}
+export interface SessionDetail extends Session { history: HistoryRound[] }
+export interface Challenge {
+  challenge_id: string; session_id: string; mode: Mode; prompt: string; rules_text: string; difficulty: Difficulty;
+  round_type: RoundType; created_at: string; starts_at: string; ends_at: string | null; server_now: string;
+  attempts_left: number | null; stat_category: string | null; scope: "career" | "season" | null; season: number | null;
+  threshold: number | null; team: Team | null; position: string | null;
+  reference_player: { player_id?: string; name: string; value: number } | null;
+  eligible_count: number | null; season_range: [number, number] | null; season_cutoff: number | null;
+  include_postseason: boolean | null; provenance: Record<string, unknown> | null; headshot_url: string | null;
+}
+export type Career = Partial<Record<
+  "games" | "passing_interceptions" | "passing_yards" | "passing_tds" | "rushing_yards" | "rushing_tds" |
+  "receptions" | "receiving_yards" | "receiving_tds" | "def_sacks" | "def_interceptions", number>>;
+export interface PlayerDetails {
+  player_id: string; name: string; position: string; birth_date: string | null; headshot_url: string | null;
+  active: boolean; first_season: number; last_season: number;
+  teams: { season: number; season_type: string; team_id: string; games: number }[];
+  career: { REG?: Career; POST?: Career };
+}
+export interface SearchHit { player_id: string; name: string; position: string; first_season: number; last_season: number }
+export interface Reveal {
+  player: PlayerDetails | null;
+  accepted: { player_id: string; name: string; value: number; points: number }[] | null;
+  eligible: { player_id: string; name: string; value: number }[] | null;
+  eligible_count: number | null;
+}
+export interface ValidateResponse {
+  result: Result; message: string; points: number; stats: Stats; attempts_left: number | null; round_over: boolean;
+  player: { player_id: string; name: string; position: string } | null; value: number | null;
+  played_for_team: boolean | null; reveal: Reveal | null;
+}
+export interface LeaderboardEntry { rank: number; mode: Mode; score: number; best_streak: number; correct: number; attempts: number; created_at: string }
+export interface Meta {
+  seasons: number[]; default_cutoff: number; data_release: string; imported_at: string;
+  position_groups: string[]; difficulties: Difficulty[];
+}
+export interface Category { key: string; label: string; unit: string; position_groups: string[] }
+export type Keep = Partial<{ team: string; position: string; season: number; category: string; difficulty: string; player: string }>;
+export type GenerateBody = Partial<Settings> & { mode: Mode; session_id?: string; keep?: Keep; avoid?: Keep };
+
+const readable: Record<string, string> = {
+  no_valid_combination: "No challenge fits these settings. Choose an easier difficulty, widen the season range or include the postseason, then start again.",
+};
+export class ApiError extends Error {
+  constructor(public status: number, public detail: string) {
+    super(readable[detail] ?? detail);
+  }
+}
+
+async function call<T>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(API_URL + path, {
+      ...init,
+      headers: init?.json === undefined ? undefined : { "content-type": "application/json" },
+      body: init?.json === undefined ? undefined : JSON.stringify(init.json),
+    });
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "AbortError") throw e;
+    throw new ApiError(0, "Could not reach the game server. Check it is running, then retry.");
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    const d = body?.detail;
+    throw new ApiError(res.status, typeof d === "string" ? d : `Request failed (${res.status}).`);
+  }
+  return res.json() as Promise<T>;
+}
+
+const post = <T>(path: string, json: unknown) => call<T>(path, { method: "POST", json });
+const qs = (o: Record<string, string | number | undefined>) =>
+  "?" + new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]));
+
+export const api = {
+  meta: () => call<Meta>("/meta"),
+  categories: () => call<Category[]>("/stats/categories"),
+  teams: () => call<Team[]>("/teams"),
+  search: (q: string, signal?: AbortSignal) => call<SearchHit[]>("/players/search" + qs({ q }), { signal }),
+  session: (id: string) => call<SessionDetail>(`/game/session/${encodeURIComponent(id)}`),
+  generate: (b: GenerateBody) => post<Challenge>("/game/generate", b),
+  next: (session_id: string) => post<Challenge>("/game/next", { session_id }),
+  validate: (challenge_id: string, a: { answer?: string; player_id?: string }) =>
+    post<ValidateResponse>("/game/validate", { challenge_id, ...a }),
+  reveal: (challenge_id: string) => post<Reveal>("/game/reveal", { challenge_id }),
+  leaderboard: (limit = 10) => call<LeaderboardEntry[]>("/leaderboard" + qs({ limit })),
+};

@@ -1,0 +1,20 @@
+.r-wheel { display: grid; place-items: center; }
+.r-wheel svg { width: min(100%, 320px); height: auto; overflow: visible; margin-top: 14px; }
+.r-wheel .seg0 { fill: var(--surface); } .r-wheel .seg1 { fill: var(--rule); }
+.r-wheel .rim { fill: none; stroke: var(--border); stroke-width: 4; }
+.r-wheel .hub { fill: var(--chyron); }
+.r-wheel .pointer { fill: var(--yard); stroke: var(--chyron); stroke-width: 3; stroke-linejoin: round; }
+.r-wheel .lbl { font: 700 .75rem/1 var(--font-display); font-size: 14px; fill: var(--ink); letter-spacing: .02em; }
+.r-wheel .lbl.hit { fill: var(--accent); font-weight: 800; }
+.r-sub { font: 600 var(--t-small, .875rem)/1.4 var(--font-text); color: var(--muted); }
+.r-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-4); }
+.r-head .what { font: 700 var(--t-h3, 1.25rem)/1.2 var(--font-display); }
+.r-reason { color: var(--muted); }
+@media (max-width: 1099px) {
+  .play.r { grid-template-areas: "wheel" "challenge" "input" "answers" "score"; }
+  .play.r .a-player { grid-area: wheel; }
+  .r-wheel.landed svg { width: 240px; }
+}
+@media (min-width: 768px) and (max-width: 1099px) { .play.r { grid-template-areas: "score" "wheel" "challenge" "input" "answers"; } }
+@media (min-width: 1100px) { .r-wheel svg { width: min(100%, 420px); } }
+.r-wheel path.seg0, .r-wheel path.seg1 { stroke: var(--border); stroke-width: 1.5; }

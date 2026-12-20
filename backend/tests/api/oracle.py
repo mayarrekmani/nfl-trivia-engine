@@ -112,11 +112,7 @@ class League:
                 continue
             if ch["team"] and not self.played_for(pid, tid(ch["team"]), lo, hi, post):
                 continue
-            if (
-                ref
-                and self.players[pid]["display_name"] == ref["name"]
-                and v == Decimal(str(ref["value"]))
-            ):
+            if ref and pid == ref["player_id"]:  # by ID: a namesake with the same value counts
                 continue
             out[pid] = v
         return out

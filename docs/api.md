@@ -27,7 +27,7 @@ Settings, used by `/game/session` and as optional overrides in `/game/generate`:
 
 - `POST /game/session`: settings in; `{session_id, settings, stats}` out, 201
 - `GET /game/session/{id}`: settings, stats, and history of finished rounds (an unfinished round shows no answers)
-- `POST /game/generate`: `{session_id?, ...settings, keep?}`; returns a Challenge. Without a session_id it creates a session
+- `POST /game/generate`: `{session_id?, ...settings, keep?, avoid?}`; returns a Challenge. Without a session_id it creates a session
 - `POST /game/next`: `{session_id}`; next Challenge with the session's settings. Any open round is ended first
 - `POST /game/validate`: `{challenge_id, answer}` or `{challenge_id, player_id}`
 - `POST /game/reveal`: `{challenge_id}`; ends the round and returns the Reveal. Repeating it returns the same Reveal
@@ -96,4 +96,8 @@ Exact keys, from the Pydantic models in `backend/app/api/schemas.py`. `?` means 
 ## Input rules
 - `keep` accepts only `team, position, season (integer), category, difficulty, player`; other keys or types give 422. An unknown team, position, category or player, a season outside the range or the data, or a kept player outside the difficulty's band gives 409 `no_valid_combination` at once. With `difficulty: random` a kept player gets a tier it fits.
 - Text with NUL or lone surrogates, or over 100 characters, gives 422. A 422 body is `{"detail": "<field>: <message>; ..."}` and never repeats the input.
+- `avoid` has the same keys and validation as `keep`; the new challenge never uses those values (`{"keep": {"team": "PIT", "season": 2012}, "avoid": {"position": "WR"}}` rerolls the position). It applies to random_generator and statistical_roulette (position has no effect in roulette), and `difficulty` only when the setting is `random`. The same key with the same value in `keep` and `avoid` gives 422. If nothing fits: 409 `no_valid_combination`, and the open round stays open. Candidates are filtered before drawing.
+- Prompts and rules text write "the" before team names.
 - An answer is matched by its exact normalised name first; the form without a suffix (Jr., III) is tried only when nobody has the exact one.
+- Retrying an answer: if the same resolved player was already submitted in this round and judged `incorrect`, the same result comes back without using another attempt, scoring, or changing the streak or stored answers (a lost response can be retried safely). A player already judged `correct` stays `duplicate`.
+- One time limit (1.5 s) covers the whole generate request, not each difficulty tier.

@@ -7,6 +7,7 @@ NoValidCombination.
 A challenge below the tier's minimum is never returned.
 """
 
+import math
 import random
 import time
 from collections.abc import Iterator
@@ -60,25 +61,30 @@ def _recent(db: Session, session: GameSession) -> tuple[set[tuple[Any, ...]], li
     return set(sigs[:20]), [r[1] for r in rows if r[1]]
 
 
-def generate(db: Session, session: GameSession, st: Settings, keep: dict[str, Any]) -> Question:
+def generate(
+    db: Session, session: GameSession, st: Settings, keep: dict[str, Any], avoid: dict[str, Any]
+) -> Question:
     ctx = info(db)
     want = keep.get("difficulty") or st["difficulty"]
     if want not in (*DIFFICULTIES, "random"):
         raise NoValidCombination
     tiers = random.sample(DIFFICULTIES, 4) if want == "random" else [want]
+    if want == "random" and avoid.get("difficulty"):  # filter before drawing
+        tiers = [t for t in tiers if t != avoid["difficulty"]]
     mode = st["mode"]
     if mode != "player_identification":
         _check_keep(db, st, keep)
     sigs, recent_players = _recent(db, session)
     cache: dict[tuple[Any, ...], Dist] = {}  # distributions do not depend on the tier
+    deadline = time.monotonic() + SEARCH_SECONDS
     for tier in tiers:  # random difficulty settles on the first tier that works
         try:
             if mode == "player_identification":
                 pub, extra = _identify(db, st, ctx, tier, recent_players)
             elif mode == "statistical_roulette":
-                pub, extra = _roulette(db, st, ctx, tier, keep, sigs, cache)
+                pub, extra = _roulette(db, st, ctx, tier, keep, avoid, sigs, cache, deadline)
             else:
-                pub, extra = _wheels(db, st, ctx, tier, keep, sigs, cache)
+                pub, extra = _wheels(db, st, ctx, tier, keep, avoid, sigs, cache, deadline)
             break
         except NoValidCombination:
             if tier == tiers[-1]:
@@ -236,11 +242,13 @@ def _seasons(st: Settings, ctx: DataInfo, keep: dict[str, Any]) -> list[int]:
     return seasons
 
 
-def _search(draws: Iterator[tuple[bool, Any]]) -> Iterator[tuple[bool, Any]]:
-    """Cap the combinations tried (random draws first, then the systematic search) and the time."""
-    stop = time.monotonic() + SEARCH_SECONDS
+def _search(draws: Iterator[tuple[bool, Any]], deadline: float) -> Iterator[tuple[bool, Any]]:
+    """Cap the combinations tried (random draws first, then the systematic search) and the time.
+
+    `deadline` is one monotonic time for the whole request, shared by every difficulty tier.
+    """
     for n, d in enumerate(draws):
-        if n >= RANDOM_TRIES + SEARCH_CAP or time.monotonic() > stop:
+        if n >= RANDOM_TRIES + SEARCH_CAP or time.monotonic() > deadline:
             break
         yield d
 
@@ -251,28 +259,46 @@ def _roulette(
     ctx: DataInfo,
     tier: str,
     keep: dict[str, Any],
+    avoid: dict[str, Any],
     sigs: set[Any],
     cache: dict[tuple[Any, ...], Dist],
+    deadline: float,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     lo, hi = BANDS[tier]
     need = MIN_ANSWERS[tier]
     cats = [keep["category"]] if keep.get("category") else list(CATEGORIES)
     if any(c not in CATEGORIES for c in cats):
         raise NoValidCombination
-    seasons = _seasons(st, ctx, keep)
+    cats = [c for c in cats if c != avoid.get("category")]
+    # position has no place in a roulette challenge, so avoiding it changes nothing
+    seasons = [s for s in _seasons(st, ctx, keep) if s != avoid.get("season")]
+    if not cats or (keep.get("season") and not seasons):
+        raise NoValidCombination
+    scopes = ["career", "season"] if seasons and not keep.get("season") else ["season"]
+    if not seasons:
+        scopes = ["career"]
+        seasons = [0]  # career scope has no season
 
     def draws() -> Iterator[tuple[bool, Any]]:
         for _ in range(RANDOM_TRIES):
-            scope = "season" if keep.get("season") else random.choice(["career", "season"])
-            yield True, (random.choice(cats), scope, random.choice(seasons), random.uniform(lo, hi))
+            yield (
+                True,
+                (
+                    random.choice(cats),
+                    random.choice(scopes),
+                    random.choice(seasons),
+                    random.uniform(lo, hi),
+                ),
+            )
         for cat in random.sample(cats, len(cats)):
-            combos = [] if keep.get("season") else [("career", seasons[0])]
-            combos += [("season", s) for s in random.sample(seasons, min(4, len(seasons)))]
+            combos = [] if "career" not in scopes else [("career", seasons[0])]
+            if "season" in scopes:
+                combos += [("season", s) for s in random.sample(seasons, min(4, len(seasons)))]
             for scope, season in combos:
                 for p in (lo, (lo + hi) / 2, hi):
                     yield False, (cat, scope, season, p)
 
-    for rand, (cat, scope, season, p) in _search(draws()):
+    for rand, (cat, scope, season, p) in _search(draws(), deadline):
         rules = _rules(
             st, ctx, category=cat, scope=scope, season=season if scope == "season" else None,
             positions=list(CATEGORIES[cat].positions),
@@ -294,7 +320,7 @@ def _roulette(
         by_team: dict[str, int] | None = None
         if not team and st["randomize_team"]:
             by_team = el.count_by_team(db, rules)
-            ok = [t for t, n in by_team.items() if n >= need]
+            ok = [t for t, n in by_team.items() if n >= need and t != avoid.get("team")]
             if not ok:
                 continue
             team = random.choice(ok)
@@ -324,22 +350,28 @@ def _wheels(
     ctx: DataInfo,
     tier: str,
     keep: dict[str, Any],
+    avoid: dict[str, Any],
     sigs: set[Any],
     cache: dict[tuple[Any, ...], Dist],
+    deadline: float,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     lo, hi = BANDS[tier]
     need = MIN_ANSWERS_M3[tier]
     all_pos = sorted({g for c in CATEGORIES.values() for g in c.positions})
     poss = [keep["position"]] if keep.get("position") else all_pos
     cats = [keep["category"]] if keep.get("category") else list(CATEGORIES)
-    seasons = _seasons(st, ctx, keep)
+    poss = [g for g in poss if g != avoid.get("position")]
+    cats = [c for c in cats if c != avoid.get("category")]
+    seasons = [s for s in _seasons(st, ctx, keep) if s != avoid.get("season")]
+    if not seasons:
+        raise NoValidCombination
     kept: list[str] = []
     if keep.get("player"):  # a player_id only; names are never identity
         kept = players.resolve(db, None, str(keep["player"]))
         kp = db.get(Player, kept[0]) if kept else None
         if kp is None or (keep.get("position") and keep["position"] != kp.position_group):
             raise NoValidCombination
-        poss = [kp.position_group or ""]
+        poss = [kp.position_group or ""] if kp.position_group != avoid.get("position") else []
     pairs = [(g, c) for g in poss for c in cats if c in CATEGORIES and g in CATEGORIES[c].positions]
     if not pairs:
         raise NoValidCombination
@@ -351,7 +383,8 @@ def _wheels(
             for s in random.sample(seasons, min(4, len(seasons))):
                 yield False, (g, c, s)
 
-    for rand, (pos, cat, season) in _search(draws()):
+    tried: set[tuple[Any, ...]] = set()
+    for rand, (pos, cat, season) in _search(draws(), deadline):
         rules = _rules(
             st, ctx, category=cat, scope="season", season=season, positions=[pos],
         )  # fmt: skip
@@ -363,21 +396,28 @@ def _wheels(
             continue
         # rank bands, half-open, so every player belongs to exactly one tier (value ties split)
         top = len(dist) - 1
-        i0 = int(lo * top)
-        i1 = max(i0 + 1, int(hi * top) + (1 if hi >= 0.99 else 0))
-        refs = [d for d in dist[i0:i1] if not kept or d[0] in kept]  # a kept player must fit
+        i0 = math.ceil(lo * top)
+        i1 = max(i0 + 1, top + 1 if hi >= 0.99 else math.ceil(hi * top))
+        refs = [  # a kept player must fit; an avoided one never appears
+            d for d in dist[i0:i1] if (not kept or d[0] in kept) and d[0] != avoid.get("player")
+        ]
         random.shuffle(refs)
-        for ref_id, value in refs[:6]:
+        refs = [d for d in refs if (pos, cat, season, d[0]) not in tried][:6]
+        for ref_id, value in refs:
+            skipped_recent = False
             rules |= {"threshold": value, "exclude_player_id": ref_id}
             teams = _ref_teams(db, rules, ref_id)
             if keep.get("team"):
                 teams = [keep["team"]] if keep["team"] in teams else []
             elif not st["randomize_team"]:
                 teams = [None]
+            else:
+                teams = [t for t in teams if t != avoid.get("team")]
             for team in teams[:3]:
                 rules["team"] = team
                 sig = (cat, "season", season, value, team, ref_id)
                 if rand and sig in sigs:
+                    skipped_recent = True  # only avoided as far as the pool allows
                     continue
                 n = el.count(db, rules)
                 if n >= need:
@@ -390,6 +430,8 @@ def _wheels(
                         "signature": list(sig),
                         "provenance": _prov(ctx, st, cat, rules),
                     }
+            if not skipped_recent:
+                tried.add((pos, cat, season, ref_id))  # never re-check a judged reference
     raise NoValidCombination
 
 
@@ -413,7 +455,7 @@ def _texts(pub: dict[str, Any], st: Settings, ctx: DataInfo) -> tuple[str, str]:
     cat = CATEGORIES[pub["stat_category"]]
     r0, r1 = pub["season_range"]
     unit = cat.label.lower()
-    team = f" who also played for {pub['team']['name']}" if pub["team"] else ""
+    team = f" who also played for the {pub['team']['name']}" if pub["team"] else ""
     when = f"in the {pub['season']} season" if pub["scope"] == "season" else f"from {r0} to {r1}"
     ref = pub["reference_player"]
     if ref:
@@ -431,7 +473,9 @@ def _texts(pub: dict[str, Any], st: Settings, ctx: DataInfo) -> tuple[str, str]:
         f"Seasons {r0} to {r1}.",
     ]
     if pub["team"]:
-        rules.append(f"Players count if they appeared for {pub['team']['name']} in those seasons.")
+        rules.append(
+            f"Players count if they appeared for the {pub['team']['name']} in those seasons."
+        )
     if ref:
         rules.append(f"{ref['name']} is excluded.")
     rules.append("Statistics from nflverse.")

@@ -4,12 +4,12 @@
 - M1: scaffold, task runner, CI, docker-compose, models
 - M2 and M3: ingestion, career aggregates, reference-record checks, refresh safety, verified headshots
 - M4 and M5: challenge engine, answer validation, scoring and API; review findings fixed
+- M6, M7 and M8: Who's That Player, Statistical Roulette and NFL Roulette screens, history page, e2e tests for all modes
 
 ## Next
-- M6: Who's That Player screen is built; e2e tests against a seeded database in progress
-- M7 and M8: Statistical Roulette and NFL Roulette screens in progress
-- M9 polish, then M10: README, deployment docs, clean-clone test, release
-- Switch the local database to the fixed compose project name when no agent is using it
+- M9: final look at every screen, contrast and keyboard check
+- M10: README screenshots, tick SPEC.md, clean-clone test, release v1.0.0
+- Switch the local database to the fixed compose project name
 
 ## Blockers
 - None

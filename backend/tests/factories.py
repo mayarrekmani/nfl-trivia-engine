@@ -219,8 +219,9 @@ def build_league(session: Session) -> None:
                 "normalized": _norm(p["display_name"]),
             }
         )
-        if p["display_name"].endswith(" Jr."):  # ingestion stores the name with its suffix too
-            full = _norm(p["display_name"].removesuffix(" Jr.")) + " jr"
+        suffix = p["display_name"].rsplit(" ", 1)[-1]
+        if suffix in SUFFIXES:  # ingestion stores the name with its suffix too
+            full = _norm(p["display_name"].rsplit(" ", 1)[0]) + " " + suffix.lower().strip(".")
             if full not in seen:
                 aliases.append(
                     {

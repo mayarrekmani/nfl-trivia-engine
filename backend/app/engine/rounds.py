@@ -138,6 +138,18 @@ def submit(
         )
     )
     out = evaluate({a for a in accepted if a})
+    if (
+        out.result == "incorrect"
+        and out.player_id
+        and db.scalar(
+            select(func.count()).where(
+                UserAnswer.question_id == q.id,
+                UserAnswer.player_id == out.player_id,
+                UserAnswer.result == "incorrect",
+            )
+        )
+    ):  # a retry of a lost response: same verdict, no new attempt, score or streak change
+        return out.result, 0, out, attempts_left(db, q)
     st = stats_of(db, q.session_id, lock=True)
     points = 0
     if out.result == "correct":

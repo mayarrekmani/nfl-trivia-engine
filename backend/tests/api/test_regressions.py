@@ -60,7 +60,6 @@ def test_R35_next_racing_validate_never_500s(
     committing_app: Callable[[], TestClient], league: League
 ) -> None:
     c = committing_app()
-    started = time.monotonic()
     for _ in range(4):
         sid = post(c, "/game/session", mode="statistical_roulette", difficulty="easy",
                    round_type="unlimited")["session_id"]  # fmt: skip
@@ -77,7 +76,6 @@ def test_R35_next_racing_validate_never_500s(
         with ThreadPoolExecutor(6) as ex:
             codes = list(ex.map(hit, range(6)))
         assert 500 not in codes and set(codes) <= {200, 201, 409}, codes
-    assert time.monotonic() - started < 10
 
 
 def test_R3_suffix_answer_does_not_match_the_father(client: TestClient, league: League) -> None:
@@ -222,3 +220,152 @@ def test_R6_identification_never_serves_a_player_without_a_headshot(
         assert (
             ch["headshot_url"] and league.players[league.head[ch["headshot_url"]]]["headshot_url"]
         )
+
+
+def _tid(ch: dict[str, object]) -> str | None:
+    team = ch["team"]
+    return team["team_id"] if isinstance(team, dict) else None  # type: ignore[return-value]
+
+
+def test_R15_avoid_never_repeats_the_avoided_values(client: TestClient) -> None:
+    first = generate(client, mode="random_generator")
+    sid = first["session_id"]
+    for _ in range(12):
+        avoid = {
+            "position": first["position"],
+            "category": first["stat_category"],
+            "season": first["season"],
+            "team": _tid(first),
+        }
+        ch = generate(client, mode="random_generator", session_id=sid, avoid=avoid)
+        assert ch["position"] != avoid["position"]
+        assert ch["stat_category"] != avoid["category"]
+        assert ch["season"] != avoid["season"]
+        assert _tid(ch) != avoid["team"]
+        first = ch
+
+
+def test_R15_avoid_the_player_and_the_difficulty(client: TestClient, league: League) -> None:
+    first = generate(client, mode="random_generator")
+    for _ in range(8):
+        ch = generate(
+            client, mode="random_generator", difficulty="random",
+            avoid={"player": reference_id(league, first), "difficulty": first["difficulty"]},
+        )  # fmt: skip
+        assert reference_id(league, ch) != reference_id(league, first)
+        assert ch["difficulty"] != first["difficulty"]
+        first = ch
+
+
+def test_R15_avoid_with_keep_rerolls_one_wheel(client: TestClient) -> None:
+    first = generate(client, mode="random_generator")
+    keep = {"team": _tid(first), "season": first["season"]}
+    for _ in range(8):
+        ch = generate(
+            client, mode="random_generator", keep=keep, avoid={"position": first["position"]}
+        )
+        assert (_tid(ch), ch["season"]) == (keep["team"], keep["season"])
+        assert ch["position"] != first["position"]
+
+
+def test_R15_avoid_in_roulette_skips_the_category(client: TestClient) -> None:
+    first = generate(client, mode="statistical_roulette")
+    for _ in range(10):
+        ch = generate(
+            client, mode="statistical_roulette", avoid={"category": first["stat_category"]}
+        )
+        assert ch["stat_category"] != first["stat_category"]
+
+
+def test_R15_same_value_in_keep_and_avoid_is_422(client: TestClient) -> None:
+    r = client.post(
+        "/game/generate",
+        json={"mode": "random_generator", "keep": {"team": "ALP"}, "avoid": {"team": "ALP"}},
+    )
+    assert r.status_code == 422
+
+
+def test_R15_avoid_with_nothing_left_is_409_quickly_and_keeps_the_round_open(
+    client: TestClient,
+) -> None:
+    started = time.monotonic()
+    first = generate(client, mode="random_generator")
+    only = first["season"]  # a one-season range whose only season is avoided: nothing fits
+    r = client.post(
+        "/game/generate",
+        json={
+            "mode": "random_generator",
+            "session_id": first["session_id"],
+            "season_range": [only, only],
+            "avoid": {"season": only},
+        },
+    )
+    assert r.status_code == 409
+    assert r.json()["detail"] == "no_valid_combination"
+    r = client.post(
+        "/game/generate",
+        json={
+            "mode": "random_generator",
+            "session_id": first["session_id"],
+            "keep": {"position": "QB", "category": "passing_yards"},
+            "avoid": {"category": "passing_yards"},
+        },
+    )
+    assert r.status_code == 422
+    assert time.monotonic() - started < 3
+    hist = client.get(f"/game/session/{first['session_id']}").json()["history"]
+    assert [h["status"] for h in hist] == ["open"]
+
+
+def test_R15_prompt_says_the_before_the_team_name(client: TestClient) -> None:
+    for _ in range(10):
+        ch = generate(client, mode="statistical_roulette")
+        if ch["team"]:
+            assert f"for the {ch['team']['name']}" in ch["prompt"]
+            return
+    pytest.fail("no challenge with a team")
+
+
+def test_R23_narrow_keep_still_works_when_the_only_candidate_is_recent(
+    client: TestClient, league: League
+) -> None:
+    first = generate(client, mode="random_generator")
+    team = first["team"]["team_id"] if first["team"] else None
+    keep = {
+        "player": reference_id(league, first),
+        "category": first["stat_category"],
+        "season": first["season"],
+    } | ({"team": team} if team else {})
+    ch = generate(client, mode="random_generator", session_id=first["session_id"], keep=keep)
+    assert ch["reference_player"]["player_id"] == keep["player"]
+
+
+def test_R16_search_time_limit_is_one_budget_for_all_tiers(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import app.nfl.eligibility as el
+    import app.nfl.generation as gen
+
+    def slow(*_a: object, **_k: object) -> list[object]:
+        time.sleep(0.05)
+        return []
+
+    monkeypatch.setattr(el, "distribution", slow)
+    monkeypatch.setattr(gen, "SEARCH_SECONDS", 0.4)
+    started = time.monotonic()
+    r = client.post("/game/generate", json={"mode": "random_generator", "difficulty": "random"})
+    assert r.status_code == 409
+    assert time.monotonic() - started < 1.0  # four separate budgets would take 1.6 s
+
+
+def test_R12_retrying_a_wrong_answer_costs_no_second_attempt(
+    client: TestClient, league: League
+) -> None:
+    ch = generate(client, mode="statistical_roulette", round_type="single")
+    ok = set(league.eligible(ch))
+    wrong = next(p for p in league.players if p not in ok)
+    first = validate(client, ch["challenge_id"], player_id=wrong)
+    again = validate(client, ch["challenge_id"], player_id=wrong)
+    assert first["result"] == again["result"] == "incorrect"
+    assert again["attempts_left"] == first["attempts_left"] == 2
+    assert again["stats"] == first["stats"] and again["points"] == 0

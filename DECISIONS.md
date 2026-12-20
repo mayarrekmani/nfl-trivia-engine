@@ -26,3 +26,7 @@
 | D22 | The import checks every headshot link with a HEAD request and drops placeholders (one picture shared by more than 10 links) | Trust status 200, or check in the browser | The NFL host answers 200 with a generic helmet for players without a photo; no image is downloaded or stored |
 | D23 | Who's That Player mostly covers players active since 2017 | A second image source | nflverse has no real photo for almost anyone whose last season was 2016 or earlier, and other sources may not be scraped |
 | D24 | A name with a suffix matches that exact player first | Ignore suffixes | "Frank Gore Jr." and his father are different players |
+| D25 | Rerolling a wheel also redraws the player wheel unless it is locked, and may move other unlocked wheels when nothing else fits | Hold the other five wheels exactly | Held exactly, most rerolls landed on the same value again, because the player fixes the position and limits the rest |
+| D26 | Rerolling ends the open round without points and resets the streak, like giving up | Free rerolls | Free rerolls would let a player skip every hard challenge and keep the streak bonus |
+| D27 | Repeating a wrong answer in the same round returns the same result at no cost | Count it again | A retry after a lost connection must not use up a second attempt |
+| D28 | Browser tests use their own database, ports and build | Share the development ones | Tests never touch real data or a running `npm run dev` |

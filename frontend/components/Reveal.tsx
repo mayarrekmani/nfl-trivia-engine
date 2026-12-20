@@ -1,0 +1,47 @@
+"use client";
+import { useEffect, useRef } from "react";
+import type { Reveal as RevealData } from "@/lib/api";
+import ErrorPanel from "./ErrorPanel";
+import PlayerCard, { PlayerFacts } from "./PlayerCard";
+import Skeleton from "./Skeleton";
+import TableWrap from "./TableWrap";
+
+/** Round-end reveal. `reveal` null means still loading. Focus moves to the heading when it appears. */
+export default function Reveal({ reveal, summary, headshotUrl, onNext, onAgain, nextBusy }: {
+  reveal: RevealData | null; summary: string; headshotUrl?: string | null; onNext: () => void; onAgain: () => void; nextBusy?: boolean;
+}) {
+  const h = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { h.current?.focus(); }, []);
+  return (
+    <section className="card over stack" aria-labelledby="reveal-h" aria-busy={!reveal}>
+      <h2 id="reveal-h" ref={h} tabIndex={-1}>Round over</h2>
+      <p>{summary}</p>
+      <div className="row">
+        <button type="button" className="btn" onClick={onNext} disabled={nextBusy}>Next round</button>
+        <button type="button" className="btn ghost" onClick={onAgain}>Play again</button>
+      </div>
+      {!reveal && <Skeleton lines={4} />}
+      {reveal?.player && (
+        <div className="reveal-grid two">
+          <PlayerCard headshotUrl={reveal.player.headshot_url ?? headshotUrl ?? null} over />
+          <PlayerFacts player={reveal.player} />
+        </div>
+      )}
+      {reveal && !reveal.player && !reveal.eligible && <ErrorPanel error="No reveal data came back for this round." />}
+      {reveal?.accepted && reveal.accepted.length > 0 && (
+        <TableWrap label="Your answers"><table>
+          <caption>Your answers</caption>
+          <thead><tr><th scope="col">Player</th><th scope="col" className="n">Value</th><th scope="col" className="n">Points</th></tr></thead>
+          <tbody>{reveal.accepted.map((a) => <tr key={a.player_id}><th scope="row">{a.name}</th><td className="n">{a.value.toLocaleString()}</td><td className="n">+{a.points}</td></tr>)}</tbody>
+        </table></TableWrap>
+      )}
+      {reveal?.eligible && (
+        <TableWrap label="Best answers"><table>
+          <caption>Best answers, top {reveal.eligible.length} of {reveal.eligible_count ?? reveal.eligible.length}</caption>
+          <thead><tr><th scope="col">Player</th><th scope="col" className="n">Value</th></tr></thead>
+          <tbody>{reveal.eligible.map((a) => <tr key={a.player_id}><th scope="row">{a.name}</th><td className="n">{a.value.toLocaleString()}</td></tr>)}</tbody>
+        </table></TableWrap>
+      )}
+    </section>
+  );
+}

@@ -73,11 +73,15 @@ def _session(db: Session, session_id: uuid.UUID) -> GameSession:
 
 
 def _generate(
-    db: Session, sess: GameSession, over: s.SettingsIn, keep: dict[str, Any]
+    db: Session,
+    sess: GameSession,
+    over: s.SettingsIn,
+    keep: dict[str, Any],
+    avoid: dict[str, Any],
 ) -> s.Challenge:
     st = _resolve(db, sess.settings, over)
     try:
-        q = generation.generate(db, sess, st, keep)
+        q = generation.generate(db, sess, st, keep, avoid)
     except generation.NoValidCombination:
         db.rollback()
         raise HTTPException(409, "no_valid_combination") from None
@@ -122,12 +126,18 @@ def generate(body: s.GenerateIn, db: Db) -> s.Challenge:
         st = _resolve(db, {}, over)
         sess = rounds.create_session(db, st["mode"], st)
         over = s.SettingsIn()
-    return _generate(db, sess, over, body.keep.model_dump(exclude_none=True))
+    return _generate(
+        db,
+        sess,
+        over,
+        body.keep.model_dump(exclude_none=True),
+        body.avoid.model_dump(exclude_none=True),
+    )
 
 
 @router.post("/next", response_model=s.Challenge, status_code=201)
 def next_challenge(body: s.NextIn, db: Db) -> s.Challenge:
-    return _generate(db, _session(db, body.session_id), s.SettingsIn(), {})
+    return _generate(db, _session(db, body.session_id), s.SettingsIn(), {}, {})
 
 
 def _locked(db: Session, challenge_id: uuid.UUID) -> Question:

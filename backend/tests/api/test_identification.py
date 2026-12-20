@@ -179,7 +179,7 @@ def test_R2_spelling_variants_are_accepted(
 
 def test_R2_R3_nickname_alias_resolves_to_the_id(client: TestClient, league: League) -> None:
     def nick(p: dict[str, Any]) -> bool:
-        return len(league.aliases[p["player_id"]]) > 1
+        return any(a != p["display_name"] for a in league.aliases[p["player_id"]])
 
     ch, p = find_target(client, league, nick)
     alias = next(a for a in league.aliases[p["player_id"]] if a != p["display_name"])
