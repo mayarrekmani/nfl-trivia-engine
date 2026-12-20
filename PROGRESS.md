@@ -7,13 +7,13 @@
 - P10: axe on every screen, Lighthouse (accessibility, best practices, SEO 100), screenshots, README
 
 ## Handoff (Phase 2)
-- Merged (#23-#32), clean clone passed (setup, ingest into an empty database, check), v1.1.0 released
+- Merged (#23-#33), clean clone passed (setup, ingest into an empty database, check), v1.1.0 released
 - DONE-PHASE2 not created: the history item of the Definition of Done is not met (see Blockers)
 - The live site shows nothing new until the steps in docs/DEPLOY-STEPS.md are done
 
 ## Blockers
 - Awards categories (R66): no licensed data
-- The 10 squash commits of #23-#32 carry the owner's personal email as author. Removing it needs a history rewrite and force push, which Phase 2 forbids; the owner decides
+- The squash commits of #23-#33 carry the owner's personal email as author. Fix: turn on "Keep my email addresses private" in GitHub; removing old ones needs a history rewrite and force push (forbidden in Phase 2; owner decides)
 
 ## Known issues
 - nflverse differs from published records by up to 11 career yards and half a sack (docs/data-rules.md)
