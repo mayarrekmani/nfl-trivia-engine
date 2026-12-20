@@ -98,8 +98,8 @@ Each line: requirement, acceptance criterion, test file (tests are named `test_R
 - [x] R59 Share link with an opaque ID, non-sensitive data and a generated preview image. Tests: `test_daily.py`, `daily.spec.ts`.
 
 ## Reveal, sound, motion (P7, F7, F8)
-- [ ] R60 The photo sharpens only after a wrong guess, decided by the server; points fall. Tests: `test_progressive.py`, `who.spec.ts`.
-- [ ] R61 Synthesized sound, haptics, mute remembered, reduced motion respected. Tests: `sound.spec.ts`.
+- [x] R60 The photo sharpens only after a wrong guess, decided by the server; points fall. Tests: `test_progressive.py`, `who.spec.ts`.
+- [x] R61 Synthesized sound, haptics, mute remembered, reduced motion respected. Tests: `sound.spec.ts`.
 
 ## Accounts and leaderboard (P8, F5)
 - [ ] R62 Sign up, log in, log out, change password, delete account (removes all their data). Argon2id, no email. Tests: `test_accounts.py`, `accounts.spec.ts`.

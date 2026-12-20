@@ -1,4 +1,5 @@
 // Typed client for the game API. Field names match docs/api.md.
+import { cue, type Cue } from "./sound";
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export type Mode = "player_identification" | "statistical_roulette" | "random_generator" | "career_detective" | "dream_team" | "grid" | "daily";
@@ -14,6 +15,7 @@ export interface Settings {
   include_postseason: boolean;
   season_range: [number, number];
   randomize_team: boolean;
+  progressive?: boolean;
   player_status: "any" | "active" | "retired";
 }
 export interface Stats { score: number; streak: number; best_streak: number; correct: number; attempts: number }
@@ -50,6 +52,9 @@ export interface Grid {
 }
 export interface DailyState { date: string; seconds_to_next: number; rounds: { done: boolean; solved: boolean }[]; stats: Stats | null }
 export interface Share { id: string; mode: "daily" | "grid"; day: string; score: number; total: number }
+/** A progressive round's picture is served by our API. The query only makes the browser ask again. */
+export const photoUrl = (c: Challenge) =>
+  c.headshot_url?.startsWith("/") ? `${API_URL}${c.headshot_url}?v=${c.attempts_left}` : c.headshot_url;
 export type Career = Partial<Record<
   "games" | "passing_interceptions" | "passing_yards" | "passing_tds" | "rushing_yards" | "rushing_tds" |
   "receptions" | "receiving_yards" | "receiving_tds" | "def_sacks" | "def_interceptions" | "def_tackles" | "def_fumbles_forced", number>>;
@@ -110,6 +115,8 @@ async function call<T>(path: string, init?: RequestInit & { json?: unknown }): P
 }
 
 const post = <T>(path: string, json: unknown) => call<T>(path, { method: "POST", json });
+/** Every mode's answers and reveals pass through here, so their sounds are decided in one place. */
+const heard = <T>(request: Promise<T>, of: (r: T) => Cue | null) => request.then((r) => { const c = of(r); if (c) cue(c); return r; });
 const qs = (o: Record<string, string | number | undefined>) =>
   "?" + new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]));
 
@@ -126,22 +133,23 @@ export const api = {
   clue: (challenge_id: string) => post<{ clues: Clue[]; total: number }>("/detective/clue", { challenge_id }),
   next: (session_id: string) => post<Challenge>("/game/next", { session_id }),
   validate: (challenge_id: string, a: { answer?: string; player_id?: string }) =>
-    post<ValidateResponse>("/game/validate", { challenge_id, ...a }),
-  reveal: (challenge_id: string) => post<Reveal>("/game/reveal", { challenge_id }),
+    heard(post<ValidateResponse>("/game/validate", { challenge_id, ...a }), (r) =>
+      r.result === "correct" ? (r.stats.streak >= 3 ? "streak" : "correct") : r.result === "incorrect" ? "wrong" : r.round_over ? "end" : null),
+  reveal: (challenge_id: string) => heard(post<Reveal>("/game/reveal", { challenge_id }), () => "reveal"),
   dreamOptions: () => call<{ themes: string[] }>("/dreamteam/options"),
   dreamStart: (b: { constraint: string; theme?: string; timed: boolean; session_id?: string }) => post<Lineup>("/dreamteam/start", b),
   dreamSearch: (challenge_id: string, slot: SlotName, q: string, signal?: AbortSignal) =>
     call<SearchHit[]>("/dreamteam/search" + qs({ challenge_id, slot, q }), { signal }),
   dreamPick: (challenge_id: string, slot: SlotName, a: { answer?: string; player_id?: string }) =>
-    post<{ ok: boolean; reason: string | null; picks: Lineup["picks"] }>("/dreamteam/pick", { challenge_id, slot, ...a }),
-  dreamFinish: (challenge_id: string) => post<LineupResult>("/dreamteam/finish", { challenge_id }),
+    heard(post<{ ok: boolean; reason: string | null; picks: Lineup["picks"] }>("/dreamteam/pick", { challenge_id, slot, ...a }), (r) => (r.ok ? "correct" : "wrong")),
+  dreamFinish: (challenge_id: string) => heard(post<LineupResult>("/dreamteam/finish", { challenge_id }), () => "end"),
   gridStart: (session_id?: string, daily?: boolean) => post<Grid>("/grid/start", { session_id, daily }),
   dailyState: (session_id?: string) => post<DailyState>("/daily/state", { session_id }),
   dailyStart: (index: number, session_id?: string) => post<Challenge>("/daily/start", { index, session_id }),
   share: (session_id: string, kind: Share["mode"]) => post<Share>("/daily/share", { session_id, kind }),
   readShare: (id: string) => call<Share>(`/share/${encodeURIComponent(id)}`),
   gridGuess: (challenge_id: string, row: number, col: number, a: { answer?: string; player_id?: string }) =>
-    post<Grid & { result: "correct" | "incorrect" | "rejected"; message: string }>("/grid/guess", { challenge_id, row, col, ...a }),
-  gridFinish: (challenge_id: string) => post<Grid>("/grid/finish", { challenge_id }),
+    heard(post<Grid & { result: "correct" | "incorrect" | "rejected"; message: string }>("/grid/guess", { challenge_id, row, col, ...a }), (r) => (r.over ? "end" : r.result === "correct" ? "correct" : "wrong")),
+  gridFinish: (challenge_id: string) => heard(post<Grid>("/grid/finish", { challenge_id }), () => "end"),
   leaderboard: (limit = 10) => call<LeaderboardEntry[]>("/leaderboard" + qs({ limit })),
 };

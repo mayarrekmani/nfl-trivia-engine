@@ -127,3 +127,7 @@ Exact keys, from the Pydantic models in `backend/app/api/schemas.py`. `?` means 
 - `POST /grid/start {daily: true, session_id?}`: today's shared grid.
 - `POST /daily/share {session_id, kind: daily|grid}`: `{id, mode, day, score, total}`, computed from stored rounds; 409 until finished.
 - `GET /share/{id}`: the same five fields.
+
+## Progressive photo (feature `progressive`)
+- `progressive: true` in the settings of Who's That Player: `headshot_url` is `/game/photo/{challenge_id}` instead of the source address.
+- `GET /game/photo/{challenge_id}`: a pixelated JPEG for the wrong guesses so far, never cached; 404 once the round is over. A correct answer is worth 100%, 70% or 40% of the usual points after 0, 1 or 2 wrong guesses.

@@ -4,11 +4,15 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useModes } from "@/lib/useModes";
 import Icon from "./Icon";
+import { cue, isMuted, setMuted } from "@/lib/sound";
 
 export default function SiteHeader() {
   const path = usePathname();
   const [theme, setTheme] = useState<"light" | "dark" | null>(null);
   const links = [...useModes(), { href: "/history", title: "History" }];
+  const [muted, setMute] = useState(false);
+  useEffect(() => { setMute(isMuted()); }, []); // eslint-disable-line react-hooks/set-state-in-effect
+  const toggleSound = () => { setMuted(!muted); setMute(!muted); if (muted) cue("correct"); };
   useEffect(() => {
     const t = document.documentElement.dataset.theme;
     setTheme(t === "light" || t === "dark" ? t : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); // eslint-disable-line react-hooks/set-state-in-effect
@@ -33,6 +37,9 @@ export default function SiteHeader() {
           <summary className="navbtn"><Icon name="menu" />Menu</summary>
           {nav}
         </details>
+        <button type="button" className="iconbtn" onClick={toggleSound} aria-label="Sound" aria-pressed={!muted}>
+          <Icon name={muted ? "mute" : "sound"} />
+        </button>
         <button type="button" className="iconbtn" onClick={toggle} aria-label="Dark theme" aria-pressed={theme === "dark"}>
           <Icon name={theme === "dark" ? "moon" : "sun"} />
         </button>

@@ -1,6 +1,7 @@
 "use client";
 import { useState, type CSSProperties } from "react";
 import Icon from "@/components/Icon";
+import { cue } from "@/lib/sound";
 
 const H = 44; // reel window height in px, matches wheels.css
 
@@ -25,7 +26,7 @@ export default function Wheel({ label, value, items, spin, idx, animate, locked,
         {locked && <span className="wlock"><Icon name="lock" />Locked</span>}
       </div>
       <div className="reel" aria-hidden="true">
-        <div key={spin} className={`strip ${animate ? "go" : ""}`} style={{ "--n": n, "--d": `${1.2 + idx * 0.22}s`, "--h": `${H}px` } as CSSProperties} onAnimationEnd={() => setLanded(spin)}>
+        <div key={spin} className={`strip ${animate ? "go" : ""}`} style={{ "--n": n, "--d": `${1.2 + idx * 0.22}s`, "--h": `${H}px` } as CSSProperties} onAnimationEnd={() => { setLanded(spin); if (animate) cue("tick"); }}>
           {strip.map((s, i) => <span key={i}>{s}</span>)}
         </div>
       </div>

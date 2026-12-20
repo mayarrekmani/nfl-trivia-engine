@@ -19,3 +19,5 @@
 | P-15 | The daily is built on the first request of a New York date and stored; a session can play each round once | No scheduler needed, and everyone gets the same puzzle |
 | P-16 | An anonymous visitor can replay the daily by clearing storage | There is no identity to hold them to; the leaderboard (accounts) counts one result per account and day |
 | P-17 | The streak counts a day when the three rounds or the daily grid are finished | Either is playing that day |
+| P-18 | With the progressive option only, the server fetches the headshot and sends a pixelated JPEG (10, 20, then 40 pixels wide) from a URL that names the challenge, not the player | A browser blur can be undone; this departs from D13 for this option only, and nothing is stored |
+| P-19 | A progressive round is worth 100%, 70% or 40% of its points by the sharpness reached | A clearer photo is an easier question |
