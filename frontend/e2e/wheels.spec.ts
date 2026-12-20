@@ -1,6 +1,6 @@
 // Mode 3, NFL Roulette: R14-R16 (six wheels, locks, rerolls, valid combinations) plus the shared round rules.
 import type { Page, Response } from "@playwright/test";
-import {
+import { misses,
   acceptedName, answer, answerBox, candidates, eligibleOf, expect, expectSeen, league, metaLoaded, noHorizontalOverflow, roundOver, scoreboard,
   startStat, submitWithEnter, test, type StatChallenge,
 } from "./helpers";
@@ -155,7 +155,7 @@ test("R12 R17 correct answer scores, ends a one-answer round and reveals", async
 
 test("a wrong answer is explained and three wrong answers reveal", async ({ page }) => {
   const ch = await spin(page);
-  const wrong = candidates(ch).filter((c) => c.uniq && c.val < ch.threshold).slice(0, 3);
+  const wrong = misses(ch);
   await answer(page, wrong[0].display_name);
   await expect(page.getByText("does not count", { exact: false }).first()).toBeVisible();
   for (const w of wrong.slice(1)) await answer(page, w.display_name);
