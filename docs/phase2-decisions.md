@@ -7,3 +7,5 @@
 | P-3 | The ingest loads only the columns the database has, and creates a schema only in an empty database | The Tuesday refresh runs merged code against the live database; it must keep working and must not migrate it |
 | P-4 | The baseline migration skips tables that already exist | `alembic upgrade head` is then the one command for both a new and the live database |
 | P-5 | New tables get row level security with no policies | Supabase's public API must not read them; the owner connection is not affected |
+| P-6 | Tackles are combined tackles: solo, tackles with assist and assists | Reproduces published totals |
+| P-7 | Sample answer counts on the real data, team constraint on (easy to expert): tackles 261, 221, 50, 1; forced fumbles 32, 125, 8, 3. The existing tier minimums apply unchanged | Never-empty sets are enforced by the generator |

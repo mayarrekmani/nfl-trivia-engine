@@ -21,3 +21,4 @@ Set `FEATURES` to a comma-separated list, or `all`, then redeploy the API. Do st
 ## Per milestone
 
 - P1: after merging, run the migration (section 1). It adds the `share_links` table. No variables needed yet.
+- P2: run the migration and then `python -m ingest` (it fills the tackle, forced fumble and fantasy point columns). Then add `defense` to `FEATURES`.
