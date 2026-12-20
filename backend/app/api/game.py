@@ -9,7 +9,7 @@ from app.api import schemas as s
 from app.api.deps import Db
 from app.db.models import GameSession, Player, Question
 from app.engine import clock, rounds
-from app.engine.scoring import MULTIPLIER, score
+from app.engine.scoring import MULTIPLIER
 from app.nfl import detective, generation, photo, validation
 from app.nfl.data import FIRST_SEASON, info
 
@@ -179,16 +179,18 @@ def _reveal(db: Session, q: Question) -> s.Reveal:
 
 def _worth(db: Session, q: Question) -> int | None:
     """What a correct answer is worth now, for rounds with their own scoring."""
-    difficulty = q.payload["public"]["difficulty"]
-    if q.mode == "career_detective":
-        clues = len(q.payload["public"]["clues"])
-        return detective.points(MULTIPLIER[difficulty], clues, rounds.incorrect_count(db, q))
-    if not q.payload.get("photo"):
+    if q.mode != "career_detective":
         return None
-    assert q.session_id is not None
-    streak = rounds.stats_of(db, q.session_id).streak
-    left = photo.WORTH[min(rounds.incorrect_count(db, q), len(photo.WORTH) - 1)]
-    return round(score(difficulty, streak, 0) * left)
+    clues = len(q.payload["public"]["clues"])
+    difficulty = q.payload["public"]["difficulty"]
+    return detective.points(MULTIPLIER[difficulty], clues, rounds.incorrect_count(db, q))
+
+
+def _share(db: Session, q: Question) -> float:
+    """A progressive round loses points as the picture sharpens."""
+    if not q.payload.get("photo"):
+        return 1.0
+    return photo.WORTH[min(rounds.incorrect_count(db, q), len(photo.WORTH) - 1)]
 
 
 @router.get("/photo/{challenge_id}", response_class=Response)
@@ -200,8 +202,10 @@ def hidden_photo(challenge_id: uuid.UUID, db: Db) -> Response:
     url = db.scalar(
         select(Player.headshot_url).where(Player.player_id == q.payload["target_player_id"])
     )
+    wrong = rounds.incorrect_count(db, q)
+    db.close()  # a slow image host must not hold a pooled connection
     try:
-        data = photo.degrade(photo.fetch(url or ""), rounds.incorrect_count(db, q))
+        data = photo.degrade(photo.fetch(url or ""), wrong)
     except OSError:
         raise HTTPException(502, "the photo could not be loaded") from None
     return Response(data, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
@@ -222,6 +226,7 @@ def validate(body: s.ValidateIn, db: Db) -> s.ValidateOut:
             db, q, body.answer or body.player_id or "",
             lambda acc: validation.evaluate(db, q, body.answer, body.player_id, acc),
             _worth(db, q),
+            _share(db, q),
         )  # fmt: skip
     over = rounds.is_over(q)
     named = db.get(Player, out.player_id) if out.player_id else None

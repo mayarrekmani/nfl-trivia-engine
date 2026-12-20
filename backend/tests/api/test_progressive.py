@@ -77,3 +77,33 @@ def test_R60_off_without_the_feature(client: TestClient, monkeypatch: pytest.Mon
 def test_R60_only_https_sources() -> None:
     with pytest.raises(OSError):
         REAL_FETCH("file:///etc/passwd")
+
+
+def test_R60_a_timed_round_keeps_the_time_bonus(client: TestClient, db: Session) -> None:
+    ch = client.post(
+        "/game/generate",
+        json={
+            "mode": "player_identification",
+            "difficulty": "easy",
+            "progressive": True,
+            "round_type": "timed",
+            "time_limit_seconds": 60,
+        },
+    ).json()
+    q = db.get_one(Question, ch["challenge_id"])
+    r = client.post(
+        "/game/validate",
+        json={"challenge_id": ch["challenge_id"], "player_id": q.payload["target_player_id"]},
+    ).json()
+    assert r["points"] == 150
+
+
+def test_R60_a_huge_picture_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 100)
+    with pytest.raises(OSError):
+        photo.degrade(noise(), 0)
+
+
+def test_R60_no_redirect_away_from_https() -> None:
+    with pytest.raises(OSError):
+        photo._HttpsOnly().redirect_request(None, None, 302, "", {}, "http://127.0.0.1/")

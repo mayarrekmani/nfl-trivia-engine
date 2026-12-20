@@ -16,12 +16,22 @@ SIZE = (320, 400)
 MAX_BYTES = 5_000_000
 
 
+class _HttpsOnly(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+        if not newurl.startswith("https://"):
+            raise OSError("redirected away from https")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_opener = urllib.request.build_opener(_HttpsOnly)
+
+
 @lru_cache(maxsize=64)
 def fetch(url: str) -> bytes:
     """`url` comes from our own players table, never from a request."""
     if not url.startswith("https://"):
         raise OSError("not an https image")
-    with urllib.request.urlopen(url, timeout=10) as r:
+    with _opener.open(url, timeout=10) as r:
         data: bytes = r.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise OSError("image too large")
@@ -29,8 +39,11 @@ def fetch(url: str) -> bytes:
 
 
 def degrade(data: bytes, step: int) -> bytes:
-    with Image.open(io.BytesIO(data)) as img:
-        rgb = img.convert("RGB")
+    try:
+        with Image.open(io.BytesIO(data)) as img:
+            rgb = img.convert("RGB")
+    except Image.DecompressionBombError as e:
+        raise OSError("image too large") from e
     width = PIXELS[min(step, len(PIXELS) - 1)]
     small = rgb.resize((width, width * SIZE[1] // SIZE[0]), Image.Resampling.BOX)
     out = io.BytesIO()
