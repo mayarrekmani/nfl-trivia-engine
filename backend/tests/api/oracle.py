@@ -10,6 +10,7 @@ from sqlalchemy import Engine, text
 STAT_COLUMNS = [
     "passing_tds", "passing_yards", "passing_interceptions", "rushing_tds", "rushing_yards",
     "receptions", "receiving_tds", "receiving_yards", "def_sacks", "def_interceptions",
+    "def_tackles", "def_fumbles_forced",
 ]  # fmt: skip
 
 
@@ -25,6 +26,8 @@ def groups_for(category: str) -> set[str]:
         return {"DL", "LB"}
     if category == "def_interceptions":
         return {"DB", "LB"}
+    if category in ("def_tackles", "def_fumbles_forced"):
+        return {"DL", "LB", "DB"}
     raise AssertionError(f"unknown category key {category!r}")
 
 
@@ -60,7 +63,7 @@ class League:
         for r in srow:
             d = stats[(r["player_id"], r["season"], r["season_type"])]
             for col in STAT_COLUMNS:
-                d[col] += Decimal(r[col])
+                d[col] += Decimal(r[col] or 0)
         history = {(r["player_id"], r["team_id"], r["season"], r["season_type"]) for r in hrow}
         head = {r["headshot_url"]: r["player_id"] for r in prow if r["headshot_url"]}
         aliases: dict[str, list[str]] = defaultdict(list)

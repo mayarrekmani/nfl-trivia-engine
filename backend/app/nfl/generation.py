@@ -28,6 +28,7 @@ from app.nfl.categories import (
     MIN_ANSWERS,
     MIN_ANSWERS_M3,
     POSITION_GROUPS,
+    available,
     friendly,
 )
 from app.nfl.data import DataInfo, info
@@ -130,12 +131,12 @@ def _identify(
     lo, hi = ID_BANDS[tier]
     r0, r1 = st["season_range"]
     status = {"active": "AND p.active", "retired": "AND NOT p.active"}.get(st["player_status"], "")
-    groups = sorted({g for c in CATEGORIES.values() for g in c.positions})
+    groups = sorted({g for c in available().values() for g in c.positions})
     random.shuffle(groups)  # one group per query keeps the window sorts small
     pid = None
     for excl in ("WHERE b.player_id <> ALL(:recent)", ""):
         for g in groups:
-            cats = [c for c in CATEGORIES.values() if g in c.positions]
+            cats = [c for c in available().values() if g in c.positions]
             sums = ", ".join(f"SUM(s.{c.key}) AS {c.key}" for c in cats)
             ranks = " UNION ALL ".join(
                 f"SELECT player_id, PERCENT_RANK() OVER (ORDER BY {c.key}) AS pr FROM t "
@@ -210,7 +211,7 @@ def _check_keep(db: Session, st: Settings, keep: dict[str, Any]) -> None:
     """Reject an impossible keep at once, before any search."""
     if keep.get("position") and keep["position"] not in POSITION_GROUPS:
         raise NoValidCombination
-    if keep.get("category") and keep["category"] not in CATEGORIES:
+    if keep.get("category") and keep["category"] not in available():
         raise NoValidCombination
     if keep.get("player") and not players.resolve(db, None, str(keep["player"])):
         raise NoValidCombination
@@ -266,8 +267,8 @@ def _roulette(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     lo, hi = BANDS[tier]
     need = MIN_ANSWERS[tier]
-    cats = [keep["category"]] if keep.get("category") else list(CATEGORIES)
-    if any(c not in CATEGORIES for c in cats):
+    cats = [keep["category"]] if keep.get("category") else list(available())
+    if any(c not in available() for c in cats):
         raise NoValidCombination
     cats = [c for c in cats if c != avoid.get("category")]
     # position has no place in a roulette challenge, so avoiding it changes nothing
@@ -357,9 +358,9 @@ def _wheels(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     lo, hi = BANDS[tier]
     need = MIN_ANSWERS_M3[tier]
-    all_pos = sorted({g for c in CATEGORIES.values() for g in c.positions})
+    all_pos = sorted({g for c in available().values() for g in c.positions})
     poss = [keep["position"]] if keep.get("position") else all_pos
-    cats = [keep["category"]] if keep.get("category") else list(CATEGORIES)
+    cats = [keep["category"]] if keep.get("category") else list(available())
     poss = [g for g in poss if g != avoid.get("position")]
     cats = [c for c in cats if c != avoid.get("category")]
     seasons = [s for s in _seasons(st, ctx, keep) if s != avoid.get("season")]
@@ -372,7 +373,9 @@ def _wheels(
         if kp is None or (keep.get("position") and keep["position"] != kp.position_group):
             raise NoValidCombination
         poss = [kp.position_group or ""] if kp.position_group != avoid.get("position") else []
-    pairs = [(g, c) for g in poss for c in cats if c in CATEGORIES and g in CATEGORIES[c].positions]
+    pairs = [
+        (g, c) for g in poss for c in cats if c in available() and g in CATEGORIES[c].positions
+    ]
     if not pairs:
         raise NoValidCombination
 

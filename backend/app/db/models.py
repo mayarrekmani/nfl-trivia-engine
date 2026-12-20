@@ -101,6 +101,10 @@ class StatColumns:
     receiving_yards: Mapped[int] = mapped_column(default=0)
     def_sacks: Mapped[Decimal] = mapped_column(Numeric(6, 1), default=0)  # halves are real
     def_interceptions: Mapped[int] = mapped_column(default=0)
+    # Added after v1.0.0: nullable with no default, so inserts work before the migration.
+    def_tackles: Mapped[int | None]  # solo, shared and assisted
+    def_fumbles_forced: Mapped[int | None]
+    fantasy_points_ppr: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
 
 
 class PlayerSeasonStats(StatColumns, Base):

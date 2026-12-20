@@ -105,6 +105,15 @@ def season_stats(group: str, talent: float, games: int, rng: random.Random) -> d
         s["def_interceptions"] = int(g * rng.uniform(0, 0.1)) if group == "LB" else 0
     elif group == "DB":
         s["def_interceptions"] = int(g * (0.02 + 0.2 * talent) * n * rng.uniform(0.5, 2.0))
+    # derived, not drawn: the rest of the league must not change
+    if group in ("DL", "LB", "DB"):
+        s["def_tackles"] = int(g * (1 + 7 * talent))
+        s["def_fumbles_forced"] = int(g * talent * 0.2)
+    else:
+        yards = s.get("rushing_yards", 0) + s.get("receiving_yards", 0)
+        tds = s.get("rushing_tds", 0) + s.get("receiving_tds", 0)
+        points = (yards + s.get("passing_yards", 0) * 0.4) / 10 + tds * 6 + s.get("receptions", 0)
+        s["fantasy_points_ppr"] = Decimal(str(round(points, 2)))
     return s
 
 

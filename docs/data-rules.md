@@ -38,3 +38,8 @@ One transaction: teams, players and games are upserted (never deleted, since ses
 - Julius Peppers sums to 159.0 regular-season sacks (2002-2018) against 159.5 in published records, the same pattern: weekly rows, season-level rows and play-by-play credits agree in every season. Sack totals can therefore differ by half a sack from published records; use them with that tolerance, and never patch a number by hand.
 - Yardage differs slightly from recalled published totals in the weekly rows (regular season): Brady passing 89,216 vs 89,214, Brees passing 80,369 vs 80,358, Fitzgerald receiving 17,493 vs 17,492, Tomlinson rushing 13,686 vs 13,684. Career rows equal the weekly sums, so the difference is in the source; touchdown, reception and interception records match exactly. Yardage thresholds should allow a small tolerance.
 - 1999-2001 `def_sacks` totals are 1238, 1214 and 1190 against 1241, 1217 and 1196 sack plays in play-by-play; the gap is plays without an individual credit, so coverage is complete.
+
+## Defensive and fantasy columns (Phase 2)
+- `def_tackles` = `def_tackles_solo` + `def_tackles_with_assist` + `def_tackle_assists` (combined tackles). Luke Kuechly sums to 1,092 and 7 forced fumbles, matching published records. Forced fumbles can differ from published totals by one or two for some players.
+- `fantasy_points_ppr` is nflverse's own PPR scoring, summed with two decimals.
+- Tackle categories cover DL, LB and DB only.

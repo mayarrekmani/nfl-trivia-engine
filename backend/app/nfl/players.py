@@ -6,11 +6,9 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.db.models import Player, PlayerAlias, PlayerTeamHistory
-from app.nfl.categories import CATEGORIES
+from app.nfl.categories import available
 from app.nfl.eligibility import num
 from app.nfl.names import normalize, strip_suffix
-
-STAT_COLUMNS = ["games", "passing_interceptions", *CATEGORIES]
 
 
 def resolve(db: Session, answer: str | None, player_id: str | None) -> list[str]:
@@ -59,7 +57,8 @@ def detail(db: Session, p: Player, cutoff: int) -> dict[str, Any]:
             PlayerTeamHistory.season, PlayerTeamHistory.season_type, PlayerTeamHistory.team_id
         )
     ).scalars()
-    sums = ", ".join(f"SUM({c}) AS {c}" for c in STAT_COLUMNS)
+    columns = ["games", "passing_interceptions", *available()]
+    sums = ", ".join(f"SUM({c}) AS {c}" for c in columns)
     career: dict[str, dict[str, Any]] = {"REG": {}, "POST": {}}
     for r in db.execute(
         text(
@@ -68,7 +67,7 @@ def detail(db: Session, p: Player, cutoff: int) -> dict[str, Any]:
         ),
         {"p": p.player_id, "c": cutoff},
     ).mappings():
-        career[r["season_type"]] = {c: num(r[c]) for c in STAT_COLUMNS}
+        career[r["season_type"]] = {c: num(r[c]) for c in columns}
     return {
         "player_id": p.player_id,
         "name": p.display_name,

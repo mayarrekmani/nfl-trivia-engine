@@ -255,6 +255,7 @@ export function groupsFor(cat: string): string[] {
   if (cat.startsWith("rushing")) return ["QB", "RB", "WR"];
   if (cat.startsWith("receiv") || cat === "receptions") return ["RB", "WR", "TE"];
   if (cat === "def_sacks") return ["DL", "LB"];
+  if (cat === "def_tackles" || cat === "def_fumbles_forced") return ["DL", "LB", "DB"];
   return ["DB", "LB"];
 }
 

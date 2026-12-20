@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Any
 
 import pandas as pd
-from sqlalchemy import Connection, Engine, delete, text
+from sqlalchemy import Connection, Engine, delete, inspect, text
 from sqlalchemy.dialects.postgresql import insert
 
 from app.db import models as m
@@ -40,7 +40,8 @@ def check_tables(t: Tables, total_weekly: int) -> None:
 
 def check_career(conn: Connection) -> None:
     """Every career row equals the running sum of that player's season rows."""
-    cols = ["games", *STATS]
+    present = _columns(conn, m.PlayerCareerStats)
+    cols = [c for c in ["games", *STATS] if c in present]
     per = ", ".join(f"sum({c}) AS {c}" for c in cols)
     run = ", ".join(f"sum({c}) OVER w AS {c}" for c in cols)
     diff = " OR ".join(f"s.{c} <> c.{c}" for c in cols)
@@ -63,6 +64,10 @@ def _records(df: pd.DataFrame) -> list[dict[Any, Any]]:
     return df.astype(object).where(df.notna(), None).to_dict("records")
 
 
+def _columns(conn: Connection, model: Any) -> set[str]:
+    return {c["name"] for c in inspect(conn).get_columns(model.__tablename__)}
+
+
 def _upsert(conn: Connection, model: Any, df: pd.DataFrame) -> None:
     pk = [c.name for c in model.__table__.primary_key.columns]
     ins = insert(model)
@@ -74,6 +79,9 @@ def _upsert(conn: Connection, model: Any, df: pd.DataFrame) -> None:
 
 def _replace(conn: Connection, model: Any, df: pd.DataFrame) -> None:
     conn.execute(delete(model))
+    # A database that is not migrated yet lacks the newest columns: load what it has.
+    present = _columns(conn, model)
+    df = df[[c for c in df.columns if c in present]]
     cols = ", ".join(df.columns)
     rows = df.astype(object).where(df.notna(), None).itertuples(index=False, name=None)
     with conn.connection.cursor().copy(f"COPY {model.__tablename__} ({cols}) FROM STDIN") as cp:

@@ -35,7 +35,7 @@ export interface Challenge {
 }
 export type Career = Partial<Record<
   "games" | "passing_interceptions" | "passing_yards" | "passing_tds" | "rushing_yards" | "rushing_tds" |
-  "receptions" | "receiving_yards" | "receiving_tds" | "def_sacks" | "def_interceptions", number>>;
+  "receptions" | "receiving_yards" | "receiving_tds" | "def_sacks" | "def_interceptions" | "def_tackles" | "def_fumbles_forced", number>>;
 export interface PlayerDetails {
   player_id: string; name: string; position: string; birth_date: string | null; headshot_url: string | null;
   active: boolean; first_season: number; last_season: number;

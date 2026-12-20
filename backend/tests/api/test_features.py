@@ -22,3 +22,12 @@ def test_R42_meta_lists_only_enabled_features(
     assert client.get("/meta").json()["features"] == []
     monkeypatch.setattr(settings, "features", "all")
     assert client.get("/meta").json()["features"] == list(FEATURES)
+
+
+@pytest.mark.parametrize(("features", "shown"), [("", False), ("defense", True)])
+def test_R45_new_defensive_categories_need_the_feature(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, features: str, shown: bool
+) -> None:
+    monkeypatch.setattr(settings, "features", features)
+    keys = {c["key"] for c in client.get("/stats/categories").json()}
+    assert ("def_tackles" in keys and "def_fumbles_forced" in keys) is shown
