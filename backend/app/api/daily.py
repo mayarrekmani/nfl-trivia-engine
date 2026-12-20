@@ -16,7 +16,6 @@ from app.engine import clock, rounds
 from app.engine import daily as calendar
 from app.nfl import daily, generation
 
-# the three rounds include a Career Detective round, so both switches must be on
 router = APIRouter(prefix="/daily", dependencies=[Depends(require("daily"))])
 share = APIRouter(prefix="/share", dependencies=[Depends(require("daily"))])
 
@@ -87,7 +86,12 @@ def state(body: StateIn, db: Db) -> StateOut:
     )
 
 
-@router.post("/start", response_model=s.Challenge, status_code=201)
+@router.post(
+    "/start",
+    response_model=s.Challenge,
+    status_code=201,
+    dependencies=[Depends(require("detective"))],  # round 3 is a Career Detective round
+)
 def start(body: StartIn, db: Db) -> s.Challenge:
     if body.session_id:
         sess = _daily_session(db, body.session_id)
@@ -112,7 +116,10 @@ def start(body: StartIn, db: Db) -> s.Challenge:
 def create_share(body: ShareIn, db: Db) -> ShareLink:
     """A link to a finished result. The numbers come from the stored rounds, never the client."""
     sess = _daily_session(db, body.session_id)
-    day = daily.today()
+    # the newest day this session played: a result finished before midnight can still be copied
+    day = daily.last_day(db, sess)
+    if day is None:
+        raise HTTPException(409, "finish today's puzzle first")
     mine = daily.played(db, sess, day)
     slots = ["grid"] if body.kind == "grid" else [str(i) for i in range(daily.ROUNDS)]
     if not all(k in mine and rounds.is_over(mine[k]) for k in slots):
@@ -127,9 +134,6 @@ def create_share(body: ShareIn, db: Db) -> ShareLink:
     db.add(link)
     db.commit()
     return link
-
-
-ShareId = Annotated[str, Path(pattern="^[A-Za-z0-9_-]{1,16}$")]
 
 
 @share.get("/{share_id}", response_model=ShareOut)

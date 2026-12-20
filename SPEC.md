@@ -95,7 +95,7 @@ Each line: requirement, acceptance criterion, test file (tests are named `test_R
 - [x] R56 One stored set of daily rounds and one daily grid per date, identical for everyone. Tests: `test_daily.py`.
 - [x] R57 Streaks count consecutive New York dates, including DST and missed days. Tests: `test_daily.py`, `daily.spec.ts`.
 - [x] R58 Spoiler-free result with copy button and countdown. Accept: no player name in it. Tests: `daily.spec.ts`.
-- [x] R59 Share link with an opaque ID, non-sensitive data and a generated preview image. Tests: `test_share.py`, `share.spec.ts`.
+- [x] R59 Share link with an opaque ID, non-sensitive data and a generated preview image. Tests: `test_daily.py`, `daily.spec.ts`.
 
 ## Reveal, sound, motion (P7, F7, F8)
 - [ ] R60 The photo sharpens only after a wrong guess, decided by the server; points fall. Tests: `test_progressive.py`, `who.spec.ts`.

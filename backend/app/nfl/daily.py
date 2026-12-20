@@ -80,6 +80,12 @@ def played(db: Session, sess: GameSession, day: date) -> dict[str, Question]:
     return out
 
 
+def last_day(db: Session, sess: GameSession) -> date | None:
+    q = select(Question.payload["daily"]["day"].astext).where(Question.session_id == sess.id)
+    days = [d for d in db.scalars(q) if d]
+    return date.fromisoformat(max(days)) if days else None
+
+
 def existing(db: Session, sess: GameSession, day: date, slot: str) -> Question | None:
     return played(db, sess, day).get(slot)
 

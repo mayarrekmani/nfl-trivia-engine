@@ -78,3 +78,15 @@ def test_R57_streak_counts_consecutive_dates() -> None:
     assert streak(days, date(2026, 3, 10)) == 4  # today not played yet
     assert streak(days, date(2026, 3, 11)) == 0  # a day was missed
     assert streak({date(2026, 1, 1), date(2025, 12, 31)}, date(2026, 1, 1)) == 2
+
+
+def test_R59_a_result_can_be_shared_just_after_midnight(client: TestClient, clock: Clock) -> None:
+    clock.t = datetime(2026, 5, 2, 3, 59, tzinfo=UTC)  # 23:59 in New York
+    sid = None
+    for i in range(3):
+        ch = start(client, i, sid)
+        sid = ch["session_id"]
+        client.post("/game/reveal", json={"challenge_id": ch["challenge_id"]})
+    clock.t += timedelta(minutes=2)
+    made = client.post("/daily/share", json={"session_id": sid})
+    assert made.status_code == 201 and made.json()["day"] == "2026-05-01"
