@@ -1,6 +1,6 @@
 // Mode 2, Statistical Roulette: R8-R13, R17-R19, R37-R39 through the real UI, API and seeded database.
 import type { Page } from "@playwright/test";
-import {
+import { misses,
   answer, answerBox, candidates, eligibleOf, endRound, expect, expectSeen, metaLoaded, nextRoundResponse, nextStatUntil, noHorizontalOverflow, roundOver,
   scoreboard, startStat, submitWithEnter, startStatRound, test, type StatChallenge,
 } from "./helpers";
@@ -69,7 +69,7 @@ test("R12 a one-answer round ends on the first correct answer", async ({ page })
 
 test("R12 a one-answer round ends after three incorrect answers", async ({ page }) => {
   const ch = await startStat(page, PATH, { difficulty: "Easy", round: "One answer" });
-  const wrong = candidates(ch).filter((c) => c.uniq && c.val < ch.threshold).slice(0, 3);
+  const wrong = misses(ch);
   for (const w of wrong) await answer(page, w.display_name);
   await expect(roundOver(page)).toBeVisible();
   await expect(page.getByText("No player counted.")).toBeVisible();

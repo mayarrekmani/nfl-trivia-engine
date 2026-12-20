@@ -362,3 +362,12 @@ export function acceptedName(ch: StatChallenge): string {
   if (!all.length) throw new Error(`a challenge without any answer: ${JSON.stringify(ch)}`); // R21: must never happen
   return (all.find((c) => c.uniq) ?? all[0]).display_name;
 }
+
+/** Three players who do not fit, from the whole league: one position and season may hold fewer. */
+export function misses(ch: StatChallenge): PlayerRow[] {
+  const fits = new Set(eligibleOf(ch).map((c) => c.player_id));
+  const ref = ch.reference_player;
+  return league()
+    .players.filter((p) => isUnique(p.display_name) && !fits.has(p.player_id) && p.player_id !== ref?.player_id && p.display_name !== ref?.name)
+    .slice(0, 3);
+}
