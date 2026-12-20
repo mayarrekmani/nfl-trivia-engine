@@ -20,4 +20,4 @@
 - Nicknames missing from the source, such as Hollywood Brown, are not accepted
 - Two real players look the same in the suggestions (Corey Harris, DB, 1999-2003); typing the name accepts either one
 - Almost no player whose last season was 2016 or earlier has a real headshot, so Mode 1 leaves them out
-- The hosted data is refreshed by hand; there is no scheduled ingest
+- GitHub turns off the weekly data refresh after 60 days without a commit (docs/deployment.md)

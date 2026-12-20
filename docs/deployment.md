@@ -51,7 +51,9 @@ python -m ingest
 
 It took about a minute, and the database is about 46 MB.
 
-To refresh, run the same command again. A refresh runs in one transaction and rolls back if any check fails. Schedule it with a Render cron job or any scheduler that can run the command. nflverse updates nightly during the season. A weekly run is enough out of season.
+To refresh, run the same command again. A refresh runs in one transaction and rolls back if any check fails. nflverse updates nightly during the season.
+
+`.github/workflows/refresh.yml` does this every Tuesday at 14:17 UTC and then checks the result against published records. It needs a repository secret named `LIVE_DATABASE_URL` with the Supabase connection string (**Settings**, **Secrets and variables**, **Actions**). Start it by hand with **Run workflow** on the Actions page. GitHub turns schedules off after 60 days without a commit in a public repository; turn it back on from the same page.
 
 ## Raw download cache and headshots
 
@@ -67,4 +69,4 @@ The ingest keeps its raw download and a headshot check cache in `data/raw`. On R
 
 ## Untested
 
-Running the ingest on Render, a scheduled ingest, more than one API process, and heavy traffic.
+Running the ingest on Render, more than one API process, and heavy traffic.
