@@ -48,6 +48,17 @@ for (const colorScheme of ["light", "dark"] as const) {
       await clean(page, "result");
     });
 
+    test("R38 /grid passes the accessibility rules in every state", async ({ page }) => {
+      await page.goto("/grid");
+      await clean(page, "setup");
+      await page.getByRole("button", { name: "Start a grid" }).click();
+      await page.getByRole("button", { name: /: empty/ }).first().click();
+      await clean(page, "playing");
+      await page.getByRole("button", { name: "Give up" }).click();
+      await expect(page.getByRole("heading", { name: "Some who fit" })).toBeVisible();
+      await clean(page, "over");
+    });
+
     test("R38 home and history pass the accessibility rules", async ({ page }) => {
       await page.goto("/");
       await clean(page, "home");

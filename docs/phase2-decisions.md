@@ -15,3 +15,4 @@
 | P-11 | Dream Team suggestions start at three letters and are in name order | The brief asks for eligible players only; this keeps the list from showing who is valuable |
 | P-12 | Picks can be changed until the lineup is scored; no value is shown before then | Showing values early would let a player probe for the best ones |
 | P-13 | A lineup is scored as a percentage and adds nothing to the session score or the local leaderboard | The best lineup is shown at the end and a rule can be replayed, so points would be free |
+| P-14 | Grid squares need at least 3 players; checked on the real data, typical squares hold 3 to 800 | Fewer makes a square near impossible |

@@ -115,3 +115,8 @@ Exact keys, from the Pydantic models in `backend/app/api/schemas.py`. `?` means 
 - `GET /dreamteam/search?challenge_id&slot&q` (3+ characters): eligible players for the slot, in name order.
 - `POST /dreamteam/pick {challenge_id, slot, player_id | answer}`: `{ok, reason, picks}`.
 - `POST /dreamteam/finish {challenge_id}`: `{percent, points, lineup, optimal}`; repeatable.
+
+## Grid (feature `grid`)
+- `POST /grid/start {session_id?}`: 201 grid with `rows, cols, cells, guesses_left`.
+- `POST /grid/guess {challenge_id, row, col, player_id | answer}`: the grid plus `result` (correct, incorrect, rejected) and `message`.
+- `POST /grid/finish {challenge_id}`: ends the round; empty squares list up to three players who fit.

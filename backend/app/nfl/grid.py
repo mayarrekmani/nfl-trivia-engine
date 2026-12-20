@@ -21,12 +21,12 @@ POSITIONS = {"QB": "Quarterback", "RB": "Running back", "WR": "Wide receiver",
              "DB": "Defensive back"}  # fmt: skip
 MILESTONES = {
     "passing_yards": (20000, "passing yards"),
-    "passing_tds": (100, "passing touchdowns"),
+    "passing_tds": (100, "passing TDs"),
     "rushing_yards": (5000, "rushing yards"),
-    "rushing_tds": (30, "rushing touchdowns"),
+    "rushing_tds": (30, "rushing TDs"),
     "receptions": (400, "receptions"),
     "receiving_yards": (6000, "receiving yards"),
-    "receiving_tds": (40, "receiving touchdowns"),
+    "receiving_tds": (40, "receiving TDs"),
     "def_sacks": (50, "sacks"),
     "def_interceptions": (20, "interceptions"),
     "def_tackles": (500, "tackles"),
@@ -95,7 +95,7 @@ def criteria(db: Session) -> list[Criterion]:
     return [
         *(Criterion("team", t, f"Played for the {name}") for t, name in teams),
         *(
-            Criterion("milestone", k, f"{n:,}+ career {unit}")
+            Criterion("milestone", k, f"{n:,}+ {unit}")
             for k, (n, unit) in MILESTONES.items()
         ),
         Criterion("draft", "round1", "Drafted in round 1"),

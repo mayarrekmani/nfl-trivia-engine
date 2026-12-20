@@ -88,8 +88,8 @@ Each line: requirement, acceptance criterion, test file (tests are named `test_R
 - [x] R53 No eligible or optimal list before the lineup is finished. Tests: `test_dreamteam.py`.
 
 ## Grid (P5, F2)
-- [ ] R54 3x3 grid where every cell has at least the minimum eligible players. Accept: checked for generated grids. Tests: `test_grid.py`.
-- [ ] R55 Validation against both criteria, one use per player, 9 guesses, rarity from eligible count. Tests: `test_grid.py`, `grid.spec.ts`.
+- [x] R54 3x3 grid where every cell has at least the minimum eligible players. Accept: checked for generated grids. Tests: `test_grid.py`.
+- [x] R55 Validation against both criteria, one use per player, 9 guesses, rarity from eligible count. Tests: `test_grid.py`, `grid.spec.ts`.
 
 ## Daily, streaks, sharing (P6, F3, F4)
 - [ ] R56 One stored set of daily rounds and one daily grid per date, identical for everyone. Tests: `test_daily.py`.
