@@ -94,10 +94,7 @@ def criteria(db: Session) -> list[Criterion]:
     teams = db.execute(text("SELECT team_id, name FROM teams ORDER BY team_id"))
     return [
         *(Criterion("team", t, f"Played for the {name}") for t, name in teams),
-        *(
-            Criterion("milestone", k, f"{n:,}+ {unit}")
-            for k, (n, unit) in MILESTONES.items()
-        ),
+        *(Criterion("milestone", k, f"{n:,}+ {unit}") for k, (n, unit) in MILESTONES.items()),
         Criterion("draft", "round1", "Drafted in round 1"),
         Criterion("draft", "undrafted", "Undrafted"),
         *(Criterion("college", c, f"Went to {c}") for c in COLLEGES),

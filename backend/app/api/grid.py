@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.api import schemas as s
 from app.api.deps import Db, require
 from app.api.game import _locked, _session, _stats
-from app.db.models import Question, UserAnswer
+from app.db.models import Player, Question, UserAnswer
 from app.engine import clock, rounds
 from app.nfl import grid as g
 from app.nfl import players
@@ -187,7 +187,7 @@ def guess(body: GuessIn, db: Db) -> GuessOut:
         points = g.points(grid["counts"][body.row][body.col])
         st.score += points
         st.correct += 1
-        name = db.get_one(players.Player, pid).display_name
+        name = db.get_one(Player, pid).display_name
         cells = cells | {key: {"player_id": pid, "name": name, "points": points}}
     db.add(
         UserAnswer(
