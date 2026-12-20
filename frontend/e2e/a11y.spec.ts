@@ -68,6 +68,20 @@ for (const colorScheme of ["light", "dark"] as const) {
       await clean(page, "playing");
     });
 
+    test("R38 account and leaderboard pass the accessibility rules", async ({ page }, info) => {
+      await page.goto("/leaderboard");
+      await expect(page.getByRole("link", { name: "Log in or create an account" })).toBeVisible();
+      await clean(page, "leaderboard");
+      await page.goto("/account");
+      await page.getByRole("button", { name: "I need an account" }).click();
+      await clean(page, "sign up");
+      await page.getByLabel("Username").fill(`axe_${info.project.name}_${colorScheme}_${info.retry}`);
+      await page.getByLabel("Password").fill("a long test password");
+      await page.getByRole("button", { name: "Create account" }).click();
+      await expect(page.getByRole("heading", { name: "Delete account" })).toBeVisible();
+      await clean(page, "profile");
+    });
+
     test("R38 home and history pass the accessibility rules", async ({ page }) => {
       await page.goto("/");
       await clean(page, "home");

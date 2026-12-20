@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useMeta } from "@/lib/useMeta";
 import { useModes } from "@/lib/useModes";
 import Icon from "./Icon";
 import { cue, isMuted, setMuted } from "@/lib/sound";
@@ -9,7 +10,12 @@ import { cue, isMuted, setMuted } from "@/lib/sound";
 export default function SiteHeader() {
   const path = usePathname();
   const [theme, setTheme] = useState<"light" | "dark" | null>(null);
-  const links = [...useModes(), { href: "/history", title: "History" }];
+  const accounts = (useMeta()?.features ?? []).includes("accounts");
+  const links = [
+    ...useModes(),
+    { href: "/history", title: "History" },
+    ...(accounts ? [{ href: "/leaderboard", title: "Leaderboard" }, { href: "/account", title: "Account" }] : []),
+  ];
   const [muted, setMute] = useState(false);
   useEffect(() => { setMute(isMuted()); }, []); // eslint-disable-line react-hooks/set-state-in-effect
   const toggleSound = () => { setMuted(!muted); setMute(!muted); if (muted) cue("correct"); };

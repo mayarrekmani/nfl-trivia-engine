@@ -21,3 +21,10 @@
 | P-17 | The streak counts a day when the three rounds or the daily grid are finished | Either is playing that day |
 | P-18 | With the progressive option only, the server fetches the headshot and sends a pixelated JPEG (10, 20, then 40 pixels wide) from a URL that names the challenge, not the player | A browser blur can be undone; this departs from D13 for this option only, and nothing is stored |
 | P-19 | A progressive round is worth 100%, 70% or 40% of its points by the sharpness reached | A clearer photo is an easier question |
+| P-20 | Accounts are a username and password only, argon2id (19 MiB, 2 passes), sessions stored as token hashes | No email or personal data to keep; so there is no password reset |
+| P-21 | Signed-in and account requests go through the website (`/api`), everything else straight to the API | First-party cookies work in Safari; anonymous play keeps its speed |
+| P-22 | A game session belongs to the account that started it; anonymous rounds cannot be claimed later | Claiming would let someone learn the answers first and then submit a perfect score |
+| P-23 | Boards exist per score mode, Daily and All-time. Free play counts; answers under 2 seconds do not | Asked for per mode; the server scores every answer. Free play can still be farmed with outside lookups, which no web game can prevent |
+| P-24 | One daily session and one daily grid per account, shared by its devices | One result per account and day. A second account or anonymous play can still preview the puzzle |
+| P-25 | Dream Team has no board | It adds no score (P-13) |
+| P-26 | Ten wrong passwords lock a username for 15 minutes; 10 account requests per minute per visitor | Stops guessing. Someone can lock another name out for a while, which is the accepted cost |

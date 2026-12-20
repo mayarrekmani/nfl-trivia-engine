@@ -102,10 +102,10 @@ Each line: requirement, acceptance criterion, test file (tests are named `test_R
 - [x] R61 Synthesized sound, haptics, mute remembered, reduced motion respected. Tests: `sound.spec.ts`.
 
 ## Accounts and leaderboard (P8, F5)
-- [ ] R62 Sign up, log in, log out, change password, delete account (removes all their data). Argon2id, no email. Tests: `test_accounts.py`, `accounts.spec.ts`.
-- [ ] R63 Server sessions in httpOnly Secure SameSite=Lax first-party cookies, CSRF protection, no fixation. Tests: `test_accounts.py`.
-- [ ] R64 Login and signup limits, offensive or look-alike usernames refused, injection harmless. Tests: `test_accounts.py`.
-- [ ] R65 Daily and all-time leaderboards per mode, top 100 plus own rank, from server-validated scores only, with plausibility checks. Tests: `test_leaderboard.py`.
+- [x] R62 Sign up, log in, log out, change password, delete account (removes all their data). Argon2id, no email. Tests: `test_accounts.py`, `accounts.spec.ts`.
+- [x] R63 Server sessions in httpOnly Secure SameSite=Lax first-party cookies, CSRF protection, no fixation. Tests: `test_accounts.py`.
+- [x] R64 Login and signup limits, offensive or look-alike usernames refused, injection harmless. Tests: `test_accounts.py`.
+- [x] R65 Daily and all-time leaderboards per mode, top 100 plus own rank, from server-validated scores only, with plausibility checks. Tests: `test_leaderboard.py`.
 
 ## Awards (P9)
 - [ ] R66 Awards categories from an openly licensed source, or logged as blocked in `docs/data-sources.md`. Tests: none if blocked.

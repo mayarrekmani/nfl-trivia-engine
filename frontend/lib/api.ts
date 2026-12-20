@@ -1,4 +1,5 @@
 // Typed client for the game API. Field names match docs/api.md.
+import { signedIn, type Me } from "./account";
 import { cue, type Cue } from "./sound";
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -50,7 +51,10 @@ export interface Grid {
   challenge_id: string; session_id: string; rows: { kind: string; label: string }[]; cols: { kind: string; label: string }[];
   cutoff: number; cells: GridCell[]; guesses_left: number; over: boolean; stats: Stats;
 }
-export interface DailyState { date: string; seconds_to_next: number; rounds: { done: boolean; solved: boolean }[]; stats: Stats | null }
+export interface DailyState { date: string; seconds_to_next: number; rounds: { done: boolean; solved: boolean }[]; stats: Stats | null; streak: number | null }
+export interface Profile extends Me { streak: number; standings: { mode: string; rank: number; score: number }[] }
+export interface BoardRow { rank: number; username: string; score: number }
+export interface Board { entries: BoardRow[]; you: BoardRow | null }
 export interface Share { id: string; mode: "daily" | "grid"; day: string; score: number; total: number }
 /** A progressive round's picture is served by our API. The query only makes the browser ask again. */
 export const photoUrl = (c: Challenge) =>
@@ -95,11 +99,18 @@ export class ApiError extends Error {
 }
 
 async function call<T>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
+  // signed-in and account requests go through this website, where the sign-in cookie lives
+  const me = signedIn();
+  const own = me !== null || path.startsWith("/account") || path.startsWith("/boards");
+  const headers: Record<string, string> = {};
+  if (init?.json !== undefined) headers["content-type"] = "application/json";
+  if (own) headers["x-requested-with"] = "nfl-trivia";
+  if (me) headers["x-csrf-token"] = me.csrf;
   let res: Response;
   try {
-    res = await fetch(API_URL + path, {
+    res = await fetch((own ? "/api" : API_URL) + path, {
       ...init,
-      headers: init?.json === undefined ? undefined : { "content-type": "application/json" },
+      headers,
       body: init?.json === undefined ? undefined : JSON.stringify(init.json),
     });
   } catch (e) {
@@ -111,7 +122,7 @@ async function call<T>(path: string, init?: RequestInit & { json?: unknown }): P
     const d = body?.detail;
     throw new ApiError(res.status, typeof d === "string" ? d : `Request failed (${res.status}).`);
   }
-  return res.json() as Promise<T>;
+  return (res.status === 204 ? undefined : res.json()) as Promise<T>;
 }
 
 const post = <T>(path: string, json: unknown) => call<T>(path, { method: "POST", json });
@@ -151,5 +162,12 @@ export const api = {
   gridGuess: (challenge_id: string, row: number, col: number, a: { answer?: string; player_id?: string }) =>
     heard(post<Grid & { result: "correct" | "incorrect" | "rejected"; message: string }>("/grid/guess", { challenge_id, row, col, ...a }), (r) => (r.over ? "end" : r.result === "correct" ? "correct" : "wrong")),
   gridFinish: (challenge_id: string) => heard(post<Grid>("/grid/finish", { challenge_id }), () => "end"),
+  me: () => call<Profile>("/account/me"),
+  signup: (username: string, password: string) => post<Profile>("/account/signup", { username, password }),
+  login: (username: string, password: string) => post<Profile>("/account/login", { username, password }),
+  logout: () => post<void>("/account/logout", {}),
+  changePassword: (password: string, new_password: string) => post<Profile>("/account/password", { password, new_password }),
+  deleteAccount: (password: string) => post<void>("/account/delete", { password }),
+  board: (mode: string, period: string) => call<Board>("/boards" + qs({ mode, period })),
   leaderboard: (limit = 10) => call<LeaderboardEntry[]>("/leaderboard" + qs({ limit })),
 };
