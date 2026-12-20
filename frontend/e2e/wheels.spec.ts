@@ -113,10 +113,16 @@ test("R15 rerolling any wheel never moves a locked one", async ({ page }) => {
 });
 
 test("R16 an impossible lock explains itself and leaves the round open", async ({ page }) => {
-  const first = await spin(page, "Unlimited answers");
-  // with every other wheel locked the tier is fixed by the reference player's value
-  for (const w of ["Team", "Player", "Position", "Season", "Category"] as const) await lock(page, w).click();
-  await reroll(page, "Difficulty").click();
+  // With every other wheel locked the tier is fixed by the reference player's value. In a
+  // very small pool two tier bands overlap and the reroll works, so draw again until it cannot.
+  let first = await spin(page, "Unlimited answers");
+  for (let attempt = 0; ; attempt++) {
+    for (const w of ["Team", "Player", "Position", "Season", "Category"] as const) await lock(page, w).click();
+    const answered = page.waitForResponse(isGenerate);
+    await reroll(page, "Difficulty").click();
+    if ((await answered).status() === 409 || attempt === 4) break;
+    first = await spin(page, "Unlimited answers");
+  }
   const alert = page.getByRole("alert").filter({ hasText: /No other difficulty fits/ });
   await expect(alert).toBeVisible();
   await expect(alert).not.toContainText("no_valid_combination");
