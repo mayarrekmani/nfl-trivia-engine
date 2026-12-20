@@ -33,7 +33,7 @@ export default function Account() {
   const [error, setError] = useState<ApiError | null>(null);
 
   const show = useCallback((p: Profile | null) => {
-    remember(p); setProfile(p); setPassword(""); setNext(""); setConfirm("");
+    remember(p); setProfile(p); setPassword(""); setNext(""); setConfirm(""); setNew(false);
   }, []);
   const load = useCallback(async () => {
     setError(null);
@@ -58,7 +58,7 @@ export default function Account() {
     show(null); setNote("You are logged out.");
   });
   const change = act(async () => { show(await api.changePassword(password, next)); setNote("Password changed."); });
-  const remove = act(async () => { await api.deleteAccount(confirm); show(null); setNew(false); setNote("Your account and its data are deleted."); });
+  const remove = act(async () => { await api.deleteAccount(confirm); show(null); setNote("Your account and its data are deleted."); });
 
   return (
     <>

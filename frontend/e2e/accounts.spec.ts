@@ -13,6 +13,13 @@ test("R62 R63 R65 sign up, score, see the board, change the password and delete"
   const cookie = (await context.cookies()).find((c) => c.name === "sid");
   expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax", domain: "localhost" });
 
+  // logging out right after signing up offers the log-in form, not a second sign-up
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Log in" })).toBeVisible();
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+
   const target = await startWho(page);
   await page.waitForTimeout(2200); // faster answers do not count on the leaderboard
   await answer(page, target.display_name);
