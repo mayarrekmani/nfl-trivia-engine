@@ -18,3 +18,7 @@ Each release publishes `timestamp.txt`. The import stores it as `source_updated_
 - A season in progress is partial; nflverse also revises past rows, so a re-import can change totals.
 - `def_sacks` agrees with play-by-play sack credits; see `docs/data-rules.md` for the DeMarcus Ware check.
 - Headshot URLs point at images served by the NFL. nflverse does not grant redistribution rights to them. Hotlink them for display only; do not download, store or republish the images, and be ready to remove them if the owner objects.
+
+## Awards (blocked)
+
+Awards categories (MVP, Pro Bowl, All-Pro, Rookie of the Year) are not offered. Checked in December 2026: `nflreadpy` has no awards dataset. The only related fields are the Pro Bowl and All-Pro counts in `load_draft_picks`, which nflverse takes from Pro Football Reference, cover drafted players only and carry no open licence of their own. They are not used. The feature can be added if an openly licensed source with yearly winners appears.

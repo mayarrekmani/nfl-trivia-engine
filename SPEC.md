@@ -108,4 +108,4 @@ Each line: requirement, acceptance criterion, test file (tests are named `test_R
 - [x] R65 Daily and all-time leaderboards per mode, top 100 plus own rank, from server-validated scores only, with plausibility checks. Tests: `test_leaderboard.py`.
 
 ## Awards (P9)
-- [ ] R66 Awards categories from an openly licensed source, or logged as blocked in `docs/data-sources.md`. Tests: none if blocked.
+- [x] R66 Awards categories from an openly licensed source, or logged as blocked in `docs/data-sources.md`. Tests: none if blocked. Blocked: no openly licensed source (docs/data-sources.md).

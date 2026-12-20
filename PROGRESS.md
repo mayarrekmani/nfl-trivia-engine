@@ -2,16 +2,16 @@
 
 ## Done
 - v1.0.0 released and live (M1-M10; docs/deployment.md)
-- Phase 2 kickoff: SPEC R41-R66, PLAN phase 2, GitHub milestones and issues #13-#22
+- Phase 2 P1-P8 merged (#23-#30): defense stats, detective, dream team, grid, daily and sharing, progressive photo and sound, accounts and leaderboard
+- P9 awards: blocked, no openly licensed source (docs/data-sources.md)
+- P10: axe on every screen, Lighthouse (accessibility, best practices, SEO 100), screenshots, README
 
 ## Handoff (Phase 2)
-- P1-P7 merged (#23-#29). P8 on `phase2/p8-accounts` (PR, security review, squash-merge after CI, close #20)
-- Next: P9 awards (log blocked), P10 QA, README, screenshots, clean clone, v1.1.0, DONE-PHASE2
-- Check: `npm run check`. Scratch helpers `.scratch*` are ignored by git
-- Rules: docs/phase2-decisions.md (features off by default; new player data in new tables, never new `players` columns)
+- Left: P10 PR from `phase2/p9-p10-release`, clean clone, release v1.1.0, close #21 #22, DONE-PHASE2
+- The live site shows nothing new until the steps in docs/DEPLOY-STEPS.md are done
 
 ## Blockers
-- None
+- Awards categories (R66): no licensed data
 
 ## Known issues
 - nflverse differs from published records by up to 11 career yards and half a sack (docs/data-rules.md)
@@ -19,4 +19,6 @@
 - Two real players look the same in the suggestions (Corey Harris, DB, 1999-2003); typing the name accepts either one
 - Almost no player whose last season was 2016 or earlier has a real headshot, so Mode 1 leaves them out
 - GitHub turns off the weekly data refresh after 60 days without a commit (docs/deployment.md)
-- Seen once on a loaded machine: `test_R37...[easy-random_generator]` failed and then passed 600 looped rounds and 4 full runs; cause not confirmed (likely the 1.5 s search deadline)
+- Lighthouse performance read 59-70 here with 9 s+ blocking time that real long-task measurements (under 150 ms at 4x CPU) do not show; recheck on the live site
+- Leaderboards cannot stop outside lookups or second accounts; no password reset
+- Seen once: `test_R37...[easy-random_generator]` failed, then passed 600 looped rounds; cause not confirmed
