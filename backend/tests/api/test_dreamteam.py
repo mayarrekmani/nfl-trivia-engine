@@ -112,3 +112,10 @@ def test_R50_search_returns_only_eligible_players(client: TestClient, db: Sessio
         params={"challenge_id": ch["challenge_id"], "slot": "FLEX", "q": "Mar"},
     ).json()
     assert all(h["player_id"] in ok and h["position"] in ("RB", "WR", "TE") for h in hits)
+
+
+@pytest.mark.parametrize("path", ["/game/validate", "/game/reveal"])
+def test_R53_shared_game_endpoints_refuse_a_lineup(client: TestClient, path: str) -> None:
+    ch = start(client)
+    r = client.post(path, json={"challenge_id": ch["challenge_id"], "answer": "x"})
+    assert r.status_code == 422

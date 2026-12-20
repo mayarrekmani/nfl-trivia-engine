@@ -151,6 +151,15 @@ def _locked(db: Session, challenge_id: uuid.UUID) -> Question:
     return q
 
 
+def _answerable(db: Session, challenge_id: uuid.UUID) -> Question:
+    """A locked round that takes single answers; other modes have their own endpoints."""
+    q = _locked(db, challenge_id)
+    if q.mode not in (*get_args(s.Mode), "career_detective"):
+        db.rollback()
+        raise HTTPException(422, "this round belongs to another mode")
+    return q
+
+
 def _reveal(db: Session, q: Question) -> s.Reveal:
     """Computed once when the round ends and stored, so a data refresh never changes it."""
     if "reveal" not in q.payload:
@@ -168,7 +177,7 @@ def _detective_points(db: Session, q: Question) -> int:
 
 @router.post("/validate", response_model=s.ValidateOut)
 def validate(body: s.ValidateIn, db: Db) -> s.ValidateOut:
-    q = _locked(db, body.challenge_id)
+    q = _answerable(db, body.challenge_id)
     assert q.session_id is not None
     if q.revealed_at is not None:
         db.rollback()
@@ -206,7 +215,7 @@ def validate(body: s.ValidateIn, db: Db) -> s.ValidateOut:
 
 @router.post("/reveal", response_model=s.Reveal)
 def reveal(body: s.RevealIn, db: Db) -> s.Reveal:
-    q = _locked(db, body.challenge_id)
+    q = _answerable(db, body.challenge_id)
     rounds.end_round(db, q)
     out = _reveal(db, q)
     db.commit()
