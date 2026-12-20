@@ -25,3 +25,20 @@ CLAUDE.md: failing tests, implementation, full gate, review, safety scan, push.
 - `frontend/`: Next.js app and Playwright e2e tests.
 
 Phase 2 modes plug in as new generators beside `backend/app/nfl/`; nothing is built for them now.
+
+# Phase 2
+
+One branch `phase2/pN-name` and one PR per milestone; squash-merge after CI passes. Loop: PHASE2_PROMPT section 5.
+
+| Milestone | Scope | Requirements | Directories |
+|---|---|---|---|
+| P1 | Alembic baseline, feature flags, daily date/seed, share table | R41-R43 | `backend/app/`, `backend/migrations/`, `docs/` |
+| P2 | Tackles and forced fumbles, fantasy points; defensive categories | R44, R45 | `backend/ingest/`, `backend/app/nfl/` |
+| P3 | Career Detective, draft and college data | R46-R49 | `backend/app/nfl/detective.py`, `frontend/app/detective/` |
+| P4 | Dream Team Builder | R50-R53 | `backend/app/nfl/dreamteam.py`, `frontend/app/dreamteam/` |
+| P5 | Grid | R54, R55 | `backend/app/nfl/grid.py`, `frontend/app/grid/` |
+| P6 | Daily challenge, streaks, share cards | R56-R59 | `backend/app/nfl/daily.py`, `frontend/app/daily/`, `frontend/app/s/` |
+| P7 | Progressive reveal, sound, haptics, wheel polish | R60, R61 | `frontend/` |
+| P8 | Accounts and leaderboard, security review | R62-R65 | `backend/app/accounts/`, `frontend/app/account/` |
+| P9 | Awards, only with a legitimate source | R66 | |
+| P10 | QA, accessibility, README, clean clone, v1.1.0 | all | |

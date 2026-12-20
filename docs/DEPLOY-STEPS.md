@@ -1,0 +1,23 @@
+# Manual deploy steps (Phase 2)
+
+Nothing here is needed to keep the current site working: new features stay off until you do these.
+
+## 1. Migrate the live database (after P1, and again after any milestone that adds a migration)
+
+From your machine, in `backend`, with `DATABASE_URL` set to the Supabase session pooler string for this command only:
+
+```
+pip install -r requirements.txt
+alembic upgrade head
+python -m ingest
+```
+
+Then rerun the table-locking SQL in `docs/deployment.md` (Database on Supabase, step 5): migrations add tables.
+
+## 2. Turn features on (Render, API service)
+
+Set `FEATURES` to a comma-separated list, or `all`, then redeploy the API. Do step 1 first. The website reads the list from the API, so Vercel needs no change.
+
+## Per milestone
+
+- P1: after merging, run the migration (section 1). It adds the `share_links` table. No variables needed yet.

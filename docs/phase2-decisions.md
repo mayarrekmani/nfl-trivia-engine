@@ -1,0 +1,9 @@
+# Phase 2 decisions
+
+| # | Decision | Reason |
+|---|---|---|
+| P-1 | Everything new is off unless the API's `FEATURES` variable names it; `npm run dev` and tests turn all on | A merge deploys before the migration runs, so new code must not touch new tables or columns until you say so |
+| P-2 | New player data goes in new tables; only the stat tables gain nullable columns | The API loads whole `players` rows, so a new column there would break the live site before the migration |
+| P-3 | The ingest loads only the columns the database has, and creates a schema only in an empty database | The Tuesday refresh runs merged code against the live database; it must keep working and must not migrate it |
+| P-4 | The baseline migration skips tables that already exist | `alembic upgrade head` is then the one command for both a new and the live database |
+| P-5 | New tables get row level security with no policies | Supabase's public API must not read them; the owner connection is not affected |

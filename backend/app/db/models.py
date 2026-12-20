@@ -192,6 +192,18 @@ class UserAnswer(Base):
     created_at: Mapped[datetime] = _now()
 
 
+class ShareLink(Base):
+    """A finished result anyone with the link may see. Never answers, names or visitor data."""
+
+    __tablename__ = "share_links"
+    id: Mapped[str] = mapped_column(String(16), primary_key=True)  # random, unguessable
+    mode: Mapped[str]
+    day: Mapped[date] = mapped_column(Date)
+    score: Mapped[int]
+    total: Mapped[int]
+    created_at: Mapped[datetime] = _now()
+
+
 class UserStats(Base):
     __tablename__ = "user_stats"
     session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("game_sessions.id"), primary_key=True)

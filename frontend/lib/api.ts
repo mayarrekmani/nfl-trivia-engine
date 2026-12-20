@@ -57,7 +57,7 @@ export interface ValidateResponse {
 export interface LeaderboardEntry { rank: number; mode: Mode; score: number; best_streak: number; correct: number; attempts: number; created_at: string }
 export interface Meta {
   seasons: number[]; default_cutoff: number; data_release: string; imported_at: string;
-  position_groups: string[]; difficulties: Difficulty[];
+  position_groups: string[]; difficulties: Difficulty[]; features?: string[];
 }
 export interface Category { key: string; label: string; unit: string; position_groups: string[] }
 export type Keep = Partial<{ team: string; position: string; season: number; category: string; difficulty: string; player: string }>;

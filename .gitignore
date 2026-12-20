@@ -30,3 +30,7 @@ PROMPT.md
 frontend/AGENTS.md
 frontend/CLAUDE.md
 .scratch*
+PHASE2_PROMPT.md
+logs/
+DONE-PHASE2
+run-overnight.ps1
