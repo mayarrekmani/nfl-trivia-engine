@@ -1,7 +1,7 @@
 // Typed client for the game API. Field names match docs/api.md.
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-export type Mode = "player_identification" | "statistical_roulette" | "random_generator" | "career_detective";
+export type Mode = "player_identification" | "statistical_roulette" | "random_generator" | "career_detective" | "dream_team";
 export type Difficulty = "easy" | "medium" | "hard" | "expert" | "random";
 export type RoundType = "single" | "unlimited" | "timed";
 export type Result = "correct" | "incorrect" | "duplicate" | "unknown_player" | "expired";
@@ -35,6 +35,14 @@ export interface Challenge {
   include_postseason: boolean | null; provenance: Record<string, unknown> | null; headshot_url: string | null;
 }
 export interface Clue { kind: string; title: string; lines: string[]; image: string | null }
+export type SlotName = "QB" | "WR1" | "WR2" | "RB1" | "RB2" | "FLEX" | "TE" | "DEF";
+export interface Pick { player_id: string; name: string; position: string | null }
+export interface Lineup {
+  challenge_id: string; session_id: string; constraint: { type: string; value: string; label: string; cutoff: number };
+  slots: { slot: SlotName; positions: string[] }[]; picks: Partial<Record<SlotName, Pick>>; ends_at: string | null; server_now: string;
+}
+export interface LineupRow { slot: SlotName; name: string | null; value: number; share: number | null }
+export interface LineupResult { percent: number; points: number; lineup: LineupRow[]; optimal: LineupRow[]; stats: Stats }
 export type Career = Partial<Record<
   "games" | "passing_interceptions" | "passing_yards" | "passing_tds" | "rushing_yards" | "rushing_tds" |
   "receptions" | "receiving_yards" | "receiving_tds" | "def_sacks" | "def_interceptions" | "def_tackles" | "def_fumbles_forced", number>>;
@@ -113,5 +121,12 @@ export const api = {
   validate: (challenge_id: string, a: { answer?: string; player_id?: string }) =>
     post<ValidateResponse>("/game/validate", { challenge_id, ...a }),
   reveal: (challenge_id: string) => post<Reveal>("/game/reveal", { challenge_id }),
+  dreamOptions: () => call<{ themes: string[] }>("/dreamteam/options"),
+  dreamStart: (b: { constraint: string; theme?: string; timed: boolean; session_id?: string }) => post<Lineup>("/dreamteam/start", b),
+  dreamSearch: (challenge_id: string, slot: SlotName, q: string, signal?: AbortSignal) =>
+    call<SearchHit[]>("/dreamteam/search" + qs({ challenge_id, slot, q }), { signal }),
+  dreamPick: (challenge_id: string, slot: SlotName, a: { answer?: string; player_id?: string }) =>
+    post<{ ok: boolean; reason: string | null; picks: Lineup["picks"] }>("/dreamteam/pick", { challenge_id, slot, ...a }),
+  dreamFinish: (challenge_id: string) => post<LineupResult>("/dreamteam/finish", { challenge_id }),
   leaderboard: (limit = 10) => call<LeaderboardEntry[]>("/leaderboard" + qs({ limit })),
 };

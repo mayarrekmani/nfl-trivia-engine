@@ -108,3 +108,10 @@ Exact keys, from the Pydantic models in `backend/app/api/schemas.py`. `?` means 
 - `POST /detective/start {difficulty?, session_id?}`: 201 challenge with `clues` holding the first clue only.
 - `POST /detective/clue {challenge_id}`: `{clues, total}` with one more clue; 409 when the round is over or all are out.
 - Guess with `/game/validate` (five wrong guesses end the round); give up with `/game/reveal`.
+
+## Dream Team (feature `dreamteam`)
+- `GET /dreamteam/options`: `{themes}`.
+- `POST /dreamteam/start {constraint, theme?, timed?, session_id?}`: 201 with `challenge_id, constraint, slots, picks`; 409 when nothing can be filled.
+- `GET /dreamteam/search?challenge_id&slot&q` (3+ characters): eligible players for the slot, in name order.
+- `POST /dreamteam/pick {challenge_id, slot, player_id | answer}`: `{ok, reason, picks}`.
+- `POST /dreamteam/finish {challenge_id}`: `{percent, points, lineup, optimal, stats}`; repeatable.

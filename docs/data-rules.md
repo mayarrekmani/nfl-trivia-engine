@@ -49,3 +49,10 @@ One transaction: teams, players and games are upserted (never deleted, since ses
 - Eligible: rookie season 1999 or later (the whole career is in the data), every clue value present, a verified headshot.
 - Difficulty is the player's best career category total as a percentile among the eligible players of the position group: easy 90-100, medium 75-90, hard 50-75, expert 25-50. Lower bounds are included, upper bounds are not.
 - There are no awards data yet, so clue 5 is height, weight and number.
+
+## Dream Team (Phase 2)
+- Value: career regular-season total through the cutoff. Offense: `fantasy_points_ppr`. Defense (DL, LB, DB): combined tackle 1, sack 4, interception 5, forced fumble 3. A constraint limits who can be picked, not which seasons count.
+- Eligible: position QB, RB, WR, TE, DL, LB or DB and a value above zero. Team and decade use team participation (any season type) through the cutoff; college matches any listed college.
+- A pick's share is its value over the best value in the eligible pool for that slot. The total is the lineup sum over the optimal lineup: best QB, TE, two RB, two WR and defender, then FLEX from the rest.
+- A constraint is offered only if it leaves at least 3 QB, 3 TE, 5 RB, 5 WR, 5 defenders and 12 FLEX candidates. College draws from the 40 colleges with most players.
+- Name themes match whole words of the name, ignoring case, accents and suffixes. Lists are in `backend/app/nfl/themes.json`.
