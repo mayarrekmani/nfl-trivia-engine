@@ -6,8 +6,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.accounts import boards
+from app.accounts import service as accounts
 from app.api import schemas as s
-from app.api.deps import Db, require
+from app.api.deps import Db, User, require
 from app.api.game import _locked, _session, _stats
 from app.config import settings
 from app.db.models import Player, Question, UserAnswer
@@ -97,7 +99,11 @@ def _end(db: Session, q: Question) -> None:
 
 
 @router.post("/start", response_model=GridOut, status_code=201)
-def start(body: StartIn, db: Db) -> GridOut:
+def start(body: StartIn, db: Db, user: User) -> GridOut:
+    if user and body.daily and settings.enabled("daily"):  # one daily grid per account
+        boards.lock(db, user.id)
+        mine = boards.daily_session(db, user.id, MODE)
+        body.session_id = mine.id if mine else None
     if body.session_id:
         sess = _session(db, body.session_id)
         if sess.mode != MODE:
@@ -117,6 +123,7 @@ def start(body: StartIn, db: Db) -> GridOut:
                 "player_status": "any",
             },  # fmt: skip
         )
+        accounts.own(db, sess.id, user)
     if body.daily and not settings.enabled("daily"):
         raise HTTPException(404, "not found")
     try:

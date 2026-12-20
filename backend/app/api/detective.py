@@ -3,8 +3,9 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from app.accounts import service as accounts
 from app.api import schemas as s
-from app.api.deps import Db, require
+from app.api.deps import Db, User, require
 from app.api.game import _challenge, _locked, _resolve, _session
 from app.engine import rounds
 from app.nfl import detective, generation
@@ -25,7 +26,7 @@ class ClueOut(BaseModel):
 
 
 @router.post("/start", response_model=s.Challenge, status_code=201)
-def start(body: StartIn, db: Db) -> s.Challenge:
+def start(body: StartIn, db: Db, user: User) -> s.Challenge:
     over = s.SettingsIn(difficulty=body.difficulty)
     if body.session_id:
         sess = _session(db, body.session_id)
@@ -35,6 +36,7 @@ def start(body: StartIn, db: Db) -> s.Challenge:
     else:
         st = _resolve(db, {"mode": MODE}, over)
         sess = rounds.create_session(db, MODE, st)
+        accounts.own(db, sess.id, user)
     sess.settings = st  # the next round keeps the chosen difficulty
     try:
         q = detective.start(db, sess, st)

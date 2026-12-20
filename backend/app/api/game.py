@@ -5,8 +5,9 @@ from fastapi import APIRouter, HTTPException, Query, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.accounts import service as accounts
 from app.api import schemas as s
-from app.api.deps import Db
+from app.api.deps import Db, User
 from app.db.models import GameSession, Player, Question
 from app.engine import clock, rounds
 from app.engine.scoring import MULTIPLIER
@@ -102,11 +103,12 @@ def _generate(
 
 
 @router.post("/session", response_model=s.SessionOut, status_code=201)
-def create_session(body: s.SettingsIn, db: Db) -> s.SessionOut:
+def create_session(body: s.SettingsIn, db: Db, user: User) -> s.SessionOut:
     if body.mode is None:
         raise HTTPException(422, "mode is required")
     st = _resolve(db, {}, body)
     sess = rounds.create_session(db, st["mode"], st)
+    accounts.own(db, sess.id, user)
     db.commit()
     return s.SessionOut(session_id=sess.id, settings=s.SettingsOut(**st), stats=_stats(db, sess.id))
 
@@ -128,7 +130,7 @@ def get_session_detail(session_id: uuid.UUID, db: Db) -> s.SessionDetail:
 
 
 @router.post("/generate", response_model=s.Challenge, status_code=201)
-def generate(body: s.GenerateIn, db: Db) -> s.Challenge:
+def generate(body: s.GenerateIn, db: Db, user: User) -> s.Challenge:
     over = s.SettingsIn.model_validate(body.model_dump(include=set(s.SettingsIn.model_fields)))
     if body.session_id:
         sess = _session(db, body.session_id)
@@ -137,6 +139,7 @@ def generate(body: s.GenerateIn, db: Db) -> s.Challenge:
             raise HTTPException(422, "mode is required")
         st = _resolve(db, {}, over)
         sess = rounds.create_session(db, st["mode"], st)
+        accounts.own(db, sess.id, user)
         over = s.SettingsIn()
     return _generate(
         db,

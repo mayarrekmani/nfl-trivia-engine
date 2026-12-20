@@ -1,0 +1,122 @@
+"""Usernames, passwords, sign-in sessions and account deletion. Sport-neutral.
+
+No email is kept, so there is no password reset.
+"""
+
+import hashlib
+import re
+import secrets
+import time
+import uuid
+from datetime import timedelta
+
+from argon2 import PasswordHasher
+from argon2.exceptions import VerificationError
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+
+from app.db.models import (
+    Account,
+    AccountSession,
+    GameSession,
+    Question,
+    SessionOwner,
+    UserAnswer,
+    UserStats,
+)
+from app.engine import clock
+
+# argon2id with OWASP's small-memory setting, so a few sign-ins at once fit a 512 MB server
+hasher = PasswordHasher(time_cost=2, memory_cost=19_456, parallelism=1)
+_DECOY = hasher.hash("no account has this password")
+
+SESSION_LIFE = timedelta(days=30)
+NAME = re.compile(r"[A-Za-z0-9_]{3,20}")
+# compared against the skeleton, so spelling with digits or underscores does not get past
+RESERVED = ("admin", "moderator", "support", "official", "system", "anonymous", "nfltrivia", "root")
+OFFENSIVE = ("fuck", "shit", "cunt", "nigger", "nigga", "faggot", "rape", "nazi", "hitler",
+             "whore", "bitch", "penis", "vagina", "porn", "retard", "kike", "chink")  # fmt: skip
+_LOOKALIKE = str.maketrans("0134578i", "oleastbl", "_")
+
+MAX_FAILS, FAIL_WINDOW = 10, 15 * 60
+# shortcut: counts live in this process, use a shared store when running several workers
+_fails: dict[str, list[float]] = {}
+
+
+def skeleton(name: str) -> str:
+    """Names that look alike share one skeleton: case, underscores, 0/o, 1/i/l and the like."""
+    return name.lower().translate(_LOOKALIKE)
+
+
+def refused(name: str) -> str | None:
+    """Why this username cannot be used, or None."""
+    if not NAME.fullmatch(name):
+        return "Use 3 to 20 letters, numbers or underscores."
+    bones = skeleton(name)
+    if any(skeleton(w) in bones for w in RESERVED + OFFENSIVE):
+        return "Choose a different username."
+    return None
+
+
+def locked_out(name: str) -> bool:
+    recent = [t for t in _fails.get(skeleton(name), []) if time.monotonic() - t < FAIL_WINDOW]
+    _fails[skeleton(name)] = recent
+    return len(recent) >= MAX_FAILS
+
+
+def check_password(db: Session, name: str, password: str) -> Account | None:
+    user = db.scalar(select(Account).where(Account.skeleton == skeleton(name)))
+    if user is not None and user.username.lower() != name.lower():
+        user = None
+    try:  # hash even for an unknown name, so timing does not tell which names exist
+        hasher.verify(user.password_hash if user else _DECOY, password)
+    except VerificationError:
+        user = None
+    if user is None:
+        _fails.setdefault(skeleton(name), []).append(time.monotonic())
+    return user
+
+
+def digest(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def open_session(db: Session, user: Account) -> tuple[str, AccountSession]:
+    """A new random token every time; only its hash is stored."""
+    now, token = clock.now(), secrets.token_urlsafe(32)
+    db.execute(delete(AccountSession).where(AccountSession.expires_at < now))
+    row = AccountSession(
+        token_hash=digest(token),
+        account_id=user.id,
+        csrf=secrets.token_urlsafe(32),
+        expires_at=now + SESSION_LIFE,
+    )
+    db.add(row)
+    db.flush()
+    return token, row
+
+
+def find_session(db: Session, token: str) -> AccountSession | None:
+    row = db.get(AccountSession, digest(token))
+    return row if row is not None and row.expires_at > clock.now() else None
+
+
+def own(db: Session, session_id: uuid.UUID, user: Account | None) -> None:
+    """A game session started while signed in counts for that account."""
+    if user is not None:
+        db.add(SessionOwner(session_id=session_id, account_id=user.id))
+        db.flush()
+
+
+def delete_account(db: Session, user: Account) -> None:
+    ids = list(
+        db.scalars(select(SessionOwner.session_id).where(SessionOwner.account_id == user.id))
+    )
+    rounds = select(Question.id).where(Question.session_id.in_(ids))
+    db.execute(delete(UserAnswer).where(UserAnswer.question_id.in_(rounds)))
+    db.execute(delete(Question).where(Question.session_id.in_(ids)))
+    db.execute(delete(UserStats).where(UserStats.session_id.in_(ids)))
+    db.execute(delete(SessionOwner).where(SessionOwner.account_id == user.id))
+    db.execute(delete(GameSession).where(GameSession.id.in_(ids)))
+    db.execute(delete(AccountSession).where(AccountSession.account_id == user.id))
+    db.execute(delete(Account).where(Account.id == user.id))

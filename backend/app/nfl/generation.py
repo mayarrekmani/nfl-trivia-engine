@@ -424,7 +424,8 @@ def _wheels(
                 teams = [None]
             else:
                 teams = [t for t in teams if t != avoid.get("team")]
-            for team in teams[:3]:
+            # a kept player is the only candidate, so every team must get its turn
+            for team in teams if kept else teams[:3]:
                 rules["team"] = team
                 sig = (cat, "season", season, value, team, ref_id)
                 if rand and sig in sigs:

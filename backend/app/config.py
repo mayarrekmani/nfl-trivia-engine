@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     rate_limit: bool = True
     # Header the host sets to the visitor's address. Empty: use the connection's own address.
     client_ip_header: str = ""
+    # Shared with the website's server, which forwards signed-in requests and the visitor address.
+    proxy_secret: str = ""
     features: str = ""  # comma-separated names from FEATURES, or "all"
 
     @field_validator("database_url")

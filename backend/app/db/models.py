@@ -241,3 +241,30 @@ class UserStats(Base):
     best_streak: Mapped[int] = mapped_column(default=0)
     correct: Mapped[int] = mapped_column(default=0)
     attempts: Mapped[int] = mapped_column(default=0)
+
+
+class Account(Base):
+    """A username and a password hash. No email or other personal data."""
+
+    __tablename__ = "accounts"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    username: Mapped[str] = mapped_column(String(20))
+    skeleton: Mapped[str] = mapped_column(String(20), unique=True)  # refuses look-alike names
+    password_hash: Mapped[str]
+    created_at: Mapped[datetime] = _now()
+
+
+class AccountSession(Base):
+    __tablename__ = "account_sessions"
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    account_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("accounts.id"), index=True)
+    csrf: Mapped[str]
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class SessionOwner(Base):
+    """Which account a game session was started by. A new table, so old rows stay as they are."""
+
+    __tablename__ = "session_owners"
+    session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("game_sessions.id"), primary_key=True)
+    account_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("accounts.id"), index=True)
