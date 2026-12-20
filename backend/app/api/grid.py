@@ -9,10 +9,11 @@ from sqlalchemy.orm import Session
 from app.api import schemas as s
 from app.api.deps import Db, require
 from app.api.game import _locked, _session, _stats
+from app.config import settings
 from app.db.models import Player, Question, UserAnswer
 from app.engine import clock, rounds
+from app.nfl import daily, players
 from app.nfl import grid as g
-from app.nfl import players
 from app.nfl.data import FIRST_SEASON, info
 
 router = APIRouter(prefix="/grid", dependencies=[Depends(require("grid"))])
@@ -23,6 +24,7 @@ Index = Annotated[int, Field(ge=0, le=2)]
 
 class StartIn(BaseModel):
     session_id: uuid.UUID | None = None
+    daily: bool = False  # today's shared grid instead of a new one
 
 
 class Label(BaseModel):
@@ -115,14 +117,23 @@ def start(body: StartIn, db: Db) -> GridOut:
                 "player_status": "any",
             },  # fmt: skip
         )
+    if body.daily and not settings.enabled("daily"):
+        raise HTTPException(404, "not found")
     try:
-        grid = g.build(db, info(db).cutoff, random.Random())
+        if body.daily:
+            day = daily.today()
+            if old := daily.existing(db, sess, day, "grid"):
+                return GridOut.model_validate(_view(db, old))
+            grid = daily.grid_of(db, day)
+        else:
+            day, grid = None, g.build(db, info(db).cutoff, random.Random())
     except g.NoValidGrid:
         db.rollback()
         raise HTTPException(409, "no_valid_combination") from None
     payload = {
         "public": {"prompt": "Grid", "difficulty": "medium"},
         "grid": grid,
+        **({"daily": {"day": day.isoformat(), "slot": "grid"}} if day else {}),
         "cells": {},
         "used": 0,
         "round": {"max_attempts": None, "ends_on_correct": False},

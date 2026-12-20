@@ -16,3 +16,6 @@
 | P-12 | Picks can be changed until the lineup is scored; no value is shown before then | Showing values early would let a player probe for the best ones |
 | P-13 | A lineup is scored as a percentage and adds nothing to the session score or the local leaderboard | The best lineup is shown at the end and a rule can be replayed, so points would be free |
 | P-14 | Grid squares need at least 3 players; checked on the real data, typical squares hold 3 to 800 | Fewer makes a square near impossible |
+| P-15 | The daily is built on the first request of a New York date and stored; a session can play each round once | No scheduler needed, and everyone gets the same puzzle |
+| P-16 | An anonymous visitor can replay the daily by clearing storage | There is no identity to hold them to; the leaderboard (accounts) counts one result per account and day |
+| P-17 | The streak counts a day when the three rounds or the daily grid are finished | Either is playing that day |

@@ -1,6 +1,7 @@
 
 export const multiplier = { easy: 1, medium: 1.5, hard: 2, expert: 3, random: null } as const;
 export const modes = [
+  { href: "/daily", mode: "daily", title: "Daily Challenge", text: "Three rounds and a grid, the same for everyone, once a day.", feature: "daily" },
   { href: "/who", mode: "player_identification", title: "Who's that player?", text: "Name the player from the headshot in three attempts." },
   { href: "/roulette", mode: "statistical_roulette", title: "Statistical Roulette", text: "Name players who cleared a statistical line for a team." },
   { href: "/wheels", mode: "random_generator", title: "NFL Roulette", text: "Spin six wheels and answer the challenge they build." },
