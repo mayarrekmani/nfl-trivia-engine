@@ -10,6 +10,7 @@ from sqlalchemy import Engine, text
 STAT_COLUMNS = [
     "passing_tds", "passing_yards", "passing_interceptions", "rushing_tds", "rushing_yards",
     "receptions", "receiving_tds", "receiving_yards", "def_sacks", "def_interceptions",
+    "def_tackles", "def_fumbles_forced",
 ]  # fmt: skip
 
 
@@ -25,6 +26,8 @@ def groups_for(category: str) -> set[str]:
         return {"DL", "LB"}
     if category == "def_interceptions":
         return {"DB", "LB"}
+    if category in ("def_tackles", "def_fumbles_forced"):
+        return {"DL", "LB", "DB"}
     raise AssertionError(f"unknown category key {category!r}")
 
 

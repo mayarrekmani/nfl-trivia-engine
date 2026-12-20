@@ -27,7 +27,7 @@ NAME = os.environ.get("E2E_DB", "trivia_e2e")
 assert NAME.startswith("trivia_e2e"), "the seed only ever writes trivia_e2e*"
 STAT_COLUMNS = (
     "games passing_tds passing_yards passing_interceptions rushing_tds rushing_yards receptions "
-    "receiving_tds receiving_yards def_sacks def_interceptions"
+    "receiving_tds receiving_yards def_sacks def_interceptions def_tackles def_fumbles_forced"
 ).split()
 
 

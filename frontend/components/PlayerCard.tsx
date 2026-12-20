@@ -9,6 +9,7 @@ const labels: [keyof Career, string][] = [
   ["games", "Games"], ["passing_yards", "Passing yards"], ["passing_tds", "Passing TDs"], ["passing_interceptions", "Interceptions thrown"],
   ["rushing_yards", "Rushing yards"], ["rushing_tds", "Rushing TDs"], ["receptions", "Receptions"], ["receiving_yards", "Receiving yards"],
   ["receiving_tds", "Receiving TDs"], ["def_sacks", "Sacks"], ["def_interceptions", "Interceptions"],
+  ["def_tackles", "Tackles"], ["def_fumbles_forced", "Forced fumbles"],
 ];
 
 function Headshot({ url, over }: { url: string | null; over?: boolean }) {

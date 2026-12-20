@@ -10,7 +10,8 @@ from app.db.models import StatColumns
 from app.nfl.names import normalize
 
 STATS = [c for c in StatColumns.__annotations__ if c != "games"]
-SACKS = "def_sacks"  # the only stat that may hold halves
+FRACTIONS = {"def_sacks": 1, "fantasy_points_ppr": 2}  # decimal places; the rest are whole
+TACKLE_PARTS = ["def_tackles_solo", "def_tackles_with_assist", "def_tackle_assists"]
 # Historical codes to the canonical code; nflverse stats already use LA, LAC and LV.
 TEAM_MAP = {"OAK": "LV", "SD": "LAC", "STL": "LA", "LAR": "LA"}
 # Everyday short forms, so "Matt Stafford" finds Matthew Stafford.
@@ -77,14 +78,19 @@ def make_games(raw: pd.DataFrame) -> pd.DataFrame:
 
 def make_season_stats(weekly: pd.DataFrame) -> pd.DataFrame:
     """One row per player, season, season type and team; games = distinct weeks."""
-    w = weekly.assign(team_id=canon(weekly.team))
+    w = weekly.assign(
+        team_id=canon(weekly.team),
+        def_tackles=weekly.reindex(columns=TACKLE_PARTS).sum(axis=1),
+    )
     keys = ["player_id", "season", "season_type", "team_id"]
     g = w.groupby(keys)
     out = g[STATS].sum(min_count=1).fillna(0)
     out["games"] = g["week"].nunique()
     for c in STATS:
-        if c != SACKS:
-            out[c] = out[c].round().astype("int64")
+        places = FRACTIONS.get(c, 0)
+        out[c] = out[c].round(places)
+        if not places:
+            out[c] = out[c].astype("int64")
     return out.reset_index()[[*keys, "games", *STATS]]
 
 
@@ -99,6 +105,7 @@ def make_career(season: pd.DataFrame) -> pd.DataFrame:
     per = season.groupby(["player_id", "season_type", "season"])[cols].sum().reset_index()
     per = per.sort_values(["player_id", "season_type", "season"])
     per[cols] = per.groupby(["player_id", "season_type"])[cols].cumsum()
+    per = per.round(FRACTIONS)  # float sums drift
     return per.rename(columns={"season": "season_through"})
 
 

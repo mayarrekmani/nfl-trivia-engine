@@ -195,3 +195,26 @@ def test_R2_short_and_formal_first_names_are_aliases():
         "common_first_name": "Matthew", "football_name": None, "suffix": None,
     }  # fmt: skip
     assert {"Matt Stafford", "Matthew Stafford", "John Stafford"} <= tr.alias_names(p)
+
+
+def test_R44_tackles_are_solo_plus_shared_plus_assists(make_raw, clean):
+    rows = [
+        w("P1", 2010, 1, "NE") | {"def_tackles_solo": 5, "def_tackles_with_assist": 2},
+        w("P1", 2010, 2, "NE", def_fumbles_forced=1.0) | {"def_tackle_assists": 3},
+    ]
+    run(make_raw(rows), META, clean)
+    got = q(clean, "select def_tackles, def_fumbles_forced from player_career_stats")
+    assert [tuple(r) for r in got] == [(10, 1)]
+
+
+def test_R44_ingest_keeps_working_before_the_migration(make_raw, clean):
+    with clean.begin() as c:
+        c.execute(text("ALTER TABLE player_season_stats DROP COLUMN def_tackles"))
+        c.execute(text("ALTER TABLE player_career_stats DROP COLUMN def_tackles"))
+    try:
+        run(make_raw([w("P1", 2010, 1, "NE")]), META, clean)
+        assert len(q(clean, "select 1 from player_career_stats")) == 1
+    finally:
+        with clean.begin() as c:
+            for t in ("player_season_stats", "player_career_stats"):
+                c.execute(text(f"ALTER TABLE {t} ADD COLUMN def_tackles integer"))

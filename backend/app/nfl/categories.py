@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from app.config import settings
+
 POSITION_GROUPS = ["QB", "RB", "WR", "TE", "DL", "LB", "DB", "OL", "SPEC"]
 DIFFICULTIES = ["easy", "medium", "hard", "expert"]
 MODES = ["player_identification", "statistical_roulette", "random_generator"]
@@ -39,8 +41,20 @@ CATEGORIES = {
         Category("receiving_tds", "Receiving touchdowns", "touchdowns", ("RB", "WR", "TE")),
         Category("def_sacks", "Sacks", "sacks", ("DL", "LB")),
         Category("def_interceptions", "Interceptions", "interceptions", ("DB", "LB")),
+        Category("def_tackles", "Tackles", "tackles", ("DL", "LB", "DB")),
+        Category("def_fumbles_forced", "Forced fumbles", "forced fumbles", ("DL", "LB", "DB")),
     ]
 }
+# Columns that exist only after migration 0003, so they stay hidden until the feature is on.
+NEEDS_FEATURE = {"def_tackles": "defense", "def_fumbles_forced": "defense"}
+
+
+def available() -> dict[str, Category]:
+    return {
+        k: c
+        for k, c in CATEGORIES.items()
+        if k not in NEEDS_FEATURE or settings.enabled(NEEDS_FEATURE[k])
+    }
 
 
 def friendly(v: float) -> int:

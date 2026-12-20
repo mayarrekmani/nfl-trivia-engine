@@ -10,7 +10,7 @@ from app.api.schemas import Clean
 from app.config import FEATURES, settings
 from app.db.models import Player, Team
 from app.nfl import players
-from app.nfl.categories import CATEGORIES, DIFFICULTIES, POSITION_GROUPS
+from app.nfl.categories import DIFFICULTIES, POSITION_GROUPS, available
 from app.nfl.data import info
 
 router = APIRouter()
@@ -64,7 +64,7 @@ def random_team(db: Db) -> Team:
 def categories() -> list[dict[str, Any]]:
     return [
         {"key": c.key, "label": c.label, "unit": c.unit, "position_groups": list(c.positions)}
-        for c in CATEGORIES.values()
+        for c in available().values()
     ]
 
 
