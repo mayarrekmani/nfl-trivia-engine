@@ -255,6 +255,7 @@ class MetaOut(BaseModel):
     imported_at: datetime | None
     position_groups: list[str]
     difficulties: list[str]
+    features: list[str]
 
 
 class LeaderEntry(BaseModel):

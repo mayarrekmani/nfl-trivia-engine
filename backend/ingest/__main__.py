@@ -2,8 +2,12 @@
 
 import argparse
 import time
+from pathlib import Path
 
-from app.db.models import Base
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import inspect
+
 from app.db.session import engine
 
 from .download import download, read_raw
@@ -22,8 +26,9 @@ def main() -> None:
         download()
         raw, meta = read_raw()
     verify(raw, args.offline)
-    # shortcut: no migrations yet, switch to Alembic when the schema changes
-    Base.metadata.create_all(engine)
+    # Only an empty database is created here; an existing one is migrated by hand (alembic).
+    if not inspect(engine).has_table("players"):
+        command.upgrade(Config(Path(__file__).resolve().parents[1] / "alembic.ini"), "head")
     t = run(raw, meta, engine)
     print(
         f"loaded {len(t.players)} players, {len(t.season_stats)} season rows, "

@@ -7,6 +7,7 @@ from sqlalchemy import select
 from app.api import schemas as s
 from app.api.deps import Db
 from app.api.schemas import Clean
+from app.config import FEATURES, settings
 from app.db.models import Player, Team
 from app.nfl import players
 from app.nfl.categories import CATEGORIES, DIFFICULTIES, POSITION_GROUPS
@@ -74,4 +75,5 @@ def meta(db: Db) -> dict[str, Any]:
         "seasons": i.seasons, "default_cutoff": i.cutoff, "data_release": i.release,
         "imported_at": i.imported_at, "position_groups": POSITION_GROUPS,
         "difficulties": [*DIFFICULTIES, "random"],
+        "features": [f for f in FEATURES if settings.enabled(f)],
     }  # fmt: skip

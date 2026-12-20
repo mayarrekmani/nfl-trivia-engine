@@ -1,16 +1,14 @@
 # Progress
 
 ## Done
-- M1: scaffold, task runner, CI, docker-compose, models
-- M2 and M3: ingestion, career aggregates, reference-record checks, refresh safety, verified headshots
-- M4 and M5: challenge engine, answer validation, scoring and API
-- M6, M7 and M8: Who's That Player, Statistical Roulette and NFL Roulette screens, history page, e2e tests for all modes
-- M9: scoring, history and leaderboard checked; accessibility rules run in every state, in both themes
-- M10: README with screenshots, deployment guide, SPEC.md ticked, clean-clone test passed, v1.0.0 released
-- After v1.0.0: rate limiting per visitor; live on Vercel, Render and Supabase (docs/deployment.md)
+- v1.0.0 released and live (M1-M10; docs/deployment.md)
+- Phase 2 kickoff: SPEC R41-R66, PLAN phase 2, GitHub milestones and issues #13-#22
 
-## Next
-- Nothing planned for v1.0
+## Handoff (Phase 2)
+- Current: P1 on branch `phase2/p1-foundations` (PR, then squash-merge after CI, close #13)
+- Next: P2 on `phase2/p2-defense` from main: tackles, forced fumbles, PPR points (nullable columns, migration 0003), ingest loads only columns the DB has
+- Check: `npm run check`. Scratch helpers `.scratch*` are ignored by git
+- Rules: docs/phase2-decisions.md (features off by default; no existing table gains columns the API loads through the ORM)
 
 ## Blockers
 - None

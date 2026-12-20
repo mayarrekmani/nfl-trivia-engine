@@ -61,3 +61,51 @@ Every requirement has at least one automated test that names its ID. Tick a box 
 ## Non-goals (v1)
 Accounts, authentication, public leaderboards, Career Detective, Grid, awards-based questions, players or
 statistics before 1999, blurred or progressive images, other sports, redistributing headshots, cloud deployment.
+
+# Phase 2
+
+Each line: requirement, acceptance criterion, test file (tests are named `test_R<n>_...` or carry `R<n>` in the title).
+
+## Foundations (P1)
+- [ ] R41 Additive Alembic migrations. Accept: `upgrade head` works on an empty database and on a v1.0.0 database, and matches the models. Tests: `test_migrations.py`.
+- [ ] R42 Feature flags. Accept: with a feature off, its endpoints answer 404, its categories are hidden and `/meta` omits it. Tests: `test_features.py`.
+- [ ] R43 Daily seed and date. Accept: the puzzle date is the America/New_York date, stable across DST. Tests: `test_daily_seed.py`.
+
+## Defensive categories (P2, F9)
+- [ ] R44 Tackles and forced fumbles are ingested and aggregated. Accept: career rows equal season sums; known records match. Tests: `test_ingest.py`, `test_reference.py`.
+- [ ] R45 Defensive categories in Statistical Roulette and NFL Roulette. Accept: only defensive position groups, never an empty answer set. Tests: `test_features.py`.
+
+## Career Detective (P3, F1)
+- [ ] R46 Draft, college and body data are ingested. Accept: values match the source for reference players. Tests: `test_ingest.py`.
+- [ ] R47 Clues in fixed order, one per request. Accept: no response holds a later clue, the name or the ID before the round ends. Tests: `test_detective.py`, `detective.spec.ts`.
+- [ ] R48 Score falls with each clue and wrong guess, times difficulty, computed on the server. Accept: exact values. Tests: `test_detective.py`.
+- [ ] R49 Only players with all clue data and a real headshot, tiered by a documented prominence measure. Accept: tiers do not overlap. Tests: `test_detective.py`.
+
+## Dream Team (P4, F6)
+- [ ] R50 Eight slots with position rules; a player once. Accept: wrong position and repeats are rejected with a reason. Tests: `test_dreamteam.py`, `dreamteam.spec.ts`.
+- [ ] R51 Constraints (all-time, team, name theme, decade, college) are never impossible. Accept: every slot has the threshold of eligible players. Tests: `test_dreamteam.py`.
+- [ ] R52 Scoring against the true optimal lineup, including FLEX. Accept: optimal equals brute force on a small pool. Tests: `test_dreamteam.py`.
+- [ ] R53 No eligible or optimal list before the lineup is finished. Tests: `test_dreamteam.py`.
+
+## Grid (P5, F2)
+- [ ] R54 3x3 grid where every cell has at least the minimum eligible players. Accept: checked for generated grids. Tests: `test_grid.py`.
+- [ ] R55 Validation against both criteria, one use per player, 9 guesses, rarity from eligible count. Tests: `test_grid.py`, `grid.spec.ts`.
+
+## Daily, streaks, sharing (P6, F3, F4)
+- [ ] R56 One stored set of daily rounds and one daily grid per date, identical for everyone. Tests: `test_daily.py`.
+- [ ] R57 Streaks count consecutive New York dates, including DST and missed days. Tests: `test_daily.py`, `daily.spec.ts`.
+- [ ] R58 Spoiler-free result with copy button and countdown. Accept: no player name in it. Tests: `daily.spec.ts`.
+- [ ] R59 Share link with an opaque ID, non-sensitive data and a generated preview image. Tests: `test_share.py`, `share.spec.ts`.
+
+## Reveal, sound, motion (P7, F7, F8)
+- [ ] R60 The photo sharpens only after a wrong guess, decided by the server; points fall. Tests: `test_progressive.py`, `who.spec.ts`.
+- [ ] R61 Synthesized sound, haptics, mute remembered, reduced motion respected. Tests: `sound.spec.ts`.
+
+## Accounts and leaderboard (P8, F5)
+- [ ] R62 Sign up, log in, log out, change password, delete account (removes all their data). Argon2id, no email. Tests: `test_accounts.py`, `accounts.spec.ts`.
+- [ ] R63 Server sessions in httpOnly Secure SameSite=Lax first-party cookies, CSRF protection, no fixation. Tests: `test_accounts.py`.
+- [ ] R64 Login and signup limits, offensive or look-alike usernames refused, injection harmless. Tests: `test_accounts.py`.
+- [ ] R65 Daily and all-time leaderboards per mode, top 100 plus own rank, from server-validated scores only, with plausibility checks. Tests: `test_leaderboard.py`.
+
+## Awards (P9)
+- [ ] R66 Awards categories from an openly licensed source, or logged as blocked in `docs/data-sources.md`. Tests: none if blocked.

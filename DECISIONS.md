@@ -31,3 +31,4 @@
 | D27 | Repeating a wrong answer in the same round returns the same result at no cost | Count it again | A retry after a lost connection must not use up a second attempt |
 | D28 | Browser tests use their own database, ports and build | Share the development ones | Tests never touch real data or a running `npm run dev` |
 | D29 | Requests are limited per visitor address, counted in memory | Redis, or a rate-limit package | One API process needs neither; the address header is a setting because visitors can fake `X-Forwarded-For` |
+| D30 | Phase 2 uses a branch, a PR and a squash-merge per milestone; nothing is pushed to main directly. Phase 2 decisions are in docs/phase2-decisions.md | Push to main | main deploys to the live site |
