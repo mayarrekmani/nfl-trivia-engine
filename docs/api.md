@@ -42,7 +42,9 @@ Validate returns `{result, message, points, stats, attempts_left, round_over, pl
 `correct | incorrect | duplicate | unknown_player | expired`. `player` is only the player the user named. `reveal` is present only when round_over.
 Reveal: the correct player's details (player_identification), or `accepted`, `eligible` (best 25 by value) and `eligible_count`.
 
-Errors: 404 unknown ID, 409 round already over or `no_valid_combination`, 422 invalid input. Body: `{"detail": "..."}`.
+Errors: 404 unknown ID, 409 round already over or `no_valid_combination`, 422 invalid input, 429 too many requests (with `Retry-After` in seconds). Body: `{"detail": "..."}`.
+
+Limits per visitor and clock minute: 60 calls that start a session or round (`/game/session`, `/game/generate`, `/game/next`), and 240 others.
 
 ## Rules
 - Cutoff: the default is the last season whose Super Bowl has a result. A later season can be chosen; it is labelled in progress.

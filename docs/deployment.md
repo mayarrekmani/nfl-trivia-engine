@@ -2,7 +2,7 @@
 
 Nothing here has been deployed or tested. These steps are a plan based on the project's configuration. Where Render or Vercel behavior is uncertain, this page says so.
 
-This is a personal prototype. It has no accounts and no rate limiting, so do not expose it to heavy public traffic. There are no database migrations yet: the ingest creates missing tables, but it does not change existing ones. A schema change needs a fresh database.
+This is a personal prototype. It has no accounts. Rate limiting is per visitor and counted in memory, so it stops one person overloading the API, not a distributed attack. Run one API process: several would each count on their own. There are no database migrations yet: the ingest creates missing tables, but it does not change existing ones. A schema change needs a fresh database.
 
 ## Database and API on Render
 
@@ -15,6 +15,7 @@ This is a personal prototype. It has no accounts and no rate limiting, so do not
 3. Set environment variables:
    - `DATABASE_URL`: the database URL. The API accepts the plain `postgresql://` form and switches it to the psycopg driver.
    - `CORS_ORIGINS`: the frontend's address, for example `https://your-app.vercel.app`. Use a comma-separated list for several.
+   - `CLIENT_IP_HEADER`: `CF-Connecting-IP`. Render reportedly passes on a visitor's own `X-Forwarded-For` value, so do not use that header. Without this setting, all visitors may share one limit.
    - `PYTHON_VERSION`: a full 3.14 version, for example `3.14.0`. The project needs Python 3.14, and Render's default may be older ([Render: setting your Python version](https://render.com/docs/python-version)).
 
 ## Frontend on Vercel
@@ -45,7 +46,8 @@ The ingest keeps its raw download and a headshot check cache in `data/raw`. On R
 2. Open `<api-url>/meta`. It should list the seasons, the default cutoff and the data release.
 3. Open the Vercel address and play one round in each mode.
 4. If the page shows a connection error, check `CORS_ORIGINS` and `NEXT_PUBLIC_API_URL`.
+5. Check the rate limit sees real visitors: send 61 quick `POST <api-url>/game/generate` requests with the body `{}` within one clock minute. The last one must answer 429. Repeat with a different made-up `CF-Connecting-IP` header on each request: they must be refused too. A phone on mobile data must still be able to start a round.
 
 ## Untested
 
-Everything on this page: the Render and Vercel settings, the Python version on Render, running the ingest on a hosted instance, the schedule, and the time the first ingest takes there.
+Everything on this page: the Render and Vercel settings, the Python version on Render, the visitor address header, running the ingest on a hosted instance, the schedule, and the time the first ingest takes there.

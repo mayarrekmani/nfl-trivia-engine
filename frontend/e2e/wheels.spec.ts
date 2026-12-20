@@ -96,7 +96,16 @@ test("R15 rerolling any wheel never moves a locked one", async ({ page }) => {
   await lock(page, "Team").click();
   await lock(page, "Season").click();
   for (const w of ["Position", "Category", "Player"] as const) {
-    const ch = await act(page, () => reroll(page, w).click());
+    // a refused reroll retries with more wheels free; the last try keeps only the two locked ones
+    const done = page.waitForResponse((r) => isGenerate(r) &&
+      (r.status() === 201 || Object.keys((r.request().postDataJSON() as { keep: object }).keep).length === 2));
+    await reroll(page, w).click();
+    const res = await done;
+    if (res.status() === 409) { // nothing else fits the locked pair
+      await expect(page.getByRole("alert").filter({ hasText: /No other .* fits/ })).toBeVisible();
+      continue;
+    }
+    const ch = (await res.json()) as StatChallenge;
     expect(ch.team!.team_id).toBe(first.team!.team_id);
     expect(ch.season).toBe(first.season);
   }

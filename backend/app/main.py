@@ -11,8 +11,10 @@ from sqlalchemy.orm import Session
 from app.api import game, reference
 from app.config import settings
 from app.db.session import get_session
+from app.limits import RateLimit
 
 app = FastAPI(title="NFL Trivia Engine")
+app.add_middleware(RateLimit)  # inside CORS, so the browser can read a refusal
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,

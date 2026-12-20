@@ -11,6 +11,9 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+psycopg://trivia:trivia@localhost:5433/trivia"
     cors_origins: str = "http://localhost:3000"
+    rate_limit: bool = True
+    # Header the host sets to the visitor's address. Empty: use the connection's own address.
+    client_ip_header: str = ""
 
     @field_validator("database_url")
     @classmethod

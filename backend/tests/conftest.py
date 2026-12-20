@@ -14,6 +14,8 @@ from app.db.models import Base
 from app.db.session import get_session
 from app.main import app
 
+settings.rate_limit = False  # every test shares one address; test_limits.py turns it on
+
 
 @pytest.fixture(scope="session")
 def engine() -> Iterator[Engine]:

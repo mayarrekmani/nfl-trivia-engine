@@ -89,7 +89,7 @@ data/             raw and processed downloads (git-ignored)
 
 ## Deployment
 
-A personal prototype: no accounts, no rate limiting, nothing deployed yet. See [docs/deployment.md](docs/deployment.md).
+A personal prototype: no accounts, basic rate limiting, nothing deployed yet. See [docs/deployment.md](docs/deployment.md).
 
 ## Data source and headshots
 
