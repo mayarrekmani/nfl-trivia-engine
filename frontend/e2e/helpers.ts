@@ -178,31 +178,30 @@ export const answerBox = (page: Page): Locator => page.getByRole("combobox", { n
 export const scoreboard = (page: Page): Locator => page.getByRole("region", { name: "Scoreboard" });
 export const roundOver = (page: Page): Locator => page.getByRole("heading", { name: "Round over" });
 
-const sentValidate = (page: Page) =>
-  page.waitForRequest((r) => r.url().endsWith("/game/validate"), { timeout: 2000 }).then(() => true, () => false);
-
-/**
- * Types an answer and submits it. The game ignores a submit while its previous request is still running,
- * so a click that sent nothing is repeated (the answer text stays in the box).
- */
+/** Types an answer and submits it; fails when the game ignores the click. */
 export async function answer(page: Page, text: string): Promise<void> {
   await answerBox(page).fill(text);
-  for (let i = 0; i < 4; i++) {
-    const sent = sentValidate(page);
-    await page.getByRole("button", { name: "Submit answer" }).click();
-    if (await sent) return;
-  }
-  throw new Error("the answer was never sent");
+  const sent = page.waitForRequest((r) => r.url().endsWith("/game/validate"), { timeout: 5000 });
+  await page.getByRole("button", { name: "Submit answer" }).click();
+  await sent;
 }
 
-/** Submits with Enter from the answer box, repeating it when the game ignored the first press. */
+/** Types a name and returns the suggestion of that exact player; namesakes can look the same, so it goes by ID. */
+export async function suggestion(page: Page, name: string, playerId: string): Promise<Locator> {
+  const found = page.waitForResponse((r) => r.url().includes("/players/search"));
+  await answerBox(page).fill(name);
+  const hits = (await (await found).json()) as { player_id: string }[];
+  const i = hits.findIndex((h) => h.player_id === playerId);
+  expect(i, `${name} is suggested`).toBeGreaterThanOrEqual(0);
+  await expect(page.getByRole("option")).toHaveCount(hits.length);
+  return page.getByRole("option").nth(i);
+}
+
+/** Submits with Enter from the answer box; fails when the game ignores the key. */
 export async function submitWithEnter(page: Page): Promise<void> {
-  for (let i = 0; i < 4; i++) {
-    const sent = sentValidate(page);
-    await page.keyboard.press("Enter");
-    if (await sent) return;
-  }
-  throw new Error("the answer was never sent");
+  const sent = page.waitForRequest((r) => r.url().endsWith("/game/validate"), { timeout: 5000 });
+  await page.keyboard.press("Enter");
+  await sent;
 }
 
 /** Next round from the reveal; resolves the response of whichever call starts it (/game/next or /game/generate). */

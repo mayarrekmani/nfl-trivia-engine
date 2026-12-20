@@ -17,5 +17,6 @@
 ## Known issues
 - nflverse differs from published records by up to 11 career yards and half a sack (docs/data-rules.md)
 - Nicknames missing from the source, such as Hollywood Brown, are not accepted
+- Two real players look the same in the suggestions (Corey Harris, DB, 1999-2003); typing the name accepts either one
 - Almost no player whose last season was 2016 or earlier has a real headshot, so Mode 1 leaves them out
 - The deployment guide has not been tried on a real host; there is no rate limiting

@@ -1,7 +1,7 @@
 // Mode 1, "Who's that player?": R1-R7, R17-R19, R31-R39 through the real UI, API and seeded database.
 import {
   answer, answerBox, expect, expectSeen, league, nextRound, noHorizontalOverflow, otherName, playerByHeadshot, roundOver,
-  scoreboard, startRound, submitWithEnter, startWho, test,
+  scoreboard, startRound, submitWithEnter, startWho, suggestion, test,
 } from "./helpers";
 
 test("R1 R3 R17 a typed name wins the round and scores", async ({ page }) => {
@@ -23,8 +23,10 @@ test("R2 case and accents do not matter", async ({ page }) => {
 
 test("R3 picking a suggestion answers by player id", async ({ page }) => {
   const t = await startWho(page);
-  await answerBox(page).fill(t.display_name);
-  await page.getByRole("option", { name: new RegExp(t.display_name) }).first().click();
+  const option = await suggestion(page, t.display_name, t.player_id);
+  const sent = page.waitForRequest((r) => r.url().endsWith("/game/validate"));
+  await option.click();
+  expect((await sent).postDataJSON()).toMatchObject({ player_id: t.player_id });
   await expect(roundOver(page)).toBeVisible();
 });
 

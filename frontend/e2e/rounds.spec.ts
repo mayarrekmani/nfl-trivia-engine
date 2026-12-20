@@ -2,7 +2,7 @@
 // double clicks, focus and announcements.
 import type { Page } from "@playwright/test";
 import {
-  acceptedName, answer, answerBox, expect, metaLoaded, nextRoundResponse, playerByHeadshot, roundOver, scoreboard, test,
+  acceptedName, answer, answerBox, expect, metaLoaded, nextRoundResponse, playerByHeadshot, roundOver, scoreboard, suggestion, test,
   type StatChallenge,
 } from "./helpers";
 
@@ -141,16 +141,28 @@ for (const s of SCREENS.slice(1)) {
   });
 }
 
+for (const s of SCREENS) {
+  test(`${s.name}: a slow score request does not block the first answer`, async ({ page }) => {
+    await page.route("**/game/session/*", async (r) => {
+      await new Promise((ok) => setTimeout(ok, 6000));
+      await r.fallback().catch(() => undefined); // the page may be gone by then
+    });
+    const ch = await begin(page, s);
+    await answer(page, rightName(s, ch)); // sent at once, or the helper fails
+    await expect(roundOver(page)).toBeVisible({ timeout: 4000 });
+    await expect(scoreboard(page)).toContainText("1/1");
+  });
+}
+
 test("clicking a suggestion twice sends one answer", async ({ page }) => {
   const s = SCREENS[0];
   const ch = await begin(page, s);
-  const name = rightName(s, ch);
+  const t = playerByHeadshot(ch.headshot_url!);
   let sent = 0;
   page.on("request", (r) => {
     if (r.url().endsWith("/game/validate")) sent++;
   });
-  await answerBox(page).fill(name);
-  await page.getByRole("option", { name: new RegExp(name) }).first().dblclick();
+  await (await suggestion(page, t.display_name, t.player_id)).dblclick();
   await expect(roundOver(page)).toBeVisible();
   expect(sent).toBe(1);
 });

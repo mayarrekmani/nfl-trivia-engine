@@ -87,7 +87,7 @@ export function useGame(mode: Mode) {
     }
     if (!live()) return;
     accept(c);
-    await refreshStats(c.session_id, live);
+    void refreshStats(c.session_id, live); // not awaited: a slow score must not block the first answer
   }), [mode, run]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Next round with the setup the player chose. If it fails, go back to setup so it can be changed. */
