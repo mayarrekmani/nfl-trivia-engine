@@ -6,14 +6,14 @@
 - P9 awards: blocked, no openly licensed source (docs/data-sources.md)
 - P10: axe on every screen, Lighthouse (accessibility, best practices, SEO 100), screenshots, README
 
-## Handoff (Phase 2)
-- Merged (#23-#33), clean clone passed (setup, ingest into an empty database, check), v1.1.0 released
-- DONE-PHASE2 not created: the history item of the Definition of Done is not met (see Blockers)
-- The live site shows nothing new until the steps in docs/DEPLOY-STEPS.md are done
+## Phase 2: complete
+- P1-P10 merged (#23-#33), clean clone passed, v1.1.0 released
+- The live site shows nothing new until the owner does the steps in docs/DEPLOY-STEPS.md
+- Accepted exception (D31): the author lines of the squash commits of #23-#33 show the owner's personal email; no history rewrite
+- Merge later PRs only as described in CLAUDE.md (D32)
 
 ## Blockers
-- Awards categories (R66): no licensed data
-- The squash commits of #23-#33 carry the owner's personal email as author. Fix: turn on "Keep my email addresses private" in GitHub; removing old ones needs a history rewrite and force push (forbidden in Phase 2; owner decides)
+- Awards categories (P9, R66): blocked, because no openly licensed awards data exists (docs/data-sources.md)
 
 ## Known issues
 - nflverse differs from published records by up to 11 career yards and half a sack (docs/data-rules.md)

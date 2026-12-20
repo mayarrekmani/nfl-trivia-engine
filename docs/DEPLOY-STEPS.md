@@ -1,44 +1,124 @@
-# Manual deploy steps (Phase 2)
+# Turn on v1.1.0 on the live site
 
-Nothing here is needed to keep the current site working: new features stay off until you do these.
+Do the steps in order. The site keeps working as v1.0.0 the whole time: the new code is already on `main`, and every new feature stays off until step 14. Plan about 30 minutes.
 
-## Order for turning on everything at once (v1.1.0)
+You need: this project on your computer, set up with `npm run setup`; the file `.env.supabase` in the project folder with the line `DATABASE_URL=<Supabase Session pooler string>`; and your Supabase, Render and Vercel logins.
 
-Merging deploys the website and the API. With `FEATURES` empty they behave as v1.0.0 did, whichever deploys first.
+## A. Upgrade the Supabase database
 
-1. Migrate the live database and import (section 1), then lock the tables.
-2. Set `PROXY_SECRET` on Render and on Vercel (P8 below), then redeploy the website.
-3. Set `FEATURES=all` on Render and redeploy the API (section 2).
-4. Open the site and check the home page lists seven modes.
+1. Open the project folder in File Explorer, click the address bar, type `powershell` and press Enter.
+2. Point this window, and only this window, at the live database:
 
-## 1. Migrate the live database (after P1, and again after any milestone that adds a migration)
+   ```powershell
+   cd backend
+   $env:DATABASE_URL = ((Get-Content ..\.env.supabase) -match '^DATABASE_URL=') -replace '^DATABASE_URL=', ''
+   ```
 
-From your machine, in `backend`, with `DATABASE_URL` set to the Supabase session pooler string for this command only:
+   In this window, run only the commands on this page. Never run the tests here: they create and drop databases.
+3. Upgrade the tables, then check the result. The second command must print `0006 (head)`:
 
-```
-pip install -r requirements.txt
-alembic upgrade head
-python -m ingest
-```
+   ```powershell
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m alembic upgrade head
+   .\.venv\Scripts\python.exe -m alembic current
+   ```
 
-Then rerun the table-locking SQL in `docs/deployment.md` (Database on Supabase, step 5): migrations add tables.
+4. Fill the new columns. It takes one to two minutes and ends with a line that starts with `loaded`:
 
-## 2. Turn features on (Render, API service)
+   ```powershell
+   .\.venv\Scripts\python.exe -m ingest
+   ```
 
-Set `FEATURES` to a comma-separated list, or `all`, then redeploy the API. Do step 1 first. The website reads the list from the API, so Vercel needs no change.
+5. Disconnect: run `Remove-Item Env:DATABASE_URL`, then close the window.
+6. Lock the new tables. **Do not skip this: they hold password hashes.** In Supabase open your project, click **SQL Editor**, paste this and click **Run**:
 
-## Per milestone
+   ```sql
+   do $$ declare t text; begin
+     for t in select tablename from pg_tables where schemaname = 'public' loop
+       execute format('alter table public.%I enable row level security', t);
+       execute format('revoke all on public.%I from anon, authenticated', t);
+     end loop;
+   end $$;
+   ```
 
-- P1: after merging, run the migration (section 1). It adds the `share_links` table. No variables needed yet.
-- P2: run the migration and then `python -m ingest` (it fills the tackle, forced fumble and fantasy point columns). Then add `defense` to `FEATURES`.
-- P3: run the migration and `python -m ingest` (fills `player_bio`), lock the new table, then add `detective` to `FEATURES`.
-- P4: no new migration (uses P2 and P3 data). Add `dreamteam` to `FEATURES`.
-- P5: no new migration (uses P2 and P3 data). Add `grid` to `FEATURES`.
-- P6: run the migration (adds `daily_puzzles`), lock the new table, then add `daily` to `FEATURES` (with `detective` and `grid`). The website's server fetches `NEXT_PUBLIC_API_URL` for share pages, so no new variable.
-- P7: no migration. Add `progressive` to `FEATURES`. Render installs the new `pillow` package from requirements.txt on deploy.
-- P8: accounts and leaderboard.
-  1. On Render run `pip install -r requirements.txt` (automatic on deploy; adds `argon2-cffi`).
-  2. Run the migration (section 1; adds `accounts`, `account_sessions`, `session_owners`), then lock the new tables with the SQL in `docs/deployment.md`. Do not skip this: these tables hold password hashes and must not be readable through Supabase's public API.
-  3. Make one long random value, for example with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Set it as `PROXY_SECRET` on Render (API) and on Vercel (website, all environments that use this API). Never commit it. Without it, all signed-in visitors share one request limit.
-  4. Redeploy the website, so its `/api` route picks up the variable.
-  5. Add `accounts` to `FEATURES` on Render and redeploy the API.
+7. Check the lock. Run this in the same place. It must return `0`:
+
+   ```sql
+   select count(*) from pg_class c
+   where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
+     and (not c.relrowsecurity or has_table_privilege('anon', c.oid, 'select')
+          or has_table_privilege('authenticated', c.oid, 'select'));
+   ```
+
+## B. New environment variables
+
+8. Make the shared secret. Run this in PowerShell in the project folder and copy the result somewhere private. Do not commit it or paste it in a chat:
+
+   ```powershell
+   backend\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
+   ```
+
+| Where | Name | What it is | Value |
+|---|---|---|---|
+| Vercel | `PROXY_SECRET` | Proves to the API that a signed-in request came through your website | The secret from step 8 |
+| Render | `PROXY_SECRET` | The same secret, so the API can check it | Exactly the same value |
+| Render | `FEATURES` | Which new features are on | `all` |
+
+Nothing else is new. These should already be set, so leave them alone: `DATABASE_URL`, `CORS_ORIGINS`, `CLIENT_IP_HEADER` and `PYTHON_VERSION` on Render, and `NEXT_PUBLIC_API_URL` on Vercel.
+
+Without `PROXY_SECRET`, all signed-in visitors share one request limit, and sign-ups stop at 10 a minute for everyone together. The name must not start with `NEXT_PUBLIC_`, or the secret would be sent to every browser.
+
+## C. Redeploy, website first
+
+9. Vercel: open the project, **Settings**, **Environment Variables**. Add `PROXY_SECRET` for **Production** and save.
+10. Vercel: open **Deployments**, click the **...** menu of the newest production deployment, then **Redeploy**. Wait for **Ready**.
+11. Render: open the API service, then **Environment**. Add `PROXY_SECRET`, but not `FEATURES` yet.
+12. Save and deploy. If the service does not redeploy by itself, use **Manual Deploy**, **Deploy latest commit**. Wait for **Live**.
+13. Open the website and play one round of Who's that player. It must still work.
+14. Render: add `FEATURES` with the value `all`, then save and deploy again. Wait for **Live**.
+
+To turn features on one at a time, use a comma-separated list instead of `all`: `defense`, `detective`, `dreamteam`, `grid`, `daily` (needs `detective` and `grid`), `progressive`, `accounts`.
+
+## D. Smoke test on the live site
+
+Reload the page first. The first load can take up to a minute, because the free server sleeps.
+
+- [ ] **Home** lists seven modes.
+- [ ] **Who's that player?** Start a round and answer it. Then start one with **Sharpen the photo with each wrong guess**: the photo starts blocky and gets clearer after a wrong name.
+- [ ] **Statistical Roulette:** play a round. Tackles and forced fumbles now turn up as categories in some rounds.
+- [ ] **NFL Roulette:** spin, lock a wheel, reroll another one, answer.
+- [ ] **Career Detective:** start a round, press **Next clue**, answer or give up, and see the player.
+- [ ] **Dream Team:** start building, fill one slot, press **Give up**, and see the best lineup.
+- [ ] **Grid:** start a grid, fill one square, finish it.
+- [ ] **Account:** create an account with a test name. Log out, log in, and change the password.
+- [ ] **Daily Challenge** (logged in): play the rounds. Reload the page: they stay played. Press **Copy result**, then open the copied link in a private window: it shows the score and no answers.
+- [ ] **Daily Grid:** open it on the Daily page and finish it. The streak says 1 day.
+- [ ] **Leaderboard** (logged in): answer a Who's that player round correctly, taking longer than 2 seconds. Your name appears under **Daily** and **All-time**.
+- [ ] **On a phone:** open the site over mobile data and play one round while logged in.
+- [ ] **Account:** delete the test account. Its name leaves the leaderboard.
+
+## E. If something goes wrong
+
+- **Turn a feature off:** on Render remove its name from `FEATURES`, or empty `FEATURES` to turn off everything new, then save and deploy. Accounts and scores stay in the database. This fixes most problems.
+- **Go back to older code:** on Vercel open an older deployment's **...** menu and choose **Instant Rollback**. On Render open **Events** and use **Rollback** on an older deploy. The migrations only add tables and columns, so the old code keeps working. v1.0.0 was tested on an upgraded database: all three original modes played.
+- **Do not run `alembic downgrade` on the live database.** It deletes accounts, scores and daily puzzles.
+- **Step 3 fails:** it runs as one transaction, so nothing was changed. Keep the error text.
+- **Step 4 fails:** the import rolls back and the old statistics stay.
+- **Sign-up answers 429 at once:** `PROXY_SECRET` differs between Render and Vercel, or Vercel was not redeployed after adding it.
+
+## F. What your plans mean for accounts and leaderboards
+
+Check your plan on each dashboard. These points are about the free plans, as documented in December 2026.
+
+- **Where accounts live:** only in Supabase. Render's disk is wiped on every deploy, restart and sleep, but the game stores nothing there, so no scores are lost.
+- **No backups:** Supabase's free plan has no automatic backups ([pricing](https://supabase.com/pricing)). Statistics can be imported again. Accounts and scores cannot. Save a copy now and then: with Docker running, do steps 1 and 2, then run the following and finish with step 5. The file holds password hashes, so keep it private.
+
+  ```powershell
+  docker run --rm -e DB=$env:DATABASE_URL -v "${HOME}:/out" postgres:17 sh -c 'pg_dump -n public -f /out/nfl-trivia-backup.sql $DB'
+  ```
+
+- **Pausing:** Supabase pauses a free project after about a week with little activity, and emails first ([project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)). The whole game stops until you restore it on the dashboard. The weekly refresh may not be enough to prevent this.
+- **Size:** the free limit is 500 MB. After the upgrade the database is about 80 MB. Each round stores about 2 to 3 KB, and old anonymous rounds are never deleted, so there is room for very roughly 100,000 rounds. Look at the database size in Supabase every month.
+- **Sleep:** a free Render service sleeps after 15 minutes without visitors and needs up to a minute to wake. It has 750 hours a month for all your free services together, enough for one that never sleeps ([Render free plan](https://render.com/docs/free)).
+- **Request limits:** they are counted in the server's memory, so they restart when it sleeps or redeploys. Keep one instance.
+- **Forgotten passwords:** there is no reset, because no email is stored.

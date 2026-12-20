@@ -33,3 +33,8 @@ conventional commit, push, close issues, update PROGRESS.md (max 30 lines). At m
 
 ## Public repo
 Never commit .env, spec.pdf, docs/spec.txt, PROMPT.md, data files, headshots, personal data or absolute local paths.
+
+Merge a PR only with the noreply address, because a plain squash-merge can publish the owner's personal one (D31, D32):
+`gh pr merge <number> --squash --author-email "$(git config user.email)"`
+If GitHub refuses the address, do not retry without it. The owner must turn on "Keep my email addresses private" and
+"Block command line pushes that expose my email" in GitHub under Settings, Emails. Until then, see D32.

@@ -1,8 +1,8 @@
 # Deployment
 
-The live game at https://nfl-trivia-engine.vercel.app was set up with these steps in December 2026: the database on Supabase, the API on Render and the website on Vercel. The last section lists what is still untested.
+The live game at https://nfl-trivia-engine.vercel.app was set up with these steps in December 2026 (v1.0.0; turning on v1.1.0 is in docs/DEPLOY-STEPS.md): the database on Supabase, the API on Render and the website on Vercel. The last section lists what is still untested.
 
-This is a personal prototype. It has no accounts. Rate limiting is per visitor and counted in memory, so it stops one person overloading the API, not a distributed attack. Run one API process: several would each count on their own. Schema changes are Alembic migrations, run by hand (docs/DEPLOY-STEPS.md); the ingest creates tables only in an empty database.
+This is a personal prototype. Accounts are a username and password, with no email and no password reset. Rate limiting is per visitor and counted in memory, so it stops one person overloading the API, not a distributed attack. Run one API process: several would each count on their own. Schema changes are Alembic migrations, run by hand (docs/DEPLOY-STEPS.md); the ingest creates tables only in an empty database.
 
 ## Database on Supabase
 
