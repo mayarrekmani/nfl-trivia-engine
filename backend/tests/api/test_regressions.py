@@ -258,8 +258,9 @@ def test_R15_avoid_the_player_and_the_difficulty(client: TestClient, league: Lea
 
 
 def test_R15_avoid_with_keep_rerolls_one_wheel(client: TestClient) -> None:
-    first = generate(client, mode="random_generator")
-    keep = {"team": _tid(first), "season": first["season"]}
+    # a team-season where several positions can answer: a random one may allow only one
+    keep = {"team": "HRB", "season": 2020}
+    first = generate(client, mode="random_generator", keep=keep)
     for _ in range(8):
         ch = generate(
             client, mode="random_generator", keep=keep, avoid={"position": first["position"]}

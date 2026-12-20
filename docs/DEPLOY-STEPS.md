@@ -12,6 +12,8 @@ alembic upgrade head
 python -m ingest
 ```
 
+Then rerun the table-locking SQL in `docs/deployment.md` (Database on Supabase, step 5): migrations add tables.
+
 ## 2. Turn features on (Render, API service)
 
 Set `FEATURES` to a comma-separated list, or `all`, then redeploy the API. Do step 1 first. The website reads the list from the API, so Vercel needs no change.

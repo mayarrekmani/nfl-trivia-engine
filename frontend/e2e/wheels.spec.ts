@@ -204,9 +204,11 @@ test("R37 no response before the round ends names an eligible player, except one
   for (const b of before)
     for (const e of others) {
       expect(b.body, b.url).not.toContain(e.player_id);
-      expect(b.body, b.url).not.toContain(e.display_name);
+      // the reference player is shown by name, and may have an eligible namesake
+      if (e.display_name !== ch.reference_player?.name) expect(b.body, b.url).not.toContain(e.display_name);
     }
-  expect(await page.content()).not.toContain(others[0].display_name);
+  const hidden = others.find((e) => e.display_name !== ch.reference_player?.name);
+  if (hidden) expect(await page.content()).not.toContain(hidden.display_name);
   await page.getByRole("button", { name: "Give up" }).click();
   await expect(roundOver(page)).toBeVisible();
   await expectSeen(net, others[0].player_id);
