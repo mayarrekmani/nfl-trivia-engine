@@ -23,6 +23,7 @@ class SettingsIn(BaseModel):
     season_range: tuple[int, int] | None = None
     randomize_team: bool | None = None
     player_status: Status | None = None
+    progressive: bool | None = None  # Who's That Player: the photo starts degraded
 
 
 class SettingsOut(BaseModel):
@@ -34,6 +35,7 @@ class SettingsOut(BaseModel):
     season_range: tuple[int, int]
     randomize_team: bool
     player_status: Status
+    progressive: bool = False
 
 
 def _clean(v: str) -> str:

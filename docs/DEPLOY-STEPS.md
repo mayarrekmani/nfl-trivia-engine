@@ -26,3 +26,4 @@ Set `FEATURES` to a comma-separated list, or `all`, then redeploy the API. Do st
 - P4: no new migration (uses P2 and P3 data). Add `dreamteam` to `FEATURES`.
 - P5: no new migration (uses P2 and P3 data). Add `grid` to `FEATURES`.
 - P6: run the migration (adds `daily_puzzles`), lock the new table, then add `daily` to `FEATURES` (with `detective` and `grid`). The website's server fetches `NEXT_PUBLIC_API_URL` for share pages, so no new variable.
+- P7: no migration. Add `progressive` to `FEATURES`. Render installs the new `pillow` package from requirements.txt on deploy.

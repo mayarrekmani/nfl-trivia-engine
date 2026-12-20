@@ -8,6 +8,7 @@ import Reveal from "@/components/Reveal";
 import Scorebug from "@/components/Scorebug";
 import SetupForm from "@/components/SetupForm";
 import StatusMessage from "@/components/StatusMessage";
+import { photoUrl } from "@/lib/api";
 import { useGame } from "@/lib/useGame";
 
 export default function Who() {
@@ -42,13 +43,13 @@ export default function Who() {
           )}
           {ended && (
             <div className="a-input">
-              <Reveal reveal={g.reveal} headshotUrl={c.headshot_url} nextBusy={g.busy} onNext={g.next} onAgain={g.reset}
+              <Reveal reveal={g.reveal} headshotUrl={photoUrl(c)} nextBusy={g.busy} onNext={g.next} onAgain={g.reset}
                 summary={g.named > 0 ? "You named the player." : g.expired ? "Time. The round is over." : "Here is who it was."} />
             </div>
           )}
           {playing && <div className="a-answers"><AnswerList tries={g.tries} challenge={c} /></div>}
           <div className="a-side">
-            {playing && <div className="a-player"><PlayerCard headshotUrl={c.headshot_url} attemptsLeft={c.attempts_left} /></div>}
+            {playing && <div className="a-player"><PlayerCard headshotUrl={photoUrl(c)} attemptsLeft={c.attempts_left} /></div>}
             <div className="a-score"><Scorebug stats={g.stats} difficulty={c.difficulty} last={g.last} active /></div>
           </div>
         </div>

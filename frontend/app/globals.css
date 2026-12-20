@@ -55,7 +55,7 @@ main > .wrap, .stack { display: flex; flex-direction: column; gap: var(--s-5); }
 .brand { font: 800 1.5rem/1 var(--font-display); letter-spacing: .01em; white-space: nowrap; color: inherit; text-decoration: none; margin-right: auto; }
 .brand::before { content: ""; display: inline-block; width: 12px; height: 1em; background: var(--yard); clip-path: polygon(0 0,100% 0,60% 100%,0 100%); margin-right: var(--s-2); vertical-align: -.1em; }
 .card { min-width: 0; }
-@media (max-width: 479px) { .brand { font-size: 1.25rem; } .bar .wrap { gap: var(--s-2); } }
+@media (max-width: 479px) { .brand { font-size: 1.25rem; } .bar .wrap { gap: var(--s-2); } .bar .navbtn { padding-inline: var(--s-1); } }
 .nav a, .navbtn { color: inherit; text-decoration: none; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; padding-inline: var(--s-3); border-bottom: 3px solid transparent; }
 .nav a:hover { border-bottom-color: var(--yard); }
 .nav a[aria-current=page] { border-bottom-color: var(--yard); }

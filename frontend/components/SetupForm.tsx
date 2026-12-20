@@ -28,6 +28,8 @@ export default function SetupForm({ mode, initial, busy, submitLabel = "Start ro
   const [to, setTo] = useState<number | null>(initial?.season_range?.[1] ?? null);
   const [status, setStatus] = useState(initial?.player_status ?? "any");
   const [team, setTeam] = useState(initial?.randomize_team ?? true);
+  const [progressive, setProgressive] = useState(initial?.progressive ?? false);
+  const canReveal = mode === "player_identification" && (meta?.features ?? []).includes("progressive");
   const seasons = meta?.seasons ?? [];
   const start = from ?? seasons[0] ?? 1999, end = to ?? meta?.default_cutoff ?? 2025;
   const limitOk = limit >= 15 && limit <= 300;
@@ -42,6 +44,7 @@ export default function SetupForm({ mode, initial, busy, submitLabel = "Start ro
       ...(f.postseason ? { include_postseason: post } : {}),
       // until the season list loads, the shown years are placeholders: let the server use its default range
       ...(f.range && (meta || from != null) ? { season_range: [start, end] as [number, number] } : {}),
+      ...(canReveal ? { progressive } : {}),
       ...(f.status ? { player_status: status } : {}),
       ...(f.team ? { randomize_team: team } : {}),
     });
@@ -83,6 +86,7 @@ export default function SetupForm({ mode, initial, busy, submitLabel = "Start ro
         <div className="fields">{years(start, setFrom, "From season")}{years(end, setTo, "To season")}
           {!rangeOk && <p role="alert" className="small" style={{ color: "var(--bad)" }}>The first season must not be after the last.</p>}</div>
       )}
+      {canReveal && <label className="check"><input type="checkbox" checked={progressive} onChange={(e) => setProgressive(e.target.checked)} />Sharpen the photo with each wrong guess</label>}
       {f.postseason && <label className="check"><input type="checkbox" checked={post} onChange={(e) => setPost(e.target.checked)} />Include postseason</label>}
       {f.team && <label className="check"><input type="checkbox" checked={team} onChange={(e) => setTeam(e.target.checked)} />Add a team constraint</label>}
       <div><button type="submit" className="btn" disabled={busy || !limitOk || !rangeOk}>{submitLabel}</button></div>

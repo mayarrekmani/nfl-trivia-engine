@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { cue } from "@/lib/sound";
 import { loadCategories, loadTeams } from "./data";
 import "./roulette.css";
 
@@ -12,6 +13,7 @@ export default function Wheel({ kind, value, onLanded }: { kind: "team" | "categ
   const [faces, setFaces] = useState<Face[] | null>(null);
   const [rot, setRot] = useState(0);
   const [done, setDone] = useState(false);
+  const spinner = useRef<SVGGElement>(null);
 
   useEffect(() => {
     const load = kind === "team" ? loadTeams() : loadCategories().then((c) => c.map((x) => ({ id: x.key, label: x.label, name: x.label })));
@@ -34,10 +36,26 @@ export default function Wheel({ kind, value, onLanded }: { kind: "team" | "categ
   }, [list, value]); // eslint-disable-line react-hooks/exhaustive-deps -- onLanded fires once per wheel instance
 
   const n = list?.length ?? 0, seg = 360 / (n || 1);
+
+  // A tick each time a new segment passes the pointer, read from what is on screen, so sound and motion agree.
+  useEffect(() => {
+    if (done || !rot || !n) return;
+    let raf = 0, last = -1;
+    const watch = () => {
+      const m = spinner.current && new DOMMatrix(getComputedStyle(spinner.current).transform);
+      if (m) {
+        const at = Math.floor((((Math.atan2(m.b, m.a) * 180) / Math.PI + 360) % 360) / (360 / n));
+        if (at !== last) { if (last >= 0) cue("tick"); last = at; }
+      }
+      raf = requestAnimationFrame(watch);
+    };
+    watch();
+    return () => cancelAnimationFrame(raf);
+  }, [rot, done, n]);
   return (
     <div className={`r-wheel ${done ? "landed" : ""}`} aria-busy={!done}>
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true" focusable="false">
-        <g style={{ transform: `rotate(${rot}deg)`, transformOrigin: "50% 50%", transition: `transform ${SPIN_MS}ms cubic-bezier(.15,.7,.2,1)` }}>
+        <g ref={spinner} style={{ transform: `rotate(${rot}deg)`, transformOrigin: "50% 50%", transition: `transform ${SPIN_MS}ms cubic-bezier(.17,.72,.24,1.02)` }}>
           <circle cx={C} cy={C} r={R} className="seg0" />
           {list?.map((f, i) => {
             const [x1, y1] = pt(i * seg, R), [x2, y2] = pt((i + 1) * seg, R);

@@ -125,6 +125,7 @@ def submit(
     submitted: str,
     evaluate: Callable[[set[str]], Outcome],
     worth: int | None = None,
+    share: float = 1.0,
 ) -> tuple[str, int, Outcome, int | None]:
     """Record one answer on a locked question. Returns (result, points, outcome, attempts_left).
 
@@ -160,7 +161,7 @@ def submit(
             left = (q.ends_at - clock.now()).total_seconds() / span
         # a mode with its own scoring passes what a correct answer is worth
         if worth is None:
-            worth = score(q.payload["public"]["difficulty"], st.streak, left)
+            worth = round(score(q.payload["public"]["difficulty"], st.streak, left) * share)
         points = worth
         st.score += points
         st.streak += 1
