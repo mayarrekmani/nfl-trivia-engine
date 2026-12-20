@@ -97,7 +97,7 @@ for (const s of SCREENS) {
         await page.getByRole("button", { name: "Try again" }).click();
       }
       await expect(roundOver(page)).toBeVisible({ timeout: 15_000 });
-      await expect(scoreboard(page)).toContainText("1/1");
+      await expect(scoreboard(page)).toContainText("1/1", { timeout: 15_000 }); // fetched after the reveal
       if (s.stat) await expect(page.getByRole("table", { name: "Your answers" })).toContainText(name);
       else await expect(page.getByRole("heading", { name })).toBeVisible();
     });
