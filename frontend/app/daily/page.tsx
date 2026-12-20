@@ -6,6 +6,7 @@ import ErrorPanel from "@/components/ErrorPanel";
 import GridBoard, { type Guess } from "@/components/GridBoard";
 import ShareResult from "@/components/ShareResult";
 import Skeleton from "@/components/Skeleton";
+import { signedIn } from "@/lib/account";
 import { api, ApiError, type Challenge, type DailyState, type Grid } from "@/lib/api";
 import { recordDay, streakOn } from "@/lib/streak";
 
@@ -38,7 +39,8 @@ export default function Daily() {
     try {
       const s = await withSession(SESSION, api.dailyState);
       setState(s); setRound(null); setError(null); setSid(stored(SESSION));
-      setStreak(s.rounds.every((r) => r.done) ? recordDay(s.date) : streakOn(s.date));
+      const local = s.rounds.every((r) => r.done) ? recordDay(s.date) : streakOn(s.date);
+      setStreak(s.streak ?? local); // signed in: the server counts every device
     } catch (e) { setError(asError(e)); }
   }, []);
   useEffect(() => { void load(); }, [load]); // eslint-disable-line react-hooks/set-state-in-effect
@@ -53,7 +55,12 @@ export default function Daily() {
     localStorage.setItem(SESSION, c.session_id);
     setRound(c);
   });
-  const showGrid = (g: Grid) => { setGrid(g); if (g.over && state) setStreak(recordDay(state.date)); };
+  const showGrid = (g: Grid) => {
+    setGrid(g);
+    if (!g.over || !state) return;
+    setStreak(recordDay(state.date));
+    if (signedIn()) api.dailyState().then((s) => { if (s.streak !== null) setStreak(s.streak); }, () => {});
+  };
   const openGrid = () => act(async () => {
     const g = await withSession(GRID, (id) => api.gridStart(id, true));
     localStorage.setItem(GRID, g.session_id);

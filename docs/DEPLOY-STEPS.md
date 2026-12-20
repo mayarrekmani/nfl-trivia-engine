@@ -27,3 +27,9 @@ Set `FEATURES` to a comma-separated list, or `all`, then redeploy the API. Do st
 - P5: no new migration (uses P2 and P3 data). Add `grid` to `FEATURES`.
 - P6: run the migration (adds `daily_puzzles`), lock the new table, then add `daily` to `FEATURES` (with `detective` and `grid`). The website's server fetches `NEXT_PUBLIC_API_URL` for share pages, so no new variable.
 - P7: no migration. Add `progressive` to `FEATURES`. Render installs the new `pillow` package from requirements.txt on deploy.
+- P8: accounts and leaderboard.
+  1. On Render run `pip install -r requirements.txt` (automatic on deploy; adds `argon2-cffi`).
+  2. Run the migration (section 1; adds `accounts`, `account_sessions`, `session_owners`), then lock the new tables with the SQL in `docs/deployment.md`. Do not skip this: these tables hold password hashes and must not be readable through Supabase's public API.
+  3. Make one long random value, for example with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Set it as `PROXY_SECRET` on Render (API) and on Vercel (website, all environments that use this API). Never commit it. Without it, all signed-in visitors share one request limit.
+  4. Redeploy the website, so its `/api` route picks up the variable.
+  5. Add `accounts` to `FEATURES` on Render and redeploy the API.

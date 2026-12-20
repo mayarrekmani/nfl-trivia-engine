@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.api import daily, detective, dreamteam, game, grid, reference
+from app.api import accounts, daily, detective, dreamteam, game, grid, reference
 from app.config import settings
 from app.db.session import get_session
 from app.limits import RateLimit
@@ -19,7 +19,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_headers=["*"],  # no credentials: cookies only travel through the website
 )
 app.include_router(reference.router)
 app.include_router(game.router)
@@ -29,6 +29,8 @@ app.include_router(dreamteam.router)
 app.include_router(grid.router)
 app.include_router(daily.router)
 app.include_router(daily.share)
+app.include_router(accounts.router)
+app.include_router(accounts.public)
 
 
 @app.exception_handler(RequestValidationError)

@@ -5,9 +5,11 @@ from fastapi import APIRouter, HTTPException, Query, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.accounts import service as accounts
 from app.api import schemas as s
-from app.api.deps import Db
-from app.db.models import GameSession, Player, Question
+from app.api.deps import Db, User
+from app.config import settings
+from app.db.models import Account, GameSession, Player, Question
 from app.engine import clock, rounds
 from app.engine.scoring import MULTIPLIER
 from app.nfl import detective, generation, photo, validation
@@ -82,6 +84,14 @@ def _session(db: Session, session_id: uuid.UUID) -> GameSession:
     return sess
 
 
+def _playable(db: Session, session_id: uuid.UUID, user: Account | None) -> GameSession:
+    """A session this request may add rounds to; 404 makes the browser start a fresh one."""
+    sess = _session(db, session_id)
+    if settings.enabled("accounts") and not accounts.may_play(db, sess.id, user):
+        raise HTTPException(404, "unknown session")
+    return sess
+
+
 def _generate(
     db: Session,
     sess: GameSession,
@@ -102,11 +112,12 @@ def _generate(
 
 
 @router.post("/session", response_model=s.SessionOut, status_code=201)
-def create_session(body: s.SettingsIn, db: Db) -> s.SessionOut:
+def create_session(body: s.SettingsIn, db: Db, user: User) -> s.SessionOut:
     if body.mode is None:
         raise HTTPException(422, "mode is required")
     st = _resolve(db, {}, body)
     sess = rounds.create_session(db, st["mode"], st)
+    accounts.own(db, sess.id, user)
     db.commit()
     return s.SessionOut(session_id=sess.id, settings=s.SettingsOut(**st), stats=_stats(db, sess.id))
 
@@ -128,15 +139,16 @@ def get_session_detail(session_id: uuid.UUID, db: Db) -> s.SessionDetail:
 
 
 @router.post("/generate", response_model=s.Challenge, status_code=201)
-def generate(body: s.GenerateIn, db: Db) -> s.Challenge:
+def generate(body: s.GenerateIn, db: Db, user: User) -> s.Challenge:
     over = s.SettingsIn.model_validate(body.model_dump(include=set(s.SettingsIn.model_fields)))
     if body.session_id:
-        sess = _session(db, body.session_id)
+        sess = _playable(db, body.session_id, user)
     else:
         if body.mode is None:
             raise HTTPException(422, "mode is required")
         st = _resolve(db, {}, over)
         sess = rounds.create_session(db, st["mode"], st)
+        accounts.own(db, sess.id, user)
         over = s.SettingsIn()
     return _generate(
         db,
@@ -148,8 +160,8 @@ def generate(body: s.GenerateIn, db: Db) -> s.Challenge:
 
 
 @router.post("/next", response_model=s.Challenge, status_code=201)
-def next_challenge(body: s.NextIn, db: Db) -> s.Challenge:
-    return _generate(db, _session(db, body.session_id), s.SettingsIn(), {}, {})
+def next_challenge(body: s.NextIn, db: Db, user: User) -> s.Challenge:
+    return _generate(db, _playable(db, body.session_id, user), s.SettingsIn(), {}, {})
 
 
 def _locked(db: Session, challenge_id: uuid.UUID) -> Question:

@@ -1,0 +1,70 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import ErrorPanel from "@/components/ErrorPanel";
+import Skeleton from "@/components/Skeleton";
+import TableWrap from "@/components/TableWrap";
+import { signedIn } from "@/lib/account";
+import { api, ApiError, type Board } from "@/lib/api";
+import { boardModes } from "@/lib/boards";
+
+export default function Leaderboard() {
+  const [mode, setMode] = useState("daily");
+  const [period, setPeriod] = useState<"daily" | "all">("daily");
+  const [board, setBoard] = useState<Board | null>(null);
+  const [anonymous, setAnonymous] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
+  const latest = useRef(0);
+
+  const load = useCallback(async () => {
+    const mine = ++latest.current;
+    setBoard(null); setError(null); setAnonymous(!signedIn());
+    try {
+      const b = await api.board(mode, period);
+      if (mine === latest.current) setBoard(b);
+    } catch (e) {
+      if (mine === latest.current) setError(e instanceof ApiError ? e : new ApiError(0, "Something went wrong. Retry."));
+    }
+  }, [mode, period]);
+  useEffect(() => { void load(); }, [load]); // eslint-disable-line react-hooks/set-state-in-effect
+
+  const you = board?.you;
+  return (
+    <>
+      <h1>Leaderboard</h1>
+      <div className="card">
+        <div className="field"><label htmlFor="mode">Mode</label>
+          <select id="mode" value={mode} onChange={(e) => setMode(e.target.value)}>
+            {Object.entries(boardModes).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select></div>
+        <fieldset>
+          <legend>Period</legend>
+          <div className="radios">
+            {([["daily", "Daily"], ["all", "All-time"]] as const).map(([k, v]) => (
+              <label key={k}><input type="radio" name="period" checked={period === k} onChange={() => setPeriod(k)} />{v}</label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+      {error && <ErrorPanel error={error} onRetry={load} />}
+      {!board && !error && <Skeleton lines={5} />}
+      {board && board.entries.length === 0 && <p className="empty">No scores {period === "daily" ? "today" : "yet"}. The first one takes the top spot.</p>}
+      {board && board.entries.length > 0 && (
+        <TableWrap label="Leaderboard">
+          <table>
+            <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Points</th></tr></thead>
+            <tbody>{board.entries.map((r) => (
+              <tr key={r.username} className={r.username === you?.username ? "mine" : undefined}>
+                <td className="num">{r.rank}</td>
+                <th scope="row">{r.username}{r.username === you?.username && " (you)"}</th>
+                <td className="num">{r.score.toLocaleString("en-US")}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </TableWrap>
+      )}
+      {you && <p>Your rank: <strong className="num">{you.rank}</strong> with <strong className="num">{you.score.toLocaleString("en-US")}</strong> points.</p>}
+      {anonymous && <p><Link href="/account">Log in or create an account</Link> to appear here.</p>}
+    </>
+  );
+}

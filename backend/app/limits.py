@@ -1,5 +1,6 @@
 """Per-visitor request limits, so one person cannot overload the API."""
 
+import hmac
 import time
 from collections import Counter
 from ipaddress import IPv6Address, ip_address, ip_network
@@ -21,12 +22,19 @@ NEW_ROUND_PATHS = {
     "/daily/start",
     "/daily/share",
 }
+# password hashing: slow to guess and costly to serve
+AUTH_PATHS = {"/account/signup", "/account/login", "/account/password", "/account/delete"}
+AUTH_PER_MINUTE = 10
 NEW_ROUNDS_PER_MINUTE = 60  # one reroll can take three
 OTHER_PER_MINUTE = 240  # the name suggestions send a request per typing pause
 
 
 def visitor(scope: Scope) -> str:
-    raw = Headers(scope=scope).get(settings.client_ip_header) if settings.client_ip_header else None
+    headers = Headers(scope=scope)
+    raw = headers.get(settings.client_ip_header) if settings.client_ip_header else None
+    secret = settings.proxy_secret
+    if secret and hmac.compare_digest(headers.get("x-proxy-secret", "").encode(), secret.encode()):
+        raw = headers.get("x-visitor-ip") or raw
     host = raw or (scope["client"][0] if scope.get("client") else "")
     try:
         ip = ip_address(host.strip())
@@ -44,7 +52,7 @@ class RateLimit:
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
         self.minute = 0
-        self.counts: Counter[tuple[str, bool]] = Counter()
+        self.counts: Counter[tuple[str, str]] = Counter()
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http" or not settings.rate_limit:
@@ -53,10 +61,15 @@ class RateLimit:
         if int(now // 60) != self.minute:
             self.minute = int(now // 60)
             self.counts.clear()
-        new_round = scope["path"] in NEW_ROUND_PATHS
-        key = (visitor(scope), new_round)
+        path = scope["path"]
+        kind, limit = "other", OTHER_PER_MINUTE
+        if path in NEW_ROUND_PATHS:
+            kind, limit = "round", NEW_ROUNDS_PER_MINUTE
+        elif path in AUTH_PATHS:
+            kind, limit = "auth", AUTH_PER_MINUTE
+        key = (visitor(scope), kind)
         self.counts[key] += 1
-        if self.counts[key] <= (NEW_ROUNDS_PER_MINUTE if new_round else OTHER_PER_MINUTE):
+        if self.counts[key] <= limit:
             return await self.app(scope, receive, send)
         refused = JSONResponse(
             {"detail": "Too many requests. Wait a minute, then try again."},

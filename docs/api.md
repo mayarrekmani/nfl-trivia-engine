@@ -131,3 +131,13 @@ Exact keys, from the Pydantic models in `backend/app/api/schemas.py`. `?` means 
 ## Progressive photo (feature `progressive`)
 - `progressive: true` in the settings of Who's That Player: `headshot_url` is `/game/photo/{challenge_id}` instead of the source address.
 - `GET /game/photo/{challenge_id}`: a pixelated JPEG for the wrong guesses so far, never cached; 404 once the round is over. A correct answer is worth 100%, 70% or 40% of the usual points after 0, 1 or 2 wrong guesses.
+
+## Accounts and leaderboard (feature `accounts`)
+The website calls these through its own `/api/...` route, so the `sid` cookie (httpOnly, Secure, SameSite=Lax, 30 days) is first-party. Sign-up and log-in need the header `x-requested-with: nfl-trivia`; every other change needs `x-csrf-token` from the profile.
+- `POST /account/signup`, `POST /account/login` `{username, password}`: the profile `{username, csrf, streak, standings}`.
+- `GET /account/me`; `POST /account/logout`.
+- `POST /account/password {password, new_password}`: ends every other session.
+- `POST /account/delete {password}`: removes the account, its sessions, rounds, answers and scores.
+- `GET /boards?mode=&period=daily|all`: `{entries: [{rank, username, score}], you}`, the top 100 and your own row. Modes: daily, grid, player_identification, statistical_roulette, random_generator, career_detective.
+- Game sessions started with a valid cookie and token count for that account; others stay anonymous.
+- There is no password reset: no email is kept.
