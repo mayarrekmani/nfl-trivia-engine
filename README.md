@@ -2,6 +2,8 @@
 
 A trivia game that builds its questions from real NFL statistics. Every round is generated from data, and the server checks every answer. It is an unofficial fan project with no affiliation with the NFL.
 
+**Play it: https://nfl-trivia-engine.vercel.app** (the free server sleeps when idle, so the first load can take up to a minute)
+
 ## The three modes
 
 - **Who's that player?** You see a headshot and name the player. Three attempts. Difficulty changes how well known the players are.
@@ -89,7 +91,7 @@ data/             raw and processed downloads (git-ignored)
 
 ## Deployment
 
-A personal prototype: no accounts, basic rate limiting, nothing deployed yet. See [docs/deployment.md](docs/deployment.md).
+A personal prototype: no accounts, basic rate limiting, live at https://nfl-trivia-engine.vercel.app. The website runs on Vercel, the API on Render and the database on Supabase. See [docs/deployment.md](docs/deployment.md).
 
 ## Data source and headshots
 

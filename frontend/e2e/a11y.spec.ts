@@ -41,7 +41,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.goto("/");
       await clean(page, "home");
       await page.goto("/history");
-      await expect(page.getByRole("heading", { name: "Local leaderboard" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Leaderboard" })).toBeVisible();
       await clean(page, "history");
     });
   });

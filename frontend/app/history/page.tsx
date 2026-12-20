@@ -46,7 +46,7 @@ export default function History() {
         )}
       </section>
       <section className="stack" aria-labelledby="h-board">
-        <h2 id="h-board">Local leaderboard</h2>
+        <h2 id="h-board">Leaderboard</h2>
         {data.board.length === 0 ? <p className="empty">No scores yet. Finish a round to get on the board.</p> : (
           <TableWrap label="Leaderboard table"><table>
             <caption>Best sessions on this server, anonymous</caption>

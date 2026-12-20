@@ -164,7 +164,7 @@ test("R19 history lists the round and the leaderboard shows the session", async 
 
 test("R39 the leaderboard has an empty or filled state, never a blank", async ({ page }) => {
   await page.goto("/history");
-  await expect(page.getByRole("heading", { name: "Local leaderboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Leaderboard" })).toBeVisible();
   await expect(page.getByText(/No scores yet|Best sessions on this server/).first()).toBeVisible();
 });
 
@@ -224,7 +224,7 @@ test("R38 nothing overflows horizontally in any state", async ({ page }) => {
   await expect(roundOver(page)).toBeVisible();
   await noHorizontalOverflow(page);
   await page.goto("/history");
-  await expect(page.getByRole("heading", { name: "Local leaderboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Leaderboard" })).toBeVisible();
   await noHorizontalOverflow(page);
 });
 

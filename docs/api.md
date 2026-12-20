@@ -31,7 +31,7 @@ Settings, used by `/game/session` and as optional overrides in `/game/generate`:
 - `POST /game/next`: `{session_id}`; next Challenge with the session's settings. Any open round is ended first
 - `POST /game/validate`: `{challenge_id, answer}` or `{challenge_id, player_id}`
 - `POST /game/reveal`: `{challenge_id}`; ends the round and returns the Reveal. Repeating it returns the same Reveal
-- `GET /leaderboard?limit=`: best local sessions with a score above zero, anonymous
+- `GET /leaderboard?limit=`: best sessions of everyone who plays on this server, with a score above zero, anonymous
 
 Challenge: `challenge_id, session_id, mode, prompt, rules_text, difficulty, round_type, created_at, starts_at, ends_at, server_now,
 attempts_left`, then for stat modes `stat_category, scope (career|season), season, threshold, team, position, reference_player
