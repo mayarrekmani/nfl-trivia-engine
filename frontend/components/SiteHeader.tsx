@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { remember, signedIn } from "@/lib/account";
+import { api, ApiError } from "@/lib/api";
 import { useMeta } from "@/lib/useMeta";
 import { useModes } from "@/lib/useModes";
 import Icon from "./Icon";
@@ -18,6 +20,9 @@ export default function SiteHeader() {
   ];
   const [muted, setMute] = useState(false);
   useEffect(() => { setMute(isMuted()); }, []); // eslint-disable-line react-hooks/set-state-in-effect
+  useEffect(() => { // a sign-in that ended elsewhere or expired must not look signed in
+    if (signedIn()) api.me().catch((e) => { if (e instanceof ApiError && e.status === 401) remember(null); });
+  }, []);
   const toggleSound = () => { setMuted(!muted); setMute(!muted); if (muted) cue("correct"); };
   useEffect(() => {
     const t = document.documentElement.dataset.theme;

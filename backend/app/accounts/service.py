@@ -59,8 +59,10 @@ def refused(name: str) -> str | None:
 
 
 def locked_out(name: str) -> bool:
-    recent = [t for t in _fails.get(skeleton(name), []) if time.monotonic() - t < FAIL_WINDOW]
-    _fails[skeleton(name)] = recent
+    key = skeleton(name)
+    recent = [t for t in _fails.pop(key, []) if time.monotonic() - t < FAIL_WINDOW]
+    if recent:  # names with nothing recent are forgotten
+        _fails[key] = recent
     return len(recent) >= MAX_FAILS
 
 
@@ -106,6 +108,12 @@ def own(db: Session, session_id: uuid.UUID, user: Account | None) -> None:
     if user is not None:
         db.add(SessionOwner(session_id=session_id, account_id=user.id))
         db.flush()
+
+
+def may_play(db: Session, session_id: uuid.UUID, user: Account | None) -> bool:
+    """An account's game session takes new rounds only from that account, signed in."""
+    owner = db.get(SessionOwner, session_id)
+    return owner is None or (user is not None and owner.account_id == user.id)
 
 
 def delete_account(db: Session, user: Account) -> None:

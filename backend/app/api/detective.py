@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from app.accounts import service as accounts
 from app.api import schemas as s
 from app.api.deps import Db, User, require
-from app.api.game import _challenge, _locked, _resolve, _session
+from app.api.game import _challenge, _locked, _playable, _resolve
 from app.engine import rounds
 from app.nfl import detective, generation
 
@@ -29,7 +29,7 @@ class ClueOut(BaseModel):
 def start(body: StartIn, db: Db, user: User) -> s.Challenge:
     over = s.SettingsIn(difficulty=body.difficulty)
     if body.session_id:
-        sess = _session(db, body.session_id)
+        sess = _playable(db, body.session_id, user)
         if sess.mode != MODE:
             raise HTTPException(422, "not a Career Detective session")
         st = _resolve(db, sess.settings, over)

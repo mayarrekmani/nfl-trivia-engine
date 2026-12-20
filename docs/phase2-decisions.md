@@ -26,5 +26,6 @@
 | P-22 | A game session belongs to the account that started it; anonymous rounds cannot be claimed later | Claiming would let someone learn the answers first and then submit a perfect score |
 | P-23 | Boards exist per score mode, Daily and All-time. Free play counts; answers under 2 seconds do not | Asked for per mode; the server scores every answer. Free play can still be farmed with outside lookups, which no web game can prevent |
 | P-24 | One daily session and one daily grid per account, shared by its devices | One result per account and day. A second account or anonymous play can still preview the puzzle |
+| P-27 | An account is credited only the first time it is asked a question; an account's sessions take new rounds only from that account | Otherwise a known question can be drawn again, or a daily replayed without the token |
 | P-25 | Dream Team has no board | It adds no score (P-13) |
 | P-26 | Ten wrong passwords lock a username for 15 minutes; 10 account requests per minute per visitor | Stops guessing. Someone can lock another name out for a while, which is the accepted cost |

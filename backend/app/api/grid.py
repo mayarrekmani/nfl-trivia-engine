@@ -10,7 +10,7 @@ from app.accounts import boards
 from app.accounts import service as accounts
 from app.api import schemas as s
 from app.api.deps import Db, User, require
-from app.api.game import _locked, _session, _stats
+from app.api.game import _locked, _playable, _stats
 from app.config import settings
 from app.db.models import Player, Question, UserAnswer
 from app.engine import clock, rounds
@@ -105,7 +105,7 @@ def start(body: StartIn, db: Db, user: User) -> GridOut:
         mine = boards.daily_session(db, user.id, MODE)
         body.session_id = mine.id if mine else None
     if body.session_id:
-        sess = _session(db, body.session_id)
+        sess = _playable(db, body.session_id, user)
         if sess.mode != MODE:
             raise HTTPException(422, "not a Grid session")
     else:

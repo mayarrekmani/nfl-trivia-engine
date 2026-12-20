@@ -7,7 +7,8 @@ import uuid
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import String, cast, func, select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from app.db.models import Account, GameSession, Question, SessionOwner, UserAnswer
@@ -29,6 +30,25 @@ MIN_ANSWER = timedelta(seconds=2)
 
 def _ranked(mode: str, today: date | None) -> Any:
     score = func.sum(UserAnswer.points)
+    # the same question again adds nothing: only the first time an account was asked it counts
+    asked = func.concat(
+        Question.payload["daily"]["day"].astext,
+        ":",
+        func.coalesce(
+            Question.payload["signature"].astext,
+            Question.payload["target_player_id"].astext,
+            cast(Question.id, String),
+        ),
+    )
+    first = (
+        select(Question.id.label("id"), SessionOwner.account_id.label("account_id"))
+        .join(SessionOwner, SessionOwner.session_id == Question.session_id)
+        .join(GameSession, GameSession.id == Question.session_id)
+        .where(GameSession.mode == mode)
+        .ext(distinct_on(SessionOwner.account_id, asked))
+        .order_by(SessionOwner.account_id, asked, Question.created_at)
+        .subquery()
+    )
     q: Any = (
         select(
             Account.id.label("id"),
@@ -36,12 +56,10 @@ def _ranked(mode: str, today: date | None) -> Any:
             score.label("score"),
             func.rank().over(order_by=score.desc()).label("rank"),
         )
-        .join(SessionOwner, SessionOwner.account_id == Account.id)
-        .join(GameSession, GameSession.id == SessionOwner.session_id)
-        .join(Question, Question.session_id == GameSession.id)
+        .join(first, first.c.account_id == Account.id)
+        .join(Question, Question.id == first.c.id)
         .join(UserAnswer, UserAnswer.question_id == Question.id)
         .where(
-            GameSession.mode == mode,
             UserAnswer.result == "correct",
             UserAnswer.created_at - func.coalesce(Question.started_at, Question.created_at)
             >= MIN_ANSWER,

@@ -12,7 +12,7 @@ from app.accounts import boards
 from app.accounts import service as accounts
 from app.api import schemas as s
 from app.api.deps import Db, User, require
-from app.api.game import _challenge, _session, _stats
+from app.api.game import _challenge, _playable, _session, _stats
 from app.db.models import GameSession, ShareLink, UserAnswer
 from app.engine import clock, rounds
 from app.engine import daily as calendar
@@ -108,7 +108,7 @@ def start(body: StartIn, db: Db, user: User) -> s.Challenge:
         own = boards.daily_session(db, user.id, MODE)
         body.session_id = own.id if own else None
     if body.session_id:
-        sess = _daily_session(db, body.session_id)
+        sess = _daily_session(db, _playable(db, body.session_id, user).id)
     else:
         sess = rounds.create_session(db, MODE, daily.settings_for(1999, MODE))
         accounts.own(db, sess.id, user)

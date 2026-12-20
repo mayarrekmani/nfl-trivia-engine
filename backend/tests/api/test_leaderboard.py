@@ -151,3 +151,39 @@ def test_R65_one_daily_grid_per_account_and_it_keeps_a_streak(
     assert ann.post("/daily/state", json={}).json()["streak"] == 1
     assert db.scalars(select(SessionOwner)).one()
     assert db.scalar(select(UserAnswer.id)) is None
+
+
+def test_R65_an_account_session_takes_no_rounds_without_its_token(
+    client: TestClient, db: Session
+) -> None:
+    ann = player(client, "Ann_A")
+    free = ann.post("/grid/start", json={}).json()
+    round_ = ann.post("/game/generate", json={"mode": "player_identification"}).json()
+    del ann.headers["x-csrf-token"]  # as a forger or cheat would send it: now anonymous
+    for path, body in (
+        ("/grid/start", {"daily": True, "session_id": free["session_id"]}),
+        ("/daily/start", {"index": 0, "session_id": round_["session_id"]}),
+        ("/game/generate", {"session_id": round_["session_id"]}),
+        ("/game/next", {"session_id": round_["session_id"]}),
+    ):
+        assert ann.post(path, json=body).status_code == 404, path
+
+
+def test_R65_the_same_question_again_adds_nothing(client: TestClient, db: Session, later) -> None:
+    ann = player(client, "Ann_A")
+
+    def play(body: dict) -> tuple[dict, str]:
+        ch = ann.post("/game/generate", json=body).json()
+        later()
+        q = db.get_one(Question, ch["challenge_id"])
+        return ch, q.payload["target_player_id"]
+
+    ch, pid = play({"mode": "player_identification"})
+    ann.post("/game/validate", json={"challenge_id": ch["challenge_id"], "player_id": pid})
+    before = board(ann)["you"]["score"]
+    again, _ = play({"session_id": ch["session_id"]})
+    q = db.get_one(Question, again["challenge_id"])
+    q.payload = q.payload | {"target_player_id": pid}  # the draw happens to repeat
+    db.flush()
+    r = ann.post("/game/validate", json={"challenge_id": again["challenge_id"], "player_id": pid})
+    assert r.json()["result"] == "correct" and board(ann)["you"]["score"] == before
