@@ -23,4 +23,3 @@
 - GitHub turns off the weekly data refresh after 60 days without a commit (docs/deployment.md)
 - Lighthouse performance read 59-70 here with 9 s+ blocking time that real long-task measurements (under 150 ms at 4x CPU) do not show; recheck on the live site
 - Leaderboards cannot stop outside lookups or second accounts; no password reset
-- Seen once: `test_R37...[easy-random_generator]` failed, then passed 600 looped rounds; cause not confirmed

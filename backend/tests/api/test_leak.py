@@ -15,7 +15,13 @@ def assert_no_leak(
     for pid in pids - spare:
         name = league.players[pid]["display_name"]
         assert pid not in text, f"id {pid} leaked"
-        assert name not in text, f"name {name} leaked"
+        rest = (
+            text  # "A Smith Jr." may be shown; that is not a mention of the other player "A Smith"
+        )
+        for other in (p["display_name"] for p in league.players.values()):
+            if other != name and name in other:
+                rest = rest.replace(other, "")
+        assert name not in rest, f"name {name} leaked"
 
 
 @pytest.mark.parametrize("mode", STAT_MODES)
@@ -77,3 +83,11 @@ def test_R37_search_returns_only_the_contract_fields(client: TestClient) -> None
     for q in ("Jay", "Oka", "br"):
         for row in client.get("/players/search", params={"q": q}).json():
             assert set(row) == ALLOWED_SEARCH
+
+
+def test_R37_the_leak_check_still_sees_a_name_beside_its_longer_namesake(league: League) -> None:
+    names = {p["display_name"]: pid for pid, p in league.players.items()}
+    short, long = next((a, b) for a in names for b in names if b.startswith(a + " "))
+    assert_no_leak({"shown": long}, league, {names[short]})
+    with pytest.raises(AssertionError):
+        assert_no_leak({"shown": f"{long} and {short}"}, league, {names[short]})
