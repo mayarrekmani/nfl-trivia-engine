@@ -1,3 +1,109 @@
 # NFL Trivia Engine
 
-Endlessly replayable NFL trivia generated from nflverse data. Under construction: see PLAN.md.
+A trivia game that builds its questions from real NFL statistics. Every round is generated from data, and the server checks every answer. It is an unofficial fan project with no affiliation with the NFL.
+
+## The three modes
+
+- **Who's that player?** You see a headshot and name the player. Three attempts. Difficulty changes how well known the players are.
+- **Statistical Roulette.** You get a statistic, a threshold and often a team, for example "Name a player with 4,000+ career passing yards who played for the Steelers." Any player who fits is a correct answer. A repeated player does not score twice.
+- **NFL Roulette.** Six wheels (team, player, position, season, category, difficulty) build a challenge card. You can reroll any wheel. The player wheel picks a reference player whose real total sets the target.
+
+Rounds can have one answer, unlimited answers or a time limit. Points, streaks and the timer bonus are computed on the server.
+
+## Screenshots
+
+Player photos are left out of these pictures on purpose. The game shows them from their original address.
+
+![Home](docs/screenshots/home.png)
+![Who's that player?](docs/screenshots/who.png)
+![Statistical Roulette](docs/screenshots/statistical-roulette.png)
+![NFL Roulette](docs/screenshots/nfl-roulette.png)
+
+## Prerequisites
+
+- Python 3.14
+- Node.js (CI uses 24) with npm
+- Docker, for the local PostgreSQL 17 database
+
+## Quick start
+
+From the repository root, on Windows, macOS or Linux:
+
+```
+npm run setup
+npm run ingest
+npm run dev
+```
+
+Then open http://localhost:3000. The API runs on http://localhost:8000.
+
+`npm run setup` creates the Python virtual environment, installs the Python and Node packages and the Playwright browser, and starts the database on port 5433. `npm run ingest` downloads the nflverse data and loads it. The first ingest needs network access and takes a few minutes. Use `npm run ingest -- --offline` to reuse the files already in `data/raw`.
+
+## How the data and answers work
+
+All data comes from [nflverse](https://github.com/nflverse), through `nflreadpy`. Statistics start in 1999.
+
+- **Participation rule.** A player played for a team in a season when at least one weekly stat row exists for that player, team and season. Rosters, contracts and practice squads do not count. A traded player counts for every team they played for.
+- **Cutoff.** Nothing after the cutoff season is counted. The default cutoff is the last season whose Super Bowl has a result, because totals in a season in progress change every week. You can choose the season in progress, and it is labelled.
+- **Postseason.** Regular season and postseason are stored in separate rows. A challenge counts the regular season only, unless its rules text says regular season plus postseason.
+- **Provenance.** Each challenge stores the source, the data release, the import time, the cutoff, the season type, the category and the full rule set used to judge answers.
+- **Answer checking.** The server looks up the submitted name in an alias table (spelling, accents, punctuation, suffixes, everyday short forms such as "Matt"). The name resolves to a player ID, and the ID is checked against the statistic and the team history.
+- **Why answers never reach the browser early.** A challenge holds no eligible player's ID, name or photo, only the rules. The reference player is named because that player is excluded. The list of correct answers is sent only after the round ends. The headshot link in Mode 1 contains no name. The search box returns names only, with no hint of eligibility.
+
+More detail: [docs/data-rules.md](docs/data-rules.md), [docs/data-sources.md](docs/data-sources.md), [docs/api.md](docs/api.md) and [DECISIONS.md](DECISIONS.md).
+
+## Scoring
+
+A correct answer scores 100 points times the difficulty multiplier: 1 for easy, 1.5 for medium, 2 for hard, 3 for expert. A streak adds 10% for each earlier correct answer in a row, up to 50%. The timer bonus adds up to 50% in proportion to the time left. Points are rounded to a whole number. Duplicates and unknown names score nothing and keep the streak. A wrong answer resets it.
+
+## Configuration
+
+Defaults work locally. Copy `.env.example` to `.env` only to override them.
+
+| Variable | Default | Used by |
+|---|---|---|
+| `DATABASE_URL` | `postgresql+psycopg://trivia:trivia@localhost:5433/trivia` | API, ingest, tests |
+| `CORS_ORIGINS` | `http://localhost:3000` | API (comma-separated list) |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | frontend, read at build time |
+
+## Testing
+
+- `npm run check` runs the full gate: lint, type check, backend tests with coverage and the production build together, then the end-to-end tests.
+- `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` and `npm run e2e` run one part each.
+
+Backend tests need the database from `npm run setup`. Each test worker uses its own database. GitHub Actions runs the same checks (`.github/workflows/ci.yml`).
+
+## Project structure
+
+```
+backend/app/      FastAPI app
+  engine/         sport-neutral sessions, scoring, timers
+  nfl/            NFL rules, names, categories
+backend/ingest/   download, transform and load (never imported by the API)
+backend/tests/    pytest, named after requirement IDs
+frontend/         Next.js app and Playwright tests
+scripts/run.mjs   task runner behind the npm scripts
+docs/             API, data rules, data sources, design, deployment
+data/             raw and processed downloads (git-ignored)
+```
+
+## Deployment
+
+A personal prototype: no accounts, no rate limiting, nothing deployed yet. See [docs/deployment.md](docs/deployment.md).
+
+## Data source and headshots
+
+Statistics and player data come from nflverse. Nothing is scraped from other sites.
+
+Headshots are linked from the URLs in the nflverse data. They are never downloaded, stored or redistributed by this project. The images belong to their owners. Check their terms before any public use, and remove the headshots if the owner objects. This project is unofficial and has no NFL affiliation.
+
+## Known limitations
+
+- Only 1999 onward is covered.
+- Totals can differ slightly from published records: up to 11 career yards and half a sack.
+- The data source has real photos for few players whose last season was 2016 or earlier, so Who's that player? mostly covers recent players.
+- Nicknames the source does not hold, such as Hollywood Brown, are not accepted.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

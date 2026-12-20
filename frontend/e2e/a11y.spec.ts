@@ -1,0 +1,48 @@
+// R38: WCAG A and AA rules (contrast included) in every state of every screen, in both themes.
+import axeCore from "axe-core";
+import type { Page } from "@playwright/test";
+import { answer, answerBox, expect, metaLoaded, noHorizontalOverflow, roundOver, test } from "./helpers";
+
+async function clean(page: Page, state: string): Promise<void> {
+  // let a pending request finish: a button keeps its faded look for an instant after it is enabled again
+  for (const b of await page.getByRole("button", { name: /End round|Give up|Next round/ }).all()) await expect(b).toBeEnabled();
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll(".btn:enabled:not([aria-disabled=true])")].every((b) => getComputedStyle(b).opacity === "1"))).toBe(true);
+  await page.evaluate(axeCore.source);
+  const found = await page.evaluate(async () => {
+    const axe = (window as unknown as { axe: typeof axeCore }).axe;
+    const r = await axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] });
+    return r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} ${n.any[0]?.message ?? ""} ${n.html.slice(0, 120)}`).join(", ")}`);
+  });
+  expect(found, state).toEqual([]);
+  await noHorizontalOverflow(page);
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test.describe(colorScheme, () => {
+    test.use({ colorScheme, reducedMotion: "reduce" });
+
+    for (const [path, start] of [["/who", "Start round"], ["/roulette", "Start round"], ["/wheels", "Spin"]]) {
+      test(`R38 ${path} passes the accessibility rules in every state`, async ({ page }) => {
+        await page.goto(path);
+        await metaLoaded(page);
+        await clean(page, "setup");
+        await page.getByRole("button", { name: start, exact: true }).click();
+        await expect(answerBox(page)).toBeVisible();
+        await clean(page, "playing");
+        await answer(page, "Nobody Real");
+        await clean(page, "after an answer");
+        await page.getByRole("button", { name: /End round|Give up/ }).click();
+        await expect(roundOver(page)).toBeVisible();
+        await clean(page, "round over");
+      });
+    }
+
+    test("R38 home and history pass the accessibility rules", async ({ page }) => {
+      await page.goto("/");
+      await clean(page, "home");
+      await page.goto("/history");
+      await expect(page.getByRole("heading", { name: "Local leaderboard" })).toBeVisible();
+      await clean(page, "history");
+    });
+  });
+}

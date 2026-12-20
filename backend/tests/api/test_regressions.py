@@ -369,3 +369,17 @@ def test_R12_retrying_a_wrong_answer_costs_no_second_attempt(
     assert first["result"] == again["result"] == "incorrect"
     assert again["attempts_left"] == first["attempts_left"] == 2
     assert again["stats"] == first["stats"] and again["points"] == 0
+
+
+def test_R8_prompt_uses_the_singular_for_a_threshold_of_one(client: TestClient) -> None:
+    for _ in range(40):
+        ch = generate(
+            client, mode="statistical_roulette", difficulty="easy", include_postseason=False
+        )
+        one = " at least 1 " in ch["prompt"]
+        assert one == (ch["threshold"] == 1)
+        if one:
+            word = ch["prompt"].split(" at least 1 ")[1].split(" in the ")[0].split(" from ")[0]
+            assert not word.endswith("s"), ch["prompt"]
+            return
+    raise AssertionError("no challenge with a threshold of one")

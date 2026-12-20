@@ -129,12 +129,12 @@ export default function Wheels() {
       {(playing || ended) && vals && (
         <>
           <section className="stack" aria-label="Wheels">
-            <ul className="wheels">
+            <div className="wheels">
               {WHEELS.map((w, i) => (
                 <Wheel key={w.k} label={w.label} value={vals[w.k]?.text ?? "None"} items={items[w.k]} spin={view.n} idx={i} animate={view.spun.includes(w.k)}
                   locked={locks.includes(w.k)} canReroll={!!playing && !answered} busy={g.busy} onLock={() => toggle(w.k)} onReroll={() => reroll(w.k)} />
               ))}
-            </ul>
+            </div>
             <div className="wheelbar">
               <button type="button" className="btn" aria-disabled={!playing || answered || g.busy} onClick={() => playing && !answered && !g.busy && respin()}>Respin unlocked wheels</button>
               <p className="muted small">{ended ? "Round over. Lock the wheels you want to keep, then choose Next round."

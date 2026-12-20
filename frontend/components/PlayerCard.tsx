@@ -1,8 +1,9 @@
 "use client";
 import { useRef, useState } from "react";
-import type { Career, Difficulty, PlayerDetails } from "@/lib/api";
+import type { Career, PlayerDetails } from "@/lib/api";
 import Icon from "./Icon";
 import TableWrap from "./TableWrap";
+import { useMeta } from "@/lib/useMeta";
 
 const labels: [keyof Career, string][] = [
   ["games", "Games"], ["passing_yards", "Passing yards"], ["passing_tds", "Passing TDs"], ["passing_interceptions", "Interceptions thrown"],
@@ -31,8 +32,8 @@ function Headshot({ url, over }: { url: string | null; over?: boolean }) {
   );
 }
 
-/** Headshot with difficulty chip and attempts pips; pass attemptsLeft only while the round is open. */
-export default function PlayerCard({ headshotUrl, attemptsLeft, over }: { headshotUrl: string | null; difficulty?: Difficulty; attemptsLeft?: number | null; over?: boolean }) {
+/** Headshot with attempts pips; pass attemptsLeft only while the round is open. */
+export default function PlayerCard({ headshotUrl, attemptsLeft, over }: { headshotUrl: string | null; attemptsLeft?: number | null; over?: boolean }) {
   return (
     <div className="stack" style={{ gap: 12 }}>
       {/* key resets the failed state for each new headshot */}
@@ -49,6 +50,7 @@ export default function PlayerCard({ headshotUrl, attemptsLeft, over }: { headsh
 
 /** Name, position, teams, span and key statistics of a revealed player. Statistics count from 1999. */
 export function PlayerFacts({ player }: { player: PlayerDetails }) {
+  const cutoff = useMeta()?.default_cutoff;
   const teams = new Map<string, number[]>();
   for (const t of player.teams) teams.set(t.team_id, [...(teams.get(t.team_id) ?? []), t.season]);
   const reg = player.career.REG ?? {}, post = player.career.POST ?? {};
@@ -64,7 +66,7 @@ export function PlayerFacts({ player }: { player: PlayerDetails }) {
       {rows.length > 0 && (
         <TableWrap label="Key statistics">
           <table>
-            <caption>Key statistics since 1999</caption>
+            <caption>Key statistics since 1999{cutoff ? `, through the ${cutoff} season` : ""}</caption>
             <thead><tr><th scope="col">Statistic</th><th scope="col" className="n">Regular season</th><th scope="col" className="n">Postseason</th></tr></thead>
             <tbody>{rows.map(([k, l]) => <tr key={String(k)}><th scope="row">{l}</th><td className="n">{(reg[k] ?? 0).toLocaleString()}</td><td className="n">{(post[k] ?? 0).toLocaleString()}</td></tr>)}</tbody>
           </table>

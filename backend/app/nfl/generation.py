@@ -465,6 +465,8 @@ def _texts(pub: dict[str, Any], st: Settings, ctx: DataInfo) -> tuple[str, str]:
         )
     else:
         who = " or ".join(cat.positions) if len(cat.positions) < 3 else "player"
+        if pub["threshold"] == 1:
+            unit = unit.removesuffix("s")
         prompt = f"Name a {who} with at least {pub['threshold']:,} {unit} {when}{team}."
     rules = [
         "Regular season and postseason are counted."

@@ -48,7 +48,7 @@ export default function Who() {
           )}
           {playing && <div className="a-answers"><AnswerList tries={g.tries} challenge={c} /></div>}
           <div className="a-side">
-            {playing && <div className="a-player"><PlayerCard headshotUrl={c.headshot_url} difficulty={c.difficulty} attemptsLeft={c.attempts_left} /></div>}
+            {playing && <div className="a-player"><PlayerCard headshotUrl={c.headshot_url} attemptsLeft={c.attempts_left} /></div>}
             <div className="a-score"><Scorebug stats={g.stats} difficulty={c.difficulty} last={g.last} active /></div>
           </div>
         </div>

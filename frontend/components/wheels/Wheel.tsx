@@ -18,7 +18,7 @@ export default function Wheel({ label, value, items, spin, idx, animate, locked,
   const can = canReroll && !locked && !busy;
   const why = locked ? "Locked wheels do not move." : busy ? "Wait for the spin to finish." : "Rerolls close after your first answer.";
   return (
-    <li className={`wheel ${landed ? "landed" : "spinning"} ${locked ? "locked" : ""}`} role="group" aria-label={`${label} wheel`} aria-busy={!landed}
+    <div className={`wheel ${landed ? "landed" : "spinning"} ${locked ? "locked" : ""}`} role="group" aria-label={`${label} wheel`} aria-busy={!landed}
       onKeyDown={(e) => { if (e.key.toLowerCase() === "l" && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target instanceof HTMLInputElement)) onLock(); }}>
       <div className="whead">
         <span className="wlabel">{label}</span>
@@ -38,6 +38,6 @@ export default function Wheel({ label, value, items, spin, idx, animate, locked,
         </button>
       </div>
       <span className="sr-only">{`${label}: ${value}${locked ? ", locked" : ""}`}</span>
-    </li>
+    </div>
   );
 }

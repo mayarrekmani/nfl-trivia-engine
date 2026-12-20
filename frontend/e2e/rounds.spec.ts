@@ -2,7 +2,7 @@
 // double clicks, focus and announcements.
 import type { Page } from "@playwright/test";
 import {
-  answer, answerBox, eligibleOf, expect, metaLoaded, nextRoundResponse, playerByHeadshot, roundOver, scoreboard, test,
+  acceptedName, answer, answerBox, expect, metaLoaded, nextRoundResponse, playerByHeadshot, roundOver, scoreboard, test,
   type StatChallenge,
 } from "./helpers";
 
@@ -34,7 +34,7 @@ async function begin(page: Page, s: Screen, fill: () => Promise<void> = async ()
 }
 /** A name that answers the challenge correctly. */
 function rightName(s: Screen, ch: Ch): string {
-  return s.stat ? eligibleOf(ch).find((c) => c.uniq)!.display_name : playerByHeadshot(ch.headshot_url!).display_name;
+  return s.stat ? acceptedName(ch) : playerByHeadshot(ch.headshot_url!).display_name;
 }
 const live = (page: Page) => page.locator("[aria-live]");
 

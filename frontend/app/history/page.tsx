@@ -48,7 +48,7 @@ export default function History() {
       <section className="stack" aria-labelledby="h-board">
         <h2 id="h-board">Local leaderboard</h2>
         {data.board.length === 0 ? <p className="empty">No scores yet. Finish a round to get on the board.</p> : (
-          <TableWrap label="Local leaderboard"><table>
+          <TableWrap label="Leaderboard table"><table>
             <caption>Best sessions on this server, anonymous</caption>
             <thead><tr><th scope="col" className="n">Rank</th><th scope="col">Mode</th><th scope="col" className="n">Score</th><th scope="col" className="n">Best streak</th><th scope="col" className="n">Correct</th></tr></thead>
             <tbody>{data.board.map((e) => <tr key={e.rank}><td className="n">{e.rank}</td><th scope="row">{title(e.mode)}</th><td className="n">{e.score}</td><td className="n">{e.best_streak}</td><td className="n">{e.correct}/{e.attempts}</td></tr>)}</tbody>

@@ -199,10 +199,11 @@ test("R38 the whole round is playable with the keyboard alone", async ({ page })
   await page.keyboard.type(t.display_name.slice(0, Math.max(2, t.display_name.indexOf(" ") + 3)));
   await expect(page.getByRole("option").first()).toBeVisible();
   await page.keyboard.press("ArrowDown");
-  const pick = await page.getByRole("option", { selected: true }).innerText();
   await submitWithEnter(page);
-  if (!pick.includes(t.display_name)) {
-    await page.getByRole("button", { name: "Give up" }).focus();
+  const giveUp = page.getByRole("button", { name: "Give up" });
+  await expect(giveUp.and(page.locator(":enabled")).or(roundOver(page))).toBeVisible(); // the answer has been judged
+  if (await giveUp.isVisible()) { // the first suggestion was another player
+    await giveUp.focus();
     await page.keyboard.press("Enter");
   }
   await expect(roundOver(page)).toBeFocused();

@@ -217,7 +217,7 @@ def leaderboard(db: Session, limit: int) -> list[tuple[GameSession, UserStats]]:
         for r in db.execute(
             select(GameSession, UserStats)
             .join(UserStats, UserStats.session_id == GameSession.id)
-            .where(UserStats.attempts > 0)
+            .where(UserStats.score > 0)
             .order_by(UserStats.score.desc(), UserStats.best_streak.desc(), GameSession.created_at)
             .limit(limit)
         )

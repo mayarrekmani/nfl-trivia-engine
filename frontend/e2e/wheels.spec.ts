@@ -1,7 +1,7 @@
 // Mode 3, NFL Roulette: R14-R16 (six wheels, locks, rerolls, valid combinations) plus the shared round rules.
 import type { Page, Response } from "@playwright/test";
 import {
-  answer, answerBox, candidates, eligibleOf, expect, expectSeen, league, metaLoaded, noHorizontalOverflow, roundOver, scoreboard,
+  acceptedName, answer, answerBox, candidates, eligibleOf, expect, expectSeen, league, metaLoaded, noHorizontalOverflow, roundOver, scoreboard,
   startStat, submitWithEnter, test, type StatChallenge,
 } from "./helpers";
 import { API } from "./env";
@@ -129,12 +129,12 @@ test("R15 rerolls close after the first answer", async ({ page }) => {
 
 test("R12 R17 correct answer scores, ends a one-answer round and reveals", async ({ page }) => {
   const ch = await spin(page);
-  const a = eligibleOf(ch).find((c) => c.uniq)!;
-  await answer(page, a.display_name);
+  const name = acceptedName(ch);
+  await answer(page, name);
   await expect(roundOver(page)).toBeVisible();
   await expect(page.getByText("You named a player who fits.")).toBeVisible();
   await expect(scoreboard(page)).toContainText(/\d{3}/);
-  await expect(page.getByRole("table", { name: "Your answers" })).toContainText(a.display_name);
+  await expect(page.getByRole("table", { name: "Your answers" })).toContainText(name);
   await expect(page.getByRole("table", { name: /Best answers/ })).toBeVisible();
 });
 
@@ -158,14 +158,14 @@ test("R12 a timed round ends by itself", async ({ page }) => {
 
 test("R38 the round is playable with the keyboard alone", async ({ page }) => {
   const ch = await spin(page);
-  const a = eligibleOf(ch).find((c) => c.uniq)!;
+  const name = acceptedName(ch);
   await expect(answerBox(page)).toBeFocused();
   for (let i = 0; i < 40 && !(await lock(page, "Team").evaluate((el) => el === document.activeElement)); i++)
     await page.keyboard.press("Shift+Tab"); // the wheels sit above the answer box
   await page.keyboard.press("Space");
   await expect(lock(page, "Team")).toHaveAttribute("aria-pressed", "true");
   await answerBox(page).focus();
-  await page.keyboard.type(a.display_name);
+  await page.keyboard.type(name);
   await submitWithEnter(page);
   await expect(roundOver(page)).toBeFocused();
 });

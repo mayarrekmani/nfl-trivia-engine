@@ -5,7 +5,7 @@ import uuid
 import pytest
 from factories import CUTOFF
 from fastapi.testclient import TestClient
-from helpers import generate, post, reveal
+from helpers import generate, post, reveal, validate
 from oracle import League
 
 UNKNOWN = str(uuid.UUID(int=12345))
@@ -87,6 +87,13 @@ def test_R34_generate_overrides_are_applied_to_given_session(client: TestClient)
     ]
     ch = generate(client, session_id=sid, difficulty="expert", mode="statistical_roulette")
     assert ch["session_id"] == sid and ch["difficulty"] == "expert"
+
+
+def test_R36_leaderboard_leaves_out_sessions_without_points(client: TestClient) -> None:
+    ch = generate(client, mode="statistical_roulette", difficulty="easy")
+    res = validate(client, ch["challenge_id"], answer="Nobody Real")
+    assert res["stats"]["score"] == 0
+    assert all(r["score"] > 0 for r in client.get("/leaderboard", params={"limit": 100}).json())
 
 
 def test_R36_leaderboard_orders_by_score_and_limits(client: TestClient, league: League) -> None:

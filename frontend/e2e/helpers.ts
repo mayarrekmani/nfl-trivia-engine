@@ -355,3 +355,10 @@ export async function nextStatUntil(
   if (!ok(ch)) throw new Error("no suitable challenge after several rounds");
   return ch;
 }
+
+/** A name the challenge accepts: a unique one when there is one, otherwise a shared name (the server tries every namesake). */
+export function acceptedName(ch: StatChallenge): string {
+  const all = eligibleOf(ch);
+  if (!all.length) throw new Error(`a challenge without any answer: ${JSON.stringify(ch)}`); // R21: must never happen
+  return (all.find((c) => c.uniq) ?? all[0]).display_name;
+}
