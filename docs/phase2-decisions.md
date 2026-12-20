@@ -9,3 +9,5 @@
 | P-5 | New tables get row level security with no policies | Supabase's public API must not read them; the owner connection is not affected |
 | P-6 | Tackles are combined tackles: solo, tackles with assist and assists | Reproduces published totals |
 | P-7 | Sample answer counts on the real data, team constraint on (easy to expert): tackles 261, 221, 50, 1; forced fumbles 32, 125, 8, 3. The existing tier minimums apply unchanged | Never-empty sets are enforced by the generator |
+| P-8 | Career Detective: 100 points, minus 15 per extra clue and 10 per wrong guess, at least 10, times the difficulty; five guesses; no streak or time bonus | The brief asks for clue and guess penalties; five guesses stops guessing through a position |
+| P-9 | The photo clue is blurred in the browser and uses the source image address | Same limit as D13: we link images and do not proxy or alter them, so a determined player can unblur it. It is only sent with the last clue |

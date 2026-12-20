@@ -4,4 +4,5 @@ export const modes = [
   { href: "/who", mode: "player_identification", title: "Who's that player?", text: "Name the player from the headshot in three attempts." },
   { href: "/roulette", mode: "statistical_roulette", title: "Statistical Roulette", text: "Name players who cleared a statistical line for a team." },
   { href: "/wheels", mode: "random_generator", title: "NFL Roulette", text: "Spin six wheels and answer the challenge they build." },
+  { href: "/detective", mode: "career_detective", title: "Career Detective", text: "Work out the player from clues. Fewer clues, more points.", feature: "detective" },
 ] as const;

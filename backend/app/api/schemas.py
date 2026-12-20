@@ -7,6 +7,8 @@ from typing import Annotated, Any, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictInt, model_validator
 
 Mode = Literal["player_identification", "statistical_roulette", "random_generator"]
+# modes with their own endpoints; /game/generate does not accept them
+AnyMode = Mode | Literal["career_detective"]
 Difficulty = Literal["easy", "medium", "hard", "expert", "random"]
 RoundType = Literal["single", "unlimited", "timed"]
 Status = Literal["any", "active", "retired"]
@@ -24,7 +26,7 @@ class SettingsIn(BaseModel):
 
 
 class SettingsOut(BaseModel):
-    mode: Mode
+    mode: AnyMode
     difficulty: Difficulty
     round_type: RoundType
     time_limit_seconds: int
@@ -134,10 +136,17 @@ class ChallengeTeam(BaseModel):
     color2: str | None
 
 
+class Clue(BaseModel):
+    kind: str
+    title: str
+    lines: list[str]
+    image: str | None = None
+
+
 class Challenge(BaseModel):
     challenge_id: uuid.UUID
     session_id: uuid.UUID
-    mode: Mode
+    mode: AnyMode
     prompt: str
     rules_text: str
     difficulty: Literal["easy", "medium", "hard", "expert"]
@@ -162,6 +171,8 @@ class Challenge(BaseModel):
     provenance: dict[str, Any] | None = None
     # player identification
     headshot_url: str | None = None
+    # career detective: only the clues released so far
+    clues: list[Clue] | None = None
 
 
 class ValidateIn(BaseModel):

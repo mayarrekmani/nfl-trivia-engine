@@ -190,3 +190,6 @@ td.n, th.n { text-align: right; }
 .modes .card { height: 100%; }
 .modes h2 { color: var(--ink); }
 .what { font: 800 1.25rem/1.2 var(--font-display); }
+
+.clues { display: flex; flex-direction: column; gap: var(--s-4); padding-left: var(--s-5); margin: 0; }
+.headshot.blurred img { filter: blur(14px); transform: scale(1.1); }

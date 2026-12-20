@@ -98,6 +98,8 @@ def load(conn: Connection, t: Tables) -> None:
     _replace(conn, m.PlayerSeasonStats, t.season_stats)
     _replace(conn, m.PlayerTeamHistory, t.team_history)
     _replace(conn, m.PlayerCareerStats, t.career_stats)
+    if inspect(conn).has_table(m.PlayerBio.__tablename__):  # absent before migration 0004
+        _replace(conn, m.PlayerBio, t.bio)
     check_career(conn)
 
 

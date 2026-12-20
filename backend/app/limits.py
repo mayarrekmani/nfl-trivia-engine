@@ -10,7 +10,8 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.config import settings
 
-NEW_ROUND_PATHS = {"/game/session", "/game/generate", "/game/next"}  # the expensive calls
+# the expensive calls
+NEW_ROUND_PATHS = {"/game/session", "/game/generate", "/game/next", "/detective/start"}
 NEW_ROUNDS_PER_MINUTE = 60  # one reroll can take three
 OTHER_PER_MINUTE = 240  # the name suggestions send a request per typing pause
 

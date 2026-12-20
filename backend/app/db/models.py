@@ -55,6 +55,21 @@ class Player(Base):
     active: Mapped[bool] = mapped_column(default=False)
 
 
+class PlayerBio(Base):
+    """A table of its own: the API loads whole player rows, so `players` cannot gain columns."""
+
+    __tablename__ = "player_bio"
+    player_id: Mapped[str] = mapped_column(ForeignKey("players.player_id"), primary_key=True)
+    college: Mapped[str | None]
+    draft_year: Mapped[int | None]  # null: undrafted
+    draft_round: Mapped[int | None]
+    draft_pick: Mapped[int | None]
+    height: Mapped[int | None]  # inches
+    weight: Mapped[int | None]  # pounds
+    jersey_number: Mapped[int | None]
+    rookie_season: Mapped[int | None]
+
+
 class PlayerAlias(Base):
     __tablename__ = "player_aliases"
     __table_args__ = (
