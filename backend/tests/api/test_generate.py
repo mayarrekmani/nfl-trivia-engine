@@ -131,8 +131,9 @@ def test_R15_season_range_is_honoured(client: TestClient, league: League) -> Non
 
 
 def test_R15_R14_keep_holds_wheels_and_rerolls_the_rest(client: TestClient) -> None:
-    first = generate(client, mode="random_generator")
-    keep = {"team": tid(first["team"]), "season": first["season"]}
+    # a team and season with several valid challenges; a random one can have only one
+    keep = {"team": "HRB", "season": 2020}
+    first = generate(client, mode="random_generator", keep=keep)
     seen = set()
     for _ in range(12):
         ch = generate(client, mode="random_generator", session_id=first["session_id"], keep=keep)
