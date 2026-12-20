@@ -57,3 +57,8 @@ One transaction: teams, players and games are upserted (never deleted, since ses
 - A pick's share is its value over the best value in the eligible pool for that slot. The total is the lineup sum over the optimal lineup: best QB, TE, two RB, two WR and defender, then FLEX from the rest.
 - A constraint is offered only if it leaves at least 3 QB, 3 TE, 5 RB, 5 WR, 5 defenders and 12 FLEX candidates. College draws from the 40 colleges with most players.
 - Name themes match whole words of the name, ignoring case, accents and suffixes. Lists are in `backend/app/nfl/themes.json`.
+
+## Grid (Phase 2)
+- Criteria, all through the cutoff: team participation (any season type), a regular-season career milestone (passing 20,000 yards or 100 TDs, rushing 5,000 yards or 30 TDs, 400 receptions, receiving 6,000 yards or 40 TDs, 50 sacks, 20 interceptions, 500 tackles, 15 forced fumbles), drafted in round 1, undrafted (no draft year), one of 12 fixed colleges, position group.
+- Every square has at least 3 eligible players. A correct square scores `100 * sqrt(3 / eligible)`, at least 10: it is based on how many players fit, not on what other people answered.
+- A player can be used once. Unknown names, filled squares and repeated players cost no guess.

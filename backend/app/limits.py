@@ -17,6 +17,7 @@ NEW_ROUND_PATHS = {
     "/game/next",
     "/detective/start",
     "/dreamteam/start",
+    "/grid/start",
 }
 NEW_ROUNDS_PER_MINUTE = 60  # one reroll can take three
 OTHER_PER_MINUTE = 240  # the name suggestions send a request per typing pause

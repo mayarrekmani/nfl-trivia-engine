@@ -24,3 +24,4 @@ Set `FEATURES` to a comma-separated list, or `all`, then redeploy the API. Do st
 - P2: run the migration and then `python -m ingest` (it fills the tackle, forced fumble and fantasy point columns). Then add `defense` to `FEATURES`.
 - P3: run the migration and `python -m ingest` (fills `player_bio`), lock the new table, then add `detective` to `FEATURES`.
 - P4: no new migration (uses P2 and P3 data). Add `dreamteam` to `FEATURES`.
+- P5: no new migration (uses P2 and P3 data). Add `grid` to `FEATURES`.

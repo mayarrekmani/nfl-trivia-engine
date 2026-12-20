@@ -5,8 +5,9 @@
 - Phase 2 kickoff: SPEC R41-R66, PLAN phase 2, GitHub milestones and issues #13-#22
 
 ## Handoff (Phase 2)
-- P1 (#23), P2 (#24), P3 (#25) merged. P4 on branch `phase2/p4-dreamteam` (PR, squash-merge after CI, close #16)
-- Next: P5 Grid on `phase2/p5-grid` from main: `app/nfl/grid.py`, `app/api/grid.py`, `frontend/app/grid/`, feature `grid`
+- P1-P4 merged (#23-#26). P5 on branch `phase2/p5-grid` (PR, squash-merge after CI, close #17)
+- Next: P6 daily + share on `phase2/p6-daily` from main: `app/nfl/daily.py` (stored sets per New York date; table `daily_puzzles`, migration 0005; reuse `engine/daily.py`, `grid.build(rng)`), `share_links` table exists, `frontend/app/daily/`, `frontend/app/s/[id]/` with opengraph-image
+- Later (P8): the leaderboard must count only server-validated results that cannot be replayed (Dream Team adds no score for this reason)
 - Check: `npm run check`. Scratch helpers `.scratch*` are ignored by git
 - Rules: docs/phase2-decisions.md (features off by default; new player data in new tables, never new `players` columns)
 

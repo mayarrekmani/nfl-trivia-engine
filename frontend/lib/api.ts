@@ -1,7 +1,7 @@
 // Typed client for the game API. Field names match docs/api.md.
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-export type Mode = "player_identification" | "statistical_roulette" | "random_generator" | "career_detective" | "dream_team";
+export type Mode = "player_identification" | "statistical_roulette" | "random_generator" | "career_detective" | "dream_team" | "grid";
 export type Difficulty = "easy" | "medium" | "hard" | "expert" | "random";
 export type RoundType = "single" | "unlimited" | "timed";
 export type Result = "correct" | "incorrect" | "duplicate" | "unknown_player" | "expired";
@@ -43,6 +43,11 @@ export interface Lineup {
 }
 export interface LineupRow { slot: SlotName; name: string | null; value: number; share: number | null }
 export interface LineupResult { percent: number; points: number; lineup: LineupRow[]; optimal: LineupRow[] }
+export interface GridCell { row: number; col: number; player_id: string | null; name: string | null; points: number; eligible: number | null; examples: string[] | null }
+export interface Grid {
+  challenge_id: string; session_id: string; rows: { kind: string; label: string }[]; cols: { kind: string; label: string }[];
+  cutoff: number; cells: GridCell[]; guesses_left: number; over: boolean; stats: Stats;
+}
 export type Career = Partial<Record<
   "games" | "passing_interceptions" | "passing_yards" | "passing_tds" | "rushing_yards" | "rushing_tds" |
   "receptions" | "receiving_yards" | "receiving_tds" | "def_sacks" | "def_interceptions" | "def_tackles" | "def_fumbles_forced", number>>;
@@ -128,5 +133,9 @@ export const api = {
   dreamPick: (challenge_id: string, slot: SlotName, a: { answer?: string; player_id?: string }) =>
     post<{ ok: boolean; reason: string | null; picks: Lineup["picks"] }>("/dreamteam/pick", { challenge_id, slot, ...a }),
   dreamFinish: (challenge_id: string) => post<LineupResult>("/dreamteam/finish", { challenge_id }),
+  gridStart: (session_id?: string) => post<Grid>("/grid/start", { session_id }),
+  gridGuess: (challenge_id: string, row: number, col: number, a: { answer?: string; player_id?: string }) =>
+    post<Grid & { result: "correct" | "incorrect" | "rejected"; message: string }>("/grid/guess", { challenge_id, row, col, ...a }),
+  gridFinish: (challenge_id: string) => post<Grid>("/grid/finish", { challenge_id }),
   leaderboard: (limit = 10) => call<LeaderboardEntry[]>("/leaderboard" + qs({ limit })),
 };
