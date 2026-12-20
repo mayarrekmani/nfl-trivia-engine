@@ -28,8 +28,8 @@ SLOTS: dict[str, tuple[str, ...]] = {
 # the fewest eligible players a constraint may leave for each slot
 MINIMUM = {"QB": 3, "WR1": 5, "WR2": 5, "RB1": 5, "RB2": 5, "FLEX": 12, "TE": 3, "DEF": 5}
 KINDS = ("all_time", "team", "theme", "decade", "college")
-DECADES = {"1990s": (1999, 1999), "2000s": (2000, 2009), "2010s": (2010, 2019),
-           "2020s": (2020, 2029)}  # fmt: skip
+# 1999 counts with the 2000s: it is the only season of the nineties in the data
+DECADES = {"2000s": (1999, 2009), "2010s": (2010, 2019), "2020s": (2020, 2029)}
 TRIES = 40
 
 
@@ -101,7 +101,7 @@ def _values(db: Session, kind: str, cutoff: int) -> list[str]:
     if kind == "theme":
         return list(THEMES)
     if kind == "decade":
-        return [d for d, (a, _) in DECADES.items() if FIRST_SEASON <= a <= cutoff]
+        return [d for d, (a, _) in DECADES.items() if a <= cutoff]
     if kind == "college":  # only well represented colleges can fill eight slots
         return list(
             db.scalars(

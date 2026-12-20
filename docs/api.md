@@ -114,4 +114,4 @@ Exact keys, from the Pydantic models in `backend/app/api/schemas.py`. `?` means 
 - `POST /dreamteam/start {constraint, theme?, timed?, session_id?}`: 201 with `challenge_id, constraint, slots, picks`; 409 when nothing can be filled.
 - `GET /dreamteam/search?challenge_id&slot&q` (3+ characters): eligible players for the slot, in name order.
 - `POST /dreamteam/pick {challenge_id, slot, player_id | answer}`: `{ok, reason, picks}`.
-- `POST /dreamteam/finish {challenge_id}`: `{percent, points, lineup, optimal, stats}`; repeatable.
+- `POST /dreamteam/finish {challenge_id}`: `{percent, points, lineup, optimal}`; repeatable.

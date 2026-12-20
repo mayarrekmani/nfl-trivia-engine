@@ -53,6 +53,7 @@ One transaction: teams, players and games are upserted (never deleted, since ses
 ## Dream Team (Phase 2)
 - Value: career regular-season total through the cutoff. Offense: `fantasy_points_ppr`. Defense (DL, LB, DB): combined tackle 1, sack 4, interception 5, forced fumble 3. A constraint limits who can be picked, not which seasons count.
 - Eligible: position QB, RB, WR, TE, DL, LB or DB and a value above zero. Team and decade use team participation (any season type) through the cutoff; college matches any listed college.
+- Decades are 2000s (1999-2009), 2010s and 2020s; 1999 is the only season of the nineties in the data.
 - A pick's share is its value over the best value in the eligible pool for that slot. The total is the lineup sum over the optimal lineup: best QB, TE, two RB, two WR and defender, then FLEX from the rest.
 - A constraint is offered only if it leaves at least 3 QB, 3 TE, 5 RB, 5 WR, 5 defenders and 12 FLEX candidates. College draws from the 40 colleges with most players.
 - Name themes match whole words of the name, ignoring case, accents and suffixes. Lists are in `backend/app/nfl/themes.json`.

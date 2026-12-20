@@ -42,7 +42,7 @@ export interface Lineup {
   slots: { slot: SlotName; positions: string[] }[]; picks: Partial<Record<SlotName, Pick>>; ends_at: string | null; server_now: string;
 }
 export interface LineupRow { slot: SlotName; name: string | null; value: number; share: number | null }
-export interface LineupResult { percent: number; points: number; lineup: LineupRow[]; optimal: LineupRow[]; stats: Stats }
+export interface LineupResult { percent: number; points: number; lineup: LineupRow[]; optimal: LineupRow[] }
 export type Career = Partial<Record<
   "games" | "passing_interceptions" | "passing_yards" | "passing_tds" | "rushing_yards" | "rushing_tds" |
   "receptions" | "receiving_yards" | "receiving_tds" | "def_sacks" | "def_interceptions" | "def_tackles" | "def_fumbles_forced", number>>;

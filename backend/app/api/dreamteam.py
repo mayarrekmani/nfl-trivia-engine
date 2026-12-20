@@ -78,7 +78,6 @@ class Result(BaseModel):
     points: int
     lineup: list[Row]
     optimal: list[Row]
-    stats: s.StatsOut | None = None
 
 
 @router.get("/options")
@@ -160,6 +159,7 @@ def search(
     row = db.get(Question, challenge_id)
     if row is None or row.mode != MODE:
         raise HTTPException(404, "unknown challenge")
+    # shortcut: the pool is recomputed for every suggestion (about 0.1 s), cache it if traffic grows
     eligible = dt.pool(db, row.payload["constraint"], row.payload["constraint"]["cutoff"])
     n = normalize(q)
     hits = sorted(
@@ -220,21 +220,20 @@ def pick(body: PickIn, db: Db) -> PickOut:
 
 @router.post("/finish", response_model=Result)
 def finish(body: s.RevealIn, db: Db) -> Result:
-    """Ends the round, once; later calls return the same result."""
+    """Ends the round, once; later calls return the same result.
+
+    No session score: the best lineup is shown here and the same rule can be played again, so
+    points would be free on the second try.
+    """
     q = _locked(db, body.challenge_id)
     if q.mode != MODE:
         db.rollback()
         raise HTTPException(404, "unknown challenge")
-    assert q.session_id is not None
     if "result" not in q.payload:
         c = q.payload["constraint"]
         picks = {k: v["player_id"] for k, v in q.payload["picks"].items()}
         result = dt.score(dt.pool(db, c, c["cutoff"]), picks)
         result["points"] = round(result["percent"])
-        st = rounds.stats_of(db, q.session_id, lock=True)
-        st.score += result["points"]
-        st.attempts += 1
-        st.correct += result["percent"] == 100
         # one answer row per pick, so history lists the lineup
         db.execute(delete(UserAnswer).where(UserAnswer.question_id == q.id))
         for row in result["lineup"]:
@@ -251,11 +250,6 @@ def finish(body: s.RevealIn, db: Db) -> Result:
                 )
         q.revealed_at = q.revealed_at or clock.now()
         q.payload = q.payload | {"result": result}
-    st = rounds.stats_of(db, q.session_id)
-    stats = s.StatsOut(
-        score=st.score, streak=st.streak, best_streak=st.best_streak, correct=st.correct,
-        attempts=st.attempts,
-    )  # fmt: skip
-    out = Result.model_validate(q.payload["result"] | {"stats": stats})
+    out = Result.model_validate(q.payload["result"])
     db.commit()
     return out

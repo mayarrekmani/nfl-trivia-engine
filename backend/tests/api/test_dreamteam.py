@@ -94,7 +94,9 @@ def test_R52_R53_result_only_at_the_end(client: TestClient, db: Session) -> None
     assert done["percent"] == 100 and done["points"] == 100
     assert [r["share"] for r in done["lineup"] if r["slot"] == "QB"] == [100]
     again = client.post("/dreamteam/finish", json={"challenge_id": ch["challenge_id"]}).json()
-    assert again["stats"]["score"] == 100  # counted once
+    assert again == done
+    # the best lineup is now known and the rule can be replayed, so it adds no score
+    assert client.get(f"/game/session/{ch['session_id']}").json()["stats"]["score"] == 0
     late = client.post(
         "/dreamteam/pick",
         json={"challenge_id": ch["challenge_id"], "slot": "QB", "answer": "x"},

@@ -125,7 +125,6 @@ export default function DreamTeam() {
           {result && (
             <section className="card over stack" aria-labelledby="res-h">
               <h2 id="res-h" ref={head} tabIndex={-1}>{result.percent}% of the best lineup</h2>
-              <p>+{result.points} points. Session score {result.stats.score}.</p>
               <div className="row"><button type="button" className="btn" onClick={() => { setGame(null); setResult(null); }}>Play again</button></div>
               {rows("Your lineup", result.lineup, true)}
               {rows("Best possible lineup", result.optimal, false)}
