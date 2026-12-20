@@ -14,6 +14,7 @@ from app.db.models import (
     Game,
     Player,
     PlayerAlias,
+    PlayerBio,
     PlayerCareerStats,
     PlayerSeasonStats,
     PlayerTeamHistory,
@@ -57,6 +58,7 @@ LASTS = [
     "Mercado", "Nightingale", "Ostrander", "Pemberton", "Radcliffe", "Stroud", "Tennyson",
 ]  # fmt: skip
 SUFFIXES = ["Jr.", "Sr.", "II", "III"]
+COLLEGES = ["Northfield", "Lakeside", "Ridgeway", "Harbor", "Summit", "Prairie"]
 NICKS = ["Big Mo", "The Wall", "Sticky", "Rocket", "Ghost", "Deuce", "Hammer", "Tank"]
 
 
@@ -177,6 +179,22 @@ def _make_players(rng: random.Random) -> list[dict[str, Any]]:
     for p in players:
         p["talent"] = p.pop("force_talent", p["talent"])
     return players
+
+
+def _bio(i: int, p: dict[str, Any]) -> dict[str, Any]:
+    """Made from the row number, so the rest of the league does not change."""
+    drafted = i % 7 != 0
+    return {
+        "player_id": p["player_id"],
+        "college": f"{COLLEGES[i % len(COLLEGES)]} College",
+        "draft_year": p["first_season"] if drafted else None,
+        "draft_round": i % 7 if drafted else None,
+        "draft_pick": i % 250 + 1 if drafted else None,
+        "height": 68 + i % 12,
+        "weight": 180 + i % 130,
+        "jersey_number": i % 99 + 1,
+        "rookie_season": p["first_season"],
+    }
 
 
 def _digest(pid: str) -> str:
@@ -321,6 +339,7 @@ def build_league(session: Session) -> None:
         [{k: v for k, v in p.items() if k not in ("talent", "nick", "late")} for p in players],
     )
     _bulk(session, PlayerAlias, aliases)
+    _bulk(session, PlayerBio, [_bio(i, p) for i, p in enumerate(players)])
     _bulk(session, PlayerSeasonStats, list(merged.values()))
     _bulk(session, PlayerTeamHistory, list(uniq.values()))
     _bulk(session, PlayerCareerStats, careers)

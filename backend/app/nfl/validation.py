@@ -18,7 +18,7 @@ def evaluate(
     ids = players.resolve(db, answer, player_id)
     if not ids:
         return Outcome("unknown_player")
-    if q.mode == "player_identification":
+    if q.mode in ("player_identification", "career_detective"):
         target = q.payload["target_player_id"]
         return Outcome(
             "correct" if target in ids else "incorrect", target if target in ids else ids[0]
@@ -44,7 +44,7 @@ def _names(db: Session, ids: list[str]) -> dict[str, Player]:
 
 
 def reveal(db: Session, q: Question) -> dict[str, Any]:
-    if q.mode == "player_identification":
+    if q.mode in ("player_identification", "career_detective"):
         p = db.get(Player, q.payload["target_player_id"])
         assert p is not None
         return {"player": players.detail(db, p, info(db).cutoff)}

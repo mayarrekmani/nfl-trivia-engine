@@ -2,14 +2,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { modes } from "@/lib/copy";
+import { useModes } from "@/lib/useModes";
 import Icon from "./Icon";
-
-const links = [...modes.map((m) => ({ href: m.href, title: m.title })), { href: "/history", title: "History" }];
 
 export default function SiteHeader() {
   const path = usePathname();
   const [theme, setTheme] = useState<"light" | "dark" | null>(null);
+  const links = [...useModes(), { href: "/history", title: "History" }];
   useEffect(() => {
     const t = document.documentElement.dataset.theme;
     setTheme(t === "light" || t === "dark" ? t : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); // eslint-disable-line react-hooks/set-state-in-effect

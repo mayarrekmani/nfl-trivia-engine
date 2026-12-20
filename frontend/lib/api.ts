@@ -1,7 +1,7 @@
 // Typed client for the game API. Field names match docs/api.md.
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-export type Mode = "player_identification" | "statistical_roulette" | "random_generator";
+export type Mode = "player_identification" | "statistical_roulette" | "random_generator" | "career_detective";
 export type Difficulty = "easy" | "medium" | "hard" | "expert" | "random";
 export type RoundType = "single" | "unlimited" | "timed";
 export type Result = "correct" | "incorrect" | "duplicate" | "unknown_player" | "expired";
@@ -31,8 +31,10 @@ export interface Challenge {
   threshold: number | null; team: Team | null; position: string | null;
   reference_player: { player_id?: string; name: string; value: number } | null;
   eligible_count: number | null; season_range: [number, number] | null; season_cutoff: number | null;
+  clues?: Clue[] | null;
   include_postseason: boolean | null; provenance: Record<string, unknown> | null; headshot_url: string | null;
 }
+export interface Clue { kind: string; title: string; lines: string[]; image: string | null }
 export type Career = Partial<Record<
   "games" | "passing_interceptions" | "passing_yards" | "passing_tds" | "rushing_yards" | "rushing_tds" |
   "receptions" | "receiving_yards" | "receiving_tds" | "def_sacks" | "def_interceptions" | "def_tackles" | "def_fumbles_forced", number>>;
@@ -102,7 +104,11 @@ export const api = {
   teams: () => call<Team[]>("/teams"),
   search: (q: string, signal?: AbortSignal) => call<SearchHit[]>("/players/search" + qs({ q }), { signal }),
   session: (id: string) => call<SessionDetail>(`/game/session/${encodeURIComponent(id)}`),
-  generate: (b: GenerateBody) => post<Challenge>("/game/generate", b),
+  // Career Detective starts its own rounds; guesses and the reveal use the shared endpoints.
+  generate: (b: GenerateBody) => b.mode === "career_detective"
+    ? post<Challenge>("/detective/start", { difficulty: b.difficulty, session_id: b.session_id })
+    : post<Challenge>("/game/generate", b),
+  clue: (challenge_id: string) => post<{ clues: Clue[]; total: number }>("/detective/clue", { challenge_id }),
   next: (session_id: string) => post<Challenge>("/game/next", { session_id }),
   validate: (challenge_id: string, a: { answer?: string; player_id?: string }) =>
     post<ValidateResponse>("/game/validate", { challenge_id, ...a }),

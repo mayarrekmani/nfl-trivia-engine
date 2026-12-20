@@ -49,7 +49,7 @@ def _at(dist: Dist, p: float) -> int | float:
     return dist[min(len(dist) - 1, int(p * (len(dist) - 1)))][1]
 
 
-def _recent(db: Session, session: GameSession) -> tuple[set[tuple[Any, ...]], list[str]]:
+def recent(db: Session, session: GameSession) -> tuple[set[tuple[Any, ...]], list[str]]:
     """Signatures of the last 20 stat challenges and the last 50 target players."""
     rows = db.execute(
         text(
@@ -75,7 +75,7 @@ def generate(
     mode = st["mode"]
     if mode != "player_identification":
         _check_keep(db, st, keep)
-    sigs, recent_players = _recent(db, session)
+    sigs, recent_players = recent(db, session)
     cache: dict[tuple[Any, ...], Dist] = {}  # distributions do not depend on the tier
     deadline = time.monotonic() + SEARCH_SECONDS
     for tier in tiers:  # random difficulty settles on the first tier that works
@@ -108,7 +108,7 @@ def generate(
     )
 
 
-def _prov(
+def provenance(
     ctx: DataInfo, st: Settings, category: str | None, rules: dict[str, Any]
 ) -> dict[str, Any]:
     return {
@@ -164,7 +164,7 @@ def _identify(
     rules = {"percentile_band": [lo, hi], "season_range": [r0, r1]}
     return {"headshot_url": url}, {
         "target_player_id": pid,
-        "provenance": _prov(ctx, st, None, rules),
+        "provenance": provenance(ctx, st, None, rules),
     }
 
 
@@ -190,7 +190,7 @@ def _rules(st: Settings, ctx: DataInfo, **kw: Any) -> el.Rules:
 def _stat_public(
     db: Session, rules: el.Rules, st: Settings, ctx: DataInfo, count: int
 ) -> dict[str, Any]:
-    prov = _prov(ctx, st, rules["category"], rules)
+    prov = provenance(ctx, st, rules["category"], rules)
     return {
         "stat_category": rules["category"],
         "scope": rules["scope"],
@@ -340,7 +340,7 @@ def _roulette(
                 "rules": rules,
                 "eligible_count": n,
                 "signature": list(sig),
-                "provenance": _prov(ctx, st, cat, rules),
+                "provenance": provenance(ctx, st, cat, rules),
             }
     raise NoValidCombination
 
@@ -431,7 +431,7 @@ def _wheels(
                         "rules": rules,
                         "eligible_count": n,
                         "signature": list(sig),
-                        "provenance": _prov(ctx, st, cat, rules),
+                        "provenance": provenance(ctx, st, cat, rules),
                     }
             if not skipped_recent:
                 tried.add((pos, cat, season, ref_id))  # never re-check a judged reference

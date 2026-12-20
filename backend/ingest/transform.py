@@ -37,6 +37,7 @@ class Tables:
     season_stats: pd.DataFrame
     team_history: pd.DataFrame
     career_stats: pd.DataFrame
+    bio: pd.DataFrame
     orphan_rows: int  # weekly rows dropped because the player is unknown
     no_team_rows: int  # weekly rows dropped because the source names no team
 
@@ -156,6 +157,17 @@ def make_players(raw: pd.DataFrame, weekly: pd.DataFrame) -> pd.DataFrame:
     return out.rename_axis("player_id").reset_index()
 
 
+BIO_NUMBERS = ["draft_year", "draft_round", "draft_pick", "height", "weight", "jersey_number"]
+
+
+def make_bio(raw: pd.DataFrame) -> pd.DataFrame:
+    r = raw.reindex(columns=["gsis_id", "college_name", "rookie_season", *BIO_NUMBERS])
+    out = pd.DataFrame({"player_id": r.gsis_id, "college": r.college_name})
+    for c in [*BIO_NUMBERS, "rookie_season"]:
+        out[c] = pd.to_numeric(r[c], errors="coerce").round().astype("Int64")
+    return out.reset_index(drop=True)
+
+
 def transform(raw: dict[str, pd.DataFrame]) -> Tables:
     weekly = raw["stats"]
     known = weekly.player_id.isin(raw["players"].gsis_id)
@@ -171,6 +183,7 @@ def transform(raw: dict[str, pd.DataFrame]) -> Tables:
         season_stats=season,
         team_history=make_team_history(season),
         career_stats=make_career(season),
+        bio=make_bio(raw["players"]),
         orphan_rows=int((~known).sum()),
         no_team_rows=no_team,
     )

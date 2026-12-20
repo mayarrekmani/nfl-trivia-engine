@@ -1,5 +1,5 @@
 import uuid
-from typing import Annotated, Any
+from typing import Annotated, Any, get_args
 
 from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -8,7 +8,8 @@ from app.api import schemas as s
 from app.api.deps import Db
 from app.db.models import GameSession, Player, Question
 from app.engine import clock, rounds
-from app.nfl import generation, validation
+from app.engine.scoring import MULTIPLIER
+from app.nfl import detective, generation, validation
 from app.nfl.data import FIRST_SEASON, info
 
 router = APIRouter(prefix="/game")
@@ -79,6 +80,8 @@ def _generate(
     keep: dict[str, Any],
     avoid: dict[str, Any],
 ) -> s.Challenge:
+    if sess.mode not in get_args(s.Mode):
+        raise HTTPException(422, "this session belongs to another mode")
     st = _resolve(db, sess.settings, over)
     try:
         q = generation.generate(db, sess, st, keep, avoid)
@@ -156,6 +159,13 @@ def _reveal(db: Session, q: Question) -> s.Reveal:
     return s.Reveal.model_validate(q.payload["reveal"])
 
 
+def _detective_points(db: Session, q: Question) -> int:
+    """What a correct answer is worth now."""
+    clues = len(q.payload["public"]["clues"])
+    multiplier = MULTIPLIER[q.payload["public"]["difficulty"]]
+    return detective.points(multiplier, clues, rounds.incorrect_count(db, q))
+
+
 @router.post("/validate", response_model=s.ValidateOut)
 def validate(body: s.ValidateIn, db: Db) -> s.ValidateOut:
     q = _locked(db, body.challenge_id)
@@ -170,6 +180,7 @@ def validate(body: s.ValidateIn, db: Db) -> s.ValidateOut:
         result, points, out, _ = rounds.submit(
             db, q, body.answer or body.player_id or "",
             lambda acc: validation.evaluate(db, q, body.answer, body.player_id, acc),
+            _detective_points(db, q) if q.mode == "career_detective" else None,
         )  # fmt: skip
     over = rounds.is_over(q)
     named = db.get(Player, out.player_id) if out.player_id else None
