@@ -223,6 +223,16 @@ class ShareLink(Base):
     created_at: Mapped[datetime] = _now()
 
 
+class DailyPuzzle(Base):
+    """What everyone plays on one New York date; written once."""
+
+    __tablename__ = "daily_puzzles"
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    kind: Mapped[str] = mapped_column(primary_key=True)  # rounds | grid
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = _now()
+
+
 class UserStats(Base):
     __tablename__ = "user_stats"
     session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("game_sessions.id"), primary_key=True)

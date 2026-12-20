@@ -1,0 +1,142 @@
+import secrets
+import uuid
+from datetime import date
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Path
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.api import schemas as s
+from app.api.deps import Db, require
+from app.api.game import _challenge, _session, _stats
+from app.db.models import GameSession, ShareLink, UserAnswer
+from app.engine import clock, rounds
+from app.engine import daily as calendar
+from app.nfl import daily, generation
+
+# the three rounds include a Career Detective round, so both switches must be on
+router = APIRouter(prefix="/daily", dependencies=[Depends(require("daily"))])
+share = APIRouter(prefix="/share", dependencies=[Depends(require("daily"))])
+
+MODE = "daily"
+
+
+class RoundState(BaseModel):
+    done: bool
+    solved: bool
+
+
+class StateOut(BaseModel):
+    date: date
+    seconds_to_next: int
+    rounds: list[RoundState]
+    stats: s.StatsOut | None = None
+
+
+class StateIn(BaseModel):
+    session_id: uuid.UUID | None = None
+
+
+class StartIn(StateIn):
+    index: Annotated[int, Field(ge=0, lt=daily.ROUNDS)]
+
+
+class ShareIn(BaseModel):
+    session_id: uuid.UUID
+    kind: Annotated[str, Field(pattern="^(daily|grid)$")] = "daily"
+
+
+class ShareOut(BaseModel):
+    id: str
+    mode: str
+    day: date
+    score: int
+    total: int
+
+
+def _daily_session(db: Session, session_id: uuid.UUID) -> GameSession:
+    sess = _session(db, session_id)
+    if sess.mode not in (MODE, "grid"):
+        raise HTTPException(422, "not a daily session")
+    return sess
+
+
+def _solved(db: Session, question_id: uuid.UUID) -> int:
+    q = select(func.count()).where(
+        UserAnswer.question_id == question_id, UserAnswer.result == "correct"
+    )
+    return db.scalar(q) or 0
+
+
+@router.post("/state", response_model=StateOut)
+def state(body: StateIn, db: Db) -> StateOut:
+    day = daily.today()
+    mine, stats = {}, None
+    if body.session_id:
+        sess = _daily_session(db, body.session_id)
+        mine, stats = daily.played(db, sess, day), _stats(db, sess.id)
+    out = []
+    for i in range(daily.ROUNDS):
+        q = mine.get(str(i))
+        done = q is not None and rounds.is_over(q)
+        out.append(RoundState(done=done, solved=done and q is not None and _solved(db, q.id) > 0))
+    return StateOut(
+        date=day, seconds_to_next=calendar.seconds_to_next(clock.now()), rounds=out, stats=stats
+    )
+
+
+@router.post("/start", response_model=s.Challenge, status_code=201)
+def start(body: StartIn, db: Db) -> s.Challenge:
+    if body.session_id:
+        sess = _daily_session(db, body.session_id)
+    else:
+        sess = rounds.create_session(db, MODE, daily.settings_for(1999, MODE))
+    day = daily.today()
+    # one at a time per session, so a double click cannot make two copies
+    db.execute(select(GameSession.id).where(GameSession.id == sess.id).with_for_update())
+    try:
+        q = daily.open_round(db, sess, day, body.index)
+    except generation.NoValidCombination:
+        db.rollback()
+        raise HTTPException(409, "no_valid_combination") from None
+    if rounds.is_over(q):
+        db.rollback()
+        raise HTTPException(409, "round already over")
+    db.commit()
+    return _challenge(db, q)
+
+
+@router.post("/share", response_model=ShareOut, status_code=201)
+def create_share(body: ShareIn, db: Db) -> ShareLink:
+    """A link to a finished result. The numbers come from the stored rounds, never the client."""
+    sess = _daily_session(db, body.session_id)
+    day = daily.today()
+    mine = daily.played(db, sess, day)
+    slots = ["grid"] if body.kind == "grid" else [str(i) for i in range(daily.ROUNDS)]
+    if not all(k in mine and rounds.is_over(mine[k]) for k in slots):
+        raise HTTPException(409, "finish today's puzzle first")
+    link = ShareLink(
+        id=secrets.token_urlsafe(9),
+        mode=body.kind,
+        day=day,
+        score=sum(_solved(db, mine[k].id) for k in slots),
+        total=9 if body.kind == "grid" else daily.ROUNDS,
+    )
+    db.add(link)
+    db.commit()
+    return link
+
+
+ShareId = Annotated[str, Path(pattern="^[A-Za-z0-9_-]{1,16}$")]
+
+
+@share.get("/{share_id}", response_model=ShareOut)
+def read_share(
+    share_id: Annotated[str, Path(pattern="^[A-Za-z0-9_-]{1,16}$")], db: Db
+) -> ShareLink:
+    link = db.get(ShareLink, share_id)
+    if link is None:
+        raise HTTPException(404, "unknown link")
+    return link
