@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+
+const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: "nearest" });
 import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import type { Grid } from "@/lib/api";
 
@@ -45,7 +47,7 @@ export default function GridBoard({ grid, busy, note, onGuess, onFinish }: {
           ))}
         </tbody>
       </table>
-      {open && <AnswerInput key={`${at[0]},${at[1]}`} label={`Player for ${name(at[0], at[1])}`} busy={busy} onSubmit={(a) => onGuess(at[0], at[1], a)} />}
+      {open && <div className="grid-input" ref={reveal}><AnswerInput key={`${at[0]},${at[1]}`} label={`Player for ${name(at[0], at[1])}`} busy={busy} onSubmit={(a) => onGuess(at[0], at[1], a)} /></div>}
       <p role="status" className={note ? (note.ok ? "ok" : "bad") : "muted"}>{note?.text ?? (grid.over ? "" : "Choose a square.")}</p>
       {!grid.over && <div><button type="button" className="btn ghost" onClick={onFinish} disabled={busy}>Give up</button></div>}
       {grid.over && missed.length > 0 && (

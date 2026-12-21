@@ -15,6 +15,15 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 - **Grid.** Nine squares, nine guesses: name a player who meets both the row and the column. Rarer picks score more.
 - **Daily Challenge.** The same three rounds and one grid for everyone each New York day, a streak, and a spoiler-free result you can share.
 
+- **Endless.** Three lives, mixed questions, rising difficulty and a ranked best run.
+- **Connections.** Four players, four possible links, one of them true for all four.
+- **Milestones.** Name a player who reached a single-season mark.
+- **Dream Team spin draft.** A wheel sets the rule for each of the eight picks.
+
+## The arcade
+
+XP, levels and streaks computed on the server, a mascot you dress with parts you unlock, achievements and daily quests, player cards you collect by naming players, and a Hall of Fame with your records. No loot boxes, no paid items; cosmetics never change a score.
+
 Who's that player? also has an optional photo that sharpens with each wrong guess, and the statistics include tackles, forced fumbles and PPR fantasy points. Sounds are synthesized in the browser and can be muted.
 
 Accounts are optional: a username and password, no email. They put your scores on the Daily and All-time leaderboards and keep your streak across devices. There is no password reset.
@@ -39,6 +48,16 @@ Player photos are left out of these pictures on purpose. The game shows them fro
 | Shared result | Photo that sharpens | Account | Leaderboard |
 |---|---|---|---|
 | ![Shared result](docs/screenshots/share-mobile.png) | ![Sharpening photo](docs/screenshots/progressive-mobile.png) | ![Account](docs/screenshots/account-mobile.png) | ![Leaderboard](docs/screenshots/leaderboard-mobile.png) |
+
+| Arcade home | Hall of Fame | Profile |
+|---|---|---|
+| ![Arcade home](docs/screenshots/arcade-home-mobile.png) | ![Hall of Fame](docs/screenshots/hall-mobile.png) | ![Profile](docs/screenshots/profile-mobile.png) |
+
+| Spin draft | Endless | Connections |
+|---|---|---|
+| ![Spin draft](docs/screenshots/spindraft-mobile.png) | ![Endless](docs/screenshots/endless-mobile.png) | ![Connections](docs/screenshots/connections-mobile.png) |
+
+The v1.2.0 pictures use a made-up test league.
 
 ## Prerequisites
 

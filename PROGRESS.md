@@ -28,6 +28,6 @@
 - Two real players look the same in the suggestions (Corey Harris, DB, 1999-2003); typing the name accepts either one
 - Almost no player whose last season was 2016 or earlier has a real headshot, so Mode 1 leaves them out
 - GitHub turns off the weekly data refresh after 60 days without a commit (docs/deployment.md)
-- Lighthouse performance read 59-70 here with 9 s+ blocking time that real long-task measurements (under 150 ms at 4x CPU) do not show; recheck on the live site
+- Lighthouse (2026-12-21, local build): accessibility and best practices 100; performance 40-64 with 9 s+ blocking time that real long-task measurements (under 150 ms at 4x CPU) do not show; recheck on the live site
 - Leaderboards cannot stop outside lookups or second accounts; no password reset
 - Accepted exception (D31): squash commits of #23-#33 show the owner's personal email; merge only as in CLAUDE.md (D32)

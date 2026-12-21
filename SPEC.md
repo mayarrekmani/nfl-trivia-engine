@@ -115,23 +115,23 @@ Each line: requirement, acceptance criterion, test file (tests are named `test_R
 Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 
 ## Progression (G1)
-- [ ] R100 XP is computed by the server from stored round results only; the client sends no XP or score. Accept: extra fields are ignored; unfinished or unknown rounds earn nothing. Tests: `test_progress.py`.
-- [ ] R101 About 50 levels with titles; fast early, slower later. Accept: one medium correct answer reaches level 2. Tests: `test_progress.py`.
-- [ ] R102 A round pays once; replays, too-fast answers and repetitive play are limited by per-day caps. Tests: `test_progress.py`.
-- [ ] R103 Per-mode bests, lifetime stats, streak multiplier and difficulty multipliers. Tests: `test_progress.py`.
-- [ ] R104 Daily play streak with one streak freeze earned per 7 days played. Tests: `test_progress.py`.
-- [ ] R105 Anonymous progress is kept per browser; accounts sync across devices; local progress imports once, deterministically, and never reaches ranked leaderboards. Tests: `test_progress.py`.
+- [x] R100 XP is computed by the server from stored round results only; the client sends no XP or score. Accept: extra fields are ignored; unfinished or unknown rounds earn nothing. Tests: `test_progress.py`.
+- [x] R101 About 50 levels with titles; fast early, slower later. Accept: one medium correct answer reaches level 2. Tests: `test_progress.py`.
+- [x] R102 A round pays once; replays, too-fast answers and repetitive play are limited by per-day caps. Tests: `test_progress.py`.
+- [x] R103 Per-mode bests, lifetime stats, streak multiplier and difficulty multipliers. Tests: `test_progress.py`.
+- [x] R104 Daily play streak with one streak freeze earned per 7 days played. Tests: `test_progress.py`.
+- [x] R105 Anonymous progress is kept per browser; accounts sync across devices; local progress imports once, deterministically, and never reaches ranked leaderboards. Tests: `test_progress.py`.
 
 ## Hub and juice (G2)
-- [ ] R106 Arcade home: avatar (from G5), level, XP bar, streak and freezes, best, daily status, PLAY RANDOM, mode cards with best score and "new". Tests: `arcade.spec.ts`.
-- [ ] R107 Every mode ends on a reward screen: count-up, XP bar, streak, next unlock, Next button reachable by Enter. Tests: `arcade.spec.ts`.
-- [ ] R108 Banners, combo counter, shake, confetti, sounds and haptics within 100 ms; calmer under reduced motion; toggles. Tests: `arcade.spec.ts`, `sound.spec.ts`.
-- [ ] R109 First reward within 15 s, first level-up within 2 min, first unlock within 5 min of a new visit. Tests: `arcade.spec.ts`.
-- [ ] R110 Surprise rounds with a documented probability, at most one per session unless opted in. Tests: `test_progress.py`, `arcade.spec.ts`.
+- [x] R106 Arcade home: avatar (from G5), level, XP bar, streak and freezes, best, daily status, PLAY RANDOM, mode cards with best score and "new". Tests: `arcade.spec.ts`.
+- [x] R107 Every mode ends on a reward screen: count-up, XP bar, streak, next unlock, Next button reachable by Enter. Tests: `arcade.spec.ts`.
+- [x] R108 Banners, combo counter, shake, confetti, sounds and haptics within 100 ms; calmer under reduced motion; toggles. Tests: `arcade.spec.ts`, `sound.spec.ts`.
+- [x] R109 First reward within 15 s, first level-up within 2 min, first unlock within 5 min of a new visit. Tests: `arcade.spec.ts`.
+- [x] R110 Surprise rounds with a documented probability, at most one per session unless opted in. Tests: `test_progress.py`, `arcade.spec.ts`.
 
 ## Dream Team spin draft (G3, flag `dreamspin`)
-- [ ] R111 Eight picks (optional "lock" left out), each preceded by a server spin that lands only on a constraint with an eligible player for an empty slot; 2 re-spins. Tests: `test_dreamspin.py`.
-- [ ] R112 Picks validated by player ID; percentage against the best lineup for the same spin sequence; grade; share card. Classic mode kept; daily seeded variant. Tests: `test_dreamspin.py`, `dreamspin.spec.ts`.
+- [x] R111 Eight picks (optional "lock" left out), each preceded by a server spin that lands only on a constraint with an eligible player for an empty slot; 2 re-spins. Tests: `test_dreamspin.py`.
+- [x] R112 Picks validated by player ID; percentage against the best lineup for the same spin sequence; grade; share card. Classic mode kept; daily seeded variant. Tests: `test_dreamspin.py`, `dreamspin.spec.ts`.
 
 ## Endless (G4, flag `endless`)
 - [x] R113 Three lives, mixed challenges, rising difficulty and multiplier, run summary, server-validated leaderboard. Tests: `test_endless.py`, `endless.spec.ts`.
@@ -153,4 +153,4 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [x] R119 Single-season and, where data allows, single-game milestones; never an empty answer set. Tests: `test_challenges2.py`.
 
 ## Hall of Fame (G10)
-- [ ] R120 Records, best lineups, rarest cards, top achievements and leaderboard tabs; accessibility and release. Tests: `hall.spec.ts`.
+- [x] R120 Records, best lineups, rarest cards, top achievements and leaderboard tabs; accessibility and release. Tests: `hall.spec.ts`.

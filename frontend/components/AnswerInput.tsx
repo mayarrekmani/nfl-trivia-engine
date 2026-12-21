@@ -5,6 +5,9 @@ import Icon from "./Icon";
 
 export interface Answer { answer?: string; player_id?: string; label: string }
 
+// on every render while open: the list grows after the search, and can start below the screen
+const keepInView = (el: HTMLElement | null) => el?.scrollIntoView({ block: "nearest" });
+
 /** Accessible combobox (ARIA 1.2 list autocomplete). Enter submits the highlighted option by player_id, or the typed text.
  *  `busy` blocks submits without disabling the input. `flash` is a counter: bump it to flash the border after a wrong answer. */
 export default function AnswerInput({ onSubmit, disabled, busy, flash = 0, search = api.search, min = 2, label = "Your answer" }: {
@@ -71,7 +74,7 @@ export default function AnswerInput({ onSubmit, disabled, busy, flash = 0, searc
           />
           {flash > 0 && <span key={flash} className="flash" aria-hidden="true" />}
           {showList && (
-            <ul id={`${id}-list`} role="listbox" aria-label="Matching players">
+            <ul ref={(el) => keepInView(el)} id={`${id}-list`} role="listbox" aria-label="Matching players">
               {hits.map((h, i) => (
                 <li key={h.player_id} id={`${id}-o${i}`} role="option" aria-selected={i === active} aria-posinset={i + 1} aria-setsize={hits.length}
                   onMouseDown={(e) => { e.preventDefault(); send({ player_id: h.player_id, label: h.name }); }}>

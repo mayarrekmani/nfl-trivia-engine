@@ -44,7 +44,7 @@ export default function Endless() {
   const submit = (a: Answer) => void act(async () => {
     if (!c) return;
     const r = await api.validate(c.challenge_id, a.player_id ? { player_id: a.player_id } : { answer: a.answer });
-    const text = c.mode === "connections" ? (r.result === "correct" ? `Good: ${a.label}. +${r.points}.` : `Not ${a.label.toLowerCase()}.`) : announce(r, a.label, c);
+    const text = c.mode === "connections" ? (r.result === "correct" ? `Good: ${a.label}. +${r.points}.` : "Wrong.") : announce(r, a.label, c);
     setNote({ ok: r.result === "correct", text, n: (note?.n ?? 0) + 1 });
     if (r.round_over && r.reveal) await finishStep(r.reveal, r.result === "correct" ? text : `${text} You lost a life.`);
   });

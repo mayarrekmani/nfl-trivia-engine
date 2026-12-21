@@ -5,13 +5,15 @@ import ChallengeCard from "@/components/ChallengeCard";
 import ClueList from "@/components/ClueList";
 import ErrorPanel from "@/components/ErrorPanel";
 import PlayerCard from "@/components/PlayerCard";
-import { api, ApiError, type Challenge } from "@/lib/api";
+import Reveal from "@/components/Reveal";
+import { api, ApiError, type Challenge, type Reveal as RevealData } from "@/lib/api";
 
 /** One round of the daily. It reuses the normal answer, clue and give-up calls. */
 export default function DailyRound({ challenge, onDone }: { challenge: Challenge; onDone: () => void }) {
   const [c, setC] = useState(challenge);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [over, setOver] = useState<{ reveal: RevealData; summary: string } | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
 
   const act = async (fn: () => Promise<void>) => {
@@ -24,12 +26,14 @@ export default function DailyRound({ challenge, onDone }: { challenge: Challenge
   };
   const submit = (a: Answer) => void act(async () => {
     const r = await api.validate(c.challenge_id, a.player_id ? { player_id: a.player_id } : { answer: a.answer });
-    if (r.round_over) return onDone();
+    if (r.round_over) return setOver({ reveal: r.reveal ?? await api.reveal(c.challenge_id), summary: r.result === "correct" ? "Correct." : "Round over, not this time." });
     setC({ ...c, attempts_left: r.attempts_left });
     setNote(r.result === "unknown_player" ? "No player by that name. Nothing counted." : `${r.player?.name ?? a.label}: not this one.`);
   });
   const clue = () => void act(async () => setC({ ...c, clues: (await api.clue(c.challenge_id)).clues }));
-  const giveUp = () => void act(async () => { await api.reveal(c.challenge_id); onDone(); });
+  const giveUp = () => void act(async () => setOver({ reveal: await api.reveal(c.challenge_id), summary: "Here is the answer." }));
+
+  if (over) return <Reveal challengeId={c.challenge_id} reveal={over.reveal} summary={over.summary} headshotUrl={c.headshot_url} onNext={onDone} nextLabel="Next" />;
 
   return (
     <div className="stack">
