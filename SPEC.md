@@ -140,8 +140,8 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [x] R114 Original layered SVG avatar with parts unlocked by level and achievements; profile page; nickname filtered like usernames. Tests: `test_avatar.py`, `profile.spec.ts`.
 
 ## Achievements and quests (G6, flag `quests`)
-- [ ] R115 At least 40 achievements, some hidden, with toasts and a trophy case. Tests: `test_quests.py`.
-- [ ] R116 Three daily quests and one weekly, deterministic by date and level, server-validated, with progress bars. Tests: `test_quests.py`, `quests.spec.ts`.
+- [x] R115 At least 40 achievements, some hidden, with toasts and a trophy case. Tests: `test_quests.py`.
+- [x] R116 Three daily quests and one weekly, deterministic by date and level, server-validated, with progress bars. Tests: `test_quests.py`, `quests.spec.ts`.
 
 ## Cards (G7, flag `cards`)
 - [ ] R117 A correct identification earns a card with a documented rarity; collection book by team and position. No packs. Tests: `test_cards.py`, `cards.spec.ts`.

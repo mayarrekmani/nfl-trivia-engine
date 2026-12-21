@@ -12,3 +12,5 @@
 | A8 | Endless lives are counted from the stored rounds | A lives counter | Nothing to tamper with or drift |
 | A9 | The avatar is stored in the existing progress row | A new table | No migration, and sign-up import and account deletion already cover it |
 | A10 | Share images carry no avatar | Storing an owner with each share | Shares are anonymous on purpose |
+| A11 | Achievements and quests live in the progress row; counters grow from paid rounds | New tables | No migration; same import and deletion paths as XP |
+| A12 | Rarity appears only once 20 players have played | Showing it from the first player | A percentage of three people says nothing |

@@ -36,6 +36,9 @@ ENDLESS_RAMP = ((0, "easy"), (3, "medium"), (7, "hard"), (12, "expert"))
 # levels that each give one avatar part
 UNLOCK_LEVELS = (*range(2, 11), *range(13, MAX_LEVEL, 3))
 
+QUEST_XP, WEEKLY_XP = 150, 600
+RARITY_PLAYERS = 20  # fewer players than this and a percentage means nothing
+
 SURPRISES = ("double", "lightning")  # the chance is Settings.surprise_chance
 SURPRISE_XP = 2
 LIGHTNING_SECONDS = 20

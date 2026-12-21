@@ -147,3 +147,6 @@ Smoke test: **Endless**, **Start a run**, press **Pass** three times and see **R
 
 `avatar` (mascot and profile; needs `arcade`, no database change): add it to `FEATURES` in Render and redeploy.
 Smoke test: tap the mascot in the progress strip, change the jersey number, press **Save** and see it in the strip.
+
+`quests` (achievements and quests; needs `arcade`, no database change): add it to `FEATURES` in Render and redeploy.
+Smoke test: answer one question correctly, see the **First down** toast, then open the profile's trophy case.

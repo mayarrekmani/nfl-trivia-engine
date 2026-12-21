@@ -19,15 +19,32 @@ def _locks() -> dict[str, list[int | None]]:
 
 
 LOCKS = _locks()
+# the achievements that open the parts no level does
+REWARDS = dict(
+    zip(
+        ("streak_10", "expert_10", "named_100", "grid_full", "days_30"),
+        ((part, i) for part, locks in LOCKS.items() for i, n in enumerate(locks) if n is None),
+        strict=True,
+    )
+)
+
+
+def locks_for(earned: set[str]) -> dict[str, list[int | None]]:
+    """LOCKS with the parts this player's achievements have opened set to free."""
+    out = {part: list(locks) for part, locks in LOCKS.items()}
+    for name, (part, i) in REWARDS.items():
+        if name in earned:
+            out[part][i] = 0
+    return out
 
 
 def next_unlock(level: int) -> int | None:
     return next((n for n in t.UNLOCK_LEVELS if n > level), None)
 
 
-def locked(look: dict[str, int | str], level: int) -> str | None:
-    """The first part of this look the level has not unlocked."""
-    for part, locks in LOCKS.items():
+def locked(look: dict[str, int | str], level: int, earned: set[str]) -> str | None:
+    """The first part of this look that is not unlocked yet."""
+    for part, locks in locks_for(earned).items():
         need = locks[int(look[part])]
         if need is None or need > level:
             return part

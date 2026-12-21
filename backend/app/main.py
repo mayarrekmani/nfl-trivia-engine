@@ -18,6 +18,7 @@ from app.api import (
     game,
     grid,
     progress,
+    quests,
     reference,
 )
 from app.config import settings
@@ -45,6 +46,7 @@ app.include_router(accounts.public)
 app.include_router(progress.router)
 app.include_router(endless.router)
 app.include_router(avatar.router)
+app.include_router(quests.router)
 
 
 @app.exception_handler(RequestValidationError)

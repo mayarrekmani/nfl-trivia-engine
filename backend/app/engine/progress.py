@@ -89,6 +89,13 @@ def merge(mine: State, other: State) -> State:
     a, b = mine["days"], other["days"]
     later = max(a, b, key=lambda d: (d["last"] or "", d["streak"]))
     look = {"avatar": other["avatar"]} if "avatar" in other and "avatar" not in mine else {}
+    if "achievements" in mine or "achievements" in other:
+        have, got = mine.get("achievements", {}), other.get("achievements", {})
+        mine_n, other_n = mine.get("counts", {}), other.get("counts", {})
+        look |= {
+            "achievements": got | have,
+            "counts": {k: max(mine_n.get(k, 0), other_n.get(k, 0)) for k in mine_n | other_n},
+        }
     return (
         mine
         | look
