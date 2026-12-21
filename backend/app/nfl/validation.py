@@ -15,6 +15,8 @@ from app.nfl.data import info
 def evaluate(
     db: Session, q: Question, answer: str | None, player_id: str | None, accepted: set[str]
 ) -> Outcome:
+    if q.mode == "connections":  # the answer is one of the offered links, not a player
+        return Outcome("correct" if answer == q.payload["connection"] else "incorrect")
     ids = players.resolve(db, answer, player_id)
     if not ids:
         return Outcome("unknown_player")
@@ -49,6 +51,8 @@ def _names(db: Session, ids: list[str]) -> dict[str, Player]:
 
 
 def reveal(db: Session, q: Question) -> dict[str, Any]:
+    if q.mode == "connections":
+        return {"connection": q.payload["connection"]}
     if q.mode in ("player_identification", "career_detective"):
         p = db.get(Player, q.payload["target_player_id"])
         assert p is not None

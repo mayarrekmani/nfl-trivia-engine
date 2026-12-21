@@ -283,3 +283,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .pcard.fresh { animation: flip 500ms var(--ease) both; }
 @keyframes flip { from { transform: rotateY(90deg); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pcard.fresh { animation: none; } }
+.faces { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-3); max-width: 640px; }
+@media (min-width: 640px) { .faces { grid-template-columns: repeat(4, 1fr); } }
+.faces li { display: flex; flex-direction: column; gap: var(--s-1); text-align: center; font-weight: 700; }
+.faces img, .faces .pcard-none { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
+.choices { display: grid; gap: var(--s-2); max-width: 640px; }

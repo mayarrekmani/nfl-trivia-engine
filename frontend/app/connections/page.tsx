@@ -1,0 +1,71 @@
+"use client";
+import { useRef, useState } from "react";
+import ChallengeCard from "@/components/ChallengeCard";
+import ConnectionsRound from "@/components/ConnectionsRound";
+import ErrorPanel from "@/components/ErrorPanel";
+import Reveal from "@/components/Reveal";
+import { api, ApiError, type Challenge, type Reveal as RevealData } from "@/lib/api";
+import { useMeta } from "@/lib/useMeta";
+
+const DAILY = "nfl-trivia-daily-connections"; // localStorage: today's one stays played
+
+export default function Connections() {
+  const hasDaily = useMeta()?.features?.includes("daily");
+  const [c, setC] = useState<Challenge | null>(null);
+  const [over, setOver] = useState<{ reveal: RevealData; summary: string } | null>(null);
+  const [difficulty, setDifficulty] = useState("medium");
+  const [error, setError] = useState<ApiError | null>(null);
+  const [busy, setBusy] = useState(false);
+  const working = useRef(false);
+
+  const act = async (fn: () => Promise<void>) => {
+    if (working.current) return;
+    working.current = true; setBusy(true); setError(null);
+    try { await fn(); } catch (e) { setError(e instanceof ApiError ? e : new ApiError(0, "Something went wrong. Retry.")); }
+    finally { working.current = false; setBusy(false); }
+  };
+  const start = (daily = false) => act(async () => {
+    const stored = daily ? localStorage.getItem(DAILY) ?? undefined : c?.session_id;
+    const b = { difficulty, daily };
+    const next = await api.connections({ ...b, session_id: stored }).catch((e) => {
+      if (e instanceof ApiError && stored && (e.status === 404 || e.status === 422)) return api.connections(b);
+      if (e instanceof ApiError && e.status === 409 && daily) throw new ApiError(409, "You have played today's Connections. A new one comes tomorrow.");
+      throw e;
+    });
+    if (daily) localStorage.setItem(DAILY, next.session_id);
+    setC(next); setOver(null);
+  });
+  const pick = (option: string) => void act(async () => {
+    if (!c) return;
+    const r = await api.validate(c.challenge_id, { answer: option });
+    if (r.reveal) setOver({ reveal: r.reveal, summary: r.result === "correct" ? "Correct." : `Not ${option.toLowerCase()}.` });
+  });
+
+  return (
+    <>
+      <h1>Connections</h1>
+      {error && <ErrorPanel error={error} />}
+      {!c && (
+        <div className="card stack">
+          <p>Four players share one thing. Pick it from four choices. You get one guess.</p>
+          <label className="stack" style={{ gap: 8 }}>Difficulty
+            <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+              {["easy", "medium", "hard", "expert"].map((d) => <option key={d} value={d}>{d[0].toUpperCase() + d.slice(1)}</option>)}
+            </select>
+          </label>
+          <div className="row">
+            <button type="button" className="btn" onClick={() => void start()} disabled={busy}>Start round</button>
+            {hasDaily && <button type="button" className="btn ghost" onClick={() => void start(true)} disabled={busy}>Today&apos;s Connections</button>}
+          </div>
+        </div>
+      )}
+      {c && (
+        <div className="stack dream">
+          <ChallengeCard key={c.challenge_id} challenge={c} />
+          <ConnectionsRound challenge={c} busy={busy} onPick={over ? undefined : pick} />
+          {over && <Reveal key={c.challenge_id} challengeId={c.challenge_id} reveal={over.reveal} summary={over.summary} nextBusy={busy} onNext={() => void start()} />}
+        </div>
+      )}
+    </>
+  );
+}

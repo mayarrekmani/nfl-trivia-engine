@@ -12,6 +12,7 @@ from app.api import (
     accounts,
     avatar,
     cards,
+    connections,
     daily,
     detective,
     dreamteam,
@@ -49,6 +50,7 @@ app.include_router(endless.router)
 app.include_router(avatar.router)
 app.include_router(quests.router)
 app.include_router(cards.router)
+app.include_router(connections.router)
 
 
 @app.exception_handler(RequestValidationError)

@@ -18,6 +18,7 @@ export default function Reveal({ reveal, challengeId, summary, headshotUrl, onNe
     <section className="card over stack" aria-labelledby="reveal-h" aria-busy={!reveal}>
       <h2 id="reveal-h" ref={h} tabIndex={-1}>Round over</h2>
       <p>{summary}</p>
+      {reveal?.connection && <p>The connection: <strong>{reveal.connection}</strong></p>}
       <RewardSlot id={challengeId} />
       <div className="row">
         <button type="button" className="btn" data-next onClick={onNext} disabled={nextBusy}>{nextLabel}</button>
@@ -30,7 +31,7 @@ export default function Reveal({ reveal, challengeId, summary, headshotUrl, onNe
           <PlayerFacts player={reveal.player} />
         </div>
       )}
-      {reveal && !reveal.player && !reveal.eligible && <ErrorPanel error="No reveal data came back for this round." />}
+      {reveal && !reveal.player && !reveal.eligible && !reveal.connection && <ErrorPanel error="No reveal data came back for this round." />}
       {reveal?.accepted && reveal.accepted.length > 0 && (
         <TableWrap label="Your answers"><table>
           <caption>Your answers</caption>

@@ -142,7 +142,7 @@ def daily_session(db: Session, user_id: uuid.UUID, mode: str) -> GameSession | N
         .where(SessionOwner.account_id == user_id, GameSession.mode == mode)
         .order_by(GameSession.created_at)
     )
-    if mode == "grid":  # free grids have their own sessions
+    if mode in ("grid", "connections"):  # free rounds have their own sessions
         q = q.join(Question, Question.session_id == GameSession.id).where(
             Question.payload.has_key("daily")
         )

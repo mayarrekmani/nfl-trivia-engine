@@ -147,7 +147,7 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [x] R117 A correct identification earns a card with a documented rarity; collection book by team and position. No packs. Tests: `test_cards.py`, `cards.spec.ts`.
 
 ## Connections (G8, flag `connections`)
-- [ ] R118 Four players, four options, exactly one true for all four; others false for at least one; tiers. Tests: `test_connections.py`.
+- [x] R118 Four players, four options, exactly one true for all four; others false for at least one; tiers. Tests: `test_connections.py`.
 
 ## New challenge types (G9, flag `challenges2`)
 - [ ] R119 Single-season and, where data allows, single-game milestones; never an empty answer set. Tests: `test_challenges2.py`.

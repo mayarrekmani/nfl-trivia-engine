@@ -16,3 +16,5 @@
 | A12 | Rarity appears only once 20 players have played | Showing it from the first player | A percentage of three people says nothing |
 | A13 | A card is any player named in a paid round, read from the stored answers | A cards table | No migration and nothing to drift; importing moves the paid rounds, so cards follow a sign-up, and so does the XP already counted against today's caps |
 | A14 | Rarity ranks within a position group | One ranking across all players | Yards and sacks do not compare |
+| A15 | The Daily gets Connections as its own puzzle of the day, like the grid | A fourth daily round | Stored days, the streak rule and share cards stay as they are |
+| A16 | Connections uses team, college, draft class, draft status, position and career milestones | Also "same position at the same time" | The position criterion covers what the data can prove |

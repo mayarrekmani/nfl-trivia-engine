@@ -23,6 +23,8 @@ def state(web: TestClient, run: dict) -> dict:
 
 def right(db: Session, ch: dict) -> str:
     p = db.get_one(Question, ch["challenge_id"]).payload
+    if "connection" in p:
+        return p["connection"]
     if "target_player_id" in p:
         return p["target_player_id"]
     if "cell" in p:
@@ -68,7 +70,8 @@ def test_R113_mixed_kinds_rising_difficulty_and_multiplier(
         assert ch["attempts_left"] == 1 and '"player_id"' not in dump(ch)
         assert not kinds or ch["mode"] != kinds[-1]
         kinds.append(ch["mode"])
-        out = answer(client, run, player_id=right(db, ch))
+        how = "answer" if ch["mode"] == "connections" else "player_id"
+        out = answer(client, run, **{how: right(db, ch)})
         assert out["result"] == "correct" and out["round_over"] and out["reveal"], (ch, out)
         points.append(out["points"] / tuning.DIFFICULTY[ch["difficulty"]])
         assert ch["difficulty"] == ("easy" if n < 4 else "medium")
@@ -93,7 +96,8 @@ def test_R113_the_board_ranks_the_best_run(client: TestClient, db: Session, late
         run = step(web)
         for _ in range(wins):
             later()
-            answer(web, run, player_id=right(db, run["challenge"]))
+            how = "answer" if run["challenge"]["mode"] == "connections" else "player_id"
+            answer(web, run, **{how: right(db, run["challenge"])})
             run = step(web, run)
         best = max(best, run["score"])
     board = web.get("/boards?mode=endless&period=all").json()

@@ -4,7 +4,7 @@ import { signedIn, type Me } from "./account";
 import { cue, type Cue } from "./sound";
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-export type Mode = "player_identification" | "statistical_roulette" | "random_generator" | "career_detective" | "dream_team" | "grid" | "daily" | "endless" | "grid_cell";
+export type Mode = "player_identification" | "statistical_roulette" | "random_generator" | "career_detective" | "dream_team" | "grid" | "daily" | "endless" | "grid_cell" | "connections";
 export type Difficulty = "easy" | "medium" | "hard" | "expert" | "random";
 export type RoundType = "single" | "unlimited" | "timed";
 export type Result = "correct" | "incorrect" | "duplicate" | "unknown_player" | "expired";
@@ -36,6 +36,7 @@ export interface Challenge {
   reference_player: { player_id?: string; name: string; value: number } | null;
   eligible_count: number | null; season_range: [number, number] | null; season_cutoff: number | null;
   clues?: Clue[] | null;
+  players?: { name: string; headshot_url: string | null }[] | null; options?: string[] | null;
   include_postseason: boolean | null; provenance: Record<string, unknown> | null; headshot_url: string | null;
 }
 export interface Clue { kind: string; title: string; lines: string[]; image: string | null }
@@ -83,7 +84,7 @@ export interface Reveal {
   player: PlayerDetails | null;
   accepted: { player_id: string; name: string; value: number; points: number }[] | null;
   eligible: { player_id: string; name: string; value: number }[] | null;
-  eligible_count: number | null;
+  eligible_count: number | null; connection?: string | null;
 }
 export interface ValidateResponse {
   result: Result; message: string; points: number; stats: Stats; attempts_left: number | null; round_over: boolean;
@@ -213,6 +214,7 @@ export const api = {
   reveal: (challenge_id: string) => heard(post<Reveal>("/game/reveal", { challenge_id }), () => "reveal").then((r) => paid(challenge_id, r)),
   endlessNext: (session_id?: string) => post<Run>("/endless/next", { session_id }),
   endlessState: (session_id: string) => post<Run>("/endless/state", { session_id }),
+  connections: (b: { session_id?: string; difficulty?: string; daily?: boolean }) => post<Challenge>("/connections/start", b),
   dreamOptions: () => call<{ themes: string[] }>("/dreamteam/options"),
   dreamStart: (b: { constraint: string; theme?: string; timed: boolean; session_id?: string }) => post<Lineup>("/dreamteam/start", b),
   dreamSearch: (challenge_id: string, slot: SlotName, q: string, signal?: AbortSignal) =>
