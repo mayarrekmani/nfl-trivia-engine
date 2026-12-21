@@ -8,6 +8,7 @@ import ErrorPanel from "@/components/ErrorPanel";
 import Reveal from "@/components/Reveal";
 import Scorebug from "@/components/Scorebug";
 import StatusMessage from "@/components/StatusMessage";
+import { useLevel } from "@/lib/useLevel";
 import { api, ApiError, type Clue, type Difficulty } from "@/lib/api";
 import { useGame } from "@/lib/useGame";
 
@@ -15,7 +16,7 @@ const LAST = "photo";
 
 export default function Detective() {
   const g = useGame("career_detective");
-  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
+  const [difficulty, setDifficulty] = useLevel<Difficulty>("medium");
   const [more, setMore] = useState<{ id: string; clues: Clue[] } | null>(null);
   const [asking, setAsking] = useState(false);
   const [clueError, setClueError] = useState<ApiError | null>(null);

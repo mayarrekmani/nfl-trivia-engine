@@ -31,7 +31,7 @@ def _base(
         "a0": a0, "a1": a1, "r0": r0, "r1": r1, "types": rules["types"],
         "groups": rules["positions"], "thr": threshold,
         "excl": rules.get("exclude_player_id") or "",
-        "ids": ids, "team": rules.get("team"),
+        "ids": ids, "team": rules.get("team"), "pool": rules.get("pool"),
     }  # fmt: skip
     best = rules["scope"] == "any_season"  # the best single season, not the range's total
     season = ", s.season" if best else ""
@@ -41,6 +41,7 @@ def _base(
   WHERE s.season BETWEEN :a0 AND :a1 AND s.season_type = ANY(:types)
     AND p.position_group = ANY(:groups) AND s.player_id <> :excl
     {"AND s.player_id = ANY(:ids)" if ids is not None else ""}
+    {"AND s.player_id = ANY(:pool)" if rules.get("pool") else ""}
   GROUP BY s.player_id{season} HAVING SUM(s.{col}) >= :thr AND SUM(s.{col}) > 0
 ), v AS (
   SELECT player_id, MAX(val) AS val FROM t0 GROUP BY player_id
@@ -110,3 +111,8 @@ def player_info(db: Session, rules: Rules, player_id: str) -> tuple[int | float,
         {**p, "team": rules["team"]},
     )
     return num(val), bool(played)
+
+
+def famous(db: Session, rules: Rules, pool: list[str] | None) -> int:
+    """Eligible players inside a fame pool; picks a challenge, never judges a guess."""
+    return count(db, rules | {"pool": pool}) if pool else 10**9

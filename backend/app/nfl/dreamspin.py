@@ -12,6 +12,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.nfl import dreamteam as dt
+from app.nfl import tiers
 from app.nfl.data import info
 
 PACKS = ("team", "college", "decade", "theme")
@@ -41,7 +42,12 @@ def constraint(db: Session, kind: str, value: str) -> dict[str, Any]:
 
 
 def spin(
-    db: Session, pack: str, open_slots: list[str], used: set[str], spent: list[str]
+    db: Session,
+    pack: str,
+    open_slots: list[str],
+    used: set[str],
+    spent: list[str],
+    difficulty: str = "medium",
 ) -> dict[str, Any]:
     """A constraint under which some open slot has an eligible player.
 
@@ -54,14 +60,21 @@ def spin(
     # the value just played comes last: better the same again than a draft that cannot finish
     last = [v for v in spent[-1:] if v in every]
     order = random.sample(fresh, len(fresh)) + random.sample(again, len(again)) + last
+    famous = tiers.pool(db, difficulty) if difficulty == "easy" else None
+    fallback = None
     for value in order:
         c = constraint(db, pack, value)
+        found = dt.pool(db, c, cutoff)
         if any(
             p.player_id not in used and p.group in dt.SLOTS[s]
-            for p in dt.pool(db, c, cutoff).values()
+            for p in found.values()
             for s in open_slots
         ):
-            return c
+            if dt.well_known(found, famous, open_slots, used):
+                return c
+            fallback = fallback or c  # a thin pool of famous players still beats no spin
+    if fallback:
+        return fallback
     raise dt.NoValidConstraint
 
 

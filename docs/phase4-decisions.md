@@ -18,3 +18,16 @@
 | H2b | A Wikipedia article counts only if `Name (American football)` exists, or the bare name's summary says American football. Players sharing a display name get performance only (`ambiguous-name`) | Never guess a match |
 | H2c | Wikimedia refuses a User-Agent with no contact URL. The script uses `FAME_CONTACT` or a placeholder URL, and never the owner's email or repo | Privacy rule |
 | H2d | Players without a real photo or under 16 regular-season games have no row | Tiers are for photo-based modes; the app treats no row as "not eligible" |
+
+## H3 (difficulty)
+| ID | Decision | Why |
+|---|---|---|
+| H3a | The pool limits what a round picks or shows, never what is accepted | A real fitting player must stay right |
+| H3b | Stat challenges, milestones and wheels are chosen so at least 3 easy-tier players fit; the shown eligible count stays the true count | Easy has famous answers, and the count stays honest (R37) |
+| H3c | Easy choices are four names without IDs; the target's ID never leaves the server. The leak test allows exactly those names | The mode needs the names on screen |
+| H3d | Grid and Connections widen from easy to medium when the easy pool cannot make a board; Dream Team spins fall back the same way | A 409 is worse than a slightly harder board; logged in the 500-round test output |
+| H3e | The saved level is the default the client sends; the server default for a request with no level stays medium | Existing callers and tests keep working |
+| H3f | Endless: the chosen level is a ceiling for the ramp, stored as `ceiling` in the run's settings; a run with none climbs to expert as before | Same |
+| H3g | Boards filter by the question's difficulty (Endless: by ceiling) | Fairness (R213) |
+| H3h | Easy multiple choice keeps three attempts, so guessing wins about 75% of rounds at Easy's lowest multiplier | Accepted: Easy is meant to be easy; revisit to one attempt if the owner finds it too generous |
+| H3i | Daily boards ignore the level filter; Grid and Dream Team ignore a sent level while `difficulty` is off | Daily rounds are stored as medium; a flag-off client must not set labels that count toward quests |

@@ -1,6 +1,6 @@
 import random
 import uuid
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -27,6 +27,7 @@ Index = Annotated[int, Field(ge=0, le=2)]
 class StartIn(BaseModel):
     session_id: uuid.UUID | None = None
     daily: bool = False  # today's shared grid instead of a new one
+    difficulty: Literal["easy", "medium", "hard", "expert"] | None = None
 
 
 class Label(BaseModel):
@@ -126,6 +127,7 @@ def start(body: StartIn, db: Db, user: User) -> GridOut:
         accounts.own(db, sess.id, user)
     if body.daily and not settings.enabled("daily"):
         raise HTTPException(404, "not found")
+    level = (body.difficulty if settings.enabled("difficulty") else None) or "medium"
     try:
         if body.daily:
             day = daily.today()
@@ -133,12 +135,12 @@ def start(body: StartIn, db: Db, user: User) -> GridOut:
                 return GridOut.model_validate(_view(db, old))
             grid = daily.grid_of(db, day)
         else:
-            day, grid = None, g.build(db, info(db).cutoff, random.Random())
+            day, grid = None, g.build(db, info(db).cutoff, random.Random(), level)
     except g.NoValidGrid:
         db.rollback()
         raise HTTPException(409, "no_valid_combination") from None
     payload = {
-        "public": {"prompt": "Grid", "difficulty": "medium"},
+        "public": {"prompt": "Grid", "difficulty": "medium" if day else level},
         "grid": grid,
         **({"daily": {"day": day.isoformat(), "slot": "grid"}} if day else {}),
         "cells": {},

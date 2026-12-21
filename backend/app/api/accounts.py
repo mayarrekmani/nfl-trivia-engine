@@ -201,7 +201,9 @@ def read_board(
         "endless",
     ] = "daily",
     period: Literal["daily", "all"] = "daily",
+    difficulty: Literal["easy", "medium", "hard", "expert"] | None = None,
 ) -> Board:
-    top, mine = boards.board(db, mode, period, user.id if user else None)
+    level = difficulty if settings.enabled("difficulty") else None
+    top, mine = boards.board(db, mode, period, user.id if user else None, level)
     looks = _looks(db, [r.id for r in top] + ([mine.id] if mine else []))
     return Board(entries=[_row(r, looks) for r in top], you=_row(mine, looks) if mine else None)

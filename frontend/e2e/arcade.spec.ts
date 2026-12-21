@@ -19,7 +19,9 @@ test("R106 R107 R109 a new player: play random, first reward, then Enter for the
 
 test("R108 a wrong answer gets a banner, even with sound off", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("nfl-trivia-muted", "1"));
-  await page.goto("/who?play=new");
+  await page.goto("/who");
+  await page.getByLabel("Difficulty").selectOption("medium"); // easy offers choices, not a typed box
+  await page.getByRole("button", { name: "Start round" }).click();
   const box = page.getByRole("combobox", { name: "Your answer" });
   await box.fill("Peyton Nobody");
   await expect(page.locator(".hud .wrap")).toBeVisible();

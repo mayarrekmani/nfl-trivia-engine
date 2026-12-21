@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import DifficultyPicker from "@/components/DifficultyPicker";
 import Avatar, { NAMES } from "@/components/avatar/Avatar";
 import XpBar from "@/components/arcade/XpBar";
 import ErrorPanel from "@/components/ErrorPanel";
@@ -59,6 +60,7 @@ export default function Profile() {
           </>
         )}
       </section>
+      <section className="card"><DifficultyPicker /></section>
       <form className="card stack" onSubmit={save}>
         <h2 id="edit">Edit profile</h2>
         <div className="field"><label htmlFor="team">Favorite team</label>

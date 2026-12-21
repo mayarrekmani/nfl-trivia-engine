@@ -70,6 +70,7 @@ def test_R7_any_status_draws_both(client: TestClient, league: League) -> None:
     assert seen == {True, False}
 
 
+@pytest.mark.usefixtures("no_difficulty")
 def test_R5_difficulty_changes_the_pool(client: TestClient, league: League) -> None:
     means = []
     for d in DIFFICULTIES:

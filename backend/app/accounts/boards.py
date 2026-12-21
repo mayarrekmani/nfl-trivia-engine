@@ -29,9 +29,9 @@ TOP = 100
 MIN_ANSWER = timedelta(seconds=2)
 
 
-def _ranked(mode: str, today: date | None) -> Any:
+def _ranked(mode: str, today: date | None, level: str | None = None) -> Any:
     if mode == "endless":
-        return _best_runs(today)
+        return _best_runs(today, level)
     score = func.sum(UserAnswer.points)
     # the same question again adds nothing: only the first time an account was asked it counts
     asked = func.concat(
@@ -70,6 +70,8 @@ def _ranked(mode: str, today: date | None) -> Any:
         .group_by(Account.id)
         .having(score > 0)
     )
+    if level:  # a board per difficulty keeps easy play from outranking hard play
+        q = q.where(Question.payload["public"]["difficulty"].astext == level)
     if today and mode == "daily":  # by puzzle date, so a late answer stays on its own day
         q = q.where(Question.payload["daily"]["day"].astext == today.isoformat())
     elif today:
@@ -78,7 +80,7 @@ def _ranked(mode: str, today: date | None) -> Any:
     return q.subquery()
 
 
-def _best_runs(today: date | None) -> Any:
+def _best_runs(today: date | None, level: str | None = None) -> Any:
     """Endless ranks each account's best single run."""
     run = (
         select(
@@ -95,6 +97,9 @@ def _best_runs(today: date | None) -> Any:
         )
         .group_by(SessionOwner.account_id, GameSession.id)
     )
+    if level:  # the level the run was set to climb to; older runs climbed all the way
+        ceiling = func.coalesce(GameSession.settings["ceiling"].astext, "expert")
+        run = run.where(ceiling == level)
     if today:
         midnight = datetime.combine(today, datetime.min.time(), calendar.NEW_YORK)
         run = run.where(GameSession.created_at >= midnight)
@@ -115,11 +120,11 @@ def _best_runs(today: date | None) -> Any:
 
 
 def board(
-    db: Session, mode: str, period: str, user_id: uuid.UUID | None
+    db: Session, mode: str, period: str, user_id: uuid.UUID | None, level: str | None = None
 ) -> tuple[list[Any], Any | None]:
     """The top rows, and the signed-in player's own row if they are on the board."""
     today = calendar.puzzle_date(clock.now()) if period == "daily" else None
-    t = _ranked(mode, today)
+    t = _ranked(mode, today, level)
     top = list(db.execute(select(t).order_by(t.c.rank, t.c.username).limit(TOP)))
     mine = db.execute(select(t).where(t.c.id == user_id)).first() if user_id else None
     return top, mine

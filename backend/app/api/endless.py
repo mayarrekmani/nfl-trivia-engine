@@ -1,6 +1,7 @@
 """Endless mode: three lives. Lives are counted from the stored rounds, never sent by the client."""
 
 import uuid
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -11,6 +12,7 @@ from app.accounts import service as accounts
 from app.api import schemas as s
 from app.api.deps import Db, User, require
 from app.api.game import _challenge, _playable, _resolve, _stats
+from app.config import settings
 from app.db.models import GameSession, Question, UserAnswer
 from app.engine import rounds, scoring
 from app.engine import tuning as t
@@ -23,6 +25,7 @@ MODE = "endless"
 
 class RunIn(BaseModel):
     session_id: uuid.UUID | None = None
+    difficulty: Literal["easy", "medium", "hard", "expert"] | None = None  # where the ramp stops
 
 
 class RunOut(BaseModel):
@@ -84,6 +87,8 @@ def next_step(body: RunIn, db: Db, user: User) -> RunOut:
         db.execute(select(GameSession.id).where(GameSession.id == sess.id).with_for_update())
     else:
         sess = rounds.create_session(db, MODE, _resolve(db, {"mode": MODE}, s.SettingsIn()))
+        if body.difficulty and settings.enabled("difficulty"):  # the ramp stops here
+            sess.settings = sess.settings | {"ceiling": body.difficulty}
         accounts.own(db, sess.id, user)
     steps = _steps(db, sess.id)
     for q in steps:

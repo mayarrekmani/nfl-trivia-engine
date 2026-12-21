@@ -28,5 +28,5 @@
 ## Phase 4 (v1.3.0)
 - Kickoff done: SPEC R200-R253, PLAN H1-H9, issues #59-#67, docs/game-design.md (Phase 4), docs/phase4-decisions.md
 - H1 (#68) merged: favorite team and jersey number (no flag, no migration)
-- H2 (PR open on `phase4/h2-fame`): `python -m fame` writes `backend/fame/fame.csv` and `docs/fame-tiers.md`; migration 0008 `player_fame`; ingest loads it. Owner runs the migration, then `npm run ingest`, before H3 reads tiers.
-- Handoff: after H2 merges, next is H3 on branch `phase4/h3-difficulty`: read tier from `player_fame` (no row = not eligible), selector, 500-round tests per mode.
+- H2 (#70) merged: `player_fame` table, `python -m fame`, docs/fame-tiers.md. Owner runs migration 0008 then `npm run ingest` before H3 reads tiers.
+- H3 (PR open on `phase4/h3-difficulty`): selector, tiers in every mode, 500-round tests; typed Who e2e now plays at Medium. Next: H4 (cards, flag `ultimate`) on `phase4/h4-cards`.

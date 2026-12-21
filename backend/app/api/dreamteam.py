@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.api import schemas as s
 from app.api.deps import Db, require
 from app.api.game import _locked, _session
+from app.config import settings
 from app.db.models import GameSession, Question, UserAnswer
 from app.engine import clock, rounds
 from app.engine import daily as calendar
@@ -21,6 +22,7 @@ router = APIRouter(prefix="/dreamteam", dependencies=[Depends(require("dreamteam
 
 MODE = "dream_team"
 SECONDS = 180
+Level = Literal["easy", "medium", "hard", "expert"]
 SlotName = Literal["QB", "WR1", "WR2", "RB1", "RB2", "FLEX", "TE", "DEF"]
 NEED = {"QB": "a quarterback", "WR": "a wide receiver", "RB": "a running back", "TE": "a tight end"}
 
@@ -30,6 +32,7 @@ class StartIn(BaseModel):
     theme: s.Clean | None = None
     timed: bool = False
     session_id: uuid.UUID | None = None
+    difficulty: Level | None = None
 
 
 class SlotOut(BaseModel):
@@ -117,15 +120,19 @@ def _picks(q: Question) -> dict[str, dict[str, Any]]:
 @router.post("/start", response_model=LineupOut, status_code=201)
 def start(body: StartIn, db: Db) -> LineupOut:
     sess = _lineup_session(db, body.session_id)
+    level = (body.difficulty if settings.enabled("difficulty") else None) or "medium"
     if body.theme is not None and (body.constraint != "theme" or body.theme not in dt.THEMES):
         raise HTTPException(422, "unknown theme")
     try:
-        c = dt.choose(db, body.constraint, body.theme)
+        c = dt.choose(db, body.constraint, body.theme, level)
     except dt.NoValidConstraint:
         db.rollback()
         raise HTTPException(409, "no_valid_combination") from None
     payload = {
-        "public": {"prompt": f"Dream Team: {c['label']}", "difficulty": "medium"},
+        "public": {
+            "prompt": f"Dream Team: {c['label']}",
+            "difficulty": level,
+        },
         "constraint": c,
         "picks": {},
         "round": {"max_attempts": None, "ends_on_correct": False},
@@ -272,6 +279,7 @@ class SpinIn(BaseModel):
     pack: Literal["team", "college", "decade", "theme"] = "team"
     daily: bool = False
     session_id: uuid.UUID | None = None
+    difficulty: Level | None = None
 
 
 class SpinState(BaseModel):
@@ -315,7 +323,9 @@ def _advance(db: Session, q: Question) -> None:
     else:
         open_slots = [k for k in dt.SLOTS if k not in q.payload["picks"]]
         used = {v["player_id"] for v in q.payload["picks"].values()}
-        c = dreamspin.spin(db, spin["pack"], open_slots, used, spin["spent"])
+        c = dreamspin.spin(
+            db, spin["pack"], open_slots, used, spin["spent"], spin.get("difficulty", "medium")
+        )
     q.payload = q.payload | {
         "constraint": c,
         "spin": spin | {"spent": [*spin["spent"], c["value"]]},
@@ -325,11 +335,12 @@ def _advance(db: Session, q: Question) -> None:
 @router.post("/spin/start", response_model=SpinState, status_code=201, dependencies=SPIN_ON)
 def spin_start(body: SpinIn, db: Db) -> SpinState:
     sess = _lineup_session(db, body.session_id)
+    level = (body.difficulty if settings.enabled("difficulty") else None) or "medium"
     queue = None
     if body.daily:
         queue = dreamspin.daily_queue(db, calendar.seed(daily.today(), "dreamspin"))
     payload = {
-        "public": {"prompt": "Dream Team spin draft", "difficulty": "medium"},
+        "public": {"prompt": "Dream Team spin draft", "difficulty": level},
         "picks": {},
         "spin": {
             "pack": "team" if body.daily else body.pack,
@@ -337,6 +348,7 @@ def spin_start(body: SpinIn, db: Db) -> SpinState:
             "spent": [],
             "history": [],
             "respins": dreamspin.RESPINS,
+            "difficulty": level,
         },
         "round": {"max_attempts": None, "ends_on_correct": False},
     }

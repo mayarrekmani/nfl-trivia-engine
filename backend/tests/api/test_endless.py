@@ -59,6 +59,7 @@ def test_R113_skipping_a_step_costs_a_life(client: TestClient) -> None:
     assert step(client, run)["lives"] == 2
 
 
+@pytest.mark.usefixtures("no_difficulty")
 def test_R113_mixed_kinds_rising_difficulty_and_multiplier(
     client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
 ) -> None:

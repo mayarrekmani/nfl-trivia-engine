@@ -12,7 +12,9 @@ from sqlalchemy.orm import Session
 
 from app.db.models import GameSession, Question
 from app.engine import rounds
+from app.engine import tuning as tune
 from app.nfl import eligibility as el
+from app.nfl import tiers
 from app.nfl.categories import CATEGORIES, available
 from app.nfl.data import info
 from app.nfl.generation import NoValidCombination, provenance
@@ -37,6 +39,8 @@ def new_round(db: Session, session: GameSession, difficulty: str) -> Question:
     ctx = info(db)
     st = {"include_postseason": False, "season_range": [1999, ctx.cutoff]}
     wanted = TIERS.index(difficulty)
+    famous = tiers.pool(db, difficulty)
+    need = tune.FAMOUS_MIN.get(difficulty, 0)
     cats = [c for c in MILESTONES if c in available()]
     random.shuffle(cats)
     # the asked tier first, then easier lines: a thin season range must still give a question
@@ -49,7 +53,7 @@ def new_round(db: Session, session: GameSession, difficulty: str) -> Question:
                 "positions": list(CATEGORIES[cat].positions), "threshold": threshold,
                 "exclude_player_id": None,
             }  # fmt: skip
-            if n := el.count(db, rules):
+            if (n := el.count(db, rules)) and el.famous(db, rules, famous) >= need:
                 break
         else:
             continue

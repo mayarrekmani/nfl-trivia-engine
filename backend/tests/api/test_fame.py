@@ -69,7 +69,11 @@ def test_R211_ingest_table_matches_the_model(db: Session) -> None:
 
     players, _ = _frames(db)
     assert set(_fame(players).columns) == {"player_id", "fame_score", "tier", "sources"}
-    assert db.execute(text("SELECT count(*) FROM player_fame")).scalar() == 0
+    # the test league carries its own fame rows (factories._fame); every tier is a known one
+    bad = db.execute(
+        text("SELECT count(*) FROM player_fame WHERE tier NOT IN ('easy', 'medium', 'hard')")
+    )
+    assert bad.scalar() == 0
 
 
 def test_R211_the_running_app_never_calls_wikimedia() -> None:

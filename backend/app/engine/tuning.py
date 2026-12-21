@@ -57,3 +57,11 @@ FAME_DEFENCE = 0.9
 FAME_MIN_GAMES = 16  # "enough data" for the hard tier
 FAME_TIERS = (("easy", 300), ("medium", 1200))  # cumulative sizes; the rest are hard
 FAME_CANDIDATES = 3000  # players whose pageviews are looked up
+
+# difficulty tiers (H3): the fame tiers a round may draw from; hard and expert have no limit
+POOL_TIERS = {"easy": ("easy",), "medium": ("easy", "medium")}
+# famous answers a stat challenge must have, and famous eligible players per Dream Team slot
+FAMOUS_MIN = {"easy": 3, "medium": 2}
+FAMOUS_SLOT = {"easy": 3}
+EASY_CHOICES = 4  # Who's That Player on easy: one right name among this many
+EASY_MIN_SECONDS = 60  # a timed easy photo round gets at least this long

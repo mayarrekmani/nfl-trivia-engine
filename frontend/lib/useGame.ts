@@ -155,7 +155,7 @@ export function useGame(mode: Mode) {
     const level = new URLSearchParams(window.location.search).get("play");
     if (!level) return;
     window.history.replaceState(null, "", window.location.pathname);
-    void generate({ difficulty: level === "new" ? "easy" : "medium" });
+    void api.level().then((d) => generate({ difficulty: d ?? (level === "new" ? "easy" : "medium") }));
   }, [generate]);
 
   const reset = useCallback(() => { token.current++; setExpired(false); challengeRef.current = null; setChallenge(null); setTries([]); setLast(null); setReveal(null); setError(null); setBusy(false); go("idle"); }, []);

@@ -12,7 +12,7 @@ test("R1 R3 R17 a typed name wins the round and scores", async ({ page }) => {
   await expect(roundOver(page)).toBeVisible();
   await expect(page.getByText("You named the player.")).toBeVisible();
   await expect(page.getByRole("heading", { name: t.display_name })).toBeVisible();
-  await expect(scoreboard(page)).toContainText("100"); // easy x1
+  await expect(scoreboard(page)).toContainText("150"); // medium x1.5
 });
 
 test("R2 case and accents do not matter", async ({ page }) => {
@@ -77,7 +77,7 @@ test("R5 next round brings a different player and keeps the totals", async ({ pa
   expect(b.player_id).not.toBe(a.player_id);
   await expect(roundOver(page)).toHaveCount(0);
   await expect(page.getByRole("img", { name: "Mystery player headshot" })).toBeVisible();
-  await expect(scoreboard(page)).toContainText("100");
+  await expect(scoreboard(page)).toContainText("150");
 });
 
 test("R17 streak raises the next score", async ({ page }) => {
@@ -85,7 +85,7 @@ test("R17 streak raises the next score", async ({ page }) => {
   await answer(page, a.display_name);
   const b = await nextRound(page);
   await answer(page, b.display_name);
-  await expect(scoreboard(page)).toContainText("210"); // 100 + 110
+  await expect(scoreboard(page)).toContainText("315"); // 150 + 165
 });
 
 test("R17 a miss resets the streak", async ({ page }) => {
@@ -96,7 +96,7 @@ test("R17 a miss resets the streak", async ({ page }) => {
   await expect(roundOver(page)).toBeVisible();
   const c = await nextRound(page);
   await answer(page, c.display_name);
-  await expect(scoreboard(page)).toContainText("200"); // 100 + 100: the give-up reset the streak
+  await expect(scoreboard(page)).toContainText("300"); // 150 + 150: the give-up reset the streak
 });
 
 test("R6 a broken image shows the fallback and the round stays playable", async ({ page, net }) => {
@@ -116,6 +116,7 @@ test("R6 a missing headshot shows the fallback", async ({ page }) => {
     await route.fulfill({ response: res, json: { ...body, headshot_url: null } });
   });
   await page.goto("/who");
+  await page.getByLabel("Difficulty").selectOption({ label: "Medium" });
   await page.getByRole("button", { name: "Start round" }).click();
   await expect(page.getByRole("img", { name: "Photo unavailable" })).toBeVisible();
   await expect(page.getByRole("img", { name: "Mystery player headshot" })).toHaveCount(0);
@@ -125,7 +126,7 @@ test("R6 a missing headshot shows the fallback", async ({ page }) => {
 
 test("R12 R18 a timed round ends by itself when time runs out", async ({ page }) => {
   test.setTimeout(75_000);
-  const t = await startRound((await page.goto("/who"), page), { difficulty: "Easy", round: "Timed", limit: 15 });
+  const t = await startRound((await page.goto("/who"), page), { difficulty: "Medium", round: "Timed", limit: 15 });
   await expect(page.getByText(/Starts in|^\d:\d\d$/).first()).toBeVisible();
   await expect(roundOver(page)).toBeVisible({ timeout: 40_000 });
   await expect(page.getByRole("heading", { name: t.display_name })).toBeVisible();
@@ -149,7 +150,7 @@ test("R19 history lists the round and the leaderboard shows the session", async 
   await page.goto("/history");
   await expect(page.getByText("No rounds yet.", { exact: false })).toBeVisible();
   await page.goto("/who");
-  const t = await startRound(page, { difficulty: "Easy" });
+  const t = await startRound(page, { difficulty: "Medium" });
   await answer(page, t.display_name);
   await expect(roundOver(page)).toBeVisible();
   await page.goto("/history");
@@ -217,7 +218,7 @@ test("R38 the whole round is playable with the keyboard alone", async ({ page })
 test("R38 nothing overflows horizontally in any state", async ({ page }) => {
   await page.goto("/who");
   await noHorizontalOverflow(page);
-  const t = await startRound(page, { difficulty: "Easy" });
+  const t = await startRound(page, { difficulty: "Medium" });
   await expect(page.getByRole("img", { name: "Mystery player headshot" })).toBeVisible();
   await noHorizontalOverflow(page);
   await answer(page, t.display_name);
