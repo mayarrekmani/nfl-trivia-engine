@@ -123,7 +123,7 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [ ] R105 Anonymous progress is kept per browser; accounts sync across devices; local progress imports once, deterministically, and never reaches ranked leaderboards. Tests: `test_progress.py`.
 
 ## Hub and juice (G2)
-- [ ] R106 Arcade home: avatar, level, XP bar, streak and freezes, best, daily status, PLAY RANDOM, mode cards with best score and "new". Tests: `arcade.spec.ts`.
+- [ ] R106 Arcade home: avatar (from G5), level, XP bar, streak and freezes, best, daily status, PLAY RANDOM, mode cards with best score and "new". Tests: `arcade.spec.ts`.
 - [ ] R107 Every mode ends on a reward screen: count-up, XP bar, streak, next unlock, Next button reachable by Enter. Tests: `arcade.spec.ts`.
 - [ ] R108 Banners, combo counter, shake, confetti, sounds and haptics within 100 ms; calmer under reduced motion; toggles. Tests: `arcade.spec.ts`, `sound.spec.ts`.
 - [ ] R109 First reward within 15 s, first level-up within 2 min, first unlock within 5 min of a new visit. Tests: `arcade.spec.ts`.

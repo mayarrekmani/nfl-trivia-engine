@@ -153,6 +153,7 @@ class Challenge(BaseModel):
     rules_text: str
     difficulty: Literal["easy", "medium", "hard", "expert"]
     round_type: RoundType
+    surprise: str | None = None
     created_at: datetime
     starts_at: datetime
     ends_at: datetime | None

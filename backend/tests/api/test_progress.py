@@ -93,3 +93,20 @@ def test_R105_an_account_imports_once_and_imports_stay_off_the_boards(
 def test_R100_off_by_flag(client, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "features", "")
     assert client.get("/progress", headers=me()).status_code == 404
+
+
+def test_R110_a_surprise_round_comes_once_and_doubles_xp(client, db, later, monkeypatch) -> None:  # noqa: F811
+    monkeypatch.setattr(settings, "surprise_chance", 1.0)
+    monkeypatch.setattr(tuning, "SURPRISES", ("double",))
+    first = client.post("/game/generate", json={"mode": "player_identification"}).json()
+    assert first["surprise"] == "double"
+    cid = first["challenge_id"]
+    later()
+    client.post("/game/validate", json={"challenge_id": cid, "player_id": target(db, cid)})
+    who = me()
+    again = client.post(
+        "/game/generate",
+        json={"mode": "player_identification", "session_id": first["session_id"]},
+    ).json()
+    assert again["surprise"] is None
+    assert claim(client, cid, who)["xp"] == 300  # medium, doubled

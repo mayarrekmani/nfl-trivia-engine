@@ -1,5 +1,5 @@
 /** Short synthesized effects (Web Audio, no files) and phone vibration. Muted choice is remembered. */
-export type Cue = "correct" | "wrong" | "streak" | "tick" | "reveal" | "end";
+export type Cue = "correct" | "wrong" | "streak" | "tick" | "reveal" | "end" | "levelup" | "warning" | "surprise";
 
 const KEY = "nfl-trivia-muted";
 export const isMuted = () => { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } };
@@ -14,15 +14,23 @@ const NOTES: Record<Cue, [number, number, number][]> = {
   tick: [[1500, 0, 0.015]],
   reveal: [[392, 0, 0.1], [523, 0.1, 0.18]],
   end: [[523, 0, 0.1], [392, 0.1, 0.1], [262, 0.2, 0.22]],
+  levelup: [[523, 0, 0.09], [659, 0.09, 0.09], [784, 0.18, 0.09], [1047, 0.27, 0.3]],
+  warning: [[880, 0, 0.08], [880, 0.16, 0.08]],
+  surprise: [[784, 0, 0.07], [1175, 0.07, 0.07], [784, 0.14, 0.07], [1175, 0.21, 0.14]],
 };
-const BUZZ: Partial<Record<Cue, number | number[]>> = { correct: 30, streak: [30, 40, 30], wrong: [60, 40, 60], reveal: 20 };
+const BUZZ: Partial<Record<Cue, number | number[]>> = { correct: 30, streak: [30, 40, 30], wrong: [60, 40, 60], reveal: 20, levelup: [40, 40, 80] };
+const HAPTICS = "nfl-trivia-haptics-off";
+/** Until the vibrate switch is used (it only exists with the arcade on), muting also stops vibration. */
+export const hapticsOff = () => { try { const v = localStorage.getItem(HAPTICS); return v === null ? isMuted() : v === "1"; } catch { return false; } };
+export const setHapticsOff = (off: boolean) => { try { localStorage.setItem(HAPTICS, off ? "1" : "0"); } catch { /* not remembered */ } };
 
 let ctx: AudioContext | null = null;
 
 export function cue(name: Cue): void {
-  if (typeof window === "undefined" || isMuted()) return;
-  if (!calm() && BUZZ[name]) navigator.vibrate?.(BUZZ[name]);
-  if (name === "tick" && calm()) return; // ticks belong to the spin, which is skipped
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("cue", { detail: name })); // banners, with or without sound
+  if (!hapticsOff() && !calm() && BUZZ[name]) navigator.vibrate?.(BUZZ[name]);
+  if (isMuted() || (name === "tick" && calm())) return; // ticks belong to the spin, which is skipped
   try {
     ctx ??= new AudioContext();
     if (ctx.state === "suspended") void ctx.resume();

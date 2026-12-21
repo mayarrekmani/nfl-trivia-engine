@@ -1,0 +1,41 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useArcade } from "@/lib/arcade";
+import XpBar from "./XpBar";
+
+/** Counts up to `to`; reduced motion shows the total at once. */
+function useCountUp(to: number) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const ms = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600;
+    let raf = 0;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const k = ms ? Math.min(1, Math.max(0, (t - t0) / ms)) : 1;
+      setN(Math.round(to * k));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to]);
+  return n;
+}
+
+/** The reward part of an end-of-round screen. Empty until the server has paid this round. */
+export default function RewardSlot({ id }: { id?: string }) {
+  const { reward } = useArcade();
+  const mine = reward && reward.challenge_id === id ? reward : null;
+  const xp = useCountUp(mine?.xp ?? 0);
+  if (!mine) return null;
+  const p = mine.progress;
+  return (
+    <div className="reward" data-testid="reward">
+      <p className="reward-xp num">+{xp} XP</p>
+      <XpBar p={p} />
+      <p className="small">
+        Level {p.level}, {p.title}. {p.level_need ? `${p.level_need - p.level_xp} XP to level ${p.level + 1}.` : "Top level."}
+        {p.streak > 1 ? ` ${p.streak} in a row, next round pays x${p.multiplier.toFixed(1)}.` : ""}
+      </p>
+    </div>
+  );
+}

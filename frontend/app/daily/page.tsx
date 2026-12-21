@@ -88,7 +88,7 @@ export default function Daily() {
             <section className="card">
               <h2>Round {next + 1} of {state.rounds.length}</h2>
               <p>Everyone gets the same rounds today, and each can be played once.</p>
-              <div><button type="button" className="btn" onClick={play} disabled={busy}>Play round {next + 1}</button></div>
+              <div><button type="button" className="btn" data-next onClick={play} disabled={busy}>Play round {next + 1}</button></div>
             </section>
           )}
           {round && <DailyRound key={round.challenge_id} challenge={round} onDone={load} />}

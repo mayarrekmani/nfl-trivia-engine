@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import RewardSlot from "@/components/arcade/RewardSlot";
 import ErrorPanel from "@/components/ErrorPanel";
 import GridBoard, { type Guess } from "@/components/GridBoard";
 import Scorebug from "@/components/Scorebug";
@@ -34,6 +35,12 @@ export default function GridPage() {
   });
   const finish = () => void act(async () => { if (grid) setGrid(await api.gridFinish(grid.challenge_id)); });
 
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("play")) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    void start(); // eslint-disable-line react-hooks/set-state-in-effect
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <>
       <h1>Grid</h1>
@@ -46,7 +53,7 @@ export default function GridPage() {
           </div>
         )}
         {grid && <GridBoard key={grid.challenge_id} grid={grid} busy={busy} note={note} onGuess={guess} onFinish={finish} />}
-        {grid?.over && <div><button type="button" className="btn" onClick={start} disabled={busy}>New grid</button></div>}
+        {grid?.over && <><RewardSlot id={grid.challenge_id} /><div><button type="button" className="btn" data-next onClick={start} disabled={busy}>New grid</button></div></>}
         <Scorebug stats={grid?.stats ?? null} />
       </div>
     </>
