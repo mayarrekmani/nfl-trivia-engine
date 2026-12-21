@@ -130,7 +130,7 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [ ] R110 Surprise rounds with a documented probability, at most one per session unless opted in. Tests: `test_progress.py`, `arcade.spec.ts`.
 
 ## Dream Team spin draft (G3, flag `dreamspin`)
-- [ ] R111 Eight picks, each preceded by a server spin that lands only on a constraint with an eligible player for an empty slot; 2 re-spins. Tests: `test_dreamspin.py`.
+- [ ] R111 Eight picks (optional "lock" left out), each preceded by a server spin that lands only on a constraint with an eligible player for an empty slot; 2 re-spins. Tests: `test_dreamspin.py`.
 - [ ] R112 Picks validated by player ID; percentage against the best lineup for the same spin sequence; grade; share card. Classic mode kept; daily seeded variant. Tests: `test_dreamspin.py`, `dreamspin.spec.ts`.
 
 ## Endless (G4, flag `endless`)

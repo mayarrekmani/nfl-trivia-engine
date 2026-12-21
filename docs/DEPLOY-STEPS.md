@@ -138,3 +138,6 @@ The site keeps working while these are undone: every Phase 3 feature stays off u
 `arcade` also turns on the home hub, the progress strip, reward screens and banners, and occasional surprise rounds
 (change how often with the Render variable `SURPRISE_CHANCE`, default `0.08`; `0` turns them off).
 Smoke test: on a fresh browser press **Play random**, answer, see the XP reward, then press Enter for the next round.
+
+`dreamspin` (Dream Team spin draft; needs `dreamteam`, no database change): add it to `FEATURES` in Render and redeploy.
+Smoke test: **Dream Team**, **Start the draft**, press **Re-spin** once, pick one player, then **Give up** and see a grade.

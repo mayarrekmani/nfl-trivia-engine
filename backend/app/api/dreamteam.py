@@ -9,10 +9,11 @@ from sqlalchemy.orm import Session
 from app.api import schemas as s
 from app.api.deps import Db, require
 from app.api.game import _locked, _session
-from app.db.models import Question, UserAnswer
+from app.db.models import GameSession, Question, UserAnswer
 from app.engine import clock, rounds
+from app.engine import daily as calendar
+from app.nfl import daily, dreamspin, players
 from app.nfl import dreamteam as dt
-from app.nfl import players
 from app.nfl.data import FIRST_SEASON
 from app.nfl.names import normalize
 
@@ -75,6 +76,7 @@ class Row(BaseModel):
 
 class Result(BaseModel):
     percent: float
+    grade: str | None = None
     points: int
     lineup: list[Row]
     optimal: list[Row]
@@ -85,32 +87,36 @@ def options() -> dict[str, list[str]]:
     return {"themes": list(dt.THEMES)}
 
 
+def _lineup_session(db: Session, session_id: uuid.UUID | None) -> GameSession:
+    if session_id:
+        sess = _session(db, session_id)
+        if sess.mode != MODE:
+            raise HTTPException(422, "not a Dream Team session")
+        return sess
+    # the shared settings shape, so history can show the session
+    return rounds.create_session(
+        db,
+        MODE,
+        {
+            "mode": MODE,
+            "difficulty": "medium",
+            "round_type": "single",
+            "time_limit_seconds": SECONDS,
+            "include_postseason": False,
+            "season_range": [FIRST_SEASON, FIRST_SEASON],
+            "randomize_team": True,
+            "player_status": "any",
+        },  # fmt: skip
+    )
+
+
 def _picks(q: Question) -> dict[str, dict[str, Any]]:
     return dict(q.payload["picks"])
 
 
 @router.post("/start", response_model=LineupOut, status_code=201)
 def start(body: StartIn, db: Db) -> LineupOut:
-    if body.session_id:
-        sess = _session(db, body.session_id)
-        if sess.mode != MODE:
-            raise HTTPException(422, "not a Dream Team session")
-    else:
-        # the shared settings shape, so history can show the session
-        sess = rounds.create_session(
-            db,
-            MODE,
-            {
-                "mode": MODE,
-                "difficulty": "medium",
-                "round_type": "single",
-                "time_limit_seconds": SECONDS,
-                "include_postseason": False,
-                "season_range": [FIRST_SEASON, FIRST_SEASON],
-                "randomize_team": True,
-                "player_status": "any",
-            },  # fmt: skip
-        )
+    sess = _lineup_session(db, body.session_id)
     if body.theme is not None and (body.constraint != "theme" or body.theme not in dt.THEMES):
         raise HTTPException(422, "unknown theme")
     try:
@@ -140,9 +146,9 @@ def start(body: StartIn, db: Db) -> LineupOut:
     )
 
 
-def _open(db: Session, challenge_id: uuid.UUID) -> Question:
+def _open(db: Session, challenge_id: uuid.UUID, spin: bool = False) -> Question:
     q = _locked(db, challenge_id)
-    if q.mode != MODE or rounds.is_over(q):
+    if q.mode != MODE or ("spin" in q.payload) != spin or rounds.is_over(q):
         db.rollback()
         raise HTTPException(409, "round already over")
     return q
@@ -230,9 +236,12 @@ def finish(body: s.RevealIn, db: Db) -> Result:
         db.rollback()
         raise HTTPException(404, "unknown challenge")
     if "result" not in q.payload:
-        c = q.payload["constraint"]
         picks = {k: v["player_id"] for k, v in q.payload["picks"].items()}
-        result = dt.score(dt.pool(db, c, c["cutoff"]), picks)
+        if "spin" in q.payload:
+            result = _spin_score(db, q)
+        else:
+            c = q.payload["constraint"]
+            result = dt.score(dt.pool(db, c, c["cutoff"]), picks)
         result["points"] = round(result["percent"])
         # one answer row per pick, so history lists the lineup
         db.execute(delete(UserAnswer).where(UserAnswer.question_id == q.id))
@@ -253,3 +262,173 @@ def finish(body: s.RevealIn, db: Db) -> Result:
     out = Result.model_validate(q.payload["result"])
     db.commit()
     return out
+
+
+# Spin draft (flag `dreamspin`): the same lineup, with a new constraint before every pick.
+SPIN_ON = [Depends(require("dreamspin"))]
+
+
+class SpinIn(BaseModel):
+    pack: Literal["team", "college", "decade", "theme"] = "team"
+    daily: bool = False
+    session_id: uuid.UUID | None = None
+
+
+class SpinState(BaseModel):
+    challenge_id: uuid.UUID
+    session_id: uuid.UUID
+    pack: str
+    daily: bool
+    constraint: Constraint | None  # null once all eight are filled
+    slots: list[SlotOut]
+    picks: dict[str, s.PlayerRef]
+    respins: int
+
+
+class SpinPickOut(SpinState):
+    ok: bool
+    reason: str | None = None
+    value: float | None = None
+    share: int | None = None  # of the best player that slot could have had here
+
+
+def _state(q: Question) -> dict[str, Any]:
+    spin = q.payload["spin"]
+    full = len(q.payload["picks"]) == len(dt.SLOTS)
+    return {
+        "challenge_id": q.id,
+        "session_id": q.session_id,
+        "pack": spin["pack"],
+        "daily": spin["queue"] is not None,
+        "constraint": None if full else q.payload["constraint"],
+        "slots": [{"slot": k, "positions": list(v)} for k, v in dt.SLOTS.items()],
+        "picks": q.payload["picks"],
+        "respins": spin["respins"],
+    }
+
+
+def _advance(db: Session, q: Question) -> None:
+    """Spins the next constraint; today's draft follows its fixed order."""
+    spin = q.payload["spin"]
+    if spin["queue"] is not None:
+        c = dreamspin.constraint(db, "team", spin["queue"][len(spin["spent"])])
+    else:
+        open_slots = [k for k in dt.SLOTS if k not in q.payload["picks"]]
+        used = {v["player_id"] for v in q.payload["picks"].values()}
+        c = dreamspin.spin(db, spin["pack"], open_slots, used, spin["spent"])
+    q.payload = q.payload | {
+        "constraint": c,
+        "spin": spin | {"spent": [*spin["spent"], c["value"]]},
+    }
+
+
+@router.post("/spin/start", response_model=SpinState, status_code=201, dependencies=SPIN_ON)
+def spin_start(body: SpinIn, db: Db) -> SpinState:
+    sess = _lineup_session(db, body.session_id)
+    queue = None
+    if body.daily:
+        queue = dreamspin.daily_queue(db, calendar.seed(daily.today(), "dreamspin"))
+    payload = {
+        "public": {"prompt": "Dream Team spin draft", "difficulty": "medium"},
+        "picks": {},
+        "spin": {
+            "pack": "team" if body.daily else body.pack,
+            "queue": queue,
+            "spent": [],
+            "history": [],
+            "respins": dreamspin.RESPINS,
+        },
+        "round": {"max_attempts": None, "ends_on_correct": False},
+    }
+    q = rounds.new_question(db, sess, MODE, payload, {}, "single", SECONDS)
+    try:
+        _advance(db, q)
+    except dt.NoValidConstraint:
+        db.rollback()
+        raise HTTPException(409, "no_valid_combination") from None
+    out = SpinState.model_validate(_state(q))
+    db.commit()
+    return out
+
+
+@router.post("/spin/respin", response_model=SpinState, dependencies=SPIN_ON)
+def respin(body: s.RevealIn, db: Db) -> SpinState:
+    q = _open(db, body.challenge_id, spin=True)
+    spin = q.payload["spin"]
+    if not spin["respins"] or len(q.payload["picks"]) == len(dt.SLOTS):
+        db.rollback()
+        raise HTTPException(409, "no re-spins left")
+    q.payload = q.payload | {"spin": spin | {"respins": spin["respins"] - 1}}
+    try:
+        _advance(db, q)
+    except dt.NoValidConstraint:
+        db.rollback()
+        raise HTTPException(409, "no_valid_combination") from None
+    out = SpinState.model_validate(_state(q))
+    db.commit()
+    return out
+
+
+@router.post("/spin/pick", response_model=SpinPickOut, dependencies=SPIN_ON)
+def spin_pick(body: PickIn, db: Db) -> SpinPickOut:
+    if not (body.answer and body.answer.strip()) and not body.player_id:
+        raise HTTPException(422, "answer or player_id is required")
+    q = _open(db, body.challenge_id, spin=True)
+    if body.slot in q.payload["picks"]:
+        db.rollback()
+        raise HTTPException(409, "that slot is already filled")
+    c = q.payload["constraint"]
+    p, reason = _judge(db, q, body)
+    value = share = None
+    if p:
+        groups = dt.SLOTS[body.slot]
+        top = max(x.value for x in dt.pool(db, c, c["cutoff"]).values() if x.group in groups)
+        value, share = round(p.value, 1), round(100 * p.value / top)
+        spin = q.payload["spin"]
+        picks = _picks(q) | {
+            body.slot: {"player_id": p.player_id, "name": p.name, "position": p.group}
+        }
+        history = [*spin["history"], {"slot": body.slot, "constraint": c}]
+        q.payload = q.payload | {"picks": picks, "spin": spin | {"history": history}}
+        if len(picks) < len(dt.SLOTS):
+            try:
+                _advance(db, q)
+            except dt.NoValidConstraint:
+                db.rollback()
+                raise HTTPException(409, "no_valid_combination") from None
+    out = SpinPickOut.model_validate(
+        _state(q) | {"ok": p is not None, "reason": reason, "value": value, "share": share}
+    )
+    db.commit()
+    return out
+
+
+def _spin_score(db: Session, q: Question) -> dict[str, Any]:
+    """Against the best lineup from the constraints actually played; unfilled picks score 0."""
+    spin = q.payload["spin"]
+    played = [h["constraint"] for h in spin["history"]]
+    if len(played) < len(dt.SLOTS):
+        played.append(q.payload["constraint"])
+    pools = [dt.pool(db, c, c["cutoff"]) for c in played]
+    ideal = dreamspin.best(pools)
+    lineup, mine = [], 0.0
+    by_slot = {h["slot"]: (h["constraint"], pools[i]) for i, h in enumerate(spin["history"])}
+    for slot in dt.SLOTS:
+        pick = q.payload["picks"].get(slot)
+        p = by_slot[slot][1].get(pick["player_id"]) if pick and slot in by_slot else None
+        mine += p.value if p else 0
+        lineup.append(
+            {"slot": slot, "name": p.name if p else None, "value": round(p.value, 1) if p else 0}
+        )
+    total = sum(c.value for _, c in ideal)
+    percent = min(100.0, round(100 * mine / total, 1)) if total else 0.0
+    order = list(dt.SLOTS)
+    return {
+        "percent": percent,
+        "grade": dreamspin.grade(percent),
+        "lineup": lineup,
+        "optimal": [
+            {"slot": slot, "name": c.name, "value": round(c.value, 1)}
+            for slot, c in sorted(ideal, key=lambda x: order.index(x[0]))
+        ],
+    }

@@ -5,6 +5,7 @@ const box = (page: Page, slot: string) => page.getByRole("combobox", { name: `Pl
 
 async function start(page: Page, rule = "All-time") {
   await page.goto("/dreamteam");
+  await page.getByRole("button", { name: "Classic" }).click();
   await page.getByLabel("Rule").selectOption({ label: rule });
   await page.getByRole("button", { name: "Start building" }).click();
   await expect(box(page, "QB")).toBeVisible();
