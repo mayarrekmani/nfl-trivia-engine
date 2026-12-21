@@ -8,3 +8,5 @@
 | A5 | `FEATURES=all` keeps meaning the v1.1.0 features; `everything` is for development and tests | `all` covering new flags | The live site is set to `all`, so new flags would switch on before their tables exist |
 | A6 | Replaying a known lineup or daily round can still earn XP, up to the daily cap per mode | Remembering every seen puzzle | XP is cosmetic and capped; ranked boards already count only one attempt |
 | A4 | Signing up imports this browser's progress automatically | A separate import button | It can happen only once, and a new account has nothing to conflict with |
+| A7 | Endless steps have no timer, and a reload starts a new run | A per-step countdown and resume | Lives already bound a run; outside lookups are a known limit of every board |
+| A8 | Endless lives are counted from the stored rounds | A lives counter | Nothing to tamper with or drift |

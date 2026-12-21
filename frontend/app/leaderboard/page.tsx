@@ -7,6 +7,7 @@ import TableWrap from "@/components/TableWrap";
 import { signedIn } from "@/lib/account";
 import { api, ApiError, type Board } from "@/lib/api";
 import { boardModes } from "@/lib/boards";
+import { useMeta } from "@/lib/useMeta";
 
 export default function Leaderboard() {
   const [mode, setMode] = useState("daily");
@@ -15,6 +16,7 @@ export default function Leaderboard() {
   const [anonymous, setAnonymous] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const latest = useRef(0);
+  const endless = useMeta()?.features?.includes("endless");
 
   const load = useCallback(async () => {
     const mine = ++latest.current;
@@ -35,7 +37,7 @@ export default function Leaderboard() {
       <div className="card">
         <div className="field"><label htmlFor="mode">Mode</label>
           <select id="mode" value={mode} onChange={(e) => setMode(e.target.value)}>
-            {Object.entries(boardModes).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {Object.entries(boardModes).filter(([k]) => k !== "endless" || endless).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select></div>
         <fieldset>
           <legend>Period</legend>

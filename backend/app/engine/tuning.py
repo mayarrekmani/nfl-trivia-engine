@@ -28,6 +28,11 @@ TITLES = (
 
 FREEZE_EVERY, FREEZE_MAX = 7, 3  # days played
 
+ENDLESS_LIVES = 3
+ENDLESS_STEP, ENDLESS_MAX = 0.25, 5.0  # points multiplier per correct answer in a row
+# (first step, difficulty); steps count from 0
+ENDLESS_RAMP = ((0, "easy"), (3, "medium"), (7, "hard"), (12, "expert"))
+
 SURPRISES = ("double", "lightning")  # the chance is Settings.surprise_chance
 SURPRISE_XP = 2
 LIGHTNING_SECONDS = 20

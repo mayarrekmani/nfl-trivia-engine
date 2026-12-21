@@ -11,7 +11,7 @@ from app.api.deps import Db, User
 from app.config import settings
 from app.db.models import Account, GameSession, Player, Question
 from app.engine import clock, rounds, surprise
-from app.engine.scoring import MULTIPLIER
+from app.engine.scoring import BASE, MULTIPLIER, endless_multiplier
 from app.nfl import detective, generation, photo, validation
 from app.nfl.data import FIRST_SEASON, info
 
@@ -177,7 +177,7 @@ def _locked(db: Session, challenge_id: uuid.UUID) -> Question:
 def _answerable(db: Session, challenge_id: uuid.UUID) -> Question:
     """A locked round that takes single answers; other modes have their own endpoints."""
     q = _locked(db, challenge_id)
-    if q.mode not in (*get_args(s.Mode), "career_detective"):
+    if q.mode not in (*get_args(s.Mode), "career_detective", "grid_cell"):
         db.rollback()
         raise HTTPException(422, "this round belongs to another mode")
     return q
@@ -193,11 +193,16 @@ def _reveal(db: Session, q: Question) -> s.Reveal:
 
 def _worth(db: Session, q: Question) -> int | None:
     """What a correct answer is worth now, for rounds with their own scoring."""
-    if q.mode != "career_detective":
-        return None
-    clues = len(q.payload["public"]["clues"])
+    assert q.session_id is not None
     difficulty = q.payload["public"]["difficulty"]
-    return detective.points(MULTIPLIER[difficulty], clues, rounds.incorrect_count(db, q))
+    base = None
+    if q.mode == "career_detective":
+        clues = len(q.payload["public"]["clues"])
+        base = detective.points(MULTIPLIER[difficulty], clues, rounds.incorrect_count(db, q))
+    if _session(db, q.session_id).mode != "endless":
+        return base
+    streak = rounds.stats_of(db, q.session_id).streak
+    return round((base or BASE * MULTIPLIER[difficulty]) * endless_multiplier(streak))
 
 
 def _share(db: Session, q: Question) -> float:

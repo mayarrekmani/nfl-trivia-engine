@@ -134,7 +134,7 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [ ] R112 Picks validated by player ID; percentage against the best lineup for the same spin sequence; grade; share card. Classic mode kept; daily seeded variant. Tests: `test_dreamspin.py`, `dreamspin.spec.ts`.
 
 ## Endless (G4, flag `endless`)
-- [ ] R113 Three lives, mixed challenges, rising difficulty and multiplier, run summary, server-validated leaderboard. Tests: `test_endless.py`, `endless.spec.ts`.
+- [x] R113 Three lives, mixed challenges, rising difficulty and multiplier, run summary, server-validated leaderboard. Tests: `test_endless.py`, `endless.spec.ts`.
 
 ## Avatar and profile (G5, flag `avatar`)
 - [ ] R114 Original layered SVG avatar with parts unlocked by level and achievements; profile page; nickname filtered like usernames. Tests: `test_avatar.py`, `profile.spec.ts`.

@@ -3,7 +3,7 @@ import { signedIn, type Me } from "./account";
 import { cue, type Cue } from "./sound";
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-export type Mode = "player_identification" | "statistical_roulette" | "random_generator" | "career_detective" | "dream_team" | "grid" | "daily";
+export type Mode = "player_identification" | "statistical_roulette" | "random_generator" | "career_detective" | "dream_team" | "grid" | "daily" | "endless" | "grid_cell";
 export type Difficulty = "easy" | "medium" | "hard" | "expert" | "random";
 export type RoundType = "single" | "unlimited" | "timed";
 export type Result = "correct" | "incorrect" | "duplicate" | "unknown_player" | "expired";
@@ -51,6 +51,10 @@ export interface Spin {
 }
 export interface SpinPick extends Spin { ok: boolean; reason: string | null; value: number | null; share: number | null }
 export interface LineupResult { grade: string | null; percent: number; points: number; lineup: LineupRow[]; optimal: LineupRow[] }
+export interface Run {
+  session_id: string; challenge?: Challenge | null; step: number; lives: number; score: number; correct: number;
+  streak: number; best_streak: number; multiplier: number;
+}
 export interface GridCell { row: number; col: number; player_id: string | null; name: string | null; points: number; eligible: number | null; examples: string[] | null }
 export interface Grid {
   challenge_id: string; session_id: string; rows: { kind: string; label: string }[]; cols: { kind: string; label: string }[];
@@ -194,6 +198,8 @@ export const api = {
       r.result === "correct" ? (r.stats.streak >= 3 ? "streak" : "correct") : r.result === "incorrect" ? "wrong" : r.round_over ? "end" : null)
       .then((r) => (r.round_over ? paid(challenge_id, r) : r)),
   reveal: (challenge_id: string) => heard(post<Reveal>("/game/reveal", { challenge_id }), () => "reveal").then((r) => paid(challenge_id, r)),
+  endlessNext: (session_id?: string) => post<Run>("/endless/next", { session_id }),
+  endlessState: (session_id: string) => post<Run>("/endless/state", { session_id }),
   dreamOptions: () => call<{ themes: string[] }>("/dreamteam/options"),
   dreamStart: (b: { constraint: string; theme?: string; timed: boolean; session_id?: string }) => post<Lineup>("/dreamteam/start", b),
   dreamSearch: (challenge_id: string, slot: SlotName, q: string, signal?: AbortSignal) =>

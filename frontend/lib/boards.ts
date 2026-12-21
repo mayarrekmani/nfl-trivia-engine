@@ -6,4 +6,5 @@ export const boardModes: Record<string, string> = {
   statistical_roulette: "Statistical Roulette",
   random_generator: "NFL Roulette",
   career_detective: "Career Detective",
+  endless: "Endless (best run)",
 };

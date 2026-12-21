@@ -22,6 +22,7 @@ MODES = (
     "statistical_roulette",
     "random_generator",
     "career_detective",
+    "endless",
 )
 TOP = 100
 # an answer faster than a person can read the question does not count
@@ -29,6 +30,8 @@ MIN_ANSWER = timedelta(seconds=2)
 
 
 def _ranked(mode: str, today: date | None) -> Any:
+    if mode == "endless":
+        return _best_runs(today)
     score = func.sum(UserAnswer.points)
     # the same question again adds nothing: only the first time an account was asked it counts
     asked = func.concat(
@@ -73,6 +76,42 @@ def _ranked(mode: str, today: date | None) -> Any:
         midnight = datetime.combine(today, datetime.min.time(), calendar.NEW_YORK)
         q = q.where(UserAnswer.created_at >= midnight)
     return q.subquery()
+
+
+def _best_runs(today: date | None) -> Any:
+    """Endless ranks each account's best single run."""
+    run = (
+        select(
+            SessionOwner.account_id.label("account_id"),
+            func.sum(UserAnswer.points).label("score"),
+        )
+        .join(Question, Question.session_id == SessionOwner.session_id)
+        .join(GameSession, GameSession.id == Question.session_id)
+        .join(UserAnswer, UserAnswer.question_id == Question.id)
+        .where(
+            GameSession.mode == "endless",
+            UserAnswer.result == "correct",
+            UserAnswer.created_at - Question.started_at >= MIN_ANSWER,
+        )
+        .group_by(SessionOwner.account_id, GameSession.id)
+    )
+    if today:
+        midnight = datetime.combine(today, datetime.min.time(), calendar.NEW_YORK)
+        run = run.where(GameSession.created_at >= midnight)
+    runs = run.subquery()
+    score = func.max(runs.c.score)
+    return (
+        select(
+            Account.id.label("id"),
+            Account.username.label("username"),
+            score.label("score"),
+            func.rank().over(order_by=score.desc()).label("rank"),
+        )
+        .join(runs, runs.c.account_id == Account.id)
+        .group_by(Account.id)
+        .having(score > 0)
+        .subquery()
+    )
 
 
 def board(
