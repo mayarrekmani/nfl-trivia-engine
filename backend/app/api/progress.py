@@ -151,6 +151,8 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
     before = progress.level(row.state["xp"])[0]
     mode = sess.mode
     xp, correct = _worth(db, q, mode, row.state["streak"])
+    if correct and q.payload["public"].get("surprise"):
+        xp *= t.SURPRISE_XP
     if not correct:
         xp = min(xp, max(0, t.TRIED_DAILY_CAP - _spent(db, row, XpAward.correct == 0)))
     xp = min(xp, max(0, t.MODE_DAILY_CAP - _spent(db, row, XpAward.mode == mode)))

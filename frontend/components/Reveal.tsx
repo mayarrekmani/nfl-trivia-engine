@@ -2,13 +2,14 @@
 import { useEffect, useRef } from "react";
 import type { Reveal as RevealData } from "@/lib/api";
 import ErrorPanel from "./ErrorPanel";
+import RewardSlot from "./arcade/RewardSlot";
 import PlayerCard, { PlayerFacts } from "./PlayerCard";
 import Skeleton from "./Skeleton";
 import TableWrap from "./TableWrap";
 
 /** Round-end reveal. `reveal` null means still loading. Focus moves to the heading when it appears. */
-export default function Reveal({ reveal, summary, headshotUrl, onNext, onAgain, nextBusy }: {
-  reveal: RevealData | null; summary: string; headshotUrl?: string | null; onNext: () => void; onAgain: () => void; nextBusy?: boolean;
+export default function Reveal({ reveal, challengeId, summary, headshotUrl, onNext, onAgain, nextBusy }: {
+  reveal: RevealData | null; challengeId?: string; summary: string; headshotUrl?: string | null; onNext: () => void; onAgain: () => void; nextBusy?: boolean;
 }) {
   const h = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h.current?.focus(); }, []);
@@ -16,8 +17,9 @@ export default function Reveal({ reveal, summary, headshotUrl, onNext, onAgain, 
     <section className="card over stack" aria-labelledby="reveal-h" aria-busy={!reveal}>
       <h2 id="reveal-h" ref={h} tabIndex={-1}>Round over</h2>
       <p>{summary}</p>
+      <RewardSlot id={challengeId} />
       <div className="row">
-        <button type="button" className="btn" onClick={onNext} disabled={nextBusy}>Next round</button>
+        <button type="button" className="btn" data-next onClick={onNext} disabled={nextBusy}>Next round</button>
         <button type="button" className="btn ghost" onClick={onAgain}>Play again</button>
       </div>
       {!reveal && <Skeleton lines={4} />}

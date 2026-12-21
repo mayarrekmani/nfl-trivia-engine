@@ -10,7 +10,7 @@ from app.api import schemas as s
 from app.api.deps import Db, User
 from app.config import settings
 from app.db.models import Account, GameSession, Player, Question
-from app.engine import clock, rounds
+from app.engine import clock, rounds, surprise
 from app.engine.scoring import MULTIPLIER
 from app.nfl import detective, generation, photo, validation
 from app.nfl.data import FIRST_SEASON, info
@@ -107,6 +107,8 @@ def _generate(
     except generation.NoValidCombination:
         db.rollback()
         raise HTTPException(409, "no_valid_combination") from None
+    if settings.enabled("arcade"):
+        surprise.maybe(db, q)
     db.commit()
     return _challenge(db, q)
 

@@ -153,7 +153,7 @@ export default function Wheels() {
             )}
             {ended && (
               <div className="a-input">
-                <Reveal reveal={g.reveal} nextBusy={g.busy} onNext={() => request(locks, "spin")} onAgain={g.reset}
+                <Reveal challengeId={c.challenge_id} reveal={g.reveal} nextBusy={g.busy} onNext={() => request(locks, "spin")} onAgain={g.reset}
                   summary={g.named > 0 ? "You named a player who fits." : g.expired ? "Time. The round is over." : "Here are the best answers."} />
               </div>
             )}

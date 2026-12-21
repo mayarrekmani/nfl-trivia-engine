@@ -134,3 +134,7 @@ The site keeps working while these are undone: every Phase 3 feature stays off u
 4. In Supabase run the SQL of step 6 above again (it covers the new tables), then the check of step 7. It must return `0`.
 5. In Render add `arcade` to `FEATURES`, save and deploy. Wait for **Live**.
 6. Smoke test: play one round, then open `<your API address>/meta`. `features` must list `arcade`.
+
+`arcade` also turns on the home hub, the progress strip, reward screens and banners, and occasional surprise rounds
+(change how often with the Render variable `SURPRISE_CHANCE`, default `0.08`; `0` turns them off).
+Smoke test: on a fresh browser press **Play random**, answer, see the XP reward, then press Enter for the next round.

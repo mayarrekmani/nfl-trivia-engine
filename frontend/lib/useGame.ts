@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { cue } from "./sound";
 import { api, ApiError, type Challenge, type GenerateBody, type Keep, type Mode, type Reveal, type Settings, type Stats, type ValidateResponse } from "./api";
 
 export interface Try { label: string; resp: ValidateResponse }
@@ -54,6 +55,7 @@ export function useGame(mode: Mode) {
   }, []);
 
   const accept = (c: Challenge) => {
+    if (c.surprise) cue("surprise");
     sid.current = c.session_id;
     sessionStorage.setItem(key(mode), c.session_id);
     challengeRef.current = c;
@@ -147,6 +149,14 @@ export function useGame(mode: Mode) {
     if (phase === "idle" && prevPhase.current === "ended") { const h = document.querySelector<HTMLElement>("h1"); h?.setAttribute("tabindex", "-1"); h?.focus(); }
     prevPhase.current = phase;
   }, [phase]);
+
+  // PLAY RANDOM on the home page arrives with ?play=1: start at once, easy for a new player
+  useEffect(() => {
+    const level = new URLSearchParams(window.location.search).get("play");
+    if (!level) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    void generate({ difficulty: level === "new" ? "easy" : "medium" });
+  }, [generate]);
 
   const reset = useCallback(() => { token.current++; setExpired(false); challengeRef.current = null; setChallenge(null); setTries([]); setLast(null); setReveal(null); setError(null); setBusy(false); go("idle"); }, []);
   const retry = useCallback(() => retryFn.current?.(), []);

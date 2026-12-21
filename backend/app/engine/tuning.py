@@ -27,3 +27,7 @@ TITLES = (
 )
 
 FREEZE_EVERY, FREEZE_MAX = 7, 3  # days played
+
+SURPRISES = ("double", "lightning")  # the chance is Settings.surprise_chance
+SURPRISE_XP = 2
+LIGHTNING_SECONDS = 20

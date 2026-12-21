@@ -30,7 +30,7 @@ export interface SessionDetail extends Session { history: HistoryRound[] }
 export interface Challenge {
   challenge_id: string; session_id: string; mode: Mode; prompt: string; rules_text: string; difficulty: Difficulty;
   round_type: RoundType; created_at: string; starts_at: string; ends_at: string | null; server_now: string;
-  attempts_left: number | null; stat_category: string | null; scope: "career" | "season" | null; season: number | null;
+  attempts_left: number | null; surprise?: "double" | "lightning" | null; stat_category: string | null; scope: "career" | "season" | null; season: number | null;
   threshold: number | null; team: Team | null; position: string | null;
   reference_player: { player_id?: string; name: string; value: number } | null;
   eligible_count: number | null; season_range: [number, number] | null; season_cutoff: number | null;
@@ -150,7 +150,7 @@ const mine = <T>(path: string, json?: unknown) =>
 async function paid<T>(challenge_id: string, result: T): Promise<T> {
   if (await arcadeOn()) {
     mine<Reward>("/progress/claim", { challenge_id }).then(
-      (detail) => window.dispatchEvent(new CustomEvent<Reward>("reward", { detail })),
+      (r) => window.dispatchEvent(new CustomEvent("reward", { detail: { ...r, challenge_id } })),
       () => {},
     );
   }

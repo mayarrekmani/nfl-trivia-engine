@@ -6,8 +6,7 @@
 ## Phase 3 (arcade)
 - Kickoff done: SPEC R100-R120, PLAN G1-G10, issues #37-#46, docs/game-design.md
 - G1 progression engine (branch phase3/g1-progression): API, tables (migration 0007), client claim/import; gate passed
-- Next: merge G1, then G2 (arcade hub and juice) on phase3/g2-hub: HUD listens for the window "reward" event
-  (frontend/lib/api.ts) and reads api.progress()
+- G1 merged (#47). G2 hub and juice on phase3/g2-hub; next: merge it, then G3 (Dream Team spin draft)
 
 ## Blockers
 - Awards categories (P9, R66): no openly licensed awards data (docs/data-sources.md)

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Big_Shoulders, Public_Sans } from "next/font/google";
+import Arcade from "@/components/arcade/Arcade";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import "./globals.css";
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a className="skip" href="#game">Skip to the game</a>
         <SiteHeader />
+        <Arcade />
         <main id="game" tabIndex={-1}><div className="wrap">{children}</div></main>
         <SiteFooter />
       </body>

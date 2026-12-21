@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import ErrorPanel from "@/components/ErrorPanel";
 import TableWrap from "@/components/TableWrap";
+import RewardSlot from "@/components/arcade/RewardSlot";
 import Timer from "@/components/Timer";
 import Wheel from "@/components/roulette/Wheel";
 import { api, ApiError, type Lineup, type LineupResult, type LineupRow, type SlotName } from "@/lib/api";
@@ -125,7 +126,8 @@ export default function DreamTeam() {
           {result && (
             <section className="card over stack" aria-labelledby="res-h">
               <h2 id="res-h" ref={head} tabIndex={-1}>{result.percent}% of the best lineup</h2>
-              <div className="row"><button type="button" className="btn" onClick={() => { setGame(null); setResult(null); }}>Play again</button></div>
+              <RewardSlot id={game.challenge_id} />
+              <div className="row"><button type="button" className="btn" data-next onClick={() => { setGame(null); setResult(null); }}>Play again</button></div>
               {rows("Your lineup", result.lineup, true)}
               {rows("Best possible lineup", result.optimal, false)}
             </section>

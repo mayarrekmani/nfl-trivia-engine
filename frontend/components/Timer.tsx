@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
+import { cue } from "@/lib/sound";
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -30,6 +31,8 @@ export default function Timer({ startsAt, endsAt, offsetMs, onExpire }: { starts
   const left = Math.max(0, Math.ceil((end - now) / 1000));
   const done = now >= end;
   const pct = waiting ? 100 : Math.max(0, Math.min(100, ((end - now) / (end - start)) * 100));
+  const hurry = !waiting && !done && left === 10;
+  useEffect(() => { if (hurry) cue("warning"); }, [hurry]);
   const spoken = done ? "Time" : left === 30 || left === 10 ? `${left} seconds left` : null;
 
   return (
