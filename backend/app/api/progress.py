@@ -16,7 +16,7 @@ from app.api.deps import Db, User, require, require_user
 from app.api.game import _locked, _session
 from app.config import settings
 from app.db.models import Account, AccountSession, PlayerProgress, Question, UserAnswer, XpAward
-from app.engine import clock, progress, rounds
+from app.engine import avatar, clock, progress, rounds
 from app.engine import daily as calendar
 from app.engine import tuning as t
 
@@ -41,6 +41,8 @@ class Snapshot(BaseModel):
     correct: int
     modes: dict[str, dict[str, int]]
     imported: bool
+    avatar: dict[str, int | str] | None = None
+    next_unlock: int | None = None  # the level that gives the next avatar part
 
 
 class Reward(BaseModel):
@@ -63,6 +65,7 @@ def snapshot(state: progress.State) -> Snapshot:
             "day_streak": state["days"]["streak"],
             "freezes": state["days"]["freezes"],
             "imported": state.get("imported", False),
+            "next_unlock": avatar.next_unlock(n),
         }
     )
 

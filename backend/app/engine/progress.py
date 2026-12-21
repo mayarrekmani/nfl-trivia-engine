@@ -88,13 +88,18 @@ def merge(mine: State, other: State) -> State:
         )
     a, b = mine["days"], other["days"]
     later = max(a, b, key=lambda d: (d["last"] or "", d["streak"]))
-    return mine | {
-        **{k: mine[k] + other[k] for k in ("xp", "rounds", "correct")},
-        "best_streak": max(mine["best_streak"], other["best_streak"]),
-        "modes": modes,
-        "days": later
+    look = {"avatar": other["avatar"]} if "avatar" in other and "avatar" not in mine else {}
+    return (
+        mine
+        | look
         | {
-            "played": max(a["played"], b["played"]),
-            "freezes": max(a["freezes"], b["freezes"]),
-        },
-    }
+            **{k: mine[k] + other[k] for k in ("xp", "rounds", "correct")},
+            "best_streak": max(mine["best_streak"], other["best_streak"]),
+            "modes": modes,
+            "days": later
+            | {
+                "played": max(a["played"], b["played"]),
+                "freezes": max(a["freezes"], b["freezes"]),
+            },
+        }
+    )

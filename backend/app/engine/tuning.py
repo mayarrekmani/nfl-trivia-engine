@@ -33,6 +33,9 @@ ENDLESS_STEP, ENDLESS_MAX = 0.25, 5.0  # points multiplier per correct answer in
 # (first step, difficulty); steps count from 0
 ENDLESS_RAMP = ((0, "easy"), (3, "medium"), (7, "hard"), (12, "expert"))
 
+# levels that each give one avatar part
+UNLOCK_LEVELS = (*range(2, 11), *range(13, MAX_LEVEL, 3))
+
 SURPRISES = ("double", "lightning")  # the chance is Settings.surprise_chance
 SURPRISE_XP = 2
 LIGHTNING_SECONDS = 20

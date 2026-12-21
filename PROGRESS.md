@@ -8,8 +8,9 @@
 - G1 progression engine (branch phase3/g1-progression): API, tables (migration 0007), client claim/import; gate passed
 - G1 (#47), G2 (#48), G3 (#49) merged; all behind flags
 - G4 Endless (#40) merged, flag `endless`. Connections steps join it in G8
-- Next: G5 avatar and profile (R114, issue #41) on phase3/g5-avatar: tests/api/test_avatar.py first, then
-  frontend/components/avatar/, frontend/app/profile/
+- G5 avatar and profile (#41) merged, flag `avatar`; five parts wait for G6 achievements
+- Next: G6 achievements and quests (R115, R116, issue #42) on phase3/g6-quests: tests/api/test_quests.py first;
+  state can live in player_progress.state like the avatar (no migration)
 - Test notes: FEATURES=everything and SURPRISE_CHANCE=0 in tests; the small test league needs varied targets
 - Still owed: full game-feel playthrough of G2 screens at 360px and desktop (screenshots of hub and reward checked)
 

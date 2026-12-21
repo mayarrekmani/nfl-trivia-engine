@@ -97,3 +97,18 @@ def random_player(db: Session, position: str | None, status: str) -> Player | No
     if status != "any":
         q = q.where(Player.active == (status == "active"))
     return db.scalars(q.order_by(func.random()).limit(1)).first()
+
+
+def favorite_team(db: Session, progress_id: object) -> str | None:
+    """The team of most of the players this person has named in paid rounds."""
+    name: str | None = db.scalar(
+        text(
+            "SELECT t.name FROM xp_awards x "
+            "JOIN user_answers a ON a.question_id = x.question_id AND a.result = 'correct' "
+            "JOIN (SELECT DISTINCT player_id, team_id FROM player_team_history) h "
+            "ON h.player_id = a.player_id JOIN teams t ON t.team_id = h.team_id "
+            "WHERE x.progress_id = :p GROUP BY t.name ORDER BY COUNT(*) DESC, t.name LIMIT 1"
+        ),
+        {"p": progress_id},
+    )
+    return name

@@ -10,3 +10,5 @@
 | A4 | Signing up imports this browser's progress automatically | A separate import button | It can happen only once, and a new account has nothing to conflict with |
 | A7 | Endless steps have no timer, and a reload starts a new run | A per-step countdown and resume | Lives already bound a run; outside lookups are a known limit of every board |
 | A8 | Endless lives are counted from the stored rounds | A lives counter | Nothing to tamper with or drift |
+| A9 | The avatar is stored in the existing progress row | A new table | No migration, and sign-up import and account deletion already cover it |
+| A10 | Share images carry no avatar | Storing an owner with each share | Shares are anonymous on purpose |

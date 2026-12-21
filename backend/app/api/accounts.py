@@ -3,13 +3,14 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.accounts import boards, service
 from app.api.deps import COOKIE, Db, User, require, require_user
-from app.db.models import Account, AccountSession
+from app.config import settings
+from app.db.models import Account, AccountSession, PlayerProgress
 
 router = APIRouter(prefix="/account", dependencies=[Depends(require("accounts"))])
 public = APIRouter(prefix="/boards", dependencies=[Depends(require("accounts"))])
@@ -48,6 +49,7 @@ class Row(BaseModel):
     rank: int
     username: str
     score: int
+    avatar: dict[str, int | str] | None = None
 
 
 class Board(BaseModel):
@@ -171,11 +173,21 @@ def delete_account(
     response.delete_cookie(COOKIE, httponly=True, secure=True, samesite="lax")
 
 
-def _row(r: Any) -> Row:
-    return Row(rank=r.rank, username=r.username, score=r.score)
+def _row(r: Any, looks: dict[uuid.UUID, Any]) -> Row:
+    look = looks.get(r.id)  # left out of the response when there is none
+    return Row(
+        rank=r.rank, username=r.username, score=r.score, **({"avatar": look} if look else {})
+    )
 
 
-@public.get("", response_model=Board)
+def _looks(db: Session, ids: list[uuid.UUID]) -> dict[uuid.UUID, Any]:
+    if not (settings.enabled("arcade") and settings.enabled("avatar")):
+        return {}
+    rows = db.scalars(select(PlayerProgress).where(PlayerProgress.account_id.in_(ids)))
+    return {r.account_id: r.state.get("avatar") for r in rows if r.account_id}
+
+
+@public.get("", response_model=Board, response_model_exclude_unset=True)
 def read_board(
     db: Db,
     user: User,
@@ -191,4 +203,5 @@ def read_board(
     period: Literal["daily", "all"] = "daily",
 ) -> Board:
     top, mine = boards.board(db, mode, period, user.id if user else None)
-    return Board(entries=[_row(r) for r in top], you=_row(mine) if mine else None)
+    looks = _looks(db, [r.id for r in top] + ([mine.id] if mine else []))
+    return Board(entries=[_row(r, looks) for r in top], you=_row(mine, looks) if mine else None)

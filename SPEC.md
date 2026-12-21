@@ -137,7 +137,7 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [x] R113 Three lives, mixed challenges, rising difficulty and multiplier, run summary, server-validated leaderboard. Tests: `test_endless.py`, `endless.spec.ts`.
 
 ## Avatar and profile (G5, flag `avatar`)
-- [ ] R114 Original layered SVG avatar with parts unlocked by level and achievements; profile page; nickname filtered like usernames. Tests: `test_avatar.py`, `profile.spec.ts`.
+- [x] R114 Original layered SVG avatar with parts unlocked by level and achievements; profile page; nickname filtered like usernames. Tests: `test_avatar.py`, `profile.spec.ts`.
 
 ## Achievements and quests (G6, flag `quests`)
 - [ ] R115 At least 40 achievements, some hidden, with toasts and a trophy case. Tests: `test_quests.py`.

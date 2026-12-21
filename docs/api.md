@@ -147,3 +147,7 @@ The website calls these through its own `/api/...` route, so the `sid` cookie (h
 `streak` and `multiplier`; `challenge` is null at zero lives. `POST /endless/state {session_id}` returns the same
 without a step. Steps are answered with `/game/validate` and `/game/reveal` (and `/detective/clue`). Their `mode` is
 one of the round kinds or `grid_cell`. `/boards?mode=endless` ranks each account's best single run.
+
+## Avatar (features `arcade` and `avatar`)
+`GET /avatar` returns the look, level, the level each part needs (null: by achievement) and the favourite team.
+`POST /avatar` saves a look; locked parts and refused nicknames are 422.
