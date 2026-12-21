@@ -143,13 +143,12 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
     if not rounds.is_over(q):
         db.rollback()
         raise HTTPException(409, "round not finished")
-    row = _row(db, user, x_player)
-    before = progress.level(row.state["xp"])[0]
     old = clock.now() - q.created_at > timedelta(hours=t.CLAIM_HOURS)
     if old or db.get(XpAward, q.id) is not None:  # paid once, to whoever claimed first
-        out = Reward(xp=0, correct=0, level_up=False, progress=snapshot(row.state))
-        db.commit()
-        return out
+        # no row is created here, or re-claiming with new IDs would fill the table
+        return Reward(xp=0, correct=0, level_up=False, progress=read(db, user, x_player))
+    row = _row(db, user, x_player)
+    before = progress.level(row.state["xp"])[0]
     mode = sess.mode
     xp, correct = _worth(db, q, mode, row.state["streak"])
     if not correct:

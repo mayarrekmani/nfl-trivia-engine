@@ -20,8 +20,10 @@ def test_R42_meta_lists_only_enabled_features(
 ) -> None:
     monkeypatch.setattr(settings, "features", "")
     assert client.get("/meta").json()["features"] == []
-    monkeypatch.setattr(settings, "features", "all")
+    monkeypatch.setattr(settings, "features", "everything")
     assert client.get("/meta").json()["features"] == list(FEATURES)
+    monkeypatch.setattr(settings, "features", "all")  # the live value: no Phase 3 features
+    assert client.get("/meta").json()["features"] == list(FEATURES[:7])
 
 
 @pytest.mark.parametrize(("features", "shown"), [("", False), ("defense", True)])

@@ -19,7 +19,7 @@ export default defineConfig({
       // Reseed (drop and recreate trivia_e2e), then serve it.
       command: `"${PY}" tests/seed_e2e.py && "${PY}" -m uvicorn app.main:app --port ${API_PORT}`,
       cwd: backendDir,
-      env: { DATABASE_URL: e2eDatabaseUrl(), CORS_ORIGINS: `http://localhost:${WEB_PORT}`, RATE_LIMIT: "false", FEATURES: "all" },
+      env: { DATABASE_URL: e2eDatabaseUrl(), CORS_ORIGINS: `http://localhost:${WEB_PORT}`, RATE_LIMIT: "false", FEATURES: "everything" },
       url: `http://localhost:${API_PORT}/health`,
       reuseExistingServer: false,
       timeout: 120_000,

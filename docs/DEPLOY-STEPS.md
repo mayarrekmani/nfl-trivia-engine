@@ -126,8 +126,7 @@ Check your plan on each dashboard. These points are about the free plans, as doc
 # Turn on the arcade (v1.2.0, grows with each milestone)
 
 The site keeps working while these are undone: every Phase 3 feature stays off until its flag is in `FEATURES`.
-If `FEATURES` is `all`, **change it to the v1.1.0 list first**, or new features would turn on before their tables exist:
-`defense,detective,dreamteam,grid,daily,progressive,accounts`.
+`FEATURES=all` still means only the v1.1.0 features, so nothing changes until you add the new names, as in step 5.
 
 1. Do steps 1 and 2 above (PowerShell window pointed at the live database).
 2. Run `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`, then `.\.venv\Scripts\python.exe -m alembic upgrade head`, then `.\.venv\Scripts\python.exe -m alembic current`. It must print `0007 (head)`.
