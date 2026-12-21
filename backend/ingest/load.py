@@ -1,6 +1,7 @@
 """Checks and the single-transaction load."""
 
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -11,6 +12,8 @@ from app.db import models as m
 
 from .transform import STATS, Tables, transform
 
+FAME_CSV = Path(__file__).resolve().parents[1] / "fame" / "fame.csv"
+_FAME_COLS = ["player_id", "fame_score", "tier", "sources"]
 MAX_DROPPED_SHARE = 0.01  # weekly rows without a known player or a team
 
 
@@ -100,7 +103,15 @@ def load(conn: Connection, t: Tables) -> None:
     _replace(conn, m.PlayerCareerStats, t.career_stats)
     if inspect(conn).has_table(m.PlayerBio.__tablename__):  # absent before migration 0004
         _replace(conn, m.PlayerBio, t.bio)
+    if inspect(conn).has_table(m.PlayerFame.__tablename__):  # absent before migration 0008
+        _replace(conn, m.PlayerFame, _fame(t.players))
     check_career(conn)
+
+
+def _fame(players: pd.DataFrame) -> pd.DataFrame:
+    """The committed table, minus players this load does not have."""
+    df = pd.read_csv(FAME_CSV) if FAME_CSV.exists() else pd.DataFrame(columns=_FAME_COLS)
+    return df[df["player_id"].isin(players["player_id"])]
 
 
 def record_imports(conn: Connection, meta: dict[str, dict[str, Any]]) -> None:

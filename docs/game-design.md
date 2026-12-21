@@ -71,7 +71,7 @@ Every number below lives in `backend/app/engine/tuning.py`.
 ## Fame score (H2)
 Performance (0-100) within a position group: 40% percentile of the best career category, 25% percentile of the best single season, 20% career games (capped at 160), 15% recency (1.0 for a last season of 2015 or later, down to 0.6 for 1999).
 Attention (0-100): percentile of 12 months of Wikipedia pageviews among the candidates.
-Fame = 0.4 x performance + 0.6 x attention; performance alone when there is no matched article. Quarterbacks, running backs, receivers and tight ends get full weight; defenders x 0.9.
+Fame = 0.4 x performance + 0.6 x attention; a player with no certain article (or a shared name) gets a neutral attention of 50. Quarterbacks, running backs, receivers and tight ends get full weight; defenders x 0.9.
 
 | Tier | Who | Difficulty draws from |
 |---|---|---|

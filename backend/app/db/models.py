@@ -70,6 +70,16 @@ class PlayerBio(Base):
     rookie_season: Mapped[int | None]
 
 
+class PlayerFame(Base):
+    """Loaded from backend/fame/fame.csv by ingest; players without a photo have no row."""
+
+    __tablename__ = "player_fame"
+    player_id: Mapped[str] = mapped_column(ForeignKey("players.player_id"), primary_key=True)
+    fame_score: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+    tier: Mapped[str] = mapped_column(String(6))  # easy, medium or hard
+    sources: Mapped[str]
+
+
 class PlayerAlias(Base):
     __tablename__ = "player_aliases"
     __table_args__ = (
