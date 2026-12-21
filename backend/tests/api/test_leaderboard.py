@@ -44,7 +44,12 @@ def target(db: Session, challenge_id: str) -> str:
 
 
 def win(web: TestClient, db: Session, wait=None) -> int:
+    # a repeated question adds nothing to a board, and the small league can draw one twice
+    seen = web.__dict__.setdefault("seen", set())
     ch = web.post("/game/generate", json={"mode": "player_identification"}).json()
+    while target(db, ch["challenge_id"]) in seen:
+        ch = web.post("/game/generate", json={"mode": "player_identification"}).json()
+    seen.add(target(db, ch["challenge_id"]))
     if wait:
         wait()
     body = {"challenge_id": ch["challenge_id"], "player_id": target(db, ch["challenge_id"])}
