@@ -1,6 +1,8 @@
-# Turn on v1.1.0 on the live site
+# Turn on v1.2.0 on the live site
 
-Do the steps in order. The site keeps working as v1.0.0 the whole time: the new code is already on `main`, and every new feature stays off until step 14. Plan about 30 minutes.
+Do the steps in order. The site keeps working the whole time: the new code is already on `main`, and every new feature stays off until its name is in `FEATURES`. Plan about 45 minutes.
+
+Sections A to D bring the site to v1.1.0 plus the v1.2.0 database. If v1.1.0 is already live, do only steps 1 to 3 and 5 to 7, then go to section G.
 
 You need: this project on your computer, set up with `npm run setup`; the file `.env.supabase` in the project folder with the line `DATABASE_URL=<Supabase Session pooler string>`; and your Supabase, Render and Vercel logins.
 
@@ -15,7 +17,7 @@ You need: this project on your computer, set up with `npm run setup`; the file `
    ```
 
    In this window, run only the commands on this page. Never run the tests here: they create and drop databases.
-3. Upgrade the tables, then check the result. The second command must print `0006 (head)`:
+3. Upgrade the tables, then check the result. The second command must print `0007 (head)` (0007 adds the two XP and progress tables):
 
    ```powershell
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -123,39 +125,29 @@ Check your plan on each dashboard. These points are about the free plans, as doc
 - **Request limits:** they are counted in the server's memory, so they restart when it sleeps or redeploys. Keep one instance.
 - **Forgotten passwords:** there is no reset, because no email is stored.
 
-# Turn on the arcade (v1.2.0, grows with each milestone)
+## G. Turn on the arcade, one flag at a time
 
-The site keeps working while these are undone: every Phase 3 feature stays off until its flag is in `FEATURES`.
-`FEATURES=all` still means only the v1.1.0 features, so nothing changes until you add the new names, as in step 5.
+`FEATURES=all` still means only the v1.1.0 features. Finish steps 1 to 7 first (the database must be at `0007 (head)` and the lock check must return `0`).
 
-1. Do steps 1 and 2 above (PowerShell window pointed at the live database).
-2. Run `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`, then `.\.venv\Scripts\python.exe -m alembic upgrade head`, then `.\.venv\Scripts\python.exe -m alembic current`. It must print `0007 (head)`.
-3. Run `Remove-Item Env:DATABASE_URL` and close the window.
-4. In Supabase run the SQL of step 6 above again (it covers the new tables), then the check of step 7. It must return `0`.
-5. In Render add `arcade` to `FEATURES`, save and deploy. Wait for **Live**.
-6. Smoke test: play one round, then open `<your API address>/meta`. `features` must list `arcade`.
+For each row, in this order: on Render open **Environment**, add the name to the end of `FEATURES` (for example `all,arcade`), save, deploy, wait for **Live**, then do the smoke test. After the last row `FEATURES` is `all,arcade,dreamspin,endless,avatar,quests,cards,connections,challenges2`. No row needs another database change.
 
-`arcade` also turns on the home hub, the progress strip, reward screens and banners, and occasional surprise rounds
-(change how often with the Render variable `SURPRISE_CHANCE`, default `0.08`; `0` turns them off).
-Smoke test: on a fresh browser press **Play random**, answer, see the XP reward, then press Enter for the next round.
+| # | Add | Needs | Smoke test |
+|---|---|---|---|
+| 15 | `arcade` | step 7 returned `0` | On a fresh browser press **Play random**, answer, see the XP reward, press Enter for the next round. **Hall of Fame** in the menu lists your record. |
+| 16 | `dreamspin` | `dreamteam` | **Dream Team**, **Start the draft**, press **Re-spin** once, pick one player, **Give up**, see a grade. |
+| 17 | `endless` | | **Endless**, **Start a run**, press **Pass** three times, see **Run over** with your score. |
+| 18 | `avatar` | `arcade` | Tap the mascot in the progress strip, change the jersey number, press **Save**, see it in the strip. |
+| 19 | `quests` | `arcade` | Answer one question correctly, see the **First down** message, open the trophy case on your profile. |
+| 20 | `cards` | `arcade` | Name one player correctly, see the new card on the reward screen, open **Cards**. |
+| 21 | `connections` | `grid` | **Connections**, **Start round**, pick a choice, see **The connection**. |
+| 22 | `challenges2` | | **Milestones**, **Start round**, **Give up**, see the list of players. |
 
-`dreamspin` (Dream Team spin draft; needs `dreamteam`, no database change): add it to `FEATURES` in Render and redeploy.
-Smoke test: **Dream Team**, **Start the draft**, press **Re-spin** once, pick one player, then **Give up** and see a grade.
+Last checks:
 
-`endless` (Endless mode; no database change; career and grid steps appear only with `detective` and `grid`): add it to `FEATURES` in Render and redeploy.
-Smoke test: **Endless**, **Start a run**, press **Pass** three times and see **Run over** with your score.
+- [ ] `<your API address>/meta`: `features` lists every name you added.
+- [ ] **Daily Challenge:** **Give up** on a round shows the answer before the next round.
+- [ ] **On a phone:** play one round of each new mode. Nothing scrolls sideways.
 
-`avatar` (mascot and profile; needs `arcade`, no database change): add it to `FEATURES` in Render and redeploy.
-Smoke test: tap the mascot in the progress strip, change the jersey number, press **Save** and see it in the strip.
+`arcade` also turns on the home hub, the progress strip, reward screens, banners and occasional surprise rounds. Change how often with the Render variable `SURPRISE_CHANCE` (default `0.08`; `0` turns them off).
 
-`quests` (achievements and quests; needs `arcade`, no database change): add it to `FEATURES` in Render and redeploy.
-Smoke test: answer one question correctly, see the **First down** toast, then open the profile's trophy case.
-
-`cards` (player cards; needs `arcade`, no database change): add it to `FEATURES` in Render and redeploy.
-Smoke test: name one player correctly, see the new card on the reward screen, then open **Cards**.
-
-`connections` (needs the player details data used by `grid`; no database change): add it to `FEATURES` in Render and redeploy. Endless picks it up too.
-Smoke test: **Connections**, **Start round**, pick a choice and see **The connection**.
-
-`challenges2` (single-season milestones; no database change): add it to `FEATURES` in Render and redeploy.
-Smoke test: **Milestones**, **Start round**, **Give up** and see the list of players.
+To undo any of it, remove the name from `FEATURES` and redeploy (section E). Progress stays in the database.

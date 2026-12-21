@@ -25,3 +25,5 @@
 Milestone answer counts on the loaded data (easy / medium / hard / expert): passing yards 82/56/30/8, passing TDs
 68/42/26/11, rushing yards 153/71/38/12, rushing TDs 175/109/79/24, receptions 199/120/74/14, receiving yards
 207/101/31/12, receiving TDs 230/111/49/16, sacks 316/199/46/17, interceptions 246/136/39/20.
+| A20 | The Hall of Fame is behind `arcade`; each part shows only when its own flag is on | A separate flag | It only reads what the other features already store |
+| A21 | Starting a round focuses the answer box without scrolling | Scrolling to the box | Scrolling cut the photo or the reels off; typing brings the box and its suggestions into view |
