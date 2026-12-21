@@ -40,6 +40,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     test("R38 /dreamteam passes the accessibility rules in every state", async ({ page }) => {
       await page.goto("/dreamteam");
       await clean(page, "setup");
+      await page.getByRole("button", { name: "Classic" }).click();
       await page.getByRole("button", { name: "Start building" }).click();
       await expect(page.getByRole("combobox", { name: "Player for QB" })).toBeVisible();
       await clean(page, "building");

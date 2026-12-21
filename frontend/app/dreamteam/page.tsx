@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import ErrorPanel from "@/components/ErrorPanel";
 import TableWrap from "@/components/TableWrap";
+import SpinDraft from "@/components/dreamteam/SpinDraft";
+import { useMeta } from "@/lib/useMeta";
 import RewardSlot from "@/components/arcade/RewardSlot";
 import Timer from "@/components/Timer";
 import Wheel from "@/components/roulette/Wheel";
@@ -13,6 +15,23 @@ const KINDS = [["all_time", "All-time"], ["team", "Random team"], ["theme", "Nam
 const NO_FIT = "No lineup can be built that way. Choose another rule.";
 
 export default function DreamTeam() {
+  const spins = !!useMeta()?.features?.includes("dreamspin");
+  const [classic, setClassic] = useState(false);
+  return (
+    <>
+      <h1>Dream Team</h1>
+      {spins && (
+        <div className="row" role="group" aria-label="Game style">
+          <button type="button" className={classic ? "btn ghost" : "btn"} aria-pressed={!classic} onClick={() => setClassic(false)}>Spin draft</button>
+          <button type="button" className={classic ? "btn" : "btn ghost"} aria-pressed={classic} onClick={() => setClassic(true)}>Classic</button>
+        </div>
+      )}
+      {spins && !classic ? <SpinDraft /> : <Classic />}
+    </>
+  );
+}
+
+function Classic() {
   const [kind, setKind] = useState("all_time");
   const [theme, setTheme] = useState("");
   const [themes, setThemes] = useState<string[]>([]);
@@ -75,7 +94,6 @@ export default function DreamTeam() {
 
   return (
     <>
-      <h1>Dream Team</h1>
       {error && <ErrorPanel error={error.detail === "no_valid_combination" || error.message.startsWith("No challenge") ? NO_FIT : error} />}
       {!game && (
         <form className="card dream" onSubmit={(e) => { e.preventDefault(); start(); }}>

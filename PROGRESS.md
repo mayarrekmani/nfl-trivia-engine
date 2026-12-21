@@ -6,7 +6,8 @@
 ## Phase 3 (arcade)
 - Kickoff done: SPEC R100-R120, PLAN G1-G10, issues #37-#46, docs/game-design.md
 - G1 progression engine (branch phase3/g1-progression): API, tables (migration 0007), client claim/import; gate passed
-- G1 merged (#47). G2 hub and juice on phase3/g2-hub; next: merge it, then G3 (Dream Team spin draft)
+- G1 (#47) and G2 (#48) merged. Now: G3 Dream Team spin draft on phase3/g3-dreamspin (flag dreamspin)
+- Still owed: full game-feel playthrough of G2 screens at 360px and desktop (screenshots of hub and reward checked)
 
 ## Blockers
 - Awards categories (P9, R66): no openly licensed awards data (docs/data-sources.md)

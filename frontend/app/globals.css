@@ -241,3 +241,15 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .hub-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--s-3); margin: 0; }
 .hub-stats dt { color: var(--muted); font-size: var(--t-small); }
 .hub-stats dd { margin: 0; font: 800 var(--t-h2)/1.1 var(--font-display); }
+.field-art { width: 100%; max-width: 640px; align-self: center; }
+.field-art .turf { fill: var(--surface); stroke: var(--border); stroke-width: 2; }
+.field-art .yardline { stroke: var(--rule); stroke-width: 2; }
+.field-art .scrimmage { stroke: var(--yard); stroke-width: 3; }
+.field-art .spot circle { fill: var(--surface); stroke: var(--border); stroke-width: 2; stroke-dasharray: 3 3; }
+.field-art .spot.full circle { fill: var(--chyron); stroke-dasharray: none; animation: pop var(--dur) var(--ease); transform-box: fill-box; transform-origin: center; }
+.field-art .spot.on circle { stroke: var(--accent); stroke-width: 3; stroke-dasharray: none; }
+.field-art text { font: 700 9px var(--font-text); fill: var(--ink); text-anchor: middle; }
+.field-art .spot.full text:not(.who) { fill: var(--on-chyron); }
+.field-art .who { font-weight: 600; font-size: 8px; }
+.spin-card h2 { animation: pop var(--dur) var(--ease) both; }
+@media (max-width: 767px) { .draft .slots { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); } .draft .spin-card svg { max-width: 200px; margin-inline: auto; } }

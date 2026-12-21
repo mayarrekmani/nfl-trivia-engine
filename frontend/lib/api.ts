@@ -45,7 +45,12 @@ export interface Lineup {
   slots: { slot: SlotName; positions: string[] }[]; picks: Partial<Record<SlotName, Pick>>; ends_at: string | null; server_now: string;
 }
 export interface LineupRow { slot: SlotName; name: string | null; value: number; share: number | null }
-export interface LineupResult { percent: number; points: number; lineup: LineupRow[]; optimal: LineupRow[] }
+export interface Spin {
+  challenge_id: string; session_id: string; pack: string; daily: boolean; constraint: Lineup["constraint"] | null;
+  slots: Lineup["slots"]; picks: Lineup["picks"]; respins: number;
+}
+export interface SpinPick extends Spin { ok: boolean; reason: string | null; value: number | null; share: number | null }
+export interface LineupResult { grade: string | null; percent: number; points: number; lineup: LineupRow[]; optimal: LineupRow[] }
 export interface GridCell { row: number; col: number; player_id: string | null; name: string | null; points: number; eligible: number | null; examples: string[] | null }
 export interface Grid {
   challenge_id: string; session_id: string; rows: { kind: string; label: string }[]; cols: { kind: string; label: string }[];
@@ -196,6 +201,10 @@ export const api = {
   dreamPick: (challenge_id: string, slot: SlotName, a: { answer?: string; player_id?: string }) =>
     heard(post<{ ok: boolean; reason: string | null; picks: Lineup["picks"] }>("/dreamteam/pick", { challenge_id, slot, ...a }), (r) => (r.ok ? "correct" : "wrong")),
   dreamFinish: (challenge_id: string) => heard(post<LineupResult>("/dreamteam/finish", { challenge_id }), () => "end").then((r) => paid(challenge_id, r)),
+  spinStart: (b: { pack: string; daily: boolean }) => post<Spin>("/dreamteam/spin/start", b),
+  respin: (challenge_id: string) => post<Spin>("/dreamteam/spin/respin", { challenge_id }),
+  spinPick: (challenge_id: string, slot: SlotName, a: { answer?: string; player_id?: string }) =>
+    heard(post<SpinPick>("/dreamteam/spin/pick", { challenge_id, slot, ...a }), (r) => (r.ok ? "correct" : "wrong")),
   gridStart: (session_id?: string, daily?: boolean) => post<Grid>("/grid/start", { session_id, daily }),
   dailyState: (session_id?: string) => post<DailyState>("/daily/state", { session_id }),
   dailyStart: (index: number, session_id?: string) => post<Challenge>("/daily/start", { index, session_id }),
