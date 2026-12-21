@@ -11,7 +11,14 @@ Mode = Literal["player_identification", "statistical_roulette", "random_generato
 AnyMode = (
     Mode
     | Literal[
-        "career_detective", "dream_team", "grid", "daily", "endless", "grid_cell", "connections"
+        "career_detective",
+        "dream_team",
+        "grid",
+        "daily",
+        "endless",
+        "grid_cell",
+        "connections",
+        "milestone",
     ]
 )
 Difficulty = Literal["easy", "medium", "hard", "expert", "random"]

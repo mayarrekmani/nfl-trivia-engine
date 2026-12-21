@@ -12,8 +12,9 @@
 - G6 achievements and quests (#42) merged, flag `quests`
 - G7 player cards (#43) merged, flag `cards`
 - G8 Connections (#44) merged, flag `connections`; also in Endless and as a daily puzzle
-- Next: G9 new challenge types (R119, issue #45, flag `challenges2`) on phase3/g9-challenges: check the ingested
-  weekly data for single-game milestones; then G10 (R120, issue #46) and v1.2.0
+- G9 milestones (#45) merged, flag `challenges2`; single-game, franchise and Super Bowl ones blocked (A17, A18)
+- Next: G10 (R120, issue #46) on phase3/g10-hall: Hall of Fame page, tuning and accessibility pass, Lighthouse,
+  README and screenshots, clean-clone test, DEPLOY-STEPS for v1.2.0, release
 - Test notes: FEATURES=everything and SURPRISE_CHANCE=0 in tests; the small test league needs varied targets
 - Still owed: full game-feel playthrough of G2 screens at 360px and desktop (screenshots of hub and reward checked)
 

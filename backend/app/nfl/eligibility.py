@@ -33,13 +33,17 @@ def _base(
         "excl": rules.get("exclude_player_id") or "",
         "ids": ids, "team": rules.get("team"),
     }  # fmt: skip
-    sql = f"""WITH v AS (
+    best = rules["scope"] == "any_season"  # the best single season, not the range's total
+    season = ", s.season" if best else ""
+    sql = f"""WITH t0 AS (
   SELECT s.player_id, SUM(s.{col}) AS val FROM player_season_stats s
   JOIN players p ON p.player_id = s.player_id
   WHERE s.season BETWEEN :a0 AND :a1 AND s.season_type = ANY(:types)
     AND p.position_group = ANY(:groups) AND s.player_id <> :excl
     {"AND s.player_id = ANY(:ids)" if ids is not None else ""}
-  GROUP BY s.player_id HAVING SUM(s.{col}) >= :thr AND SUM(s.{col}) > 0
+  GROUP BY s.player_id{season} HAVING SUM(s.{col}) >= :thr AND SUM(s.{col}) > 0
+), v AS (
+  SELECT player_id, MAX(val) AS val FROM t0 GROUP BY player_id
 ), h AS (
   SELECT DISTINCT v.player_id, t.team_id FROM v
   JOIN player_team_history t ON t.player_id = v.player_id
@@ -87,10 +91,12 @@ def player_info(db: Session, rules: Rules, player_id: str) -> tuple[int | float,
     r0, r1 = rules["season_range"]
     a0, a1 = (rules["season"], rules["season"]) if rules["scope"] == "season" else (r0, r1)
     p = {"pid": player_id, "a0": a0, "a1": a1, "r0": r0, "r1": r1, "types": rules["types"]}
+    one = ", season" if rules["scope"] == "any_season" else ""
     val = db.scalar(
         text(
-            f"SELECT SUM({col}) FROM player_season_stats WHERE player_id = :pid "
-            "AND season BETWEEN :a0 AND :a1 AND season_type = ANY(:types)"
+            f"SELECT MAX(v) FROM (SELECT SUM({col}) AS v FROM player_season_stats "
+            "WHERE player_id = :pid AND season BETWEEN :a0 AND :a1 "
+            f"AND season_type = ANY(:types) GROUP BY player_id{one}) x"
         ),
         p,
     )

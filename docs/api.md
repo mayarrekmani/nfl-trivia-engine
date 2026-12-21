@@ -163,3 +163,7 @@ completion by position group and team. Only already named players are ever liste
 ## Connections (feature `connections`)
 `POST /connections/start {session_id?, difficulty?, daily?}` returns four players and four options. Answer with
 `/game/validate`, sending the option text as `answer`; one guess. The reveal carries `connection`.
+
+## Milestones (feature `challenges2`)
+`POST /challenges/start {session_id?, difficulty?}` asks for a player who reached a season total in any one season.
+Answer and reveal with the `/game` endpoints. A line nobody reached is never asked.

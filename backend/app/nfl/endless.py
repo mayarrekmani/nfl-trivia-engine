@@ -9,7 +9,7 @@ from app.config import settings
 from app.db.models import GameSession, Question
 from app.engine import rounds
 from app.engine import tuning as t
-from app.nfl import connections, detective, generation
+from app.nfl import connections, detective, generation, milestones
 from app.nfl import grid as g
 from app.nfl.data import info
 
@@ -20,6 +20,7 @@ KINDS = {
     "career_detective": "detective",
     "grid_cell": "grid",
     "connections": "connections",
+    "milestone": "challenges2",
 }
 
 
@@ -64,6 +65,8 @@ def _make(
     st = st | {"mode": kind, "difficulty": difficulty}
     if kind == "grid_cell":
         return _cell(db, session, difficulty)
+    if kind == "milestone":
+        return milestones.new_round(db, session, difficulty)
     if kind == "connections":
         return connections.new_round(db, session, difficulty)
     if kind == "career_detective":

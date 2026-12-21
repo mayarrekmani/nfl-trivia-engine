@@ -150,7 +150,7 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [x] R118 Four players, four options, exactly one true for all four; others false for at least one; tiers. Tests: `test_connections.py`.
 
 ## New challenge types (G9, flag `challenges2`)
-- [ ] R119 Single-season and, where data allows, single-game milestones; never an empty answer set. Tests: `test_challenges2.py`.
+- [x] R119 Single-season and, where data allows, single-game milestones; never an empty answer set. Tests: `test_challenges2.py`.
 
 ## Hall of Fame (G10)
 - [ ] R120 Records, best lineups, rarest cards, top achievements and leaderboard tabs; accessibility and release. Tests: `hall.spec.ts`.

@@ -177,7 +177,13 @@ def _locked(db: Session, challenge_id: uuid.UUID) -> Question:
 def _answerable(db: Session, challenge_id: uuid.UUID) -> Question:
     """A locked round that takes single answers; other modes have their own endpoints."""
     q = _locked(db, challenge_id)
-    if q.mode not in (*get_args(s.Mode), "career_detective", "grid_cell", "connections"):
+    if q.mode not in (
+        *get_args(s.Mode),
+        "career_detective",
+        "grid_cell",
+        "connections",
+        "milestone",
+    ):
         db.rollback()
         raise HTTPException(422, "this round belongs to another mode")
     return q

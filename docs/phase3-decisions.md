@@ -18,3 +18,10 @@
 | A14 | Rarity ranks within a position group | One ranking across all players | Yards and sacks do not compare |
 | A15 | The Daily gets Connections as its own puzzle of the day, like the grid | A fourth daily round | Stored days, the streak rule and share cards stay as they are |
 | A16 | Connections uses team, college, draft class, draft status, position and career milestones | Also "same position at the same time" | The position criterion covers what the data can prove |
+| A17 | Blocked: single-game milestones | Loading weekly rows into a new table | Ingest reads weekly rows but stores season totals only; a game table needs a migration and a production re-load |
+| A18 | Blocked: franchise records and Super Bowl participation | Faking them from partial data | Data starts in 1999 and has no roster per game |
+| A19 | Milestones is its own page and an Endless step, regular season only, three attempts | New options inside NFL Roulette | One plain question, no wheels to set |
+
+Milestone answer counts on the loaded data (easy / medium / hard / expert): passing yards 82/56/30/8, passing TDs
+68/42/26/11, rushing yards 153/71/38/12, rushing TDs 175/109/79/24, receptions 199/120/74/14, receiving yards
+207/101/31/12, receiving TDs 230/111/49/16, sacks 316/199/46/17, interceptions 246/136/39/20.
