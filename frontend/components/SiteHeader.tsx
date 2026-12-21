@@ -12,10 +12,12 @@ import { cue, isMuted, setMuted } from "@/lib/sound";
 export default function SiteHeader() {
   const path = usePathname();
   const [theme, setTheme] = useState<"light" | "dark" | null>(null);
-  const accounts = (useMeta()?.features ?? []).includes("accounts");
+  const features = useMeta()?.features ?? [];
+  const accounts = features.includes("accounts");
   const links = [
     ...useModes(),
     { href: "/history", title: "History" },
+    ...(features.includes("cards") ? [{ href: "/cards", title: "Cards" }] : []),
     ...(accounts ? [{ href: "/leaderboard", title: "Leaderboard" }, { href: "/account", title: "Account" }] : []),
   ];
   const [muted, setMute] = useState(false);

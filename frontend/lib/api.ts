@@ -145,10 +145,16 @@ export interface Progress {
 }
 export interface Quest { title: string; value: number; goal: number; weekly: boolean; xp: number }
 export interface Trophy { group: string; title: string; text: string; earned: string | null; rarity: number | null }
+export interface Card {
+  player_id: string; name: string; position: string | null; team: string | null; years: string;
+  headshot_url: string | null; tier: string; stats: string[];
+}
+export interface Completion { key: string; owned: number; total: number }
+export interface CardBook { cards: Card[]; positions: Completion[]; teams: Completion[] }
 export interface AvatarState {
   avatar: Record<string, number | string>; level: number; locks: Record<string, (number | null)[]>; favorite_team: string | null;
 }
-export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress; achievements?: string[]; quests?: string[] }
+export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress; achievements?: string[]; quests?: string[]; cards?: Card[] }
 
 const PLAYER = "nfl-trivia-player";
 /** This browser's anonymous progress record. Only the server writes to it. */
@@ -229,6 +235,7 @@ export const api = {
   progress: () => mine<Progress>("/progress"),
   avatar: () => mine<AvatarState>("/avatar"),
   trophies: () => mine<Trophy[]>("/quests/trophies"),
+  cards: () => mine<CardBook>("/cards"),
   saveAvatar: (look: AvatarState["avatar"]) => mine<AvatarState>("/avatar", look),
   me: () => call<Profile>("/account/me"),
   signup: (username: string, password: string) => post<Profile>("/account/signup", { username, password }).then(adopt),

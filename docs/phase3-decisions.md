@@ -14,3 +14,5 @@
 | A10 | Share images carry no avatar | Storing an owner with each share | Shares are anonymous on purpose |
 | A11 | Achievements and quests live in the progress row; counters grow from paid rounds | New tables | No migration; same import and deletion paths as XP |
 | A12 | Rarity appears only once 20 players have played | Showing it from the first player | A percentage of three people says nothing |
+| A13 | A card is any player named in a paid round, read from the stored answers | A cards table | No migration and nothing to drift; importing moves the paid rounds, so cards follow a sign-up, and so does the XP already counted against today's caps |
+| A14 | Rarity ranks within a position group | One ranking across all players | Yards and sacks do not compare |

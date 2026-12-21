@@ -150,3 +150,6 @@ Smoke test: tap the mascot in the progress strip, change the jersey number, pres
 
 `quests` (achievements and quests; needs `arcade`, no database change): add it to `FEATURES` in Render and redeploy.
 Smoke test: answer one question correctly, see the **First down** toast, then open the profile's trophy case.
+
+`cards` (player cards; needs `arcade`, no database change): add it to `FEATURES` in Render and redeploy.
+Smoke test: name one player correctly, see the new card on the reward screen, then open **Cards**.

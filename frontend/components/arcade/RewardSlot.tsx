@@ -1,7 +1,9 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useArcade } from "@/lib/arcade";
 import { useMeta } from "@/lib/useMeta";
+import PlayingCard from "../PlayingCard";
 import XpBar from "./XpBar";
 
 /** Counts up to `to`; reduced motion shows the total at once. */
@@ -39,6 +41,10 @@ export default function RewardSlot({ id }: { id?: string }) {
         {hasAvatar && p.next_unlock ? ` New mascot part at level ${p.next_unlock}.` : ""}
         {p.streak > 1 ? ` ${p.streak} in a row, next round pays x${p.multiplier.toFixed(1)}.` : ""}
       </p>
+      {mine.cards && mine.cards.length > 0 && (
+        <div className="pcards">{mine.cards.slice(0, 3).map((c) => <PlayingCard key={c.player_id} card={c} fresh />)}</div>
+      )}
+      {mine.cards && mine.cards.length > 0 && <p className="small">{mine.cards.length > 3 && `And ${mine.cards.length - 3} more. `}<Link href="/cards">Open your collection</Link></p>}
     </div>
   );
 }

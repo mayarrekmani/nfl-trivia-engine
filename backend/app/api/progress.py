@@ -6,7 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -27,6 +27,7 @@ from app.db.models import (
 from app.engine import avatar, clock, progress, quests, rounds
 from app.engine import daily as calendar
 from app.engine import tuning as t
+from app.nfl import cards
 
 router = APIRouter(prefix="/progress", dependencies=[Depends(require("arcade"))])
 
@@ -66,12 +67,24 @@ class Snapshot(BaseModel):
     quests: list[Quest] = []
 
 
+class Card(BaseModel):
+    player_id: str
+    name: str
+    position: str | None
+    team: str | None
+    years: str
+    headshot_url: str | None
+    tier: str
+    stats: list[str]
+
+
 class Reward(BaseModel):
     xp: int
     correct: int
     level_up: bool
     progress: Snapshot
     achievements: list[str] = []  # just earned, by title
+    cards: list[Card] = []  # players named for the first time
     quests: list[str] = []  # just finished
 
 
@@ -240,7 +253,13 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
         db.flush()
         event = _event(db, row, q, sess, correct)
         row.state, earned, finished = quests.apply(row.state, event, today, _on())
+    new: list[str] = []
+    if settings.enabled("cards") and correct:
+        db.flush()
+        had = set(cards.owned(db, row.id, skip=q.id))
+        new = [i for i in cards.owned(db, row.id) if i not in had]
     out = Reward(
+        cards=[Card.model_validate(c) for c in cards.build(db, new)],
         achievements=[quests.FLAT[a][1] for a in earned],
         quests=finished,
         xp=xp,
@@ -269,6 +288,8 @@ def import_local(
         raise HTTPException(409, "there is nothing to import")
     if mine.state.get("imported"):
         raise HTTPException(409, "this account has already imported progress")
+    # the paid rounds move too, so cards and the favourite team come along
+    db.execute(update(XpAward).where(XpAward.progress_id == other.id).values(progress_id=mine.id))
     mine.state = progress.merge(mine.state, other.state) | {"imported": True}
     other.state = other.state | {"merged": True}
     out = snapshot(mine.state)
