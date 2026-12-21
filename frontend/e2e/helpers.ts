@@ -296,7 +296,7 @@ export function candidates(ch: StatChallenge): Candidate[] {
 }
 
 export const eligibleOf = (ch: StatChallenge, c = candidates(ch)): Candidate[] =>
-  c.filter((x) => x.val >= ch.threshold && x.val > 0 && x.played);
+  c.filter((x) => x.val >= ch.threshold && x.val > 0 && x.played && x.player_id !== ch.reference_player?.player_id); // the rules exclude the reference
 
 export interface StatSetup extends Setup {
   postseason?: boolean;
