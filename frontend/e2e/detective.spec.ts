@@ -5,7 +5,7 @@ const clues = (page: Page) => page.locator(".clues > li");
 
 async function start(page: Page) {
   await page.goto("/detective");
-  await page.getByLabel("Difficulty").selectOption("easy");
+  await page.getByLabel("Difficulty").selectOption("medium");
   await page.getByRole("button", { name: "Start round" }).click();
   await expect(answerBox(page)).toBeVisible();
 }

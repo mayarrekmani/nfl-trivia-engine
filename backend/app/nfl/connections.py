@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import GameSession, Question
 from app.engine import rounds
-from app.nfl import grid
+from app.nfl import grid, tiers
 from app.nfl.data import FIRST_SEASON, info
 from app.nfl.generation import NoValidCombination
 
@@ -70,6 +70,18 @@ def _wrong_options(
 
 
 def build(db: Session, cutoff: int, difficulty: str, rng: random.Random) -> dict[str, Any]:
+    for d in tiers.chain(difficulty):
+        try:
+            return _build(db, cutoff, difficulty, rng, tiers.pool(db, d))
+        except NoValidCombination:
+            if d == tiers.chain(difficulty)[-1]:
+                raise
+    raise NoValidCombination
+
+
+def _build(
+    db: Session, cutoff: int, difficulty: str, rng: random.Random, famous: list[str] | None
+) -> dict[str, Any]:
     people = {
         r["player_id"]: r
         for r in db.execute(
@@ -78,9 +90,10 @@ def build(db: Session, cutoff: int, difficulty: str, rng: random.Random) -> dict
                 "FROM players p JOIN player_bio b ON b.player_id = p.player_id "
                 "JOIN player_season_stats s ON s.player_id = p.player_id "
                 "WHERE p.headshot_url IS NOT NULL AND b.rookie_season >= :first "
+                "AND (CAST(:pool AS text[]) IS NULL OR p.player_id = ANY(:pool)) "
                 "AND s.season <= :c GROUP BY p.player_id ORDER BY p.player_id"
             ),
-            {"first": FIRST_SEASON, "c": cutoff},
+            {"first": FIRST_SEASON, "c": cutoff, "pool": famous},
         ).mappings()
     }
     member = memberships(db, cutoff, list(people))

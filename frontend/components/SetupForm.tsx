@@ -5,6 +5,7 @@ import type { Mode, RoundType, Settings } from "@/lib/api";
 // Career Detective, Dream Team and the Grid have their own setup forms
 type SetupMode = Exclude<Mode, "career_detective" | "dream_team" | "grid" | "daily" | "endless" | "grid_cell" | "connections" | "milestone">;
 import { useMeta } from "@/lib/useMeta";
+import { useLevel } from "@/lib/useLevel";
 
 // What each mode lets the player choose.
 const fields: Record<SetupMode, { round: RoundType[]; postseason: boolean; range: boolean; status: boolean; team: boolean }> = {
@@ -20,7 +21,7 @@ export default function SetupForm({ mode, initial, busy, submitLabel = "Start ro
 }) {
   const meta = useMeta();
   const f = fields[mode];
-  const [difficulty, setDifficulty] = useState(initial?.difficulty ?? "medium");
+  const [difficulty, setDifficulty] = useLevel<Settings["difficulty"]>(initial?.difficulty ?? "medium", !!initial?.difficulty); // the global level is the default; this select overrides it for this mode
   const [round, setRound] = useState<RoundType>(initial?.round_type && f.round.includes(initial.round_type) ? initial.round_type : "single");
   const [limit, setLimit] = useState(initial?.time_limit_seconds ?? 60);
   const [post, setPost] = useState(initial?.include_postseason ?? false);

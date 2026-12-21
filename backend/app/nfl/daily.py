@@ -54,7 +54,7 @@ def _stored(db: Session, day: date, kind: str) -> dict[str, Any]:
     if found is not None:
         return found
     if kind == "grid":
-        built = grid.build(db, info(db).cutoff, random.Random(calendar.seed(day, "grid")))
+        built = grid.build(db, info(db).cutoff, random.Random(calendar.seed(day, "grid")), "medium")
     elif kind == "connections":
         rng = random.Random(calendar.seed(day, kind))
         built = connections.build(db, info(db).cutoff, "medium", rng)

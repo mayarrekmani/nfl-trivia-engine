@@ -16,6 +16,7 @@ from app.db.models import (
     PlayerAlias,
     PlayerBio,
     PlayerCareerStats,
+    PlayerFame,
     PlayerSeasonStats,
     PlayerTeamHistory,
     Team,
@@ -214,6 +215,28 @@ def _norm(name: str) -> str:
     return " ".join(toks)
 
 
+def _fame(
+    players: list[dict[str, Any]], seasons: dict[tuple[Any, ...], dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Famous = talented and long-lived, with a photo; the top 150 are easy, the next 300 medium."""
+    games: dict[str, int] = {}
+    for r in seasons.values():
+        games[r["player_id"]] = games.get(r["player_id"], 0) + r["games"]
+    ranked = sorted(
+        (p for p in players if p["headshot_url"] and games.get(p["player_id"], 0) >= 16),
+        key=lambda p: (-p["talent"] * games[p["player_id"]], p["player_id"]),
+    )
+    return [
+        {
+            "player_id": p["player_id"],
+            "fame_score": Decimal(100 - 100 * i // len(ranked)),
+            "tier": "easy" if i < 150 else "medium" if i < 450 else "hard",
+            "sources": "perf",
+        }
+        for i, p in enumerate(ranked)
+    ]
+
+
 def build_league(session: Session) -> None:
     """Insert the whole league (one transaction; the caller commits)."""
     rng = random.Random(1999)
@@ -341,6 +364,7 @@ def build_league(session: Session) -> None:
     _bulk(session, PlayerAlias, aliases)
     _bulk(session, PlayerBio, [_bio(i, p) for i, p in enumerate(players)])
     _bulk(session, PlayerSeasonStats, list(merged.values()))
+    _bulk(session, PlayerFame, _fame(players, merged))
     _bulk(session, PlayerTeamHistory, list(uniq.values()))
     _bulk(session, PlayerCareerStats, careers)
     games_rows = []

@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import { useArcade } from "@/lib/arcade";
 import { useModes } from "@/lib/useModes";
 import { useMeta } from "@/lib/useMeta";
+import DifficultyPicker from "../DifficultyPicker";
 import Quests from "./Quests";
 import XpBar from "./XpBar";
 
@@ -33,14 +34,16 @@ export default function Hub() {
   if (!on) return null;
   const playable = modes.filter((m) => RANDOM.includes(m.href));
   const best = Math.max(0, ...Object.values(p?.modes ?? {}).map((m) => m.best_xp));
-  const play = () => {
+  const play = async () => {
+    const d = await api.level();
     // a first visit starts on the photo round, the quickest first reward
     const m = p?.rounds ? playable[Math.floor(Math.random() * playable.length)] : playable[0];
-    router.push(`${m.href}?play=${p && p.level > 2 ? "on" : "new"}`);
+    router.push(`${m.href}?play=${d || (p && p.level > 2) ? "on" : "new"}`);
   };
   return (
     <section className="card hub" aria-label="Your game">
       <button type="button" className="btn play-random" onClick={play}>Play random</button>
+      <DifficultyPicker />
       {daily !== null && (
         <p><Link href="/daily">Daily Challenge</Link>: {daily === 3 ? "rounds done today" : `${daily} of 3 rounds done today`}.</p>
       )}

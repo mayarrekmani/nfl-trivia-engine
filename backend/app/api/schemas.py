@@ -191,6 +191,7 @@ class Challenge(BaseModel):
     provenance: dict[str, Any] | None = None
     # player identification
     headshot_url: str | None = None
+    choices: list[str] | None = None  # easy: four names, one right
     # career detective: only the clues released so far
     clues: list[Clue] | None = None
     # connections: who they are and what might link them

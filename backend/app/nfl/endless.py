@@ -24,9 +24,11 @@ KINDS = {
 }
 
 
-def tier(step: int) -> str:
-    """`step` counts from 0."""
-    return next(name for start, name in reversed(t.ENDLESS_RAMP) if step >= start)
+def tier(step: int, ceiling: str = "expert") -> str:
+    """`step` counts from 0; the ramp starts easy and stops at the difficulty the player chose."""
+    ramp = next(name for start, name in reversed(t.ENDLESS_RAMP) if step >= start)
+    names = list(t.DIFFICULTY)
+    return names[min(names.index(ramp), names.index(ceiling))]
 
 
 def _square(counts: list[list[int]], difficulty: str) -> tuple[int, int]:
@@ -78,13 +80,14 @@ def start(
     db: Session, session: GameSession, st: dict[str, Any], step: int, last: str | None
 ) -> Question:
     """A random kind, never the same one twice running; the first is a photo, the quickest win."""
+    ceiling = st.get("ceiling", "expert") if settings.enabled("difficulty") else "expert"
     kinds = [k for k, flag in KINDS.items() if k != last and (not flag or settings.enabled(flag))]
     random.shuffle(kinds)
     if step == 0:
         kinds = ["player_identification"]
     for kind in kinds:
         try:
-            q = _make(db, session, st, kind, tier(step))
+            q = _make(db, session, st, kind, tier(step, ceiling))
             break
         except generation.NoValidCombination:
             if kind == kinds[-1]:

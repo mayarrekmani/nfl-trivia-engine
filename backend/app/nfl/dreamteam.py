@@ -14,6 +14,8 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.engine import tuning as tune
+from app.nfl import tiers
 from app.nfl.data import FIRST_SEASON, info
 from app.nfl.names import normalize, strip_suffix
 
@@ -95,6 +97,20 @@ def possible(players: dict[str, Candidate]) -> bool:
     )
 
 
+def well_known(
+    players: dict[str, Candidate], famous: list[str] | None, slots: list[str], used: set[str]
+) -> bool:
+    """Every listed slot has several unused famous players (no pool: always true)."""
+    if famous is None:
+        return True
+    known = set(famous) - used
+    return all(
+        sum(p.group in SLOTS[s] and p.player_id in known for p in players.values())
+        >= tune.FAMOUS_SLOT["easy"]
+        for s in slots
+    )
+
+
 def _values(db: Session, kind: str, cutoff: int) -> list[str]:
     if kind == "team":
         return list(db.scalars(text("SELECT team_id FROM teams")))
@@ -128,8 +144,11 @@ def _label(db: Session, kind: str, value: str) -> str:
     }[kind]
 
 
-def choose(db: Session, kind: str, value: str | None = None) -> dict[str, Any]:
+def choose(
+    db: Session, kind: str, value: str | None = None, difficulty: str = "medium"
+) -> dict[str, Any]:
     """A constraint that every slot can be filled under; `surprise` picks the kind too."""
+    famous = tiers.pool(db, difficulty) if difficulty == "easy" else None
     cutoff = info(db).cutoff
     kinds = random.sample(KINDS, len(KINDS)) if kind == "surprise" else [kind]
     tried = 0
@@ -142,7 +161,8 @@ def choose(db: Session, kind: str, value: str | None = None) -> dict[str, Any]:
             if tried > TRIES:
                 break
             c = {"type": k, "value": v}
-            if possible(pool(db, c, cutoff)):
+            found = pool(db, c, cutoff)
+            if possible(found) and well_known(found, famous, list(SLOTS), set()):
                 return c | {"label": _label(db, k, v), "cutoff": cutoff}
     raise NoValidConstraint
 

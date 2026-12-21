@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import GameSession, Player, PlayerBio, Question, Team
 from app.engine import rounds
+from app.nfl import tiers
 from app.nfl.categories import ID_BANDS, available
 from app.nfl.data import FIRST_SEASON, info
 from app.nfl.generation import NoValidCombination, provenance, recent
@@ -29,6 +30,9 @@ def points(multiplier: float, clues: int, wrong: int) -> int:
 
 def _pick(db: Session, tier: str, cutoff: int, avoid: list[str]) -> str:
     lo, hi = BANDS[tier]
+    famous = tiers.pool(db, tier)
+    if famous is not None:
+        lo, hi = 0.0, 1.0
     cats = available().values()
     groups = sorted({g for c in cats for g in c.positions})
     random.shuffle(groups)
@@ -49,6 +53,7 @@ def _pick(db: Session, tier: str, cutoff: int, avoid: list[str]) -> str:
     AND b.rookie_season >= :first AND b.college IS NOT NULL AND b.height IS NOT NULL
     AND b.weight IS NOT NULL AND b.jersey_number IS NOT NULL
     AND (b.draft_year IS NULL OR (b.draft_round IS NOT NULL AND b.draft_pick IS NOT NULL))
+    AND (CAST(:pool AS text[]) IS NULL OR p.player_id = ANY(:pool))
     AND s.season <= :cutoff AND s.season_type = 'REG'
   GROUP BY p.player_id
 ), r AS ({ranks}), best AS (
@@ -56,7 +61,7 @@ def _pick(db: Session, tier: str, cutoff: int, avoid: list[str]) -> str:
 ) SELECT player_id FROM best WHERE pr >= :lo AND (pr < :hi OR :hi >= 1)
   AND player_id <> ALL(:avoid) ORDER BY random() LIMIT 1"""
             params = {"g": g, "first": FIRST_SEASON, "cutoff": cutoff, "lo": lo, "hi": hi,
-                      "avoid": excluded}  # fmt: skip
+                      "avoid": excluded, "pool": famous}  # fmt: skip
             if pid := db.scalar(text(sql), params):
                 return str(pid)
     raise NoValidCombination
@@ -124,16 +129,18 @@ def _clues(db: Session, pid: str, cutoff: int) -> list[dict[str, Any]]:
 
 def start(db: Session, session: GameSession, st: dict[str, Any]) -> Question:
     ctx = info(db)
-    tiers = random.sample(list(BANDS), 4) if st["difficulty"] == "random" else [st["difficulty"]]
+    levels = random.sample(list(BANDS), 4) if st["difficulty"] == "random" else [st["difficulty"]]
     avoid = recent(db, session)[1]
-    for tier in tiers:
+    for tier in levels:
         try:
             pid = _pick(db, tier, ctx.cutoff, avoid)
             break
         except NoValidCombination:
-            if tier == tiers[-1]:
+            if tier == levels[-1]:
                 raise
     clues = _clues(db, pid, ctx.cutoff)
+    if tier == "easy" and tiers.pool(db, tier) is not None:  # the strongest clue first
+        clues.sort(key=lambda c: c["kind"] != "photo")
     rules = {"percentile_band": list(BANDS[tier]), "cutoff": ctx.cutoff}
     prov = provenance(ctx, st, None, rules)
     payload = {

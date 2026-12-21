@@ -97,3 +97,11 @@ def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
     c = Clock()
     monkeypatch.setattr("app.engine.clock.now", lambda: c.t)
     return c
+
+
+@pytest.fixture
+def no_difficulty(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The v1.2.0 behaviour: every flag but `difficulty`, so rounds draw from all players."""
+    from app.config import FEATURES
+
+    monkeypatch.setattr(settings, "features", ",".join(f for f in FEATURES if f != "difficulty"))

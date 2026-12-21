@@ -28,6 +28,7 @@ def clue(client: TestClient, ch: dict) -> dict:
     return r.json()
 
 
+@pytest.mark.usefixtures("no_difficulty")
 def test_R47_clues_come_one_at_a_time_in_order(client: TestClient, db: Session) -> None:
     ch = start(client)
     who = target(db, ch["challenge_id"])

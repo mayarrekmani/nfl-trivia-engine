@@ -68,13 +68,17 @@ def test_R37_identification_leaks_no_target_and_only_the_named_guess(
             validate(client, ch["challenge_id"], answer="Qwx Nobody"),
             validate(client, ch["challenge_id"], player_id=guess),
         ]
+        shown = set(ch.get("choices") or [])  # easy lists four names by design: no ids, no more
+        assert not shown or len(shown) == 4
+        spare = {p for p, v in league.players.items() if v["display_name"] in shown}
         for b in bodies:
-            assert_no_leak(b, league, {target})
+            assert_no_leak(b, league, {target}, spare=spare)
+            assert target not in dump(b)  # the id never leaves, even when the name is an option
         assert guess in dump(bodies[-1])  # the user's own guess is echoed, nothing else
         keys = set(ch) - {
             "challenge_id", "session_id", "mode", "prompt", "rules_text", "difficulty",
             "round_type", "created_at", "starts_at", "ends_at", "server_now", "attempts_left",
-            "headshot_url",
+            "headshot_url", "choices",
         }  # fmt: skip
         assert all(ch[k] is None for k in keys), {k: ch[k] for k in keys}
 

@@ -13,14 +13,15 @@ import time
 from collections.abc import Iterator
 from typing import Any
 
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.db.models import GameSession, Player, Question, Team
 from app.engine import rounds
+from app.engine import tuning as tune
 from app.nfl import eligibility as el
-from app.nfl import players
+from app.nfl import players, tiers
 from app.nfl.categories import (
     BANDS,
     CATEGORIES,
@@ -70,16 +71,16 @@ def generate(
     want = keep.get("difficulty") or st["difficulty"]
     if want not in (*DIFFICULTIES, "random"):
         raise NoValidCombination
-    tiers = random.sample(DIFFICULTIES, 4) if want == "random" else [want]
+    levels = random.sample(DIFFICULTIES, 4) if want == "random" else [want]
     if want == "random" and avoid.get("difficulty"):  # filter before drawing
-        tiers = [t for t in tiers if t != avoid["difficulty"]]
+        levels = [t for t in levels if t != avoid["difficulty"]]
     mode = st["mode"]
     if mode != "player_identification":
         _check_keep(db, st, keep)
     sigs, recent_players = recent(db, session)
     cache: dict[tuple[Any, ...], Dist] = {}  # distributions do not depend on the tier
     deadline = time.monotonic() + SEARCH_SECONDS
-    for tier in tiers:  # random difficulty settles on the first tier that works
+    for tier in levels:  # random difficulty settles on the first tier that works
         try:
             if mode == "player_identification":
                 pub, extra = _identify(db, st, ctx, tier, recent_players)
@@ -89,9 +90,11 @@ def generate(
                 pub, extra = _wheels(db, st, ctx, tier, keep, avoid, sigs, cache, deadline)
             break
         except NoValidCombination:
-            if tier == tiers[-1]:
+            if tier == levels[-1]:
                 raise
     pub |= {"mode": mode, "difficulty": tier, "round_type": st["round_type"]}
+    if tier == "easy" and mode == "player_identification" and settings.enabled("difficulty"):
+        st = st | {"time_limit_seconds": max(st["time_limit_seconds"], tune.EASY_MIN_SECONDS)}
     pub["prompt"], pub["rules_text"] = _texts(pub, st, ctx)
     capped = st["round_type"] == "single" or mode == "player_identification"
     payload = {
@@ -137,11 +140,15 @@ def _identify(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Players with a headshot ranked by best category percentile within their position group."""
     lo, hi = ID_BANDS[tier]
+    famous = tiers.pool(db, tier)  # fame already ranks them, so no percentile band
+    if famous is not None:
+        lo, hi = 0.0, 1.0
     r0, r1 = st["season_range"]
     status = {"active": "AND p.active", "retired": "AND NOT p.active"}.get(st["player_status"], "")
     groups = sorted({g for c in available().values() for g in c.positions})
     random.shuffle(groups)  # one group per query keeps the window sorts small
     pid = None
+    only = "AND p.player_id = ANY(:pool)" if famous is not None else ""
     for excl in ("WHERE b.player_id <> ALL(:recent)", ""):
         for g in groups:
             cats = [c for c in available().values() if g in c.positions]
@@ -154,13 +161,14 @@ def _identify(
             sql = f"""WITH t AS (
   SELECT p.player_id, {sums} FROM players p
   JOIN player_season_stats s ON s.player_id = p.player_id
-  WHERE p.headshot_url IS NOT NULL AND p.position_group = :g
+  WHERE p.headshot_url IS NOT NULL AND p.position_group = :g {only}
     AND s.season BETWEEN :r0 AND :r1 AND s.season_type = 'REG' {status}
   GROUP BY p.player_id
 ), r AS ({ranks}), best AS (
   SELECT player_id FROM r GROUP BY player_id HAVING MAX(pr) >= :lo AND MAX(pr) <= :hi
 ) SELECT b.player_id FROM best b {excl} ORDER BY random() LIMIT 1"""
-            params = {"g": g, "r0": r0, "r1": r1, "lo": lo, "hi": hi, "recent": recent}
+            params = {"g": g, "r0": r0, "r1": r1, "lo": lo, "hi": hi, "recent": recent,
+                      "pool": famous}  # fmt: skip
             pid = db.scalar(text(sql), params)
             if pid:
                 break
@@ -170,7 +178,10 @@ def _identify(
         raise NoValidCombination
     url = db.scalar(select(Player.headshot_url).where(Player.player_id == pid))
     rules = {"percentile_band": [lo, hi], "season_range": [r0, r1]}
-    return {"headshot_url": url}, {
+    pub: dict[str, Any] = {"headshot_url": url}
+    if tier == "easy" and famous is not None:
+        pub["choices"] = _choices(db, pid, famous)
+    return pub, {
         "target_player_id": pid,
         "provenance": provenance(ctx, st, None, rules),
     }
@@ -275,6 +286,7 @@ def _roulette(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     lo, hi = BANDS[tier]
     need = MIN_ANSWERS[tier]
+    famous = tiers.pool(db, tier)
     cats = [keep["category"]] if keep.get("category") else list(available())
     if any(c not in available() for c in cats):
         raise NoValidCombination
@@ -343,7 +355,7 @@ def _roulette(
             n = el.count(db, rules)
         else:  # no team constraint: the distribution already holds every candidate
             n = sum(1 for _, v in cache[key] if v >= rules["threshold"])
-        if n >= need:
+        if n >= need and _famous_ok(db, rules, tier, famous):
             return _stat_public(db, rules, st, ctx, n), {
                 "rules": rules,
                 "eligible_count": n,
@@ -366,6 +378,7 @@ def _wheels(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     lo, hi = BANDS[tier]
     need = MIN_ANSWERS_M3[tier]
+    famous = tiers.pool(db, tier)
     all_pos = sorted({g for c in available().values() for g in c.positions})
     poss = [keep["position"]] if keep.get("position") else all_pos
     cats = [keep["category"]] if keep.get("category") else list(available())
@@ -410,7 +423,11 @@ def _wheels(
         i0 = math.ceil(lo * top)
         i1 = max(i0 + 1, top + 1 if hi >= 0.99 else math.ceil(hi * top))
         refs = [  # a kept player must fit; an avoided one never appears
-            d for d in dist[i0:i1] if (not kept or d[0] in kept) and d[0] != avoid.get("player")
+            d
+            for d in dist[i0:i1]
+            if (famous is None or d[0] in famous)
+            and (not kept or d[0] in kept)
+            and d[0] != avoid.get("player")
         ]
         random.shuffle(refs)
         refs = [d for d in refs if (pos, cat, season, d[0]) not in tried][:6]
@@ -432,7 +449,7 @@ def _wheels(
                     skipped_recent = True  # only avoided as far as the pool allows
                     continue
                 n = el.count(db, rules)
-                if n >= need:
+                if n >= need and _famous_ok(db, rules, tier, famous):
                     name = db.scalar(select(Player.display_name).where(Player.player_id == ref_id))
                     pub = _stat_public(db, rules, st, ctx, n)
                     pub["reference_player"] = {"player_id": ref_id, "name": name, "value": value}
@@ -445,6 +462,11 @@ def _wheels(
             if not skipped_recent:
                 tried.add((pos, cat, season, ref_id))  # never re-check a judged reference
     raise NoValidCombination
+
+
+def _famous_ok(db: Session, rules: el.Rules, tier: str, famous: list[str] | None) -> bool:
+    """Enough well-known players among the answers (only judged when the tier has a pool)."""
+    return el.famous(db, rules, famous) >= tune.FAMOUS_MIN.get(tier, 0)
 
 
 def _ref_teams(db: Session, rules: el.Rules, player_id: str) -> list[Any]:
@@ -496,3 +518,25 @@ def _texts(pub: dict[str, Any], st: Settings, ctx: DataInfo) -> tuple[str, str]:
     if r1 > ctx.cutoff:
         rules.append(f"Season {r1} is in progress and its totals change.")
     return prompt, " ".join(rules)
+
+
+def _choices(db: Session, pid: str, famous: list[str]) -> list[str]:
+    """Easy photo round: the answer and three famous players of the same position, shuffled."""
+    me = db.get_one(Player, pid)
+    others = db.execute(
+        select(Player.display_name)
+        .where(
+            Player.player_id.in_(famous),
+            Player.position_group == me.position_group,
+            Player.player_id != pid,
+            Player.display_name != me.display_name,
+        )
+        .order_by(func.random())
+        .limit(4 * tune.EASY_CHOICES)
+    ).scalars()
+    names = list(dict.fromkeys(others))[: tune.EASY_CHOICES - 1]  # one entry per name
+    if len(names) < tune.EASY_CHOICES - 1:
+        raise NoValidCombination
+    options = [me.display_name, *names]
+    random.shuffle(options)
+    return options

@@ -43,7 +43,7 @@ for (const s of SCREENS) {
     test("settings changed between rounds apply to the next round", async ({ page }) => {
       await page.goto(s.path);
       await metaLoaded(page);
-      if (s.name !== "wheels") await page.getByLabel("Difficulty").selectOption({ label: "Easy" });
+      if (s.name !== "wheels") await page.getByLabel("Difficulty").selectOption({ label: s.name === "who" ? "Medium" : "Easy" });
       const first = page.waitForResponse((r) => isStart(r) && r.status() === 201);
       await page.getByRole("button", { name: s.start }).click();
       await first;

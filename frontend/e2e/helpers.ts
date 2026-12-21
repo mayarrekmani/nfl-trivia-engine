@@ -105,10 +105,21 @@ export async function expectSeen(net: Net, text: string): Promise<void> {
   await expect.poll(async () => (await net.bodies()).some((b) => b.body.includes(text)), { timeout: 10_000 }).toBe(true);
 }
 
-export const test = base.extend<{ net: Net }>({
+export const test = base.extend<{ net: Net; level: string | null }>({
+  // Older specs type answers, which is how Medium plays; the saved level is Easy (multiple choice) unless a spec sets `level: null`.
+  level: ["medium", { option: true }],
   net: [
-    async ({ page }, provide) => {
+    async ({ page, level }, provide) => {
       const net = await wireNetwork(page);
+      if (level) {
+        await page.route(/\/progress$/, async (route) => {
+          if (route.request().method() !== "GET") return route.fallback();
+          try {
+            const res = await route.fetch();
+            await route.fulfill({ response: res, json: { ...(await res.json()), difficulty: level } });
+          } catch { /* the page closed mid-request */ }
+        });
+      }
       await provide(net);
       expect(net.errors, "no console errors in the production build").toEqual([]);
     },
@@ -153,7 +164,7 @@ export interface Setup {
   limit?: number;
 }
 
-export async function startWho(page: Page, s: Setup = { difficulty: "Easy" }): Promise<Target> {
+export async function startWho(page: Page, s: Setup = { difficulty: "Medium" }): Promise<Target> {
   await page.goto("/who");
   return startRound(page, s);
 }
@@ -320,6 +331,8 @@ export async function startStat(
 export async function metaLoaded(page: Page): Promise<void> {
   const from = page.getByLabel("From season");
   if (await from.count()) await expect(from.locator("option")).not.toHaveCount(1);
+  const d = page.getByLabel("Difficulty");
+  if (await d.count()) await expect(d).not.toHaveValue("easy"); // the saved level arrives after /meta; the fixture saves Medium
 }
 
 export async function startStatRound(page: Page, s: StatSetup, button = "Start round"): Promise<StatChallenge> {

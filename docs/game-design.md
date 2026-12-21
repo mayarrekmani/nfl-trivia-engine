@@ -79,7 +79,23 @@ Fame = 0.4 x performance + 0.6 x attention; a player with no certain article (or
 | medium | the next 900 (top 1,200) | easy and medium |
 | hard | everyone else with a real photo and enough data | all |
 
-Who's That Player on easy: four names, no timer. Score multipliers stay easy 1, medium 1.5, hard 2.
+Score multipliers stay easy 1, medium 1.5, hard 2.
+
+## Difficulty in every mode (H3)
+The player's level (easy, medium or hard; default easy) is remembered in their progress row. The client names a level when it starts a round; the server picks the pool (`app/nfl/tiers.py`) and checks every answer against all players. With the `difficulty` flag off, or with an empty `player_fame` table, nothing is limited.
+
+| Mode | Easy | Medium |
+|---|---|---|
+| Who's That Player | easy-tier target, four names (three more easy-tier players of the same position), at least 60 s on a timed round | easy and medium tiers, typed |
+| Statistical Roulette, NFL Roulette, Milestones | at least 3 easy-tier players among the answers; a roulette reference player is easy-tier | at least 2 from easy and medium |
+| Career Detective | easy-tier player, photo clue first | easy and medium |
+| Grid | every cell fits at least 3 easy-tier players (widens to medium if the easy pool cannot make a grid) | easy and medium |
+| Connections | four easy-tier players (widens to medium if needed) | easy and medium |
+| Dream Team (draft and spin) | at least 3 easy-tier players for every slot (a spin with none left falls back to any spin that can be played) | no limit |
+| Endless | the ramp easy, medium, hard, expert stops at the level chosen for the run | same |
+| Daily | shared by everyone, so it uses medium | same |
+
+Answers are never limited to the pool: a real player who fits is right whatever their fame. Boards take a difficulty filter, so easy play does not outrank hard play. Tuning: `POOL_TIERS`, `FAMOUS_MIN`, `FAMOUS_SLOT`, `EASY_CHOICES`, `EASY_MIN_SECONDS`.
 
 ## Card schema (H4)
 card_id, player_id, display_name, position, team_at_edition, card_series (Base, Peak Season, Legend, Special), season_year, overall_rating, rating_source (`custom`; schema also allows `madden_verified`, `editorial`), rating_formula_version, source_reference, rarity, artwork_key, attributes, inputs, created_at, version.

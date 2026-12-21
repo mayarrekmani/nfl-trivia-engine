@@ -4,6 +4,7 @@ import ChallengeCard from "@/components/ChallengeCard";
 import ConnectionsRound from "@/components/ConnectionsRound";
 import ErrorPanel from "@/components/ErrorPanel";
 import Reveal from "@/components/Reveal";
+import { useLevel } from "@/lib/useLevel";
 import { api, ApiError, type Challenge, type Reveal as RevealData } from "@/lib/api";
 import { useMeta } from "@/lib/useMeta";
 
@@ -13,7 +14,7 @@ export default function Connections() {
   const hasDaily = useMeta()?.features?.includes("daily");
   const [c, setC] = useState<Challenge | null>(null);
   const [over, setOver] = useState<{ reveal: RevealData; summary: string } | null>(null);
-  const [difficulty, setDifficulty] = useState("medium");
+  const [difficulty, setDifficulty] = useLevel<string>("medium");
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const working = useRef(false);

@@ -13,6 +13,8 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.nfl import tiers
+
 MIN_CELL = 3
 GUESSES = 9
 TRIES = 3000
@@ -107,13 +109,32 @@ def points(eligible: int) -> int:
     return max(10, round(100 * math.sqrt(MIN_CELL / eligible)))
 
 
-def build(db: Session, cutoff: int, rng: random.Random) -> dict[str, Any]:
+def build(db: Session, cutoff: int, rng: random.Random, difficulty: str = "hard") -> dict[str, Any]:
     """Six criteria whose nine crossings each have at least MIN_CELL eligible players."""
-    players: dict[str, set[str]] = {}
-    for pid, keys in memberships(db, cutoff).items():
+    member = memberships(db, cutoff)
+    for d in tiers.chain(difficulty):
+        try:
+            return _build(db, cutoff, rng, member, tiers.pool(db, d))
+        except NoValidGrid:
+            continue
+    raise NoValidGrid
+
+
+def _build(
+    db: Session,
+    cutoff: int,
+    rng: random.Random,
+    member: dict[str, set[str]],
+    famous: list[str] | None,
+) -> dict[str, Any]:
+    known = None if famous is None else set(famous)
+    players: dict[str, set[str]] = {}  # everyone, so counts and points stay honest
+    for pid, keys in member.items():
         for k in keys:
             players.setdefault(k, set()).add(pid)
-    usable = [c for c in criteria(db) if len(players.get(f"{c.kind}:{c.value}", ())) >= 9]
+    # a tier with a pool also needs enough well-known players in every cell
+    seen = players if known is None else {k: v & known for k, v in players.items()}
+    usable = [c for c in criteria(db) if len(seen.get(f"{c.kind}:{c.value}", ())) >= 9]
     kinds = sorted({c.kind for c in usable})
     by_kind = {k: [c for c in usable if c.kind == k] for k in kinds}
     if not usable:
@@ -132,7 +153,12 @@ def build(db: Session, cutoff: int, rng: random.Random) -> dict[str, Any]:
             [len(players[f"{r.kind}:{r.value}"] & players[f"{c.kind}:{c.value}"]) for c in cols]
             for r in rows
         ]
-        if min(min(row) for row in counts) >= MIN_CELL:
+        well_known = [
+            len(seen[f"{r.kind}:{r.value}"] & seen[f"{c.kind}:{c.value}"])
+            for r in rows
+            for c in cols
+        ]
+        if min(min(row) for row in counts) >= MIN_CELL and min(well_known) >= MIN_CELL:
             return {
                 "rows": [asdict(c) for c in rows],
                 "cols": [asdict(c) for c in cols],

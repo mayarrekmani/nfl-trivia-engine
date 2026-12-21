@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import date, timedelta
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
@@ -64,6 +64,7 @@ class Snapshot(BaseModel):
     imported: bool
     avatar: dict[str, int | str] | None = None
     next_unlock: int | None = None  # the level that gives the next avatar part
+    difficulty: Literal["easy", "medium", "hard", "expert"] = "easy"  # the remembered choice
     quests: list[Quest] = []
 
 
@@ -126,6 +127,20 @@ def _row(db: Session, user: Account | None, anon: uuid.UUID | None) -> PlayerPro
     if user is None and row.account_id is not None:
         raise HTTPException(404, "not found")
     return row
+
+
+class DifficultyIn(BaseModel):
+    difficulty: Literal["easy", "medium", "hard", "expert"]
+
+
+@router.post("/difficulty", response_model=Snapshot, dependencies=[Depends(require("difficulty"))])
+def choose_difficulty(body: DifficultyIn, db: Db, user: User, x_player: Anon = None) -> Snapshot:
+    """Remember the level this player plays at; each round still starts from the server."""
+    row = _row(db, user, x_player)
+    row.state = row.state | {"difficulty": body.difficulty}
+    out = snapshot(row.state)
+    db.commit()
+    return out
 
 
 @router.get("", response_model=Snapshot)

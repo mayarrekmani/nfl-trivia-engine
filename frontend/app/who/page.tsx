@@ -36,7 +36,11 @@ export default function Who() {
           <div className="a-challenge"><ChallengeCard challenge={c} over={!!ended} offsetMs={g.offsetMs} onExpire={g.expire} /></div>
           {playing && (
             <div className="a-input stack">
-              <AnswerInput onSubmit={g.submit} busy={g.busy} flash={flash} />
+              {c.choices?.length ? (
+                <div className="stack" role="group" aria-label="Choose the player">
+                  {c.choices.map((n) => <button key={n} type="button" className="btn ghost choice" disabled={g.busy} onClick={() => g.submit({ answer: n, label: n })}>{n}</button>)}
+                </div>
+              ) : <AnswerInput onSubmit={g.submit} busy={g.busy} flash={flash} />}
               <StatusMessage tone={g.last?.result === "correct" ? "ok" : g.last ? "bad" : undefined}>{g.last && announce(g.last, g.tries[0]?.label ?? "", c)}</StatusMessage>
               <div><button type="button" className="btn ghost" onClick={g.giveUp} disabled={g.busy}>Give up</button></div>
             </div>

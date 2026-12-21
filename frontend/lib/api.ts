@@ -6,6 +6,7 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000
 
 export type Mode = "player_identification" | "statistical_roulette" | "random_generator" | "career_detective" | "dream_team" | "grid" | "daily" | "endless" | "grid_cell" | "connections" | "milestone";
 export type Difficulty = "easy" | "medium" | "hard" | "expert" | "random";
+export type Level = "easy" | "medium" | "hard" | "expert";
 export type RoundType = "single" | "unlimited" | "timed";
 export type Result = "correct" | "incorrect" | "duplicate" | "unknown_player" | "expired";
 
@@ -35,7 +36,7 @@ export interface Challenge {
   threshold: number | null; team: Team | null; position: string | null;
   reference_player: { player_id?: string; name: string; value: number } | null;
   eligible_count: number | null; season_range: [number, number] | null; season_cutoff: number | null;
-  clues?: Clue[] | null;
+  clues?: Clue[] | null; choices?: string[] | null;
   players?: { name: string; headshot_url: string | null }[] | null; options?: string[] | null;
   include_postseason: boolean | null; provenance: Record<string, unknown> | null; headshot_url: string | null;
 }
@@ -142,7 +143,7 @@ export interface Progress {
   xp: number; level: number; title: string; level_xp: number; level_need: number; streak: number; multiplier: number;
   best_streak: number; day_streak: number; freezes: number; rounds: number; correct: number;
   modes: Record<string, { rounds: number; correct: number; best_xp: number; best_streak: number }>; imported: boolean;
-  avatar?: Look | null; next_unlock?: number | null; quests?: Quest[];
+  avatar?: Look | null; next_unlock?: number | null; quests?: Quest[]; difficulty?: Level;
 }
 export interface Quest { title: string; value: number; goal: number; weekly: boolean; xp: number }
 export interface Lineup { percent: number; grade: string; day: string; players: string[] }
@@ -169,6 +170,10 @@ let arcade: Promise<boolean> | null = null;
 const arcadeOn = () => (arcade ??= call<Meta>("/meta").then((m) => !!m.features?.includes("arcade"), () => { arcade = null; return false; }));
 const mine = <T>(path: string, json?: unknown) =>
   call<T>(path, { headers: { "x-player": playerId() }, ...(json === undefined ? {} : { method: "POST", json }) });
+
+/** The remembered level, or undefined while the feature is off. Every mode start sends it unless the player chose another. */
+let level: Promise<Level | undefined> | null = null;
+const chosen = () => (level ??= call<Meta>("/meta").then((m) => (m.features?.includes("difficulty") ? mine<Progress>("/progress").then((p) => p.difficulty) : undefined)).catch(() => { level = null; return undefined; }));
 
 /** Every finished round passes through here: claim its XP and tell the page. Never fails the round. */
 async function paid<T>(challenge_id: string, result: T): Promise<T> {
@@ -203,11 +208,16 @@ export const api = {
   search: (q: string, signal?: AbortSignal) => call<SearchHit[]>("/players/search" + qs({ q }), { signal }),
   session: (id: string) => call<SessionDetail>(`/game/session/${encodeURIComponent(id)}`),
   // Career Detective starts its own rounds; guesses and the reveal use the shared endpoints.
-  generate: (b: GenerateBody) => b.mode === "milestone"
-    ? post<Challenge>("/challenges/start", { difficulty: b.difficulty, session_id: b.session_id })
-    : b.mode === "career_detective"
-    ? post<Challenge>("/detective/start", { difficulty: b.difficulty, session_id: b.session_id })
-    : post<Challenge>("/game/generate", b),
+  level: chosen,
+  setDifficulty: (difficulty: Level) => { level = Promise.resolve(difficulty); return mine<Progress>("/progress/difficulty", { difficulty }); },
+  generate: async (b: GenerateBody) => {
+    const d = b.difficulty ?? (b.session_id ? undefined : await chosen()); // a running session keeps its own
+    return b.mode === "milestone"
+      ? post<Challenge>("/challenges/start", { difficulty: d, session_id: b.session_id })
+      : b.mode === "career_detective"
+      ? post<Challenge>("/detective/start", { difficulty: d, session_id: b.session_id })
+      : post<Challenge>("/game/generate", { ...b, difficulty: d });
+  },
   clue: (challenge_id: string) => post<{ clues: Clue[]; total: number }>("/detective/clue", { challenge_id }),
   next: (session_id: string) => post<Challenge>("/game/next", { session_id }),
   validate: (challenge_id: string, a: { answer?: string; player_id?: string }) =>
@@ -215,21 +225,21 @@ export const api = {
       r.result === "correct" ? (r.stats.streak >= 3 ? "streak" : "correct") : r.result === "incorrect" ? "wrong" : r.round_over ? "end" : null)
       .then((r) => (r.round_over ? paid(challenge_id, r) : r)),
   reveal: (challenge_id: string) => heard(post<Reveal>("/game/reveal", { challenge_id }), () => "reveal").then((r) => paid(challenge_id, r)),
-  endlessNext: (session_id?: string) => post<Run>("/endless/next", { session_id }),
+  endlessNext: async (session_id?: string) => post<Run>("/endless/next", { session_id, ...(session_id ? {} : { difficulty: await chosen() }) }),
   endlessState: (session_id: string) => post<Run>("/endless/state", { session_id }),
-  connections: (b: { session_id?: string; difficulty?: string; daily?: boolean }) => post<Challenge>("/connections/start", b),
+  connections: async (b: { session_id?: string; difficulty?: string; daily?: boolean }) => post<Challenge>("/connections/start", { ...b, difficulty: b.daily ? undefined : b.difficulty ?? await chosen() }),
   dreamOptions: () => call<{ themes: string[] }>("/dreamteam/options"),
-  dreamStart: (b: { constraint: string; theme?: string; timed: boolean; session_id?: string }) => post<Lineup>("/dreamteam/start", b),
+  dreamStart: async (b: { constraint: string; theme?: string; timed: boolean; session_id?: string }) => post<Lineup>("/dreamteam/start", { ...b, difficulty: await chosen() }),
   dreamSearch: (challenge_id: string, slot: SlotName, q: string, signal?: AbortSignal) =>
     call<SearchHit[]>("/dreamteam/search" + qs({ challenge_id, slot, q }), { signal }),
   dreamPick: (challenge_id: string, slot: SlotName, a: { answer?: string; player_id?: string }) =>
     heard(post<{ ok: boolean; reason: string | null; picks: Lineup["picks"] }>("/dreamteam/pick", { challenge_id, slot, ...a }), (r) => (r.ok ? "correct" : "wrong")),
   dreamFinish: (challenge_id: string) => heard(post<LineupResult>("/dreamteam/finish", { challenge_id }), () => "end").then((r) => paid(challenge_id, r)),
-  spinStart: (b: { pack: string; daily: boolean }) => post<Spin>("/dreamteam/spin/start", b),
+  spinStart: async (b: { pack: string; daily: boolean }) => post<Spin>("/dreamteam/spin/start", { ...b, difficulty: b.daily ? undefined : await chosen() }),
   respin: (challenge_id: string) => post<Spin>("/dreamteam/spin/respin", { challenge_id }),
   spinPick: (challenge_id: string, slot: SlotName, a: { answer?: string; player_id?: string }) =>
     heard(post<SpinPick>("/dreamteam/spin/pick", { challenge_id, slot, ...a }), (r) => (r.ok ? "correct" : "wrong")),
-  gridStart: (session_id?: string, daily?: boolean) => post<Grid>("/grid/start", { session_id, daily }),
+  gridStart: async (session_id?: string, daily?: boolean) => post<Grid>("/grid/start", { session_id, daily, difficulty: daily ? undefined : await chosen() }),
   dailyState: (session_id?: string) => post<DailyState>("/daily/state", { session_id }),
   dailyStart: (index: number, session_id?: string) => post<Challenge>("/daily/start", { index, session_id }),
   share: (session_id: string, kind: Share["mode"]) => post<Share>("/daily/share", { session_id, kind }),
@@ -249,6 +259,6 @@ export const api = {
   logout: () => post<void>("/account/logout", {}),
   changePassword: (password: string, new_password: string) => post<Profile>("/account/password", { password, new_password }),
   deleteAccount: (password: string) => post<void>("/account/delete", { password }),
-  board: (mode: string, period: string) => call<Board>("/boards" + qs({ mode, period })),
+  board: (mode: string, period: string, difficulty?: string) => call<Board>("/boards" + qs({ mode, period, difficulty })),
   leaderboard: (limit = 10) => call<LeaderboardEntry[]>("/leaderboard" + qs({ limit })),
 };
