@@ -1,19 +1,16 @@
 # Progress
 
 ## Done
-- v1.0.0 released and live (M1-M10; docs/deployment.md)
-- Phase 2 P1-P8 merged (#23-#30): defense stats, detective, dream team, grid, daily and sharing, progressive photo and sound, accounts and leaderboard
-- P9 awards: blocked, no openly licensed source (docs/data-sources.md)
-- P10: axe on every screen, Lighthouse (accessibility, best practices, SEO 100), screenshots, README
+- v1.0.0 and v1.1.0 released (details: git log, docs/deployment.md). Phase 2 complete (#23-#33)
 
-## Phase 2: complete
-- P1-P10 merged (#23-#33), clean clone passed, v1.1.0 released
-- The live site shows nothing new until the owner does the steps in docs/DEPLOY-STEPS.md
-- Accepted exception (D31): the author lines of the squash commits of #23-#33 show the owner's personal email; no history rewrite
-- Merge later PRs only as described in CLAUDE.md (D32)
+## Phase 3 (arcade)
+- Kickoff done: SPEC R100-R120, PLAN G1-G10, issues #37-#46, docs/game-design.md
+- G1 progression engine (branch phase3/g1-progression): API, tables (migration 0007), client claim/import; gate passed
+- Next: merge G1, then G2 (arcade hub and juice) on phase3/g2-hub: HUD listens for the window "reward" event
+  (frontend/lib/api.ts) and reads api.progress()
 
 ## Blockers
-- Awards categories (P9, R66): blocked, because no openly licensed awards data exists (docs/data-sources.md)
+- Awards categories (P9, R66): no openly licensed awards data (docs/data-sources.md)
 
 ## Known issues
 - nflverse differs from published records by up to 11 career yards and half a sack (docs/data-rules.md)
@@ -23,3 +20,4 @@
 - GitHub turns off the weekly data refresh after 60 days without a commit (docs/deployment.md)
 - Lighthouse performance read 59-70 here with 9 s+ blocking time that real long-task measurements (under 150 ms at 4x CPU) do not show; recheck on the live site
 - Leaderboards cannot stop outside lookups or second accounts; no password reset
+- Accepted exception (D31): squash commits of #23-#33 show the owner's personal email; merge only as in CLAUDE.md (D32)

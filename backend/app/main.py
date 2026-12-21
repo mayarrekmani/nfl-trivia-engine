@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.api import accounts, daily, detective, dreamteam, game, grid, reference
+from app.api import accounts, daily, detective, dreamteam, game, grid, progress, reference
 from app.config import settings
 from app.db.session import get_session
 from app.limits import RateLimit
@@ -31,6 +31,7 @@ app.include_router(daily.router)
 app.include_router(daily.share)
 app.include_router(accounts.router)
 app.include_router(accounts.public)
+app.include_router(progress.router)
 
 
 @app.exception_handler(RequestValidationError)

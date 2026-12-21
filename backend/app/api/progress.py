@@ -1,0 +1,202 @@
+"""XP for finished rounds. The client names a round; every number comes from the stored answers."""
+
+import uuid
+from datetime import timedelta
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Header, HTTPException
+from pydantic import BaseModel
+from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
+
+from app.accounts import service as accounts
+from app.api import schemas as s
+from app.api.deps import Db, User, require, require_user
+from app.api.game import _locked, _session
+from app.config import settings
+from app.db.models import Account, AccountSession, PlayerProgress, Question, UserAnswer, XpAward
+from app.engine import clock, progress, rounds
+from app.engine import daily as calendar
+from app.engine import tuning as t
+
+router = APIRouter(prefix="/progress", dependencies=[Depends(require("arcade"))])
+
+# the anonymous browser's own secret
+Anon = Annotated[uuid.UUID | None, Header(alias="x-player")]
+
+
+class Snapshot(BaseModel):
+    xp: int
+    level: int
+    title: str
+    level_xp: int
+    level_need: int
+    streak: int
+    multiplier: float
+    best_streak: int
+    day_streak: int
+    freezes: int
+    rounds: int
+    correct: int
+    modes: dict[str, dict[str, int]]
+    imported: bool
+
+
+class Reward(BaseModel):
+    xp: int
+    correct: int
+    level_up: bool
+    progress: Snapshot
+
+
+def snapshot(state: progress.State) -> Snapshot:
+    n, into, need = progress.level(state["xp"])
+    return Snapshot.model_validate(
+        state
+        | {
+            "level": n,
+            "title": progress.title(n),
+            "level_xp": into,
+            "level_need": need,
+            "multiplier": progress.multiplier(state["streak"]),
+            "day_streak": state["days"]["streak"],
+            "freezes": state["days"]["freezes"],
+            "imported": state.get("imported", False),
+        }
+    )
+
+
+def _row(db: Session, user: Account | None, anon: uuid.UUID | None) -> PlayerProgress:
+    """The player's row, created on first use and locked."""
+    if user is not None:
+        key = PlayerProgress.account_id == user.id
+        values: dict[str, object] = {"id": uuid.uuid4(), "account_id": user.id}
+    elif anon is not None:
+        key = PlayerProgress.id == anon
+        values = {"id": anon}
+    else:
+        raise HTTPException(422, "no player")
+    db.execute(
+        insert(PlayerProgress).values(**values, state=progress.new_state()).on_conflict_do_nothing()
+    )
+    row = db.scalars(select(PlayerProgress).where(key).with_for_update()).one()
+    if user is None and row.account_id is not None:
+        raise HTTPException(404, "not found")
+    return row
+
+
+@router.get("", response_model=Snapshot)
+def read(db: Db, user: User, x_player: Anon = None) -> Snapshot:
+    """Reading creates nothing."""
+    where = (
+        PlayerProgress.account_id == user.id
+        if user
+        else (PlayerProgress.id == x_player) & PlayerProgress.account_id.is_(None)
+    )
+    row = db.scalars(select(PlayerProgress).where(where)).first() if user or x_player else None
+    return snapshot(row.state if row else progress.new_state())
+
+
+def _worth(db: Session, q: Question, mode: str, streak: int) -> tuple[int, int]:
+    """(XP before the daily caps, correct answers) for a finished round."""
+    answers = db.scalars(
+        select(UserAnswer).where(UserAnswer.question_id == q.id).order_by(UserAnswer.id)
+    ).all()
+    right = [a for a in answers if a.result == "correct"]
+    if mode == "dream_team":
+        right = right if q.payload.get("result") else []
+        done = q.revealed_at
+    else:
+        done = right[0].created_at if right else None
+    if right and done and q.started_at:
+        if (done - q.started_at).total_seconds() < t.MIN_SECONDS:
+            return 0, 0
+    if not right:
+        return (t.XP_TRIED if any(a.result == "incorrect" for a in answers) else 0), 0
+    if mode == "dream_team":
+        return round(q.payload["result"]["percent"] * t.XP_PER_PERCENT), 1
+    if q.mode == "grid":
+        base: float = t.XP_GRID_CELL * len(right)
+    else:
+        base = t.XP_CORRECT * t.DIFFICULTY[q.payload["public"]["difficulty"]] * len(right)
+    return round(base * progress.multiplier(streak)), len(right)
+
+
+def _spent(db: Session, row: PlayerProgress, *where: object) -> int:
+    today = calendar.puzzle_date(clock.now())
+    q = select(func.coalesce(func.sum(XpAward.xp), 0)).where(
+        XpAward.progress_id == row.id,
+        XpAward.day == today,
+        *where,  # type: ignore[arg-type]
+    )
+    return db.scalar(q) or 0
+
+
+@router.post("/claim", response_model=Reward)
+def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward:
+    q = _locked(db, body.challenge_id)
+    assert q.session_id is not None
+    sess = _session(db, q.session_id)
+    if settings.enabled("accounts") and not accounts.may_play(db, sess.id, user):
+        raise HTTPException(404, "unknown challenge")
+    if not rounds.is_over(q):
+        db.rollback()
+        raise HTTPException(409, "round not finished")
+    row = _row(db, user, x_player)
+    before = progress.level(row.state["xp"])[0]
+    old = clock.now() - q.created_at > timedelta(hours=t.CLAIM_HOURS)
+    if old or db.get(XpAward, q.id) is not None:  # paid once, to whoever claimed first
+        out = Reward(xp=0, correct=0, level_up=False, progress=snapshot(row.state))
+        db.commit()
+        return out
+    mode = sess.mode
+    xp, correct = _worth(db, q, mode, row.state["streak"])
+    if not correct:
+        xp = min(xp, max(0, t.TRIED_DAILY_CAP - _spent(db, row, XpAward.correct == 0)))
+    xp = min(xp, max(0, t.MODE_DAILY_CAP - _spent(db, row, XpAward.mode == mode)))
+    today = calendar.puzzle_date(clock.now())
+    db.add(
+        XpAward(
+            question_id=q.id,
+            progress_id=row.id,
+            day=today,
+            mode=mode,
+            xp=xp,
+            correct=correct,
+            created_at=clock.now(),
+        )  # fmt: skip
+    )
+    row.state = progress.record(row.state, mode, xp, correct, today)
+    out = Reward(
+        xp=xp,
+        correct=correct,
+        level_up=progress.level(row.state["xp"])[0] > before,
+        progress=snapshot(row.state),
+    )
+    db.commit()
+    return out
+
+
+class ImportIn(BaseModel):
+    player: uuid.UUID
+
+
+@router.post("/import", response_model=Snapshot)
+def import_local(
+    body: ImportIn,
+    user: Annotated[tuple[Account, AccountSession], Depends(require_user)],
+    db: Db,
+) -> Snapshot:
+    """Once per account and once per browser record. Imported XP never touches ranked boards."""
+    mine = _row(db, user[0], None)
+    other = db.get(PlayerProgress, body.player, with_for_update=True)
+    if other is None or other.account_id is not None or other.state.get("merged"):
+        raise HTTPException(409, "there is nothing to import")
+    if mine.state.get("imported"):
+        raise HTTPException(409, "this account has already imported progress")
+    mine.state = progress.merge(mine.state, other.state) | {"imported": True}
+    other.state = other.state | {"merged": True}
+    out = snapshot(mine.state)
+    db.commit()
+    return out

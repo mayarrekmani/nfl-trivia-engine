@@ -5,7 +5,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
 # Phase 2 additions, each off until its tables exist (docs/DEPLOY-STEPS.md)
-FEATURES = ("defense", "detective", "dreamteam", "grid", "daily", "progressive", "accounts")
+FEATURES = (
+    "defense", "detective", "dreamteam", "grid", "daily", "progressive", "accounts",
+    "arcade", "dreamspin", "endless", "avatar", "quests", "cards", "connections", "challenges2",
+)  # fmt: skip
 
 
 class Settings(BaseSettings):

@@ -12,17 +12,19 @@ from datetime import timedelta
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
-from sqlalchemy import delete, select
+from sqlalchemy import delete, inspect, select
 from sqlalchemy.orm import Session
 
 from app.db.models import (
     Account,
     AccountSession,
     GameSession,
+    PlayerProgress,
     Question,
     SessionOwner,
     UserAnswer,
     UserStats,
+    XpAward,
 )
 from app.engine import clock
 
@@ -127,4 +129,8 @@ def delete_account(db: Session, user: Account) -> None:
     db.execute(delete(SessionOwner).where(SessionOwner.account_id == user.id))
     db.execute(delete(GameSession).where(GameSession.id.in_(ids)))
     db.execute(delete(AccountSession).where(AccountSession.account_id == user.id))
+    if inspect(db.connection()).has_table(PlayerProgress.__tablename__):  # not yet migrated
+        mine = select(PlayerProgress.id).where(PlayerProgress.account_id == user.id)
+        db.execute(delete(XpAward).where(XpAward.progress_id.in_(mine)))
+        db.execute(delete(PlayerProgress).where(PlayerProgress.account_id == user.id))
     db.execute(delete(Account).where(Account.id == user.id))
