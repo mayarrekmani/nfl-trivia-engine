@@ -6,7 +6,10 @@
 ## Phase 3 (arcade)
 - Kickoff done: SPEC R100-R120, PLAN G1-G10, issues #37-#46, docs/game-design.md
 - G1 progression engine (branch phase3/g1-progression): API, tables (migration 0007), client claim/import; gate passed
-- G1 (#47) and G2 (#48) merged. Now: G3 Dream Team spin draft on phase3/g3-dreamspin (flag dreamspin)
+- G1 (#47), G2 (#48), G3 (#49) merged; all behind flags
+- Next: G4 Endless mode (R113, issue #40) on phase3/g4-endless. Not started: write tests/api/test_endless.py first, then
+  backend/app/nfl/endless.py, frontend/app/endless/. Reuse app/engine/rounds.py, progress.py, the Reveal/RewardSlot UI
+- Test notes: FEATURES=everything and SURPRISE_CHANCE=0 in tests; the small test league needs varied targets
 - Still owed: full game-feel playthrough of G2 screens at 360px and desktop (screenshots of hub and reward checked)
 
 ## Blockers
