@@ -186,6 +186,7 @@ def read_board(
         "statistical_roulette",
         "random_generator",
         "career_detective",
+        "endless",
     ] = "daily",
     period: Literal["daily", "all"] = "daily",
 ) -> Board:

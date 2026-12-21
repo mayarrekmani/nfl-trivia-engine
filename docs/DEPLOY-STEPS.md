@@ -141,3 +141,6 @@ Smoke test: on a fresh browser press **Play random**, answer, see the XP reward,
 
 `dreamspin` (Dream Team spin draft; needs `dreamteam`, no database change): add it to `FEATURES` in Render and redeploy.
 Smoke test: **Dream Team**, **Start the draft**, press **Re-spin** once, pick one player, then **Give up** and see a grade.
+
+`endless` (Endless mode; no database change; career and grid steps appear only with `detective` and `grid`): add it to `FEATURES` in Render and redeploy.
+Smoke test: **Endless**, **Start a run**, press **Pass** three times and see **Run over** with your score.

@@ -141,3 +141,9 @@ The website calls these through its own `/api/...` route, so the `sid` cookie (h
 - `GET /boards?mode=&period=daily|all`: `{entries: [{rank, username, score}], you}`, the top 100 and your own row. Modes: daily, grid, player_identification, statistical_roulette, random_generator, career_detective.
 - Game sessions started with a valid cookie and token count for that account; others stay anonymous.
 - There is no password reset: no email is kept.
+
+## Endless (feature `endless`)
+`POST /endless/next {session_id?}` ends any open step (losing it) and returns the next one with `lives`, `score`,
+`streak` and `multiplier`; `challenge` is null at zero lives. `POST /endless/state {session_id}` returns the same
+without a step. Steps are answered with `/game/validate` and `/game/reveal` (and `/detective/clue`). Their `mode` is
+one of the round kinds or `grid_cell`. `/boards?mode=endless` ranks each account's best single run.

@@ -11,3 +11,10 @@ def score(difficulty: str, streak: int, time_left_fraction: float) -> int:
     streak_bonus = min(STREAK_CAP, STREAK_STEP * max(0, streak))
     timer_bonus = TIMER_CAP * min(1.0, max(0.0, time_left_fraction))
     return round(BASE * MULTIPLIER[difficulty] * (1 + streak_bonus + timer_bonus))
+
+
+def endless_multiplier(streak: int) -> float:
+    """`streak` counts earlier correct answers in a row."""
+    from app.engine import tuning as t  # tuning imports this module
+
+    return min(t.ENDLESS_MAX, 1 + t.ENDLESS_STEP * streak)

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Player, Question, UserAnswer
 from app.engine.rounds import Outcome
 from app.nfl import eligibility as el
-from app.nfl import players
+from app.nfl import grid, players
 from app.nfl.data import info
 
 
@@ -23,6 +23,11 @@ def evaluate(
         return Outcome(
             "correct" if target in ids else "incorrect", target if target in ids else ids[0]
         )
+    if q.mode == "grid_cell":
+        cell = q.payload["cell"]
+        member = grid.memberships(db, cell["cutoff"], ids)
+        fits = [i for i in ids if set(cell["keys"]) <= member.get(i, set())]
+        return Outcome("correct" if fits else "incorrect", (fits or ids)[0])
     rules = q.payload["rules"]
     hits = [pid for pid, _ in el.eligible(db, rules, ids=ids)]
     fresh = [p for p in hits if p not in accepted]
@@ -48,6 +53,17 @@ def reveal(db: Session, q: Question) -> dict[str, Any]:
         p = db.get(Player, q.payload["target_player_id"])
         assert p is not None
         return {"player": players.detail(db, p, info(db).cutoff)}
+    if q.mode == "grid_cell":
+        cell = q.payload["cell"]
+        member = grid.memberships(db, cell["cutoff"])
+        fits = [p for p, keys in member.items() if set(cell["keys"]) <= keys]
+        known = sorted(
+            _names(db, fits).values(), key=lambda p: (-(p.last_season or 0), p.display_name)
+        )
+        examples = [
+            {"player_id": p.player_id, "name": p.display_name, "value": 0} for p in known[:10]
+        ]
+        return {"eligible": examples, "eligible_count": len(fits)}
     rules = q.payload["rules"]
     top = el.eligible(db, rules, limit=25)
     acc = list(

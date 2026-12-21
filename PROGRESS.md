@@ -6,13 +6,18 @@
 ## Phase 3 (arcade)
 - Kickoff done: SPEC R100-R120, PLAN G1-G10, issues #37-#46, docs/game-design.md
 - G1 progression engine (branch phase3/g1-progression): API, tables (migration 0007), client claim/import; gate passed
-- G1 (#47) and G2 (#48) merged. Now: G3 Dream Team spin draft on phase3/g3-dreamspin (flag dreamspin)
+- G1 (#47), G2 (#48), G3 (#49) merged; all behind flags
+- G4 Endless (#40) merged, flag `endless`. Connections steps join it in G8
+- Next: G5 avatar and profile (R114, issue #41) on phase3/g5-avatar: tests/api/test_avatar.py first, then
+  frontend/components/avatar/, frontend/app/profile/
+- Test notes: FEATURES=everything and SURPRISE_CHANCE=0 in tests; the small test league needs varied targets
 - Still owed: full game-feel playthrough of G2 screens at 360px and desktop (screenshots of hub and reward checked)
 
 ## Blockers
 - Awards categories (P9, R66): no openly licensed awards data (docs/data-sources.md)
 
 ## Known issues
+- One intermittent failure seen once: test_eligibility_oracle reveal (random_generator-hard), passed on 3 reruns
 - nflverse differs from published records by up to 11 career yards and half a sack (docs/data-rules.md)
 - Nicknames missing from the source, such as Hollywood Brown, are not accepted
 - Two real players look the same in the suggestions (Corey Harris, DB, 1999-2003); typing the name accepts either one

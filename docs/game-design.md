@@ -31,6 +31,12 @@ Going from level L to L+1 takes `60 + 40 x (L - 1)` XP. Level 50 is the last (ab
 | 28 | All-Pro |
 | 40 | Hall of Famer |
 
+## Endless (G4)
+Three lives, one guess per step. A wrong answer, a pass or walking away costs a life. Kinds: photo, statistical,
+career clues, grid square; the first step is a photo and no kind repeats back to back. Difficulty: easy, then
+medium from step 4, hard from step 8, expert from step 13. A correct answer scores 100 x difficulty x
+(1 + 0.25 per correct in a row, at most x5); clue steps also lose points per clue. Ranked board: best single run.
+
 ## Daily play streak
 Counts New York dates with at least one rewarded round. Every 7th day played earns one streak freeze (at most 3).
 A missed day uses a freeze; without one the streak restarts at 1.

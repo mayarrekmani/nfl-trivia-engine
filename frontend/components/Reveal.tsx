@@ -8,19 +8,20 @@ import Skeleton from "./Skeleton";
 import TableWrap from "./TableWrap";
 
 /** Round-end reveal. `reveal` null means still loading. Focus moves to the heading when it appears. */
-export default function Reveal({ reveal, challengeId, summary, headshotUrl, onNext, onAgain, nextBusy }: {
-  reveal: RevealData | null; challengeId?: string; summary: string; headshotUrl?: string | null; onNext: () => void; onAgain: () => void; nextBusy?: boolean;
+export default function Reveal({ reveal, challengeId, summary, headshotUrl, onNext, onAgain, nextBusy, nextLabel = "Next round" }: {
+  reveal: RevealData | null; challengeId?: string; summary: string; headshotUrl?: string | null; onNext: () => void; onAgain?: () => void; nextBusy?: boolean; nextLabel?: string;
 }) {
   const h = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h.current?.focus(); }, []);
+  const ranked = reveal?.eligible?.some((a) => a.value !== 0); // a grid square has nothing to rank by
   return (
     <section className="card over stack" aria-labelledby="reveal-h" aria-busy={!reveal}>
       <h2 id="reveal-h" ref={h} tabIndex={-1}>Round over</h2>
       <p>{summary}</p>
       <RewardSlot id={challengeId} />
       <div className="row">
-        <button type="button" className="btn" data-next onClick={onNext} disabled={nextBusy}>Next round</button>
-        <button type="button" className="btn ghost" onClick={onAgain}>Play again</button>
+        <button type="button" className="btn" data-next onClick={onNext} disabled={nextBusy}>{nextLabel}</button>
+        {onAgain && <button type="button" className="btn ghost" onClick={onAgain}>Play again</button>}
       </div>
       {!reveal && <Skeleton lines={4} />}
       {reveal?.player && (
@@ -39,9 +40,9 @@ export default function Reveal({ reveal, challengeId, summary, headshotUrl, onNe
       )}
       {reveal?.eligible && (
         <TableWrap label="Best answers"><table>
-          <caption>Best answers, top {reveal.eligible.length} of {reveal.eligible_count ?? reveal.eligible.length}</caption>
-          <thead><tr><th scope="col">Player</th><th scope="col" className="n">Value</th></tr></thead>
-          <tbody>{reveal.eligible.map((a) => <tr key={a.player_id}><th scope="row">{a.name}</th><td className="n">{a.value.toLocaleString()}</td></tr>)}</tbody>
+          <caption>{ranked ? "Best" : "Some"} answers, {ranked ? "top" : "showing"} {reveal.eligible.length} of {reveal.eligible_count ?? reveal.eligible.length}</caption>
+          <thead><tr><th scope="col">Player</th>{ranked && <th scope="col" className="n">Value</th>}</tr></thead>
+          <tbody>{reveal.eligible.map((a) => <tr key={a.player_id}><th scope="row">{a.name}</th>{ranked && <td className="n">{a.value.toLocaleString()}</td>}</tr>)}</tbody>
         </table></TableWrap>
       )}
     </section>
