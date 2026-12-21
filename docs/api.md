@@ -155,3 +155,7 @@ one of the round kinds or `grid_cell`. `/boards?mode=endless` ranks each account
 ## Achievements and quests (features `arcade` and `quests`)
 Claims return the achievements and quests just finished; the progress snapshot lists current quests.
 `GET /quests/trophies` returns every achievement; unearned secrets are masked.
+
+## Player cards (features `arcade` and `cards`)
+Claims return cards for players named for the first time. `GET /cards` returns the collection (newest first) with
+completion by position group and team. Only already named players are ever listed.

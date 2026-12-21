@@ -10,8 +10,9 @@
 - G4 Endless (#40) merged, flag `endless`. Connections steps join it in G8
 - G5 avatar and profile (#41) merged, flag `avatar`; five parts wait for G6 achievements
 - G6 achievements and quests (#42) merged, flag `quests`
-- Next: G7 player cards (R117, issue #43) on phase3/g7-cards: tests/api/test_cards.py first, then
-  backend/app/nfl/cards.py, frontend/app/cards/ (rarity rule in docs/game-design.md)
+- G7 player cards (#43) merged, flag `cards`
+- Next: G8 NFL Connections (R118, issue #44) on phase3/g8-connections: tests/api/test_connections.py first, then
+  backend/app/nfl/connections.py, frontend/app/connections/; add it to endless KINDS and the Daily
 - Test notes: FEATURES=everything and SURPRISE_CHANCE=0 in tests; the small test league needs varied targets
 - Still owed: full game-feel playthrough of G2 screens at 360px and desktop (screenshots of hub and reward checked)
 

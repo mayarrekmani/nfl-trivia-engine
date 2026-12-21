@@ -144,7 +144,7 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [x] R116 Three daily quests and one weekly, deterministic by date and level, server-validated, with progress bars. Tests: `test_quests.py`, `quests.spec.ts`.
 
 ## Cards (G7, flag `cards`)
-- [ ] R117 A correct identification earns a card with a documented rarity; collection book by team and position. No packs. Tests: `test_cards.py`, `cards.spec.ts`.
+- [x] R117 A correct identification earns a card with a documented rarity; collection book by team and position. No packs. Tests: `test_cards.py`, `cards.spec.ts`.
 
 ## Connections (G8, flag `connections`)
 - [ ] R118 Four players, four options, exactly one true for all four; others false for at least one; tiers. Tests: `test_connections.py`.

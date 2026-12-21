@@ -39,6 +39,10 @@ UNLOCK_LEVELS = (*range(2, 11), *range(13, MAX_LEVEL, 3))
 QUEST_XP, WEEKLY_XP = 150, 600
 RARITY_PLAYERS = 20  # fewer players than this and a percentage means nothing
 
+# card rarity: the share of a position group a player must rank above to be Common, Uncommon,
+# Rare, Epic; the rest are Legendary
+CARD_TIERS = (0.95, 0.80, 0.50, 0.20)
+
 SURPRISES = ("double", "lightning")  # the chance is Settings.surprise_chance
 SURPRISE_XP = 2
 LIGHTNING_SECONDS = 20

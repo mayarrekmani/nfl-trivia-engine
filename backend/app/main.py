@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.api import (
     accounts,
     avatar,
+    cards,
     daily,
     detective,
     dreamteam,
@@ -47,6 +48,7 @@ app.include_router(progress.router)
 app.include_router(endless.router)
 app.include_router(avatar.router)
 app.include_router(quests.router)
+app.include_router(cards.router)
 
 
 @app.exception_handler(RequestValidationError)
