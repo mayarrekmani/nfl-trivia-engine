@@ -156,3 +156,6 @@ Smoke test: name one player correctly, see the new card on the reward screen, th
 
 `connections` (needs the player details data used by `grid`; no database change): add it to `FEATURES` in Render and redeploy. Endless picks it up too.
 Smoke test: **Connections**, **Start round**, pick a choice and see **The connection**.
+
+`challenges2` (single-season milestones; no database change): add it to `FEATURES` in Render and redeploy.
+Smoke test: **Milestones**, **Start round**, **Give up** and see the list of players.

@@ -4,7 +4,7 @@ import { signedIn, type Me } from "./account";
 import { cue, type Cue } from "./sound";
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-export type Mode = "player_identification" | "statistical_roulette" | "random_generator" | "career_detective" | "dream_team" | "grid" | "daily" | "endless" | "grid_cell" | "connections";
+export type Mode = "player_identification" | "statistical_roulette" | "random_generator" | "career_detective" | "dream_team" | "grid" | "daily" | "endless" | "grid_cell" | "connections" | "milestone";
 export type Difficulty = "easy" | "medium" | "hard" | "expert" | "random";
 export type RoundType = "single" | "unlimited" | "timed";
 export type Result = "correct" | "incorrect" | "duplicate" | "unknown_player" | "expired";
@@ -202,7 +202,9 @@ export const api = {
   search: (q: string, signal?: AbortSignal) => call<SearchHit[]>("/players/search" + qs({ q }), { signal }),
   session: (id: string) => call<SessionDetail>(`/game/session/${encodeURIComponent(id)}`),
   // Career Detective starts its own rounds; guesses and the reveal use the shared endpoints.
-  generate: (b: GenerateBody) => b.mode === "career_detective"
+  generate: (b: GenerateBody) => b.mode === "milestone"
+    ? post<Challenge>("/challenges/start", { difficulty: b.difficulty, session_id: b.session_id })
+    : b.mode === "career_detective"
     ? post<Challenge>("/detective/start", { difficulty: b.difficulty, session_id: b.session_id })
     : post<Challenge>("/game/generate", b),
   clue: (challenge_id: string) => post<{ clues: Clue[]; total: number }>("/detective/clue", { challenge_id }),
