@@ -20,7 +20,7 @@ def test_R10_R21_R22_R27_R29_reveal_matches_independent_oracle(
 ) -> None:
     rng = random.Random(f"{mode}{difficulty}")
     made, pcts = 0, []
-    for _ in range(25):
+    for _ in range(80):  # the server draws are unseeded: fewer makes the median below flaky
         req: dict = {
             "mode": mode, "difficulty": difficulty, "round_type": "unlimited",
             "include_postseason": rng.random() < 0.5,
@@ -79,7 +79,7 @@ def test_R10_R21_R22_R27_R29_reveal_matches_independent_oracle(
             assert match, "reference player does not satisfy the wheels"
         assert ch["threshold"] > 0
         pcts.append(league.percentile(ch))
-    assert made >= 18, "too many 409s for settings that always have a valid combination"
+    assert made >= 58, "too many 409s for settings that always have a valid combination"
     lo_b, hi_b = BANDS[difficulty]
     assert lo_b - 12 <= statistics.median(pcts) <= hi_b + 12, pcts
 

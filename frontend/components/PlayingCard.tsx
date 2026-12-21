@@ -12,7 +12,7 @@ export default function PlayingCard({ card: c, fresh }: { card: Card; fresh?: bo
         ? <img src={c.headshot_url} alt="" loading="lazy" referrerPolicy="no-referrer" />
         : <div className="pcard-none"><Icon name="user" /></div>}
       <h3>{c.name}</h3>
-      <p className="small">{c.position}{c.team ? `, ${c.team}` : ""}<br />{c.years}</p>
+      <p className="small">{c.position}{c.team ? `, ${c.team}` : ""}<br />{c.years}<br />Career to date</p>
       <ul className="small">{c.stats.map((s) => <li key={s}>{s}</li>)}</ul>
     </article>
   );

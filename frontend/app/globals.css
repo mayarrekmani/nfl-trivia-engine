@@ -202,8 +202,10 @@ tr.mine > * { font-weight: 800; border-bottom-color: var(--yard); }
 .headshot.blurred img { filter: blur(14px); transform: scale(1.1); }
 
 .dream { max-width: 640px; width: 100%; margin-inline: auto; }
-.slots { display: grid; gap: var(--s-2); border: 0; padding: 0; margin: 0; }
-.slot { display: grid; grid-template-columns: auto 4ch 1fr; gap: var(--s-3); align-items: center; min-height: 44px; padding: 0 var(--s-4); background: var(--surface); border: 2px solid var(--rule); border-radius: 4px; }
+.slots { display: grid; gap: var(--s-2); border: 0; padding: 0; margin: 0; min-width: 0; }
+.grid-input { scroll-margin-block: 96px; } /* clear of the sticky score bar */
+@media (max-width: 767px) { .play .headshot { max-width: 180px; } } /* photo and answer box on one screen */
+.slot { display: grid; grid-template-columns: auto 4ch minmax(0, 1fr); overflow-wrap: anywhere; min-width: 0; gap: var(--s-3); align-items: center; min-height: 44px; padding: 0 var(--s-4); background: var(--surface); border: 2px solid var(--rule); border-radius: 4px; }
 .slot.on { border-color: var(--accent); }
 
 table.grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
@@ -252,7 +254,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .field-art .spot.full text:not(.who) { fill: var(--on-chyron); }
 .field-art .who { font-weight: 600; font-size: 8px; }
 .spin-card h2 { animation: pop var(--dur) var(--ease) both; }
-@media (max-width: 767px) { .draft .slots { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); } .draft .spin-card svg { max-width: 200px; margin-inline: auto; } }
+@media (max-width: 767px) { .draft .slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); } .draft .spin-card svg { max-width: 200px; margin-inline: auto; } }
 .avatar { flex: none; vertical-align: middle; }
 .hud-me { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
 .quests, .trophies { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }

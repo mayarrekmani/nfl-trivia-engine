@@ -17,6 +17,7 @@ export default function SiteHeader() {
   const links = [
     ...useModes(),
     { href: "/history", title: "History" },
+    ...(features.includes("arcade") ? [{ href: "/hall", title: "Hall of Fame" }] : []),
     ...(features.includes("cards") ? [{ href: "/cards", title: "Cards" }] : []),
     ...(accounts ? [{ href: "/leaderboard", title: "Leaderboard" }, { href: "/account", title: "Account" }] : []),
   ];

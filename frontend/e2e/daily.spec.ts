@@ -5,6 +5,8 @@ import { answerBox, expect, noHorizontalOverflow, test } from "./helpers";
 async function give(page: Page, n: number) {
   await page.getByRole("button", { name: `Play round ${n}` }).click();
   await page.getByRole("button", { name: "Give up" }).click();
+  await expect(page.getByRole("heading", { name: "Round over" })).toBeVisible(); // R107: the result shows before the next round
+  await page.getByRole("button", { name: "Next", exact: true }).click();
 }
 
 async function playAll(page: Page) {

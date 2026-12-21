@@ -1,7 +1,7 @@
 """XP for finished rounds. The client names a round; every number comes from the stored answers."""
 
 import uuid
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -269,6 +269,43 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
     )
     db.commit()
     return out
+
+
+class Lineup(BaseModel):
+    percent: float
+    grade: str
+    day: date
+    players: list[str]
+
+
+@router.get("/lineups", response_model=list[Lineup])
+def lineups(db: Db, user: User, x_player: Anon = None) -> list[Lineup]:
+    """Your five best paid Dream Team rounds. Reading creates nothing."""
+    if not (user or x_player):
+        return []
+    where = (
+        PlayerProgress.account_id == user.id
+        if user
+        else (PlayerProgress.id == x_player) & PlayerProgress.account_id.is_(None)
+    )
+    result = Question.payload["result"]
+    rows = db.execute(
+        select(result, XpAward.day)
+        .join(XpAward, XpAward.question_id == Question.id)
+        .join(PlayerProgress, PlayerProgress.id == XpAward.progress_id)
+        .where(where, XpAward.mode == "dream_team", XpAward.correct > 0)
+        .order_by(result["percent"].as_float().desc(), XpAward.created_at)
+        .limit(5)
+    )
+    return [
+        Lineup(
+            percent=r["percent"],
+            grade=r["grade"],
+            day=day,
+            players=[p["name"] for p in r["lineup"] if p["name"]],
+        )
+        for r, day in rows
+    ]
 
 
 class ImportIn(BaseModel):

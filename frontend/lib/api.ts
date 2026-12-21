@@ -145,6 +145,7 @@ export interface Progress {
   avatar?: Look | null; next_unlock?: number | null; quests?: Quest[];
 }
 export interface Quest { title: string; value: number; goal: number; weekly: boolean; xp: number }
+export interface Lineup { percent: number; grade: string; day: string; players: string[] }
 export interface Trophy { group: string; title: string; text: string; earned: string | null; rarity: number | null }
 export interface Card {
   player_id: string; name: string; position: string | null; team: string | null; years: string;
@@ -239,6 +240,7 @@ export const api = {
   progress: () => mine<Progress>("/progress"),
   avatar: () => mine<AvatarState>("/avatar"),
   trophies: () => mine<Trophy[]>("/quests/trophies"),
+  lineups: () => mine<Lineup[]>("/progress/lineups"),
   cards: () => mine<CardBook>("/cards"),
   saveAvatar: (look: AvatarState["avatar"]) => mine<AvatarState>("/avatar", look),
   me: () => call<Profile>("/account/me"),

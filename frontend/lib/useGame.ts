@@ -143,7 +143,7 @@ export function useGame(mode: Mode) {
     if (!id || document.activeElement !== document.body) return;
     const el = document.querySelector<HTMLElement>(".combo input") ?? document.getElementById("challenge-prompt");
     el?.setAttribute("tabindex", el.tagName === "INPUT" ? (el.getAttribute("tabindex") ?? "0") : "-1");
-    el?.focus();
+    el?.focus({ preventScroll: true }); // the card, photo or reels above stay in view
   }, [id]);
   useEffect(() => {
     if (phase === "idle" && prevPhase.current === "ended") { const h = document.querySelector<HTMLElement>("h1"); h?.setAttribute("tabindex", "-1"); h?.focus(); }

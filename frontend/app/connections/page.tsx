@@ -38,7 +38,7 @@ export default function Connections() {
   const pick = (option: string) => void act(async () => {
     if (!c) return;
     const r = await api.validate(c.challenge_id, { answer: option });
-    if (r.reveal) setOver({ reveal: r.reveal, summary: r.result === "correct" ? "Correct." : `Not ${option.toLowerCase()}.` });
+    if (r.reveal) setOver({ reveal: r.reveal, summary: r.result === "correct" ? "Correct." : "Wrong." });
   });
 
   return (
