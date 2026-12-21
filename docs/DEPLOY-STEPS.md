@@ -122,3 +122,15 @@ Check your plan on each dashboard. These points are about the free plans, as doc
 - **Sleep:** a free Render service sleeps after 15 minutes without visitors and needs up to a minute to wake. It has 750 hours a month for all your free services together, enough for one that never sleeps ([Render free plan](https://render.com/docs/free)).
 - **Request limits:** they are counted in the server's memory, so they restart when it sleeps or redeploys. Keep one instance.
 - **Forgotten passwords:** there is no reset, because no email is stored.
+
+# Turn on the arcade (v1.2.0, grows with each milestone)
+
+The site keeps working while these are undone: every Phase 3 feature stays off until its flag is in `FEATURES`.
+`FEATURES=all` still means only the v1.1.0 features, so nothing changes until you add the new names, as in step 5.
+
+1. Do steps 1 and 2 above (PowerShell window pointed at the live database).
+2. Run `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`, then `.\.venv\Scripts\python.exe -m alembic upgrade head`, then `.\.venv\Scripts\python.exe -m alembic current`. It must print `0007 (head)`.
+3. Run `Remove-Item Env:DATABASE_URL` and close the window.
+4. In Supabase run the SQL of step 6 above again (it covers the new tables), then the check of step 7. It must return `0`.
+5. In Render add `arcade` to `FEATURES`, save and deploy. Wait for **Live**.
+6. Smoke test: play one round, then open `<your API address>/meta`. `features` must list `arcade`.

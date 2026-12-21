@@ -85,7 +85,7 @@ Defaults work locally. Copy `.env.example` to `.env` only to override them.
 |---|---|---|
 | `DATABASE_URL` | `postgresql+psycopg://trivia:trivia@localhost:5433/trivia` | API, ingest, tests |
 | `CORS_ORIGINS` | `http://localhost:3000` | API (comma-separated list) |
-| `FEATURES` | empty (`npm run dev` and the tests use `all`) | API: comma-separated list of the newer modes |
+| `FEATURES` | empty (`npm run dev` and the tests use `everything`) | API: comma-separated list of the newer modes |
 | `PROXY_SECRET` | empty | API and website server: lets signed-in requests be limited per visitor |
 | `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | frontend, read at build time |
 

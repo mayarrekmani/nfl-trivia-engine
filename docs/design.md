@@ -96,3 +96,12 @@ Inline SVG, 24px grid, 2px stroke, `stroke-linecap:round`, `stroke-linejoin:roun
 - Live regions (always mounted, content swapped): `role=status aria-live=polite` for validation results ("Correct: Name. 150 points."), challenge changes ("New challenge: ...") and the scorebug; `role=alert` for errors. Timer: visual updates never announced each second; a polite region announces "30 seconds left", "10 seconds left", "Time" only; the numeric display is `aria-hidden` with an adjacent `<span class=sr-only>`; a `<progress>`-free line is decorative.
 - The headshot has only the neutral alt text; option lists carry `aria-posinset`/`aria-setsize`; tables use `<caption>` and `<th scope>`.
 - Zoom to 200% and 320px reflow must work; text spacing overrides must not clip; hit areas at least 44px; no content depends on hover.
+
+## Arcade layer (Phase 3)
+Same broadcast truck, now with a game on top. Tokens, fonts and the first-down line stay.
+- **HUD**: a chyron strip under the header: avatar chip, level and title, XP bar (yard-yellow fill on `--rule`, numbers in the display font), streak flame, lives when a mode has them.
+- **Banners**: full-width slanted chyron that wipes in, 900 ms, never blocks input: "TOUCHDOWN!" (correct), "PICK SIX!" (streak of 5), "FUMBLE!" (wrong), "TWO-MINUTE WARNING" (10 s left), "LEVEL UP!".
+- **Reward panel**: XP counts up, bar fills, streak and next unlock, one big "Next" button with focus.
+- **Big moments**: 300 ms screen shake; canvas confetti on level-up and perfect rounds.
+- **Reduced motion**: banners appear and fade, numbers show their final value, no shake or confetti; text and sound still carry the feedback.
+- **Toggles**: sound and haptics in the header, remembered.

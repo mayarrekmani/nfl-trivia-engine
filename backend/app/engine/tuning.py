@@ -1,0 +1,29 @@
+"""Every Phase 3 tuning number. docs/game-design.md explains them; change both together."""
+
+from app.engine.scoring import MULTIPLIER as DIFFICULTY
+
+__all__ = ["DIFFICULTY"]
+
+XP_CORRECT = 100  # times difficulty, times the streak multiplier
+XP_GRID_CELL = 60
+XP_PER_PERCENT = 4  # Dream Team: percentage of the best lineup
+XP_TRIED = 10  # finished without a correct answer, after a real attempt
+STREAK_STEP, STREAK_MAX = 0.1, 2.0
+
+MIN_SECONDS = 1.0  # a faster correct answer is not a person reading
+TRIED_DAILY_CAP = 100
+MODE_DAILY_CAP = 5_000
+CLAIM_HOURS = 24
+
+MAX_LEVEL = 50
+LEVEL_BASE, LEVEL_STEP = 60, 40  # level L to L+1: LEVEL_BASE + LEVEL_STEP * (L - 1)
+TITLES = (
+    (1, "Rookie"),
+    (5, "Practice Squad"),
+    (10, "Starter"),
+    (18, "Pro Bowler"),
+    (28, "All-Pro"),
+    (40, "Hall of Famer"),
+)
+
+FREEZE_EVERY, FREEZE_MAX = 7, 3  # days played

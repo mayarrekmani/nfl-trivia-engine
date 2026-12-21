@@ -98,11 +98,11 @@ export class ApiError extends Error {
   }
 }
 
-async function call<T>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
+async function call<T>(path: string, init?: RequestInit & { json?: unknown; viaSite?: boolean }): Promise<T> {
   // signed-in and account requests go through this website, where the sign-in cookie lives
   const me = signedIn();
-  const own = me !== null || path.startsWith("/account") || path.startsWith("/boards");
-  const headers: Record<string, string> = {};
+  const own = init?.viaSite || me !== null || path.startsWith("/account") || path.startsWith("/boards");
+  const headers: Record<string, string> = { ...(init?.headers as Record<string, string> | undefined) };
   if (init?.json !== undefined) headers["content-type"] = "application/json";
   if (own) headers["x-requested-with"] = "nfl-trivia";
   if (me) headers["x-csrf-token"] = me.csrf;
@@ -126,6 +126,47 @@ async function call<T>(path: string, init?: RequestInit & { json?: unknown }): P
 }
 
 const post = <T>(path: string, json: unknown) => call<T>(path, { method: "POST", json });
+
+export interface Progress {
+  xp: number; level: number; title: string; level_xp: number; level_need: number; streak: number; multiplier: number;
+  best_streak: number; day_streak: number; freezes: number; rounds: number; correct: number;
+  modes: Record<string, { rounds: number; correct: number; best_xp: number; best_streak: number }>; imported: boolean;
+}
+export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress }
+
+const PLAYER = "nfl-trivia-player";
+/** This browser's anonymous progress record. Only the server writes to it. */
+function playerId() {
+  let id = localStorage.getItem(PLAYER);
+  if (!id) localStorage.setItem(PLAYER, (id = crypto.randomUUID()));
+  return id;
+}
+let arcade: Promise<boolean> | null = null;
+const arcadeOn = () => (arcade ??= call<Meta>("/meta").then((m) => !!m.features?.includes("arcade"), () => { arcade = null; return false; }));
+const mine = <T>(path: string, json?: unknown) =>
+  call<T>(path, { headers: { "x-player": playerId() }, ...(json === undefined ? {} : { method: "POST", json }) });
+
+/** Every finished round passes through here: claim its XP and tell the page. Never fails the round. */
+async function paid<T>(challenge_id: string, result: T): Promise<T> {
+  if (await arcadeOn()) {
+    mine<Reward>("/progress/claim", { challenge_id }).then(
+      (detail) => window.dispatchEvent(new CustomEvent<Reward>("reward", { detail })),
+      () => {},
+    );
+  }
+  return result;
+}
+/** A new account takes over what this browser earned, once; the browser then starts a fresh record. */
+async function adopt(profile: Profile): Promise<Profile> {
+  if (localStorage.getItem(PLAYER) && (await arcadeOn())) {
+    try {
+      // the profile is not stored yet, so send its token here
+      await call("/progress/import", { method: "POST", json: { player: playerId() }, headers: { "x-csrf-token": profile.csrf, "x-requested-with": "nfl-trivia" }, viaSite: true });
+      localStorage.removeItem(PLAYER);
+    } catch { /* nothing to import */ }
+  }
+  return profile;
+}
 /** Every mode's answers and reveals pass through here, so their sounds are decided in one place. */
 const heard = <T>(request: Promise<T>, of: (r: T) => Cue | null) => request.then((r) => { const c = of(r); if (c) cue(c); return r; });
 const qs = (o: Record<string, string | number | undefined>) =>
@@ -145,25 +186,27 @@ export const api = {
   next: (session_id: string) => post<Challenge>("/game/next", { session_id }),
   validate: (challenge_id: string, a: { answer?: string; player_id?: string }) =>
     heard(post<ValidateResponse>("/game/validate", { challenge_id, ...a }), (r) =>
-      r.result === "correct" ? (r.stats.streak >= 3 ? "streak" : "correct") : r.result === "incorrect" ? "wrong" : r.round_over ? "end" : null),
-  reveal: (challenge_id: string) => heard(post<Reveal>("/game/reveal", { challenge_id }), () => "reveal"),
+      r.result === "correct" ? (r.stats.streak >= 3 ? "streak" : "correct") : r.result === "incorrect" ? "wrong" : r.round_over ? "end" : null)
+      .then((r) => (r.round_over ? paid(challenge_id, r) : r)),
+  reveal: (challenge_id: string) => heard(post<Reveal>("/game/reveal", { challenge_id }), () => "reveal").then((r) => paid(challenge_id, r)),
   dreamOptions: () => call<{ themes: string[] }>("/dreamteam/options"),
   dreamStart: (b: { constraint: string; theme?: string; timed: boolean; session_id?: string }) => post<Lineup>("/dreamteam/start", b),
   dreamSearch: (challenge_id: string, slot: SlotName, q: string, signal?: AbortSignal) =>
     call<SearchHit[]>("/dreamteam/search" + qs({ challenge_id, slot, q }), { signal }),
   dreamPick: (challenge_id: string, slot: SlotName, a: { answer?: string; player_id?: string }) =>
     heard(post<{ ok: boolean; reason: string | null; picks: Lineup["picks"] }>("/dreamteam/pick", { challenge_id, slot, ...a }), (r) => (r.ok ? "correct" : "wrong")),
-  dreamFinish: (challenge_id: string) => heard(post<LineupResult>("/dreamteam/finish", { challenge_id }), () => "end"),
+  dreamFinish: (challenge_id: string) => heard(post<LineupResult>("/dreamteam/finish", { challenge_id }), () => "end").then((r) => paid(challenge_id, r)),
   gridStart: (session_id?: string, daily?: boolean) => post<Grid>("/grid/start", { session_id, daily }),
   dailyState: (session_id?: string) => post<DailyState>("/daily/state", { session_id }),
   dailyStart: (index: number, session_id?: string) => post<Challenge>("/daily/start", { index, session_id }),
   share: (session_id: string, kind: Share["mode"]) => post<Share>("/daily/share", { session_id, kind }),
   readShare: (id: string) => call<Share>(`/share/${encodeURIComponent(id)}`),
   gridGuess: (challenge_id: string, row: number, col: number, a: { answer?: string; player_id?: string }) =>
-    heard(post<Grid & { result: "correct" | "incorrect" | "rejected"; message: string }>("/grid/guess", { challenge_id, row, col, ...a }), (r) => (r.over ? "end" : r.result === "correct" ? "correct" : "wrong")),
-  gridFinish: (challenge_id: string) => heard(post<Grid>("/grid/finish", { challenge_id }), () => "end"),
+    heard(post<Grid & { result: "correct" | "incorrect" | "rejected"; message: string }>("/grid/guess", { challenge_id, row, col, ...a }), (r) => (r.over ? "end" : r.result === "correct" ? "correct" : "wrong")).then((r) => (r.over ? paid(challenge_id, r) : r)),
+  gridFinish: (challenge_id: string) => heard(post<Grid>("/grid/finish", { challenge_id }), () => "end").then((r) => paid(challenge_id, r)),
+  progress: () => mine<Progress>("/progress"),
   me: () => call<Profile>("/account/me"),
-  signup: (username: string, password: string) => post<Profile>("/account/signup", { username, password }),
+  signup: (username: string, password: string) => post<Profile>("/account/signup", { username, password }).then(adopt),
   login: (username: string, password: string) => post<Profile>("/account/login", { username, password }),
   logout: () => post<void>("/account/logout", {}),
   changePassword: (password: string, new_password: string) => post<Profile>("/account/password", { password, new_password }),

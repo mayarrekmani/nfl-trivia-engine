@@ -42,3 +42,20 @@ One branch `phase2/pN-name` and one PR per milestone; squash-merge after CI pass
 | P8 | Accounts and leaderboard, security review | R62-R65 | `backend/app/accounts/`, `frontend/app/account/` |
 | P9 | Awards, only with a legitimate source | R66 | |
 | P10 | QA, accessibility, README, clean clone, v1.1.0 | all | |
+
+# Phase 3
+
+One branch `phase3/gN-name` and one PR per milestone; squash-merge with the noreply author after CI passes. Loop: PHASE3_PROMPT section 5.
+
+| Milestone | Scope | Requirements | Directories |
+|---|---|---|---|
+| G1 | Progression engine, schema, tuning module, flags, reward pipeline | R100-R105 | `backend/app/engine/`, `backend/app/api/progress.py`, `backend/migrations/`, `frontend/lib/progress.ts` |
+| G2 | Arcade hub, HUD, juice, sounds, surprise rounds | R106-R110 | `frontend/` |
+| G3 | Dream Team spin draft | R111, R112 | `backend/app/nfl/dreamspin.py`, `frontend/app/dreamteam/` |
+| G4 | Endless | R113 | `backend/app/nfl/endless.py`, `frontend/app/endless/` |
+| G5 | Avatar, profile | R114 | `frontend/components/avatar/`, `frontend/app/profile/` |
+| G6 | Achievements, quests | R115, R116 | `backend/app/engine/`, `frontend/` |
+| G7 | Cards and collection | R117 | `backend/app/nfl/cards.py`, `frontend/app/cards/` |
+| G8 | Connections | R118 | `backend/app/nfl/connections.py`, `frontend/app/connections/` |
+| G9 | New challenge types | R119 | `backend/app/nfl/` |
+| G10 | Hall of Fame, tuning, accessibility, README, v1.2.0 | R120 | all |

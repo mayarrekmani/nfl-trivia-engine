@@ -113,7 +113,7 @@ const tasks = {
     return m.code || (await run(cmd(py, "-m", "ingest", ...args), backend)).code;
   },
   async dev() {
-    process.env.FEATURES ||= "all";
+    process.env.FEATURES ||= "everything";
     const kids = [
       spawn(cmd(py, "-m", "uvicorn", "app.main:app", "--reload", "--port", "8000"), { cwd: backend, shell: true, stdio: "inherit" }),
       spawn("npx next dev -p 3000", { cwd: frontend, shell: true, stdio: "inherit" }),

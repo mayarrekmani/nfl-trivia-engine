@@ -5,7 +5,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
 # Phase 2 additions, each off until its tables exist (docs/DEPLOY-STEPS.md)
-FEATURES = ("defense", "detective", "dreamteam", "grid", "daily", "progressive", "accounts")
+FEATURES = (
+    "defense", "detective", "dreamteam", "grid", "daily", "progressive", "accounts",
+    "arcade", "dreamspin", "endless", "avatar", "quests", "cards", "connections", "challenges2",
+)  # fmt: skip
+# "all" stays what it meant when the live site set it: Phase 3 names need tables first
+IN_ALL = FEATURES[:7]
 
 
 class Settings(BaseSettings):
@@ -18,7 +23,7 @@ class Settings(BaseSettings):
     client_ip_header: str = ""
     # Shared with the website's server, which forwards signed-in requests and the visitor address.
     proxy_secret: str = ""
-    features: str = ""  # comma-separated names from FEATURES, or "all"
+    features: str = ""  # names from FEATURES, "all" (v1.1.0) or "everything"
 
     @field_validator("database_url")
     @classmethod
@@ -31,7 +36,7 @@ class Settings(BaseSettings):
 
     def enabled(self, feature: str) -> bool:
         names = [f.strip() for f in self.features.split(",")]
-        return "all" in names or feature in names
+        return feature in names or "everything" in names or ("all" in names and feature in IN_ALL)
 
     @property
     def cors_origin_list(self) -> list[str]:
