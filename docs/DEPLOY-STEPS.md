@@ -144,3 +144,6 @@ Smoke test: **Dream Team**, **Start the draft**, press **Re-spin** once, pick on
 
 `endless` (Endless mode; no database change; career and grid steps appear only with `detective` and `grid`): add it to `FEATURES` in Render and redeploy.
 Smoke test: **Endless**, **Start a run**, press **Pass** three times and see **Run over** with your score.
+
+`avatar` (mascot and profile; needs `arcade`, no database change): add it to `FEATURES` in Render and redeploy.
+Smoke test: tap the mascot in the progress strip, change the jersey number, press **Save** and see it in the strip.

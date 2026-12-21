@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Avatar from "@/components/avatar/Avatar";
 import ErrorPanel from "@/components/ErrorPanel";
 import Skeleton from "@/components/Skeleton";
 import TableWrap from "@/components/TableWrap";
@@ -58,7 +59,7 @@ export default function Leaderboard() {
             <tbody>{board.entries.map((r) => (
               <tr key={r.username} className={r.username === you?.username ? "mine" : undefined}>
                 <td className="num">{r.rank}</td>
-                <th scope="row">{r.username}{r.username === you?.username && " (you)"}</th>
+                <th scope="row">{r.avatar && <Avatar look={r.avatar} size={32} />} {r.username}{r.username === you?.username && " (you)"}</th>
                 <td className="num">{r.score.toLocaleString("en-US")}</td>
               </tr>
             ))}</tbody>

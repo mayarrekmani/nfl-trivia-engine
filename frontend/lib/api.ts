@@ -1,4 +1,5 @@
 // Typed client for the game API. Field names match docs/api.md.
+import type { Look } from "@/components/avatar/Avatar";
 import { signedIn, type Me } from "./account";
 import { cue, type Cue } from "./sound";
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -62,7 +63,7 @@ export interface Grid {
 }
 export interface DailyState { date: string; seconds_to_next: number; rounds: { done: boolean; solved: boolean }[]; stats: Stats | null; streak: number | null }
 export interface Profile extends Me { streak: number; standings: { mode: string; rank: number; score: number }[] }
-export interface BoardRow { rank: number; username: string; score: number }
+export interface BoardRow { rank: number; username: string; score: number; avatar?: Look | null }
 export interface Board { entries: BoardRow[]; you: BoardRow | null }
 export interface Share { id: string; mode: "daily" | "grid"; day: string; score: number; total: number }
 /** A progressive round's picture is served by our API. The query only makes the browser ask again. */
@@ -140,6 +141,10 @@ export interface Progress {
   xp: number; level: number; title: string; level_xp: number; level_need: number; streak: number; multiplier: number;
   best_streak: number; day_streak: number; freezes: number; rounds: number; correct: number;
   modes: Record<string, { rounds: number; correct: number; best_xp: number; best_streak: number }>; imported: boolean;
+  avatar?: Look | null; next_unlock?: number | null;
+}
+export interface AvatarState {
+  avatar: Record<string, number | string>; level: number; locks: Record<string, (number | null)[]>; favorite_team: string | null;
 }
 export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress }
 
@@ -220,6 +225,8 @@ export const api = {
     heard(post<Grid & { result: "correct" | "incorrect" | "rejected"; message: string }>("/grid/guess", { challenge_id, row, col, ...a }), (r) => (r.over ? "end" : r.result === "correct" ? "correct" : "wrong")).then((r) => (r.over ? paid(challenge_id, r) : r)),
   gridFinish: (challenge_id: string) => heard(post<Grid>("/grid/finish", { challenge_id }), () => "end").then((r) => paid(challenge_id, r)),
   progress: () => mine<Progress>("/progress"),
+  avatar: () => mine<AvatarState>("/avatar"),
+  saveAvatar: (look: AvatarState["avatar"]) => mine<AvatarState>("/avatar", look),
   me: () => call<Profile>("/account/me"),
   signup: (username: string, password: string) => post<Profile>("/account/signup", { username, password }).then(adopt),
   login: (username: string, password: string) => post<Profile>("/account/login", { username, password }),

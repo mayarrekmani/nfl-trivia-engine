@@ -253,3 +253,5 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .field-art .who { font-weight: 600; font-size: 8px; }
 .spin-card h2 { animation: pop var(--dur) var(--ease) both; }
 @media (max-width: 767px) { .draft .slots { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); } .draft .spin-card svg { max-width: 200px; margin-inline: auto; } }
+.avatar { flex: none; vertical-align: middle; }
+.hud-me { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }

@@ -27,6 +27,9 @@ function start() {
     set({ on: true, reward, progress: reward.progress });
     if (reward.level_up) cue("levelup");
   });
+  window.addEventListener("look", (e) => {
+    if (state.progress) set({ progress: { ...state.progress, avatar: (e as CustomEvent<Progress["avatar"]>).detail } });
+  });
   void load();
 }
 const subscribe = (f: () => void) => {

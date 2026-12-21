@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useArcade } from "@/lib/arcade";
+import { useMeta } from "@/lib/useMeta";
 import XpBar from "./XpBar";
 
 /** Counts up to `to`; reduced motion shows the total at once. */
@@ -26,6 +27,7 @@ export default function RewardSlot({ id }: { id?: string }) {
   const { reward } = useArcade();
   const mine = reward && reward.challenge_id === id ? reward : null;
   const xp = useCountUp(mine?.xp ?? 0);
+  const hasAvatar = useMeta()?.features?.includes("avatar");
   if (!mine) return null;
   const p = mine.progress;
   return (
@@ -34,6 +36,7 @@ export default function RewardSlot({ id }: { id?: string }) {
       <XpBar p={p} />
       <p className="small">
         Level {p.level}, {p.title}. {p.level_need ? `${p.level_need - p.level_xp} XP to level ${p.level + 1}.` : "Top level."}
+        {hasAvatar && p.next_unlock ? ` New mascot part at level ${p.next_unlock}.` : ""}
         {p.streak > 1 ? ` ${p.streak} in a row, next round pays x${p.multiplier.toFixed(1)}.` : ""}
       </p>
     </div>
