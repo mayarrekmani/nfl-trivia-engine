@@ -151,3 +151,7 @@ one of the round kinds or `grid_cell`. `/boards?mode=endless` ranks each account
 ## Avatar (features `arcade` and `avatar`)
 `GET /avatar` returns the look, level, the level each part needs (null: by achievement) and the favourite team.
 `POST /avatar` saves a look; locked parts and refused nicknames are 422.
+
+## Achievements and quests (features `arcade` and `quests`)
+Claims return the achievements and quests just finished; the progress snapshot lists current quests.
+`GET /quests/trophies` returns every achievement; unearned secrets are masked.

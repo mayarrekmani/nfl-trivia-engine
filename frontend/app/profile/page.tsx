@@ -5,7 +5,7 @@ import XpBar from "@/components/arcade/XpBar";
 import ErrorPanel from "@/components/ErrorPanel";
 import Skeleton from "@/components/Skeleton";
 import StatusMessage from "@/components/StatusMessage";
-import { api, ApiError, type AvatarState } from "@/lib/api";
+import { api, ApiError, type AvatarState, type Trophy } from "@/lib/api";
 import { useArcade } from "@/lib/arcade";
 import { useMeta } from "@/lib/useMeta";
 
@@ -29,6 +29,9 @@ export default function Profile() {
     try { const d = await api.saveAvatar(look!); setData(d); setNote("Saved."); window.dispatchEvent(new CustomEvent("look", { detail: d.avatar })); }
     catch (x) { setError(x as ApiError); }
   };
+  const quests = features?.includes("quests");
+  const [trophies, setTrophies] = useState<Trophy[]>([]);
+  useEffect(() => { if (quests) api.trophies().then(setTrophies, () => {}); }, [quests]);
   if (off) return <><h1>Profile</h1><p>Profiles are not switched on yet.</p></>;
   if (!data || !look) return <><h1>Profile</h1>{error ? <ErrorPanel error={error} onRetry={load} /> : <Skeleton lines={5} />}</>;
   const nickname = String(look.nickname);
@@ -53,6 +56,20 @@ export default function Profile() {
           </>
         )}
       </section>
+      {trophies.length > 0 && (
+        <section className="card stack" aria-labelledby="trophy-h">
+          <h2 id="trophy-h">Trophy case: {trophies.filter((t) => t.earned).length} of {trophies.length}</h2>
+          <ul className="trophies">
+            {trophies.map((t, i) => (
+              <li key={i} className={t.earned ? "got" : undefined}>
+                <strong>{t.title}</strong>
+                <span className="small">{t.text}</span>
+                <span className="small">{t.earned ? "Earned" : "Locked"}{t.rarity != null && `, ${t.rarity}% of players have it`}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <form className="card stack" onSubmit={save}>
         {PARTS.map(([key, title]) => (
           <fieldset key={key}>

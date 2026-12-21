@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useArcade } from "@/lib/arcade";
 import { useModes } from "@/lib/useModes";
+import { useMeta } from "@/lib/useMeta";
+import Quests from "./Quests";
 import XpBar from "./XpBar";
 
 const RANDOM = ["/who", "/roulette", "/wheels", "/detective", "/grid"];
@@ -21,6 +23,13 @@ export default function Hub() {
     api.dailyState(localStorage.getItem("nfl-trivia-daily") ?? undefined)
       .then((d) => setDaily(d.rounds.filter((r) => r.done).length), () => {});
   }, [on, hasDaily]);
+  const quests = useMeta()?.features?.includes("quests");
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => {
+    if (!on || !quests) return;
+    api.trophies().then((all) => setRecent(all.filter((a) => a.earned)
+      .sort((a, b) => b.earned!.localeCompare(a.earned!)).slice(0, 3).map((a) => a.title)), () => {});
+  }, [on, quests]);
   if (!on) return null;
   const playable = modes.filter((m) => RANDOM.includes(m.href));
   const best = Math.max(0, ...Object.values(p?.modes ?? {}).map((m) => m.best_xp));
@@ -45,6 +54,8 @@ export default function Hub() {
             <div><dt>Best round</dt><dd>{best} XP</dd></div>
             <div><dt>Best run</dt><dd>{p.best_streak}</dd></div>
           </dl>
+          {p.quests && p.quests.length > 0 && (<><h2>Quests</h2><Quests quests={p.quests} /></>)}
+          {recent.length > 0 && <p>Latest achievements: {recent.join(", ")}. <Link href="/profile">Trophy case</Link></p>}
         </>
       )}
     </section>

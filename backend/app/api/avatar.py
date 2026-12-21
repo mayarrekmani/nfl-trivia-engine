@@ -41,7 +41,7 @@ def _out(db: Db, row: PlayerProgress | None) -> AvatarOut:
     return AvatarOut(
         avatar=state.get("avatar", avatar.DEFAULT),
         level=progress.level(state["xp"])[0],
-        locks=avatar.LOCKS,
+        locks=avatar.locks_for(set(state.get("achievements", {}))),
         favorite_team=players.favorite_team(db, row.id) if row else None,
     )
 
@@ -64,7 +64,8 @@ def save(body: LookIn, db: Db, user: User, x_player: Anon = None) -> AvatarOut:
     if look["nickname"] and (why := accounts.refused(look["nickname"])):
         raise HTTPException(422, why.replace("username", "nickname"))
     row = _row(db, user, x_player)
-    if part := avatar.locked(look, progress.level(row.state["xp"])[0]):
+    level, earned = progress.level(row.state["xp"])[0], set(row.state.get("achievements", {}))
+    if part := avatar.locked(look, level, earned):
         raise HTTPException(422, f"that {part} is still locked")
     row.state = row.state | {"avatar": look}
     out = _out(db, row)

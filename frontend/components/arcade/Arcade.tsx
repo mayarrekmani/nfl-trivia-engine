@@ -38,7 +38,15 @@ function confetti(canvas: HTMLCanvasElement) {
 
 /** HUD, announcer banners, confetti and the "Enter for next" key. Renders nothing visible while the arcade is off. */
 export default function Arcade() {
-  const { on, progress: p } = useArcade();
+  const { on, progress: p, reward } = useArcade();
+  const [toasts, setToasts] = useState<string[]>([]);
+  useEffect(() => {
+    const got = [...(reward?.achievements ?? []).map((a) => `Achievement: ${a}`), ...(reward?.quests ?? []).map((q) => `Quest done: ${q}`)];
+    if (!got.length) return;
+    setToasts(got); // eslint-disable-line react-hooks/set-state-in-effect
+    const gone = window.setTimeout(() => setToasts([]), 4000);
+    return () => clearTimeout(gone);
+  }, [reward]);
   const [banner, setBanner] = useState<{ text: string; n: number } | null>(null);
   const [noBuzz, setNoBuzz] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -76,10 +84,17 @@ export default function Arcade() {
             <XpBar p={p} />
             <span className="num" title="Correct rounds in a row"><Icon name="flame" /> <span className="sr-only">Streak </span>{p.streak}</span>
             <span className="num hud-day">{p.day_streak}<span className="sr-only"> days played in a row</span><span aria-hidden="true">d</span></span>
+            {p.quests && p.quests.length > 0 && (
+              <Link href="/" className="hud-quests num">
+                <span className="hud-title">Quests </span>{p.quests.filter((q) => !q.weekly && q.value >= q.goal).length}/3
+                <progress max={3} value={p.quests.filter((q) => !q.weekly && q.value >= q.goal).length} aria-label="Daily quests done" />
+              </Link>
+            )}
             <button type="button" className="hud-buzz" aria-pressed={!noBuzz} onClick={() => { setHapticsOff(!noBuzz); setNoBuzz(!noBuzz); }}>Vibrate</button>
           </div>
         </section>
       )}
+      <div className="toasts" role="status">{toasts.map((t) => <p key={t} className="toast">{t}</p>)}</div>
       {banner && <div key={banner.n} className="banner" aria-hidden="true">{banner.text}</div>}
       <canvas ref={canvas} className="confetti" aria-hidden="true" />
     </>

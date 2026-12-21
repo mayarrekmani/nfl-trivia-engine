@@ -9,8 +9,9 @@
 - G1 (#47), G2 (#48), G3 (#49) merged; all behind flags
 - G4 Endless (#40) merged, flag `endless`. Connections steps join it in G8
 - G5 avatar and profile (#41) merged, flag `avatar`; five parts wait for G6 achievements
-- Next: G6 achievements and quests (R115, R116, issue #42) on phase3/g6-quests: tests/api/test_quests.py first;
-  state can live in player_progress.state like the avatar (no migration)
+- G6 achievements and quests (#42) merged, flag `quests`
+- Next: G7 player cards (R117, issue #43) on phase3/g7-cards: tests/api/test_cards.py first, then
+  backend/app/nfl/cards.py, frontend/app/cards/ (rarity rule in docs/game-design.md)
 - Test notes: FEATURES=everything and SURPRISE_CHANCE=0 in tests; the small test league needs varied targets
 - Still owed: full game-feel playthrough of G2 screens at 360px and desktop (screenshots of hub and reward checked)
 

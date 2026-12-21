@@ -141,12 +141,14 @@ export interface Progress {
   xp: number; level: number; title: string; level_xp: number; level_need: number; streak: number; multiplier: number;
   best_streak: number; day_streak: number; freezes: number; rounds: number; correct: number;
   modes: Record<string, { rounds: number; correct: number; best_xp: number; best_streak: number }>; imported: boolean;
-  avatar?: Look | null; next_unlock?: number | null;
+  avatar?: Look | null; next_unlock?: number | null; quests?: Quest[];
 }
+export interface Quest { title: string; value: number; goal: number; weekly: boolean; xp: number }
+export interface Trophy { group: string; title: string; text: string; earned: string | null; rarity: number | null }
 export interface AvatarState {
   avatar: Record<string, number | string>; level: number; locks: Record<string, (number | null)[]>; favorite_team: string | null;
 }
-export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress }
+export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress; achievements?: string[]; quests?: string[] }
 
 const PLAYER = "nfl-trivia-player";
 /** This browser's anonymous progress record. Only the server writes to it. */
@@ -226,6 +228,7 @@ export const api = {
   gridFinish: (challenge_id: string) => heard(post<Grid>("/grid/finish", { challenge_id }), () => "end").then((r) => paid(challenge_id, r)),
   progress: () => mine<Progress>("/progress"),
   avatar: () => mine<AvatarState>("/avatar"),
+  trophies: () => mine<Trophy[]>("/quests/trophies"),
   saveAvatar: (look: AvatarState["avatar"]) => mine<AvatarState>("/avatar", look),
   me: () => call<Profile>("/account/me"),
   signup: (username: string, password: string) => post<Profile>("/account/signup", { username, password }).then(adopt),

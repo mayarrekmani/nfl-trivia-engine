@@ -15,8 +15,16 @@ from app.api import schemas as s
 from app.api.deps import Db, User, require, require_user
 from app.api.game import _locked, _session
 from app.config import settings
-from app.db.models import Account, AccountSession, PlayerProgress, Question, UserAnswer, XpAward
-from app.engine import avatar, clock, progress, rounds
+from app.db.models import (
+    Account,
+    AccountSession,
+    GameSession,
+    PlayerProgress,
+    Question,
+    UserAnswer,
+    XpAward,
+)
+from app.engine import avatar, clock, progress, quests, rounds
 from app.engine import daily as calendar
 from app.engine import tuning as t
 
@@ -24,6 +32,18 @@ router = APIRouter(prefix="/progress", dependencies=[Depends(require("arcade"))]
 
 # the anonymous browser's own secret
 Anon = Annotated[uuid.UUID | None, Header(alias="x-player")]
+
+
+class Quest(BaseModel):
+    title: str
+    value: int
+    goal: int
+    weekly: bool
+    xp: int
+
+
+def _on() -> set[str]:
+    return {f for f in ("grid", "detective", "dreamteam", "endless") if settings.enabled(f)}
 
 
 class Snapshot(BaseModel):
@@ -43,6 +63,7 @@ class Snapshot(BaseModel):
     imported: bool
     avatar: dict[str, int | str] | None = None
     next_unlock: int | None = None  # the level that gives the next avatar part
+    quests: list[Quest] = []
 
 
 class Reward(BaseModel):
@@ -50,6 +71,8 @@ class Reward(BaseModel):
     correct: int
     level_up: bool
     progress: Snapshot
+    achievements: list[str] = []  # just earned, by title
+    quests: list[str] = []  # just finished
 
 
 def snapshot(state: progress.State) -> Snapshot:
@@ -66,6 +89,9 @@ def snapshot(state: progress.State) -> Snapshot:
             "freezes": state["days"]["freezes"],
             "imported": state.get("imported", False),
             "next_unlock": avatar.next_unlock(n),
+            "quests": quests.view(state, calendar.puzzle_date(clock.now()), _on())
+            if settings.enabled("quests")
+            else [],
         }
     )
 
@@ -136,6 +162,40 @@ def _spent(db: Session, row: PlayerProgress, *where: object) -> int:
     return db.scalar(q) or 0
 
 
+def _event(
+    db: Session, row: PlayerProgress, q: Question, sess: GameSession, correct: int
+) -> dict[str, object]:
+    """What this round did, read from the stored answers."""
+    first = db.scalar(
+        select(func.min(UserAnswer.created_at)).where(
+            UserAnswer.question_id == q.id, UserAnswer.result == "correct"
+        )
+    )
+    named = db.scalar(
+        select(func.count(func.distinct(UserAnswer.player_id)))
+        .join(XpAward, XpAward.question_id == UserAnswer.question_id)
+        .where(XpAward.progress_id == row.id, UserAnswer.result == "correct")
+    )
+    endless = sess.mode == "endless"
+    stats = rounds.stats_of(db, sess.id)
+    step = select(func.count()).where(Question.session_id == sess.id)
+    return {
+        "mode": sess.mode,
+        "correct": correct,
+        # a lineup takes eight picks, so its first one says nothing about speed
+        "seconds": (first - q.started_at).total_seconds()
+        if first and q.started_at and sess.mode != "dream_team"
+        else None,
+        "difficulty": q.payload["public"].get("difficulty"),
+        "surprise": q.payload["public"].get("surprise"),
+        "hour": clock.now().astimezone(calendar.NEW_YORK).hour,
+        "percent": (q.payload.get("result") or {}).get("percent", 0) if correct else 0,
+        "score": stats.score if endless else 0,
+        "step": (db.scalar(step) or 0) if endless else 0,
+        "named": named or 0,
+    }
+
+
 @router.post("/claim", response_model=Reward)
 def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward:
     q = _locked(db, body.challenge_id)
@@ -171,8 +231,18 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
             created_at=clock.now(),
         )  # fmt: skip
     )
+    if settings.enabled("quests"):  # chosen at the level held before this round
+        row.state = row.state | {"quests": quests.current(row.state, today, _on())}
     row.state = progress.record(row.state, mode, xp, correct, today)
+    earned: list[str] = []
+    finished: list[str] = []
+    if settings.enabled("quests"):
+        db.flush()
+        event = _event(db, row, q, sess, correct)
+        row.state, earned, finished = quests.apply(row.state, event, today, _on())
     out = Reward(
+        achievements=[quests.FLAT[a][1] for a in earned],
+        quests=finished,
         xp=xp,
         correct=correct,
         level_up=progress.level(row.state["xp"])[0] > before,
