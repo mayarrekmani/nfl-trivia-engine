@@ -24,3 +24,8 @@
 - Accepted exception (D31): squash commits of #23-#33 show the owner's personal email; merge only as in CLAUDE.md (D32)
 - Not built: single-game, franchise and Super Bowl milestones (A17, A18)
 - Minor, from the game-feel review: on small phones some answer boxes start just below the fold; toasts can cover the card
+
+## Phase 4 (v1.3.0)
+- Kickoff done: SPEC R200-R253, PLAN H1-H9, issues #59-#67, docs/game-design.md (Phase 4), docs/phase4-decisions.md
+- H1 (#68) merged: favorite team and jersey number (no flag, no migration)
+- Handoff: next is H2 on branch `phase4/h2-fame`. Fame goes in a new `player_fame` table (B2, not a `players` column), script `python -m fame` in `backend/fame/`, migration 0008 with row level security. Then H3.
