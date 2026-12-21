@@ -4,7 +4,14 @@ from app.engine import tuning as t
 
 # how many of each; the first two of each are free, accessory 0 is "none"
 PARTS = {"shape": 3, "helmet": 10, "mask": 4, "jersey": 10, "eyeblack": 4, "accessory": 8}
-DEFAULT: dict[str, int | str] = {**dict.fromkeys(PARTS, 0), "number": 0, "nickname": ""}
+# jersey -1 is "team colour"; the number is text so that 00 and 0 differ
+DEFAULT: dict[str, int | str] = {
+    **dict.fromkeys(PARTS, 0),
+    "jersey": -1,
+    "number": "0",
+    "nickname": "",
+    "team": "",
+}
 
 
 def _locks() -> dict[str, list[int | None]]:
@@ -45,6 +52,8 @@ def next_unlock(level: int) -> int | None:
 def locked(look: dict[str, int | str], level: int, earned: set[str]) -> str | None:
     """The first part of this look that is not unlocked yet."""
     for part, locks in locks_for(earned).items():
+        if int(look[part]) < 0:
+            continue
         need = locks[int(look[part])]
         if need is None or need > level:
             return part

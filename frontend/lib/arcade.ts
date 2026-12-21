@@ -30,6 +30,7 @@ function start() {
   window.addEventListener("look", (e) => {
     if (state.progress) set({ progress: { ...state.progress, avatar: (e as CustomEvent<Progress["avatar"]>).detail } });
   });
+  window.addEventListener("account", () => void load());
   void load();
 }
 const subscribe = (f: () => void) => {

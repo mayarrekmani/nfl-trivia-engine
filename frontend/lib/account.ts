@@ -17,4 +17,5 @@ export function remember(me: Me | null) {
   }
   if (me) localStorage.setItem(KEY, JSON.stringify({ username: me.username, csrf: me.csrf }));
   else localStorage.removeItem(KEY);
+  window.dispatchEvent(new Event("account")); // the HUD reloads the other player's progress
 }

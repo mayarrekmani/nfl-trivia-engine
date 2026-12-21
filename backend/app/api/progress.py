@@ -325,7 +325,7 @@ def import_local(
         raise HTTPException(409, "there is nothing to import")
     if mine.state.get("imported"):
         raise HTTPException(409, "this account has already imported progress")
-    # the paid rounds move too, so cards and the favourite team come along
+    # the paid rounds move too, so cards come along
     db.execute(update(XpAward).where(XpAward.progress_id == other.id).values(progress_id=mine.id))
     mine.state = progress.merge(mine.state, other.state) | {"imported": True}
     other.state = other.state | {"merged": True}

@@ -149,7 +149,7 @@ without a step. Steps are answered with `/game/validate` and `/game/reveal` (and
 one of the round kinds or `grid_cell`. `/boards?mode=endless` ranks each account's best single run.
 
 ## Avatar (features `arcade` and `avatar`)
-`GET /avatar` returns the look, level, the level each part needs (null: by achievement) and the favourite team.
+`GET /avatar` returns the look, level, the level each part needs (null: by achievement) and the chosen team's name (`favorite_team`). In the look, `number` is a string (`"00"`, `"0"` to `"99"`), `team` is a team ID or `""`, and `jersey` -1 means the team color.
 `POST /avatar` saves a look; locked parts and refused nicknames are 422.
 
 ## Achievements and quests (features `arcade` and `quests`)

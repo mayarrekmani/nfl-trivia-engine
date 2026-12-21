@@ -63,3 +63,47 @@ next 30% Epic, bottom 20% Legendary. Harder to know means rarer.
 Slots QB, WR, WR, RB, RB, FLEX, TE, DEF. Wheel packs: teams, colleges, decades, name themes. 2 re-spins.
 A constraint is offered only if some empty slot has an eligible player. Best possible: the optimal assignment of
 one player per spun constraint to slots. Grades: 97 A+, 90 A, 80 B, 65 C, 50 D, below F.
+
+# Phase 4
+
+Every number below lives in `backend/app/engine/tuning.py`.
+
+## Fame score (H2)
+Performance (0-100) within a position group: 40% percentile of the best career category, 25% percentile of the best single season, 20% career games (capped at 160), 15% recency (1.0 for a last season of 2015 or later, down to 0.6 for 1999).
+Attention (0-100): percentile of 12 months of Wikipedia pageviews among the candidates.
+Fame = 0.4 x performance + 0.6 x attention; performance alone when there is no matched article. Quarterbacks, running backs, receivers and tight ends get full weight; defenders x 0.9.
+
+| Tier | Who | Difficulty draws from |
+|---|---|---|
+| easy | the top 300 by fame with a real photo | easy tier |
+| medium | the next 900 (top 1,200) | easy and medium |
+| hard | everyone else with a real photo and enough data | all |
+
+Who's That Player on easy: four names, no timer. Score multipliers stay easy 1, medium 1.5, hard 2.
+
+## Card schema (H4)
+card_id, player_id, display_name, position, team_at_edition, card_series (Base, Peak Season, Legend, Special), season_year, overall_rating, rating_source (`custom`; schema also allows `madden_verified`, `editorial`), rating_formula_version, source_reference, rarity, artwork_key, attributes, inputs, created_at, version.
+
+## Rating v1
+Six attributes per position, each the percentile (0-1) of one stored stat among all seasons (Base, Peak Season) or careers (Legend) of that position group. Weighted mean m, then overall = 55 + round(44 x m). Base uses the last two seasons' better season; Peak Season the best season; Legend the career. QB: pass yards, TD, yards per game, TD-to-INT, rushing yards, games. RB: rush yards, rush TD, receptions, receiving yards, total TD, games. WR/TE: receptions, yards, yards per catch, TD, yards per game, games. Defense: tackles, sacks, interceptions, forced fumbles, takeaways, games. K, P and OL have no stats in our data and are left out.
+
+## Rarity
+Points = overall + 0.1 x fame, +3 for Legend. Iconic from 103, Elite 97, Rare 89, Uncommon 80, else Common.
+
+## Economy (H6, H7)
+Coins per paid round: 20 x difficulty x streak multiplier (easy 1, medium 1.5, hard 2); grid 12 per square; Dream Team 1 per percent; consolation 2. Daily cap 1,500.
+
+| Pack | Price | Cards | Guarantee | Common / Uncommon / Rare / Elite / Iconic |
+|---|---|---|---|---|
+| Starter (once) | 0 | 5 | 1 Rare or better | 60 / 30 / 9 / 1 / 0 |
+| Standard | 100 | 3 | 1 Uncommon or better | 60 / 28 / 9 / 2.5 / 0.5 |
+| Premium | 300 | 5 | 1 Rare or better | 35 / 35 / 22 / 6.5 / 1.5 |
+| Legend Series (Legend cards) | 500 | 3 | 1 Elite or better | 0 / 20 / 45 / 28 / 7 |
+
+Odds are per card; the guaranteed card is redrawn from the listed odds restricted to its minimum. The pack page shows both.
+
+## Duplicates and upgrades
+A duplicate becomes training points (Common 10, Uncommon 20, Rare 40, Elite 80, Iconic 160). Upgrade levels 1-3 cost 40/80/160 points and 50/100/200 coins, each +1 displayed rating, capped at 99. Goals: each 5 levels 100 coins; each 25 unique cards one Standard pack.
+
+## Squad
+QB, WR, WR, RB, RB, TE, FLEX (RB, WR, TE), DEF (DL, LB, DB). Team overall is the weighted mean: QB 0.22, each WR and RB 0.12, TE 0.08, FLEX 0.08, DEF 0.14.

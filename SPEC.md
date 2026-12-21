@@ -154,3 +154,44 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 
 ## Hall of Fame (G10)
 - [x] R120 Records, best lineups, rarest cards, top achievements and leaderboard tabs; accessibility and release. Tests: `hall.spec.ts`.
+
+# Phase 4 (v1.3.0)
+
+## Profile (H1, no flag)
+- [x] R200 Favorite team (32 current names or None) can be set and changed, survives reload and re-login, and imports on sign-up. Test: `profile.spec.ts`, `test_avatar.py`.
+- [x] R201 Jersey number 00 or 0-99, server-validated, saved, shown on the avatar and progress strip. Test: `profile.spec.ts`, `test_avatar.py`.
+- [x] R202 "Edit profile" is reachable by tapping the avatar or name on mobile; saving shows "Saved"; every other profile field round-trips. Test: `profile.spec.ts`.
+
+## Fame and difficulty (H2, H3, flag `difficulty`)
+- [ ] R210 `python -m fame` writes an idempotent table (player_id, fame_score 0-100, tier, sources); it works without Wikimedia; ambiguous article matches are excluded, never guessed. Test: `test_fame.py`.
+- [ ] R211 Ingest loads the table into `player_fame`; the running app never calls Wikimedia. Test: `test_fame.py`.
+- [ ] R212 Docs list the top 50 players of each tier. Test: `test_fame.py`.
+- [ ] R213 A remembered difficulty (default Easy) with a per-mode override; the server decides tier, pool and score; boards are per difficulty. Test: `test_difficulty.py`, `difficulty.spec.ts`.
+- [ ] R214 500 generated Easy rounds per mode use only Easy-tier players and no empty or one-answer set. Test: `test_difficulty.py`.
+- [ ] R215 Easy Who's That Player offers four names, one right, and no short timer. Test: `test_difficulty.py`, `difficulty.spec.ts`.
+
+## Cards (H4, H5, flag `ultimate`)
+- [ ] R220 A card is separate from a player; one player can hold several cards; about 300 validated cards from a repeatable script. Test: `test_catalogue.py`.
+- [ ] R221 Ratings are `custom` v1, position-aware, versioned, with stored inputs and six attributes. Test: `test_catalogue.py`.
+- [ ] R222 Card front and flippable back (click, tap, F; cross-fade under reduced motion) for every position, rarity and series; readable at 360 px; rarity not shown by colour alone. Test: `ultimate.spec.ts`.
+- [ ] R223 Stats and history come only from stored data through templates. Test: `test_catalogue.py`.
+- [ ] R224 Photos are recorded URLs with a free licence only, credited on the back, with a silhouette fallback; no image files in the repo. Test: `test_photos.py`, `ultimate.spec.ts`.
+- [ ] R225 Inventory with source and time, filters, progress, visible duplicates, persistence after re-login. Test: `test_inventory.py`, `ultimate.spec.ts`.
+- [ ] R226 One-time starter grant for accounts and anonymous players; earlier earned cards are all kept. Test: `test_inventory.py`.
+
+## Coins, packs, upgrades (H6, H7, flag `packs`)
+- [ ] R230 Coins come only from validated rounds, scaled and capped; the balance equals the ledger sum. Test: `test_wallet.py`.
+- [ ] R231 Each pack shows price, size, guarantee and odds before purchase; odds hold over a large sample. Test: `test_packs.py`.
+- [ ] R232 Purchase is atomic and idempotent; client ids and ratings are ignored. Test: `test_packs.py`.
+- [ ] R233 Duplicates become training points; capped upgrades never change the original rating. Test: `test_upgrades.py`.
+- [ ] R234 Level and collection goals pay coins or a pack once. Test: `test_upgrades.py`.
+
+## Squad (H8, flag `squad`)
+- [ ] R240 Eight slots (QB, WR, WR, RB, RB, TE, FLEX, DEF); the server checks position, ownership and no repeat; weighted overall; saved. Test: `test_squad.py`, `squad.spec.ts`.
+- [ ] R241 Share image of the eight cards drawn in code; a finished Dream Team loads only owned cards. Test: `test_squad.py`, `squad.spec.ts`.
+
+## Carry-over and safety (H9)
+- [ ] R250 Lighthouse performance improves; before and after recorded in docs/phase4-decisions.md.
+- [ ] R251 At 360 px answer boxes are above the fold, pop-ups do not cover the question, the spin draft fits. Test: `mobile.spec.ts`.
+- [ ] R252 Every new table has row level security and no `anon`/`authenticated` access. Test: `test_security.py`.
+- [x] R253 Footer: "Unofficial fan project. Not affiliated with the NFL, its teams, players or EA SPORTS." Test: `smoke.spec.ts`.

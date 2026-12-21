@@ -59,3 +59,19 @@ One branch `phase3/gN-name` and one PR per milestone; squash-merge with the nore
 | G8 | Connections | R118 | `backend/app/nfl/connections.py`, `frontend/app/connections/` |
 | G9 | New challenge types | R119 | `backend/app/nfl/` |
 | G10 | Hall of Fame, tuning, accessibility, README, v1.2.0 | R120 | all |
+
+# Phase 4
+
+One branch `phase4/hN-name` and one PR per milestone; squash-merge with the noreply author after CI passes. Loop: PHASE4_PROMPT section 4. Decisions: docs/phase4-decisions.md.
+
+| Milestone | Scope | Requirements | Directories |
+|---|---|---|---|
+| H1 | Favorite team and jersey number fix (no flag) | R200-R202, R253 | `frontend/app/profile/`, `backend/app/api/avatar.py`, `backend/app/engine/avatar.py` |
+| H2 | Fame score, tiers, migration | R210-R212 | `backend/fame/`, `backend/ingest/`, `backend/migrations/` |
+| H3 | Difficulty in every mode | R213-R215 | `backend/app/nfl/`, `backend/app/api/`, `frontend/` |
+| H4 | Card schema, catalogue, photos, card component | R220-R224, R252 | `backend/catalogue/`, `backend/photos/`, `frontend/components/card/` |
+| H5 | Collection, starter grant, earned cards | R225, R226 | `backend/app/nfl/`, `backend/app/api/`, `frontend/app/collection/` |
+| H6 | Coins, ledger, packs | R230-R232 | `backend/app/`, `frontend/app/packs/` |
+| H7 | Duplicates, upgrades, rewards | R233, R234 | same as H6 |
+| H8 | Squad builder | R240, R241 | `backend/app/`, `frontend/app/squad/` |
+| H9 | Performance, phones, docs, v1.3.0 | R250, R251 | all |
