@@ -34,7 +34,7 @@ function confetti(canvas: HTMLCanvasElement) {
   draw();
 }
 
-/** HUD, announcer banners, confetti and the "Enter for next" key. Renders an empty strip while the arcade is off. */
+/** HUD, announcer banners, confetti and the "Enter for next" key. Renders nothing visible while the arcade is off. */
 export default function Arcade() {
   const { on, progress: p } = useArcade();
   const [banner, setBanner] = useState<{ text: string; n: number } | null>(null);
@@ -65,8 +65,8 @@ export default function Arcade() {
 
   return (
     <>
-      <section className="hud" aria-label="Your progress">
-        {on && p && (
+      {on && p && (
+        <section className="hud" aria-label="Your progress">
           <div className="wrap">
             <Link href="/" className="hud-level num">Lv {p.level}<span className="hud-title"> {p.title}</span></Link>
             <XpBar p={p} />
@@ -74,8 +74,8 @@ export default function Arcade() {
             <span className="num hud-day">{p.day_streak}<span className="sr-only"> days played in a row</span><span aria-hidden="true">d</span></span>
             <button type="button" className="hud-buzz" aria-pressed={!noBuzz} onClick={() => { setHapticsOff(!noBuzz); setNoBuzz(!noBuzz); }}>Vibrate</button>
           </div>
-        )}
-      </section>
+        </section>
+      )}
       {banner && <div key={banner.n} className="banner" aria-hidden="true">{banner.text}</div>}
       <canvas ref={canvas} className="confetti" aria-hidden="true" />
     </>

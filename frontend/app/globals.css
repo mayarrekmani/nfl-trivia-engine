@@ -220,7 +220,7 @@ button.square:disabled { cursor: default; }
 a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* Arcade layer (docs/design.md) */
-.hud { background: var(--surface); border-bottom: 2px solid var(--rule); min-height: 46px; }
+.hud { background: var(--surface); border-bottom: 2px solid var(--rule); }
 .hud .wrap { display: flex; align-items: center; gap: var(--s-3); min-height: 44px; }
 .hud-level { font: 800 1.25rem/1 var(--font-display); color: inherit; text-decoration: none; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; gap: var(--s-1); }
 .hud .xp { flex: 1; max-width: 320px; }

@@ -20,7 +20,8 @@ const NOTES: Record<Cue, [number, number, number][]> = {
 };
 const BUZZ: Partial<Record<Cue, number | number[]>> = { correct: 30, streak: [30, 40, 30], wrong: [60, 40, 60], reveal: 20, levelup: [40, 40, 80] };
 const HAPTICS = "nfl-trivia-haptics-off";
-export const hapticsOff = () => { try { return localStorage.getItem(HAPTICS) === "1"; } catch { return false; } };
+/** Until the vibrate switch is used (it only exists with the arcade on), muting also stops vibration. */
+export const hapticsOff = () => { try { const v = localStorage.getItem(HAPTICS); return v === null ? isMuted() : v === "1"; } catch { return false; } };
 export const setHapticsOff = (off: boolean) => { try { localStorage.setItem(HAPTICS, off ? "1" : "0"); } catch { /* not remembered */ } };
 
 let ctx: AudioContext | null = null;
