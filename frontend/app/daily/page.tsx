@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import Countdown from "@/components/Countdown";
 import DailyRound from "@/components/DailyRound";
@@ -8,6 +9,7 @@ import ShareResult from "@/components/ShareResult";
 import Skeleton from "@/components/Skeleton";
 import { signedIn } from "@/lib/account";
 import { api, ApiError, type Challenge, type DailyState, type Grid } from "@/lib/api";
+import { useMeta } from "@/lib/useMeta";
 import { recordDay, streakOn } from "@/lib/streak";
 
 const SESSION = "nfl-trivia-daily"; // localStorage: the same rounds after closing the tab
@@ -26,6 +28,7 @@ async function withSession<T>(key: string, call: (id?: string) => Promise<T>): P
 }
 
 export default function Daily() {
+  const connections = useMeta()?.features?.includes("connections");
   const [state, setState] = useState<DailyState | null>(null);
   const [round, setRound] = useState<Challenge | null>(null);
   const [grid, setGrid] = useState<Grid | null>(null);
@@ -99,6 +102,7 @@ export default function Daily() {
             </section>
           )}
           <Countdown key={state.date} seconds={state.seconds_to_next} />
+          {connections && <p><Link href="/connections">Daily Connections</Link>: four players, one link, one guess.</p>}
           <h2>Daily Grid</h2>
           {!grid && <div><button type="button" className="btn" onClick={openGrid} disabled={busy}>Open today&apos;s grid</button></div>}
           {grid && <GridBoard grid={grid} busy={busy} note={note} onGuess={guess} onFinish={giveUpGrid} />}

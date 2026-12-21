@@ -62,3 +62,9 @@ One transaction: teams, players and games are upserted (never deleted, since ses
 - Criteria, all through the cutoff: team participation (any season type), a regular-season career milestone (passing 20,000 yards or 100 TDs, rushing 5,000 yards or 30 TDs, 400 receptions, receiving 6,000 yards or 40 TDs, 50 sacks, 20 interceptions, 500 tackles, 15 forced fumbles), drafted in round 1, undrafted (no draft year), one of 12 fixed colleges, position group.
 - Every square has at least 3 eligible players. A correct square scores `100 * sqrt(3 / eligible)`, at least 10: it is based on how many players fit, not on what other people answered.
 - A player can be used once. Unknown names, filled squares and repeated players cost no guess.
+
+## Connections
+Players with a headshot whose rookie season is 1999 or later, so their whole career is loaded. Links: team played
+for, college, draft class, round 1 or undrafted, position, and the grid's career milestones (regular season).
+Exactly one offered link holds for all four; the grid's membership rules decide, so a missing college in the source
+reads as not attended.

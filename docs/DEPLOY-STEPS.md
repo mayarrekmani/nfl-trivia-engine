@@ -153,3 +153,6 @@ Smoke test: answer one question correctly, see the **First down** toast, then op
 
 `cards` (player cards; needs `arcade`, no database change): add it to `FEATURES` in Render and redeploy.
 Smoke test: name one player correctly, see the new card on the reward screen, then open **Cards**.
+
+`connections` (needs the player details data used by `grid`; no database change): add it to `FEATURES` in Render and redeploy. Endless picks it up too.
+Smoke test: **Connections**, **Start round**, pick a choice and see **The connection**.

@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.db.models import DailyPuzzle, GameSession, Question, UserStats
 from app.engine import clock, rounds
 from app.engine import daily as calendar
-from app.nfl import detective, generation, grid
+from app.nfl import connections, detective, generation, grid
 from app.nfl.data import info
 
 ROUNDS = 3  # Who's That Player, Statistical Roulette (one answer), Career Detective
@@ -55,6 +55,9 @@ def _stored(db: Session, day: date, kind: str) -> dict[str, Any]:
         return found
     if kind == "grid":
         built = grid.build(db, info(db).cutoff, random.Random(calendar.seed(day, "grid")))
+    elif kind == "connections":
+        rng = random.Random(calendar.seed(day, kind))
+        built = connections.build(db, info(db).cutoff, "medium", rng)
     else:
         built = _make_rounds(db, day)
     # two first visitors may both build one; the first to insert wins and both serve that
@@ -64,6 +67,10 @@ def _stored(db: Session, day: date, kind: str) -> dict[str, Any]:
     stored: dict[str, Any] | None = db.scalar(q)
     assert stored is not None
     return stored
+
+
+def connections_of(db: Session, day: date) -> dict[str, Any]:
+    return _stored(db, day, "connections")
 
 
 def grid_of(db: Session, day: date) -> dict[str, Any]:

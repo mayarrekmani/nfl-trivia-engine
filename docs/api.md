@@ -159,3 +159,7 @@ Claims return the achievements and quests just finished; the progress snapshot l
 ## Player cards (features `arcade` and `cards`)
 Claims return cards for players named for the first time. `GET /cards` returns the collection (newest first) with
 completion by position group and team. Only already named players are ever listed.
+
+## Connections (feature `connections`)
+`POST /connections/start {session_id?, difficulty?, daily?}` returns four players and four options. Answer with
+`/game/validate`, sending the option text as `answer`; one guess. The reveal carries `connection`.

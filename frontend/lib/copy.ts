@@ -9,5 +9,6 @@ export const modes = [
   { href: "/dreamteam", mode: "dream_team", title: "Dream Team", text: "Build the best lineup you can under one rule.", feature: "dreamteam" },
   { href: "/grid", mode: "grid", title: "Grid", text: "Fill nine squares with players who meet both the row and the column.", feature: "grid" },
   { href: "/endless", mode: "endless", title: "Endless", text: "Three lives and a mix of every question. How far can you get?", feature: "endless" },
+  { href: "/connections", mode: "connections", title: "Connections", text: "Four players share one thing. Find it.", feature: "connections" },
   { href: "/daily", mode: "daily", title: "Daily Challenge", text: "Three rounds and a grid, the same for everyone, once a day.", feature: "daily" },
 ] as const;

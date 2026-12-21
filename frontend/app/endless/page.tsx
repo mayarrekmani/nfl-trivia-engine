@@ -4,6 +4,7 @@ import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import { announce } from "@/components/AnswerList";
 import ChallengeCard from "@/components/ChallengeCard";
 import ClueList from "@/components/ClueList";
+import ConnectionsRound from "@/components/ConnectionsRound";
 import ErrorPanel from "@/components/ErrorPanel";
 import PlayerCard from "@/components/PlayerCard";
 import Reveal from "@/components/Reveal";
@@ -43,7 +44,7 @@ export default function Endless() {
   const submit = (a: Answer) => void act(async () => {
     if (!c) return;
     const r = await api.validate(c.challenge_id, a.player_id ? { player_id: a.player_id } : { answer: a.answer });
-    const text = announce(r, a.label, c);
+    const text = c.mode === "connections" ? (r.result === "correct" ? `Good: ${a.label}. +${r.points}.` : `Not ${a.label.toLowerCase()}.`) : announce(r, a.label, c);
     setNote({ ok: r.result === "correct", text, n: (note?.n ?? 0) + 1 });
     if (r.round_over && r.reveal) await finishStep(r.reveal, r.result === "correct" ? text : `${text} You lost a life.`);
   });
@@ -86,7 +87,9 @@ export default function Endless() {
           {!over && <div className="a-challenge"><ChallengeCard key={c.challenge_id} challenge={c} /></div>}
           {!over && (
             <div className="a-input stack">
-              <AnswerInput key={c.challenge_id} onSubmit={submit} busy={busy} />
+              {c.mode === "connections"
+                ? <ConnectionsRound challenge={c} busy={busy} onPick={(o) => submit({ answer: o, label: o })} />
+                : <AnswerInput key={c.challenge_id} onSubmit={submit} busy={busy} />}
               <StatusMessage tone={note?.ok ? "ok" : note ? "bad" : undefined}>{note?.text}</StatusMessage>
               <div className="row">
                 {c.mode === "career_detective" && <button type="button" className="btn" onClick={ask} aria-disabled={busy || shown.at(-1)?.kind === "photo"}>Next clue</button>}
