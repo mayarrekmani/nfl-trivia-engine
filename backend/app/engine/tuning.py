@@ -46,3 +46,14 @@ CARD_TIERS = (0.95, 0.80, 0.50, 0.20)
 SURPRISES = ("double", "lightning")  # the chance is Settings.surprise_chance
 SURPRISE_XP = 2
 LIGHTNING_SECONDS = 20
+
+# fame (H2): docs/game-design.md
+FAME_WEIGHTS = (0.4, 0.6)  # performance, attention
+FAME_PERF = (0.40, 0.25, 0.20, 0.15)  # best career category, best season, games, recency
+FAME_GAMES_CAP = 160
+FAME_RECENT = (2015, 1999, 0.6)  # newest and oldest last season, and the recency floor
+FAME_NEUTRAL_ATTENTION = 50  # attention percentile of a player with no certain article
+FAME_DEFENCE = 0.9
+FAME_MIN_GAMES = 16  # "enough data" for the hard tier
+FAME_TIERS = (("easy", 300), ("medium", 1200))  # cumulative sizes; the rest are hard
+FAME_CANDIDATES = 3000  # players whose pageviews are looked up
