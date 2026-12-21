@@ -158,9 +158,9 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 # Phase 4 (v1.3.0)
 
 ## Profile (H1, no flag)
-- [ ] R200 Favorite team (32 current names or None) can be set and changed, survives reload and re-login, and imports on sign-up. Test: `profile.spec.ts`, `test_avatar.py`.
-- [ ] R201 Jersey number 00 or 0-99, server-validated, saved, shown on the avatar and progress strip. Test: `profile.spec.ts`, `test_avatar.py`.
-- [ ] R202 "Edit profile" is reachable by tapping the avatar or name on mobile; saving shows "Saved"; every other profile field round-trips. Test: `profile.spec.ts`.
+- [x] R200 Favorite team (32 current names or None) can be set and changed, survives reload and re-login, and imports on sign-up. Test: `profile.spec.ts`, `test_avatar.py`.
+- [x] R201 Jersey number 00 or 0-99, server-validated, saved, shown on the avatar and progress strip. Test: `profile.spec.ts`, `test_avatar.py`.
+- [x] R202 "Edit profile" is reachable by tapping the avatar or name on mobile; saving shows "Saved"; every other profile field round-trips. Test: `profile.spec.ts`.
 
 ## Fame and difficulty (H2, H3, flag `difficulty`)
 - [ ] R210 `python -m fame` writes an idempotent table (player_id, fame_score 0-100, tier, sources); it works without Wikimedia; ambiguous article matches are excluded, never guessed. Test: `test_fame.py`.
@@ -194,4 +194,4 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [ ] R250 Lighthouse performance improves; before and after recorded in docs/phase4-decisions.md.
 - [ ] R251 At 360 px answer boxes are above the fold, pop-ups do not cover the question, the spin draft fits. Test: `mobile.spec.ts`.
 - [ ] R252 Every new table has row level security and no `anon`/`authenticated` access. Test: `test_security.py`.
-- [ ] R253 Footer: "Unofficial fan project. Not affiliated with the NFL, its teams, players or EA SPORTS." Test: `smoke.spec.ts`.
+- [x] R253 Footer: "Unofficial fan project. Not affiliated with the NFL, its teams, players or EA SPORTS." Test: `smoke.spec.ts`.

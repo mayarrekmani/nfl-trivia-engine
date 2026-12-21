@@ -18,3 +18,8 @@ test("all modes appear without a reload when the server is still waking up", asy
   await expect(page.locator("ul.modes > li")).toHaveCount(10, { timeout: 15_000 });
   await expect(page.getByText("Waking up the game server", { exact: false })).toHaveCount(0);
 });
+
+test("R253 the footer says the project is not affiliated", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("footer")).toContainText("Not affiliated with the NFL, its teams, players or EA SPORTS");
+});

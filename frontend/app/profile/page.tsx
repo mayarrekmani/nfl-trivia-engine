@@ -28,7 +28,7 @@ export default function Profile() {
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault(); setNote(""); setError(null);
-    try { const d = await api.saveAvatar(look!); setData(d); setNote("Saved."); window.dispatchEvent(new CustomEvent("look", { detail: d.avatar })); }
+    try { const d = await api.saveAvatar(look!); setData(d); setLook(d.avatar); setNote("Saved."); window.dispatchEvent(new CustomEvent("look", { detail: d.avatar })); }
     catch (x) { setError(x as ApiError); }
   };
   const quests = features?.includes("quests");
