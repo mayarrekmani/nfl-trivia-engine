@@ -3,12 +3,14 @@ import itertools
 import pytest
 from fastapi.testclient import TestClient
 from helpers import dump
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.db.models import Question
+from app.db.models import Player, Question
 from app.nfl import dreamspin
 from app.nfl import dreamteam as dt
+from app.nfl.names import normalize, strip_suffix
 
 
 def start(client: TestClient, **body: object) -> dict:
@@ -93,3 +95,37 @@ def test_R112_best_is_the_true_maximum() -> None:
 def test_R111_off_by_flag(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "features", "dreamteam")
     assert client.post("/dreamteam/spin/start", json={}).status_code == 404
+
+
+@pytest.mark.parametrize("pack", ["decade", "theme"])
+def test_R111_a_small_pack_still_fills_every_slot(
+    client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch, pack: str
+) -> None:
+    # one theme matching everyone: the small league cannot fill a real one
+    words = {
+        w
+        for n in db.scalars(select(Player.display_name))
+        for w in strip_suffix(normalize(n)).split()
+    }
+    monkeypatch.setattr(dt, "THEMES", {"Any": sorted(words)})
+    ch = start(client, pack=pack)
+    while ch["constraint"]:
+        ch = pick(client, db, ch)
+    r = client.post("/dreamteam/finish", json={"challenge_id": ch["challenge_id"]}).json()
+    assert len(ch["picks"]) == 8 and 0 < r["percent"] <= 100
+
+
+def test_R112_repeated_constraints_still_give_the_true_maximum() -> None:
+    players = [
+        dt.Candidate(f"p{i}", f"P{i}", g, v, 2020)
+        for i, (g, v) in enumerate([("WR", 90), ("WR", 80), ("RB", 70), ("QB", 60), ("WR", 50)])
+    ]
+    a = {p.player_id: p for p in players[:4]}
+    b = {p.player_id: p for p in players[1:]}
+    pools = [a, a, b]
+    brute = max(
+        x.value + y.value + z.value
+        for x, y, z in itertools.product(*(p.values() for p in pools))
+        if len({x.player_id, y.player_id, z.player_id}) == 3
+    )
+    assert sum(p.value for _, p in dreamspin.best(pools)) == brute == 240
