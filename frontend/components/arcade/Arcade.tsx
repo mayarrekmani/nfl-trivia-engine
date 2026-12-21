@@ -79,7 +79,12 @@ export default function Arcade() {
       {on && p && (
         <section className="hud" aria-label="Your progress">
           <div className="wrap">
-            {hasAvatar && <Link href="/profile" className="hud-me" aria-label={`Your profile, number ${p.avatar?.number ?? 0}`}><Avatar look={p.avatar} size={40} /></Link>}
+            {hasAvatar && (
+              <Link href="/profile" className="hud-me num" title={`Edit profile${p.avatar?.team_name ? `: ${p.avatar.team_name}` : ""}`}>
+                <Avatar look={p.avatar} size={40} />
+                <span>#{p.avatar?.number ?? 0} <small>Edit<span className="sr-only"> profile</span></small></span>
+              </Link>
+            )}
             <Link href="/" className="hud-level num">Lv {p.level}<span className="hud-title"> {p.title}</span></Link>
             <XpBar p={p} />
             <span className="num" title="Correct rounds in a row"><Icon name="flame" /> <span className="sr-only">Streak </span>{p.streak}</span>

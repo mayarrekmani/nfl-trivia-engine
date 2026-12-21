@@ -21,22 +21,41 @@ def test_R114_most_parts_unlock_early_then_steadily() -> None:
 def test_R114_a_locked_part_or_a_rude_nickname_is_refused(client, db: Session, later) -> None:  # noqa: F811
     who = me()
     assert save(client, who, helmet=1, number=88, nickname="Big_Tuna").status_code == 200
-    assert client.get("/progress", headers=who).json()["avatar"]["number"] == 88
+    assert client.get("/progress", headers=who).json()["avatar"]["number"] == "88"
     part, level = next((p, locks) for p, locks in avatar.LOCKS.items() if 2 in locks)
     locked = {part: level.index(2)}
     assert save(client, who, **locked).status_code == 422
-    for bad in ({"nickname": "adm1n"}, {"number": 100}, {"helmet": 99}, {"mask": -1}):
+    for bad in (
+        {"nickname": "adm1n"},
+        {"number": 100},
+        {"jersey": -2},
+        {"helmet": 99},
+        {"mask": -1},
+    ):
         assert save(client, who, **bad).status_code == 422, bad
     claim(client, answered(client, db, later), who)  # enough XP for level 2
     assert save(client, who, **locked).status_code == 200
 
 
-def test_R114_the_profile_names_the_favourite_team(client, db: Session, later) -> None:  # noqa: F811
+def test_R200_the_chosen_team_is_saved_and_can_be_removed(client) -> None:
     who = me()
     assert client.get("/avatar", headers=who).json()["favorite_team"] is None
-    claim(client, answered(client, db, later), who)
-    got = client.get("/avatar", headers=who).json()
-    assert got["favorite_team"] and got["avatar"] == avatar.DEFAULT and got["level"] >= 2
+    team = client.get("/teams").json()[0]
+    got = save(client, who, team=team["team_id"]).json()
+    assert got["favorite_team"] == team["name"]
+    again = client.get("/avatar", headers=who).json()
+    assert again["avatar"]["team"] == team["team_id"] and again["favorite_team"] == team["name"]
+    assert client.get("/progress", headers=who).json()["avatar"]["team_name"] == team["name"]
+    assert save(client, who, team="").json()["favorite_team"] is None
+    assert save(client, who, team="NOPE").status_code == 422
+
+
+def test_R201_the_number_is_00_or_0_to_99(client) -> None:
+    who = me()
+    for number in ("00", "0", "7", "99", 12):
+        assert save(client, who, number=number).json()["avatar"]["number"] == str(number)
+    for bad in ("100", "-1", "07", "000", "", "a", 100, -1, 1.5):
+        assert save(client, who, number=bad).status_code == 422, bad
 
 
 def test_R114_boards_carry_the_avatar(client, db: Session, later) -> None:  # noqa: F811

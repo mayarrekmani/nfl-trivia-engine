@@ -3,15 +3,14 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
 from sqlalchemy import select
 
 from app.accounts import service as accounts
 from app.api.deps import Db, User, require
 from app.api.progress import Anon, _row
-from app.db.models import PlayerProgress
+from app.db.models import PlayerProgress, Team
 from app.engine import avatar, progress
-from app.nfl import players
 
 router = APIRouter(
     prefix="/avatar", dependencies=[Depends(require("arcade")), Depends(require("avatar"))]
@@ -22,11 +21,12 @@ class LookIn(BaseModel):
     shape: Annotated[int, Field(ge=0, lt=avatar.PARTS["shape"])]
     helmet: Annotated[int, Field(ge=0, lt=avatar.PARTS["helmet"])]
     mask: Annotated[int, Field(ge=0, lt=avatar.PARTS["mask"])]
-    jersey: Annotated[int, Field(ge=0, lt=avatar.PARTS["jersey"])]
+    jersey: Annotated[int, Field(ge=-1, lt=avatar.PARTS["jersey"])]
     eyeblack: Annotated[int, Field(ge=0, lt=avatar.PARTS["eyeblack"])]
     accessory: Annotated[int, Field(ge=0, lt=avatar.PARTS["accessory"])]
-    number: Annotated[int, Field(ge=0, le=99)]
+    number: Annotated[str, BeforeValidator(str), Field(pattern=r"^(00|[1-9]?[0-9])$")]
     nickname: Annotated[str, Field(max_length=20)]
+    team: Annotated[str, Field(max_length=4)] = ""  # team ID
 
 
 class AvatarOut(BaseModel):
@@ -38,11 +38,13 @@ class AvatarOut(BaseModel):
 
 def _out(db: Db, row: PlayerProgress | None) -> AvatarOut:
     state = row.state if row else progress.new_state()
+    look = avatar.DEFAULT | state.get("avatar", {})
+    look["number"] = str(look["number"])  # saved as a number before v1.3.0
     return AvatarOut(
-        avatar=state.get("avatar", avatar.DEFAULT),
+        avatar=look,
         level=progress.level(state["xp"])[0],
         locks=avatar.locks_for(set(state.get("achievements", {}))),
-        favorite_team=players.favorite_team(db, row.id) if row else None,
+        favorite_team=str(look.get("team_name", "")) or None,
     )
 
 
@@ -67,6 +69,11 @@ def save(body: LookIn, db: Db, user: User, x_player: Anon = None) -> AvatarOut:
     level, earned = progress.level(row.state["xp"])[0], set(row.state.get("achievements", {}))
     if part := avatar.locked(look, level, earned):
         raise HTTPException(422, f"that {part} is still locked")
+    if look["team"]:
+        # name and colour come from our table, never from the client; boards and HUD draw them
+        if not (team := db.get(Team, look["team"])):
+            raise HTTPException(422, "that team does not exist")
+        look |= {"team_name": team.name, "team_color": team.color or ""}
     row.state = row.state | {"avatar": look}
     out = _out(db, row)
     db.commit()

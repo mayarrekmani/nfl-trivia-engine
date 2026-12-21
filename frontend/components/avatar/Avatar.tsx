@@ -1,5 +1,7 @@
 /** The mascot, drawn in layers from the part numbers the server stored. Original art, no logos. */
-export type Look = Partial<Record<"shape" | "helmet" | "mask" | "jersey" | "eyeblack" | "accessory" | "number", number>> & { nickname?: string };
+export type Look = Partial<Record<"shape" | "helmet" | "mask" | "jersey" | "eyeblack" | "accessory", number>> & {
+  number?: number | string; nickname?: string; team?: string; team_name?: string; team_color?: string;
+};
 
 export const COLORS = ["#C8102E", "#1D4ED8", "#15803D", "#FFC21A", "#6D28D9", "#EA580C", "#0F766E", "#111827", "#E5E7EB", "#DB2777"];
 export const NAMES: Record<string, string[]> = {
@@ -20,13 +22,16 @@ const MASKS = ["M38 62h36M40 70h30M74 44v26", "M38 58h38M38 65h36M40 72h30M76 44
 const EYEBLACK = ["", "M42 56h9M61 56h9", "M42 55h9M42 58h9M61 55h9M61 58h9", "M42 55l9 3-9 1zM70 55l-9 3 9 1z"];
 
 export default function Avatar({ look, size = 96, label }: { look?: Look | null; size?: number; label?: string }) {
-  const at = (k: keyof Omit<Look, "nickname">) => look?.[k] ?? 0;
-  const helmet = COLORS[at("helmet")], jersey = COLORS[at("jersey")], extra = at("accessory");
-  const ink = [3, 8].includes(at("jersey")) ? "#111827" : "#fff";
+  const at = (k: "shape" | "helmet" | "mask" | "jersey" | "eyeblack" | "accessory") => look?.[k] ?? 0;
+  const helmet = COLORS[at("helmet")], extra = at("accessory");
+  // jersey -1: the favorite team's color, red without one
+  const jersey = COLORS[look?.jersey ?? -1] ?? (look?.team_color || COLORS[0]);
+  const ink = { fill: "#fff", stroke: "#111827", strokeWidth: 3, paintOrder: "stroke" };
   return (
     <svg className="avatar" viewBox="0 0 100 100" width={size} height={size} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <path d="M12 100c2-16 12-22 24-23l14 6 14-6c12 1 22 7 24 23z" fill={jersey} stroke="#111827" strokeWidth="2" />
-      <text x="50" y="98" textAnchor="middle" fontSize="15" fontWeight="800" fill={ink}>{at("number")}</text>
+      <text x="50" y="98" textAnchor="middle" fontSize="15" fontWeight="800" {...ink}>{look?.number ?? 0}</text>
+      {look?.team && <text x="28" y="94" textAnchor="middle" fontSize="9" fontWeight="800" {...ink}>{look.team}</text>}
       <ellipse cx="54" cy="57" rx="22" ry="23" fill="#B5763F" />
       <circle cx="47" cy="50" r="3" fill="#111827" /><circle cx="65" cy="50" r="3" fill="#111827" />
       <path d="M50 68q6 4 12 0" fill="none" stroke="#111827" strokeWidth="2" strokeLinecap="round" />
