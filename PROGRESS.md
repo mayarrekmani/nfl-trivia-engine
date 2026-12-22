@@ -32,4 +32,5 @@
 
 - H3 (#71) merged: selector, tiers in every mode, 500-round tests.
 - H4 (#72) merged: migration 0009 (`cards`, `card_photos`, RLS), `python -m catalogue` (338 cards), `python -m photos` (34 cards with a free photo), `/ultimate/cards`, flippable card at `/ultimate`. Owner: migration 0009 then `npm run ingest`.
-- H5 (#63) on `phase4/h5-collection`: migration 0010 (`card_inventory`, RLS), `/ultimate/collection`, `/collection` page. Owner: migration 0010, then revoke SQL in DEPLOY-STEPS H (written in H9).
+- H5 (#74) merged: migration 0010 (`card_inventory`, RLS), starter grant, earned cards folded in, `/collection` page. Owner: migration 0010 then `npm run ingest` is not needed; revoke SQL goes in DEPLOY-STEPS H (H9).
+- Next: H6 coins, ledger, packs (#64) on `phase4/h6-packs`, flag `packs`. Then H7-H9. DONE-PHASE4 not created.
