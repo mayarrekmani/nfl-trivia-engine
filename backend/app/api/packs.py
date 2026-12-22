@@ -10,6 +10,7 @@ from app.api.progress import Anon, _row
 from app.db.models import Card, PlayerProgress
 from app.engine import clock
 from app.engine import daily as calendar
+from app.engine import tuning as t
 from app.nfl import cardview, packs
 
 router = APIRouter(prefix="/packs", dependencies=[Depends(require("packs"))])
@@ -24,7 +25,13 @@ def read(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
         else (PlayerProgress.id == x_player) & PlayerProgress.account_id.is_(None)
     )
     row = db.scalars(select(PlayerProgress).where(where)).first() if user or x_player else None
-    return {"coins": packs.balance(db, row.id) if row else 0, "packs": packs.shop()}
+    today = calendar.puzzle_date(clock.now())
+    return {
+        "coins": packs.balance(db, row.id) if row else 0,
+        "cap": t.COIN_DAILY_CAP,
+        "left": packs.left_today(db, row.id, today) if row else t.COIN_DAILY_CAP,
+        "packs": packs.shop(),
+    }
 
 
 @router.post("/{pack}/buy")

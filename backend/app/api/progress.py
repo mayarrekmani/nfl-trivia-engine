@@ -88,6 +88,7 @@ class Reward(BaseModel):
     cards: list[Card] = []  # players named for the first time
     quests: list[str] = []  # just finished
     coins: int = 0  # paid for this round (flag `packs`)
+    coins_left: int | None = None  # of today's cap
 
 
 def snapshot(state: progress.State) -> Snapshot:
@@ -279,9 +280,14 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
         db.flush()
         had = set(cards.owned(db, row.id, skip=q.id))
         new = [i for i in cards.owned(db, row.id) if i not in had]
-    coins = packs.earn(db, row.id, xp, str(q.id), today) if settings.enabled("packs") else 0
+    coins, coins_left = 0, None
+    if settings.enabled("packs"):
+        coins = packs.earn(db, row.id, xp, str(q.id), today)
+        db.flush()
+        coins_left = packs.left_today(db, row.id, today)
     out = Reward(
         coins=coins,
+        coins_left=coins_left,
         cards=[Card.model_validate(c) for c in cards.build(db, new)],
         achievements=[quests.FLAT[a][1] for a in earned],
         quests=finished,

@@ -24,12 +24,17 @@ def balance(db: Session, pid: uuid.UUID) -> int:
         WalletEntry.progress_id == pid)) or 0  # fmt: skip
 
 
-def earn(db: Session, pid: uuid.UUID, xp: int, ref: str, day: date) -> int:
-    """Coins for a paid round: a share of its XP, within the day's cap. Paid once per round."""
+def left_today(db: Session, pid: uuid.UUID, day: date) -> int:
+    """Coins that rounds can still pay today."""
     today = db.scalar(select(func.coalesce(func.sum(WalletEntry.amount), 0)).where(
         WalletEntry.progress_id == pid, WalletEntry.day == day, WalletEntry.reason == "round"
     )) or 0  # fmt: skip
-    coins = min(round(xp * t.COIN_RATE), max(0, t.COIN_DAILY_CAP - today))
+    return max(0, t.COIN_DAILY_CAP - today)
+
+
+def earn(db: Session, pid: uuid.UUID, xp: int, ref: str, day: date) -> int:
+    """Coins for a paid round: a share of its XP, within the day's cap. Paid once per round."""
+    coins = min(round(xp * t.COIN_RATE), left_today(db, pid, day))
     if coins > 0:
         db.add(WalletEntry(progress_id=pid, amount=coins, reason="round", ref=ref, day=day))
     return max(coins, 0)

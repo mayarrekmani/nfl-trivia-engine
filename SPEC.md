@@ -206,9 +206,9 @@ R300 + n is item n of the Phase 5 brief. Tests are named `test_R<n>_...` or carr
 - [x] R303 A given-up round pays no streak, correct credit or cards in any mode; Dream Team pays XP and coins only for validly scored picks, scaled down, with a documented cap; all rewards are server-computed. Test: `test_giveup.py`.
 
 ## Packs and coins (J2)
-- [ ] R304 The site proxy forwards Idempotency-Key (allowlist), a pack can be bought through it in a browser, and no API error reaches a player as developer text. Test: `packs.spec.ts, errors.spec.ts`.
-- [ ] R305 Pack contents reach the Collection, Skip reveals the rest, double click and reload charge once, too few coins charges nothing, upgrades show before/after and cap, duplicates become training points. Test: `test_packs.py, packs.spec.ts`.
-- [ ] R306 The daily coin cap and the coins left today are shown wherever coins are earned or spent. Test: `test_wallet.py, packs.spec.ts`.
+- [x] R304 The site proxy forwards Idempotency-Key (allowlist), a pack can be bought through it in a browser, and no API error reaches a player as developer text. Test: `packs.spec.ts, errors.spec.ts`.
+- [x] R305 Pack contents reach the Collection, Skip reveals the rest, double click and reload charge once, too few coins charges nothing, upgrades show before/after and cap, duplicates become training points. Test: `test_packs.py, packs.spec.ts`.
+- [x] R306 The daily coin cap and the coins left today are shown wherever coins are earned or spent. Test: `test_wallet.py, packs.spec.ts`.
 
 ## Cards only from packs, card-use bonus (J2b)
 - [ ] R323 Only pack opening (and migration) writes card ownership, through one server function; other rewards give coins, XP, points or unopened packs; the starter is an unopened free pack. Test: `test_card_writes.py`.

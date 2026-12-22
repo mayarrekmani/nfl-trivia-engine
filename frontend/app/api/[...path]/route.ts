@@ -3,7 +3,8 @@
 import type { NextRequest } from "next/server";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-const PASS_ON = ["content-type", "cookie", "x-csrf-token", "x-requested-with"];
+// every header the API reads; anything else stays with this website
+const PASS_ON = ["content-type", "cookie", "x-csrf-token", "x-requested-with", "idempotency-key", "x-player"];
 
 async function forward(req: NextRequest) {
   const headers = new Headers();
