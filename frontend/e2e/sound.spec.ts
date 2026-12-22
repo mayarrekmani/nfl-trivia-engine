@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { answer, answerBox, expect, metaLoaded, noHorizontalOverflow, test } from "./helpers";
+import { answerBox, expect, metaLoaded, noHorizontalOverflow, test } from "./helpers";
 
 type Counts = { notes: number; buzz: number };
 
@@ -46,18 +46,4 @@ test("R61 reduced motion stops vibration", async ({ page }) => {
   await wrongGuess(page);
   await expect(page.getByRole("heading", { name: "Round over" })).toBeVisible();
   expect((await counts(page)).buzz).toBe(0);
-});
-
-test("R60 a progressive round shows our picture, which is asked again after a wrong guess", async ({ page }) => {
-  await page.route("**/game/photo/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="5"/>' }));
-  await page.goto("/who");
-  await metaLoaded(page);
-  await page.getByLabel("Sharpen the photo with each wrong guess").check();
-  const sent = page.waitForResponse((r) => r.url().endsWith("/game/generate"));
-  await page.getByRole("button", { name: "Start round" }).click();
-  expect(await (await sent).text()).not.toContain("img.example.test");
-  const img = page.getByRole("img", { name: "Mystery player headshot" });
-  await expect(img).toHaveAttribute("src", /\/game\/photo\/[\w-]+\?v=3$/);
-  await answer(page, "Terrell Zielinski Nobody");
-  await expect(img).toHaveAttribute("src", /\?v=(2|3)$/);
 });

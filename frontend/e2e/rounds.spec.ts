@@ -19,7 +19,6 @@ interface Screen {
 const SCREENS: Screen[] = [
   { name: "who", path: "/who", start: "Start round", stat: false, announce: /Mystery player|New challenge|headshot|Name the player/i },
   { name: "roulette", path: "/roulette", start: "Start round", stat: true, announce: /New challenge/ },
-  { name: "wheels", path: "/wheels", start: "Spin", stat: true, announce: /Landed on|Moved|No wheel changed/ },
 ];
 type Ch = StatChallenge & { headshot_url?: string };
 
@@ -43,7 +42,7 @@ for (const s of SCREENS) {
     test("settings changed between rounds apply to the next round", async ({ page }) => {
       await page.goto(s.path);
       await metaLoaded(page);
-      if (s.name !== "wheels") await page.getByLabel("Difficulty").selectOption({ label: s.name === "who" ? "Medium" : "Easy" });
+      await page.getByLabel("Difficulty").selectOption({ label: s.name === "who" ? "Medium" : "Easy" });
       const first = page.waitForResponse((r) => isStart(r) && r.status() === 201);
       await page.getByRole("button", { name: s.start }).click();
       await first;
@@ -51,19 +50,17 @@ for (const s of SCREENS) {
       await page.getByRole("button", { name: /End round|Give up/ }).click();
       await page.getByRole("button", { name: "Play again" }).click();
       const hard = page.getByLabel("Difficulty");
-      if (s.name !== "wheels") await hard.selectOption({ label: "Hard" }); // the wheels pick difficulty themselves
+      await hard.selectOption({ label: "Hard" });
       const second = page.waitForResponse((r) => isStart(r) && r.status() === 201);
       await page.getByRole("button", { name: s.start }).click();
       const ch = (await (await second).json()) as Ch;
-      if (s.name !== "wheels") expect(ch.difficulty).toBe("hard");
+      expect(ch.difficulty).toBe("hard");
       await page.getByRole("button", { name: /End round|Give up/ }).click();
       await expect(roundOver(page)).toBeVisible();
       const req = page.waitForRequest((r) => /\/game\/(generate|next)$/.test(r.url()));
       const next = await nextRoundResponse(page);
-      if (s.name !== "wheels") {
-        expect((await req).postData() ?? "").toContain("hard");
-        expect(((await next.json()) as Ch).difficulty).toBe("hard");
-      }
+      expect((await req).postData() ?? "").toContain("hard");
+      expect(((await next.json()) as Ch).difficulty).toBe("hard");
     });
 
     test("settings with no valid challenge leave a usable form and a readable message", async ({ page }) => {

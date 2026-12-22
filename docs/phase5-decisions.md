@@ -72,3 +72,12 @@ Who's That Player and Career Detective have one answer. Grid squares fit at leas
 | J5b-a | The wheel waits for a "Spin the wheel" press on each new pick (Space or Enter); a re-spin turns by itself. The answer box appears when the wheel stops | R327 |
 | J5b-b | Surprise rounds show a small wheel of the two bonuses inside the question card, without blocking the answer | R326 |
 | J5b-c | Statistical Roulette keeps its own team or category wheel | It already is a drawn wheel |
+
+## J5c removals
+| Id | Decision | Why |
+|---|---|---|
+| J5c-a | NFL Roulette (`random_generator`, `/wheels`) is retired: `NFL_ROULETTE = False` stops new rounds, the old address redirects home, its history and leaderboard stay (labelled "retired"). The page is in git history if it is wanted back | R329, owner |
+| J5c-b | "Wheel deal" became "Link up" (25 Connections wins, old NFL Roulette wins still count); the daily quest became "Win Connections rounds" under the same id | No progress goes backwards |
+| J5c-c | The progressive photo option, its endpoint and Pillow are removed | R328, owner |
+
+Modes that remain (ask if any other should go): Who's That Player, Statistical Roulette, Career Detective, Dream Team (classic and spin), Grid, Endless, Connections, Milestones, Daily Challenge.

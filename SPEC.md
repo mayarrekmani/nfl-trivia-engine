@@ -16,16 +16,16 @@ Every requirement has at least one automated test that names its ID. Tick a box 
 - [x] R9 Team constraint: a random team is selected when the rules require one. Tests: `test_generate.py`, `roulette.spec.ts`.
 - [x] R10 Answer validation: the statistic and the historical team relationship must both hold. Tests: `test_eligibility_oracle.py`, `test_validate_stat.py`, `roulette.spec.ts`.
 - [x] R11 Duplicates: a repeated player is rejected and never scores twice. Tests: `test_validate_stat.py`, `roulette.spec.ts`.
-- [x] R12 Round types: unlimited-answer, one-answer and timed rounds; the server enforces the time limit. Tests: `test_regressions.py`, `test_validate_stat.py`, `roulette.spec.ts`, `wheels.spec.ts`, `who.spec.ts`.
+- [x] R12 Round types: unlimited-answer, one-answer and timed rounds; the server enforces the time limit. Tests: `test_regressions.py`, `test_validate_stat.py`, `roulette.spec.ts`, `who.spec.ts`.
 - [x] R13 Round end: accepted answers are shown, with the eligible answers, only after the round ends. Tests: `test_validate_stat.py`.
 
 ## Random generator (Mode 3)
-- [x] R14 Wheels: team, player, position, season, category and difficulty. Tests: `test_generate.py`, `wheels.spec.ts`.
-- [x] R15 Rerolls and range: any wheel can be rerolled; the historical range is configurable. Tests: `test_generate.py`, `test_regressions.py`, `wheels.spec.ts`.
-- [x] R16 Valid combinations: position-incompatible or empty combinations are never shown; the result is a challenge card. Tests: `test_generate.py`, `test_regressions.py`, `wheels.spec.ts`.
+- [x] R14 (retired by R329) Wheels: team, player, position, season, category and difficulty. Tests: `test_generate.py`.
+- [x] R15 (retired by R329) Rerolls and range: any wheel can be rerolled; the historical range is configurable. Tests: `test_generate.py`, `test_regressions.py`.
+- [x] R16 (retired by R329) Valid combinations: position-incompatible or empty combinations are never shown; the result is a challenge card. Tests: `test_generate.py`, `test_regressions.py`.
 
 ## Scoring
-- [x] R17 Points, difficulty multipliers and streaks are computed on the server. Tests: `test_validate_stat.py`, `test_scoring.py`, `roulette.spec.ts`, `wheels.spec.ts`, `who.spec.ts`.
+- [x] R17 Points, difficulty multipliers and streaks are computed on the server. Tests: `test_validate_stat.py`, `test_scoring.py`, `roulette.spec.ts`, `who.spec.ts`.
 - [x] R18 Optional timer with a time-based bonus. Tests: `test_validate_stat.py`, `test_scoring.py`, `who.spec.ts`.
 - [x] R19 Session history and personal statistics are stored per anonymous session. Tests: `test_sessions_and_errors.py`, `test_validate_stat.py`, `roulette.spec.ts`, `who.spec.ts`.
 
@@ -51,11 +51,11 @@ Every requirement has at least one automated test that names its ID. Tick a box 
 - [x] R34 `POST /game/generate` and `POST /game/next`. Tests: `test_generate.py`, `test_regressions.py`, `test_sessions_and_errors.py`.
 - [x] R35 `POST /game/validate`. Tests: `test_regressions.py`, `test_sessions_and_errors.py`, `test_validate_stat.py`.
 - [x] R36 `GET /leaderboard` (local, anonymous). Tests: `test_sessions_and_errors.py`.
-- [x] R37 No endpoint exposes answers, or the answer count's members, before the reveal stage. Tests: `test_leak.py`, `roulette.spec.ts`, `wheels.spec.ts`, `who.spec.ts`.
+- [x] R37 No endpoint exposes answers, or the answer count's members, before the reveal stage. Tests: `test_leak.py`, `roulette.spec.ts`, `who.spec.ts`.
 
 ## Non-functional
-- [x] R38 Responsive from 360px to 1920px, keyboard navigable, WCAG AA contrast, reduced motion respected. Tests: `a11y.spec.ts`, `roulette.spec.ts`, `wheels.spec.ts`, `who.spec.ts`.
-- [x] R39 Loading, empty and error states in every view. Tests: `roulette.spec.ts`, `wheels.spec.ts`, `who.spec.ts`.
+- [x] R38 Responsive from 360px to 1920px, keyboard navigable, WCAG AA contrast, reduced motion respected. Tests: `a11y.spec.ts`, `roulette.spec.ts`, `who.spec.ts`.
+- [x] R39 Loading, empty and error states in every view. Tests: `roulette.spec.ts`, `who.spec.ts`.
 - [x] R40 Sport-specific rules are separate from shared sessions, scoring and timers. Tests: `test_schema.py`, `test_scoring.py`.
 
 ## Non-goals (v1)
@@ -98,7 +98,7 @@ Each line: requirement, acceptance criterion, test file (tests are named `test_R
 - [x] R59 Share link with an opaque ID, non-sensitive data and a generated preview image. Tests: `test_daily.py`, `daily.spec.ts`.
 
 ## Reveal, sound, motion (P7, F7, F8)
-- [x] R60 The photo sharpens only after a wrong guess, decided by the server; points fall. Tests: `test_progressive.py`, `who.spec.ts`.
+- [x] R60 (retired by R328) The photo sharpens only after a wrong guess, decided by the server; points fall. Removed with its tests.
 - [x] R61 Synthesized sound, haptics, mute remembered, reduced motion respected. Tests: `sound.spec.ts`.
 
 ## Accounts and leaderboard (P8, F5)
@@ -240,8 +240,8 @@ R300 + n is item n of the Phase 5 brief. Tests are named `test_R<n>_...` or carr
 - [x] R327 The server picks the wheel result first and it is never impossible (500 spins per pack); keyboard, reduced motion, screen reader and 360 px. Test: `test_dreamspin.py, wheel.spec.ts`.
 
 ## Remove NFL Roulette and image blur (J5c)
-- [ ] R328 No blur or pixelation on any player photo and no progressive-sharpen option. Test: `test_no_blur.py, who.spec.ts`.
-- [ ] R329 NFL Roulette is gone from UI, rotations, quests and server generation (one constant); old URL redirects home; history and progress are kept. Test: `test_no_roulette.py, smoke.spec.ts`.
+- [x] R328 No blur or pixelation on any player photo and no progressive-sharpen option. Test: `test_no_blur.py`.
+- [x] R329 NFL Roulette is gone from UI, rotations, quests and server generation (one constant); old URL redirects home; history and progress are kept. Test: `test_no_roulette.py, smoke.spec.ts`.
 
 ## Card polish (J6)
 - [ ] R321 Premium card front and back, honest franchise name for the season shown, a credit line for every image source. Test: `ultimate.spec.ts, test_catalogue.py`.

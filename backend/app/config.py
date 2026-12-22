@@ -6,12 +6,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
 # Phase 2 additions, each off until its tables exist (docs/DEPLOY-STEPS.md)
 FEATURES = (
-    "defense", "detective", "dreamteam", "grid", "daily", "progressive", "accounts",
+    "defense", "detective", "dreamteam", "grid", "daily", "accounts",
     "arcade", "dreamspin", "endless", "avatar", "quests", "cards", "connections", "challenges2",
     "difficulty", "ultimate", "packs", "squad",
 )  # fmt: skip
 # "all" stays what it meant when the live site set it: Phase 3 names need tables first
-IN_ALL = FEATURES[:7]
+IN_ALL = FEATURES[:6]
 
 
 class Settings(BaseSettings):

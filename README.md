@@ -8,9 +8,8 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 
 - **Who's that player?** You see a headshot and name the player. Three attempts. Difficulty changes how well known the players are.
 - **Statistical Roulette.** You get a statistic, a threshold and often a team, for example "Name a player with 4,000+ career passing yards who played for the Steelers." Any player who fits is a correct answer. A repeated player does not score twice.
-- **NFL Roulette.** Six wheels (team, player, position, season, category, difficulty) build a challenge card. You can reroll any wheel. The player wheel picks a reference player whose real total sets the target.
 
-- **Career Detective.** Clues about one career arrive one at a time; fewer clues score more. The photo comes last, blurred.
+- **Career Detective.** Clues about one career arrive one at a time; fewer clues score more. The photo comes last.
 - **Dream Team Builder.** Fill an eight-slot lineup under one rule (a random team, a season, a name theme) and compare it with the best possible one.
 - **Grid.** Nine squares, nine guesses: name a player who meets both the row and the column. Rarer picks score more.
 - **Daily Challenge.** The same three rounds and one grid for everyone each New York day, a streak, and a spoiler-free result you can share.
@@ -32,7 +31,7 @@ The new parts are behind the flags `difficulty`, `ultimate`, `packs` and `squad`
 
 XP, levels and streaks computed on the server, a mascot you dress with parts you unlock, achievements and daily quests, and a Hall of Fame with your records. No loot boxes, no paid items; cosmetics never change a score.
 
-Who's that player? also has an optional photo that sharpens with each wrong guess, and the statistics include tackles, forced fumbles and PPR fantasy points. Sounds are synthesized in the browser and can be muted.
+The statistics include tackles, forced fumbles and PPR fantasy points. Sounds are synthesized in the browser and can be muted.
 
 Accounts are optional: a username and password, no email. They put your scores on the Daily and All-time leaderboards and keep your streak across devices. There is no password reset.
 
@@ -47,15 +46,14 @@ Player photos are left out of these pictures on purpose. The game shows them fro
 ![Home](docs/screenshots/home.png)
 ![Who's that player?](docs/screenshots/who.png)
 ![Statistical Roulette](docs/screenshots/statistical-roulette.png)
-![NFL Roulette](docs/screenshots/nfl-roulette.png)
 
 | Career Detective | Dream Team | Grid | Daily |
 |---|---|---|---|
 | ![Career Detective](docs/screenshots/detective-mobile.png) | ![Dream Team](docs/screenshots/dreamteam-mobile.png) | ![Grid](docs/screenshots/grid-mobile.png) | ![Daily Challenge](docs/screenshots/daily-mobile.png) |
 
-| Shared result | Photo that sharpens | Account | Leaderboard |
-|---|---|---|---|
-| ![Shared result](docs/screenshots/share-mobile.png) | ![Sharpening photo](docs/screenshots/progressive-mobile.png) | ![Account](docs/screenshots/account-mobile.png) | ![Leaderboard](docs/screenshots/leaderboard-mobile.png) |
+| Shared result | Account | Leaderboard |
+|---|---|---|
+| ![Shared result](docs/screenshots/share-mobile.png) | ![Account](docs/screenshots/account-mobile.png) | ![Leaderboard](docs/screenshots/leaderboard-mobile.png) |
 
 | Arcade home | Hall of Fame | Profile |
 |---|---|---|

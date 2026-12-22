@@ -10,7 +10,7 @@ import DifficultyPicker from "../DifficultyPicker";
 import Quests from "./Quests";
 import XpBar from "./XpBar";
 
-const RANDOM = ["/who", "/roulette", "/wheels", "/detective", "/grid"];
+const RANDOM = ["/who", "/roulette", "/detective", "/grid"];
 
 /** The arcade part of the home page; nothing while the arcade is off. */
 export default function Hub() {

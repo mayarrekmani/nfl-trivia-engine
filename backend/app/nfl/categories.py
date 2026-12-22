@@ -6,6 +6,9 @@ from app.config import settings
 
 POSITION_GROUPS = ["QB", "RB", "WR", "TE", "DL", "LB", "DB", "OL", "SPEC"]
 DIFFICULTIES = ["easy", "medium", "hard", "expert"]
+# NFL Roulette (mode "random_generator") is retired: no new rounds. True restores the server side;
+# its page is in git history before J5c. Stored rounds and scores stay readable either way.
+NFL_ROULETTE = False
 MODES = ["player_identification", "statistical_roulette", "random_generator"]
 
 # percentile band (0-1) of the value distribution for stat thresholds, and minimum eligible answers

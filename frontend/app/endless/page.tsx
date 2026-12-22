@@ -11,7 +11,7 @@ import ErrorPanel from "@/components/ErrorPanel";
 import PlayerCard from "@/components/PlayerCard";
 import Reveal from "@/components/Reveal";
 import StatusMessage from "@/components/StatusMessage";
-import { api, ApiError, photoUrl, type Clue, type Reveal as RevealData, type Run } from "@/lib/api";
+import { api, ApiError, type Clue, type Reveal as RevealData, type Run } from "@/lib/api";
 
 const BEST = "nfl-trivia-endless-best";
 const readBest = () => { try { return Number(localStorage.getItem(BEST)) || 0; } catch { return 0; } };
@@ -104,13 +104,13 @@ export default function Endless() {
           )}
           {over && (
             <div className="a-input">
-              <Reveal key={c.challenge_id} challengeId={c.challenge_id} reveal={over.reveal} summary={over.summary} headshotUrl={photoUrl(c)}
+              <Reveal key={c.challenge_id} challengeId={c.challenge_id} reveal={over.reveal} summary={over.summary} headshotUrl={c.headshot_url}
                 nextBusy={busy} level={false} onNext={next} nextLabel={run.lives > 0 ? "Next question" : "See your run"} />
             </div>
           )}
           {!over && (
             <div className="a-side">
-              {c.mode === "player_identification" && <div className="a-player"><PlayerCard headshotUrl={photoUrl(c)} /></div>}
+              {c.mode === "player_identification" && <div className="a-player"><PlayerCard headshotUrl={c.headshot_url} /></div>}
               {c.mode === "career_detective" && <div className="a-player"><ClueList clues={shown} /></div>}
             </div>
           )}

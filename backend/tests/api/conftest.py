@@ -18,6 +18,7 @@ from app.config import settings
 from app.db.models import Base
 from app.db.session import get_session
 from app.main import app
+from app.nfl import categories
 
 
 @pytest.fixture(scope="session")
@@ -64,6 +65,12 @@ def db(league_engine: Engine) -> Iterator[Session]:
     s.close()
     trans.rollback()
     conn.close()
+
+
+@pytest.fixture(autouse=True)
+def nfl_roulette_on(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The retired mode's server code is still tested; test_no_roulette covers it switched off."""
+    monkeypatch.setattr(categories, "NFL_ROULETTE", True)
 
 
 @pytest.fixture
