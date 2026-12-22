@@ -4,14 +4,17 @@ from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
+    Identity,
     Index,
     Integer,
     Numeric,
     String,
+    UniqueConstraint,
     func,
     text,
 )
@@ -115,6 +118,36 @@ class CardInventory(Base):
     quantity: Mapped[int] = mapped_column(default=1)
     source: Mapped[str] = mapped_column(String(16))  # starter, earned (later: pack, reward)
     acquired_at: Mapped[datetime] = _now()
+
+
+class WalletEntry(Base):
+    """One coin movement. The balance is the sum of a player's rows; nothing is ever edited."""
+
+    __tablename__ = "wallet_ledger"
+    __table_args__ = (
+        UniqueConstraint("progress_id", "reason", "ref", name="uq_wallet_ref"),
+        Index("ix_wallet_progress_day", "progress_id", "day"),
+    )
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    progress_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("player_progress.id"))
+    amount: Mapped[int]
+    reason: Mapped[str] = mapped_column(String(16))
+    ref: Mapped[str] = mapped_column(String(64))
+    day: Mapped[date] = mapped_column(Date)
+    created_at: Mapped[datetime] = _now()
+
+
+class PackOpening(Base):
+    """A pack bought with this idempotency key; a replay returns it instead of charging again."""
+
+    __tablename__ = "pack_openings"
+    progress_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("player_progress.id"), primary_key=True
+    )
+    idem_key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    pack: Mapped[str] = mapped_column(String(16))
+    card_ids: Mapped[list[str]] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = _now()
 
 
 class CardPhoto(Base):

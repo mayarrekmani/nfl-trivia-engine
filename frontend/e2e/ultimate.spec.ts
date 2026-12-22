@@ -1,4 +1,5 @@
 import axeCore from "axe-core";
+import type { Route } from "@playwright/test";
 import { expect, test } from "./helpers";
 
 test("R222 a card turns over with F and shows its history, source and credit line", async ({ page }) => {
@@ -58,4 +59,44 @@ test("R225 a new player gets a starter, filters narrow it, and it is still there
   await expect(page.locator(".utile")).toHaveCount(5);
   await page.locator(".utile").first().click();
   await expect(page.locator(".ucard-front h2")).toBeVisible();
+});
+
+const SHOP = {
+  coins: 500,
+  packs: [{ pack: "standard", title: "Standard", price: 100, size: 3, guarantee: "The first card is Uncommon or better", series: "All series",
+    rarities: ["Common", "Uncommon", "Rare", "Elite", "Iconic"], odds: [60, 28, 9, 2.5, 0.5], first_card_odds: [0, 70, 22.5, 6.25, 1.25] }],
+};
+/** Answers API calls only; the page itself is also at /packs. */
+const api = (json: unknown) => (r: Route) => (r.request().resourceType() === "fetch" ? r.fulfill({ json }) : r.fallback());
+const CARDS = [1, 2, 3].map((i) => ({ card_id: `c${i}`, player_id: `p${i}`, display_name: `Test Player ${i}`, position: "QB", team: null, series: "Base", season_year: 2023, rating: 80 + i, rarity: "Rare" }));
+
+test("R231 the pack page shows price, guarantee and odds first, and the reveal can be skipped", async ({ page }) => {
+  let bought = 0;
+  await page.route("**/packs", api(SHOP));
+  await page.route("**/packs/standard/buy", (r) => { bought++; return api({ coins: 400, replay: false, cards: CARDS })(r); });
+  await page.goto("/packs");
+  await expect(page.getByText("100 coins", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("The first card is Uncommon or better")).toBeVisible();
+  await expect(page.getByRole("cell", { name: "28%" })).toBeVisible();
+  await page.getByRole("button", { name: "Buy for 100 coins" }).click();
+  await expect(page.getByText("Face down")).toHaveCount(3);
+  await page.getByRole("button", { name: "Turn over next card" }).click();
+  await expect(page.getByText("Test Player 1")).toBeVisible();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.getByText("Test Player 3")).toBeVisible();
+  await expect(page.getByText(/Coins: 400/)).toBeVisible();
+  expect(bought).toBe(1);
+});
+
+test("R231 a player without enough coins cannot buy, and reduced motion shows every card at once", async ({ page }) => {
+  await page.route("**/packs", api({ ...SHOP, coins: 40 }));
+  await page.goto("/packs");
+  await expect(page.getByRole("button", { name: "Need 60 more coins" })).toBeDisabled();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/packs", api(SHOP));
+  await page.route("**/packs/standard/buy", api({ coins: 400, replay: false, cards: CARDS }));
+  await page.reload();
+  await page.getByRole("button", { name: "Buy for 100 coins" }).click();
+  await expect(page.getByText("Test Player 3")).toBeVisible();
+  await expect(page.getByText("Face down")).toHaveCount(0);
 });

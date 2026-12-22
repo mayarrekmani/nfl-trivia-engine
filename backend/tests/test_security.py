@@ -3,7 +3,14 @@
 from sqlalchemy import create_engine, text
 from test_migrations import empty, upgrade  # noqa: F401
 
-PHASE4_TABLES = ("player_fame", "cards", "card_photos", "card_inventory")
+PHASE4_TABLES = (
+    "player_fame",
+    "cards",
+    "card_photos",
+    "card_inventory",
+    "wallet_ledger",
+    "pack_openings",
+)
 
 
 def test_R252_new_tables_have_row_level_security(empty: str) -> None:  # noqa: F811

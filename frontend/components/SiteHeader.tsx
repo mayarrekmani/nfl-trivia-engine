@@ -19,6 +19,7 @@ export default function SiteHeader() {
     { href: "/history", title: "History" },
     ...(features.includes("arcade") ? [{ href: "/hall", title: "Hall of Fame" }] : []),
     ...(features.includes("ultimate") ? [{ href: "/ultimate", title: "Ultimate" }, { href: "/collection", title: "Collection" }] : []),
+    ...(features.includes("packs") ? [{ href: "/packs", title: "Packs" }] : []),
     ...(features.includes("cards") ? [{ href: "/cards", title: "Cards" }] : []),
     ...(accounts ? [{ href: "/leaderboard", title: "Leaderboard" }, { href: "/account", title: "Account" }] : []),
   ];

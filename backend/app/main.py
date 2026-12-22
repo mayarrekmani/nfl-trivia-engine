@@ -20,6 +20,7 @@ from app.api import (
     endless,
     game,
     grid,
+    packs,
     progress,
     quests,
     reference,
@@ -53,6 +54,7 @@ app.include_router(avatar.router)
 app.include_router(quests.router)
 app.include_router(cards.router)
 app.include_router(ultimate.router)
+app.include_router(packs.router)
 app.include_router(connections.router)
 app.include_router(challenges.router)
 

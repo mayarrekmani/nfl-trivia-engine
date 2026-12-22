@@ -27,7 +27,7 @@ from app.db.models import (
 from app.engine import avatar, clock, progress, quests, rounds
 from app.engine import daily as calendar
 from app.engine import tuning as t
-from app.nfl import cards, inventory
+from app.nfl import cards, inventory, packs
 
 router = APIRouter(prefix="/progress", dependencies=[Depends(require("arcade"))])
 
@@ -87,6 +87,7 @@ class Reward(BaseModel):
     achievements: list[str] = []  # just earned, by title
     cards: list[Card] = []  # players named for the first time
     quests: list[str] = []  # just finished
+    coins: int = 0  # paid for this round (flag `packs`)
 
 
 def snapshot(state: progress.State) -> Snapshot:
@@ -273,7 +274,9 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
         db.flush()
         had = set(cards.owned(db, row.id, skip=q.id))
         new = [i for i in cards.owned(db, row.id) if i not in had]
+    coins = packs.earn(db, row.id, xp, str(q.id), today) if settings.enabled("packs") else 0
     out = Reward(
+        coins=coins,
         cards=[Card.model_validate(c) for c in cards.build(db, new)],
         achievements=[quests.FLAT[a][1] for a in earned],
         quests=finished,
@@ -343,6 +346,7 @@ def import_local(
     # the paid rounds move too, so cards come along
     db.execute(update(XpAward).where(XpAward.progress_id == other.id).values(progress_id=mine.id))
     inventory.move(db, other.id, mine.id)
+    packs.move(db, other.id, mine.id)
     starter = bool(mine.state.get("starter") or other.state.get("starter"))
     mine.state = progress.merge(mine.state, other.state) | {"imported": True, "starter": starter}
     other.state = other.state | {"merged": True}

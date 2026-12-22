@@ -107,7 +107,7 @@ Six attributes per position, each the percentile (0-1) of one stored stat among 
 Points = overall + 0.1 x fame, +3 for Legend. Iconic from 108, Elite 105, Rare 100, Uncommon 94, else Common (set so the catalogue is roughly 15, 25, 30, 20, 10 percent).
 
 ## Economy (H6, H7)
-Coins per paid round: 20 x difficulty x streak multiplier (easy 1, medium 1.5, hard 2); grid 12 per square; Dream Team 1 per percent; consolation 2. Daily cap 1,500.
+Coins per paid round: 20% of the XP the server paid for it (`COIN_RATE`), so difficulty, streak, grid, Dream Team, consolation and the XP caps all carry over (an easy correct answer is 20 coins). Daily cap 1,500 coins from rounds. The balance is the sum of the ledger.
 
 | Pack | Price | Cards | Guarantee | Common / Uncommon / Rare / Elite / Iconic |
 |---|---|---|---|---|
@@ -116,7 +116,7 @@ Coins per paid round: 20 x difficulty x streak multiplier (easy 1, medium 1.5, h
 | Premium | 300 | 5 | 1 Rare or better | 35 / 35 / 22 / 6.5 / 1.5 |
 | Legend Series (Legend cards) | 500 | 3 | 1 Elite or better | 0 / 20 / 45 / 28 / 7 |
 
-Odds are per card; the guaranteed card is redrawn from the listed odds restricted to its minimum. The pack page shows both.
+Odds are per card. The first card is the guaranteed one: it uses the listed odds from its minimum rarity up, rescaled to 100%; the other cards use the listed odds. The pack page shows both rows. Starter is the one-time grant of H5 (3 Common, 1 Uncommon, 1 Rare) and is not sold.
 
 ## Duplicates and upgrades
 A duplicate becomes training points (Common 10, Uncommon 20, Rare 40, Elite 80, Iconic 160). Upgrade levels 1-3 cost 40/80/160 points and 50/100/200 coins, each +1 displayed rating, capped at 99. Goals: each 5 levels 100 coins; each 25 unique cards one Standard pack.
