@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { api, type SearchHit } from "@/lib/api";
 import Icon from "./Icon";
+import { useOwned } from "@/lib/useOwned";
 
 export interface Answer { answer?: string; player_id?: string; label: string }
 
@@ -24,6 +25,7 @@ export default function AnswerInput({ onSubmit, disabled, busy, flash = 0, searc
   const abort = useRef<AbortController>(undefined);
 
   const box = useRef<HTMLDivElement>(null);
+  const owned = useOwned(hits.length > 0);
   // Two-step 4px shake after a wrong answer; reduced motion gets the border flash only.
   useEffect(() => {
     if (flash > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -78,7 +80,7 @@ export default function AnswerInput({ onSubmit, disabled, busy, flash = 0, searc
               {hits.map((h, i) => (
                 <li key={h.player_id} id={`${id}-o${i}`} role="option" aria-selected={i === active} aria-posinset={i + 1} aria-setsize={hits.length}
                   onMouseDown={(e) => { e.preventDefault(); send({ player_id: h.player_id, label: h.name }); }}>
-                  <span>{h.name}</span><span className="small num">{h.position}{h.first_season != null && `, ${h.first_season}-${h.last_season}`}</span>
+                  <span>{h.name}{owned.has(h.player_id) && <span className="has-card small">Card</span>}</span><span className="small num">{h.position}{h.first_season != null && `, ${h.first_season}-${h.last_season}`}</span>
                 </li>
               ))}
               {note && <li role="presentation" className="hint">{state === "loading" && <Icon name="spinner" />}&nbsp;{note}</li>}

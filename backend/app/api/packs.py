@@ -26,12 +26,39 @@ def read(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
     )
     row = db.scalars(select(PlayerProgress).where(where)).first() if user or x_player else None
     today = calendar.puzzle_date(clock.now())
+    free = row or PlayerProgress(id=x_player, state={})  # a new visitor's Starter waits too
     return {
+        "waiting": packs.waiting(db, free),
         "coins": packs.balance(db, row.id) if row else 0,
         "cap": t.COIN_DAILY_CAP,
         "left": packs.left_today(db, row.id, today) if row else t.COIN_DAILY_CAP,
         "packs": packs.shop(),
     }
+
+
+def _opened(db: Db, got: dict[str, Any]) -> dict[str, Any]:
+    cards = {
+        c.card_id: c for c in db.scalars(select(Card).where(Card.card_id.in_(got["card_ids"])))
+    }
+    return {
+        "coins": got["coins"],
+        "replay": got["replay"],
+        "cards": [cardview.summary(cards[i]) for i in got["card_ids"]],
+    }
+
+
+@router.post("/open/{key}")
+def open_free(key: str, db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
+    """Open a waiting pack (the Starter or a goal reward). Opening it again shows the same cards."""
+    row = _row(db, user, x_player)
+    try:
+        got = packs.open_waiting(db, row, key)
+    except packs.PackError as e:
+        db.rollback()
+        raise HTTPException(e.status, e.message) from None
+    out = _opened(db, got)
+    db.commit()
+    return out
 
 
 @router.post("/{pack}/buy")
@@ -50,13 +77,6 @@ def buy(
     except packs.PackError as e:
         db.rollback()
         raise HTTPException(e.status, e.message) from None
-    cards = {
-        c.card_id: c for c in db.scalars(select(Card).where(Card.card_id.in_(got["card_ids"])))
-    }
-    out = {
-        "coins": got["coins"],
-        "replay": got["replay"],
-        "cards": [cardview.summary(cards[i]) for i in got["card_ids"]],
-    }
+    out = _opened(db, got)
     db.commit()
     return out

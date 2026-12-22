@@ -27,7 +27,7 @@ from app.db.models import (
 from app.engine import avatar, clock, progress, quests, rounds
 from app.engine import daily as calendar
 from app.engine import tuning as t
-from app.nfl import cards, completion, inventory, packs
+from app.nfl import cardbonus, completion, inventory, packs
 
 router = APIRouter(prefix="/progress", dependencies=[Depends(require("arcade"))])
 
@@ -68,15 +68,10 @@ class Snapshot(BaseModel):
     quests: list[Quest] = []
 
 
-class Card(BaseModel):
-    player_id: str
-    name: str
-    position: str | None
-    team: str | None
-    years: str
-    headshot_url: str | None
-    tier: str
-    stats: list[str]
+class CardBonus(BaseModel):
+    player: str
+    rarity: str
+    xp: int
 
 
 class Reward(BaseModel):
@@ -85,10 +80,12 @@ class Reward(BaseModel):
     level_up: bool
     progress: Snapshot
     achievements: list[str] = []  # just earned, by title
-    cards: list[Card] = []  # players named for the first time
+    card_bonus: list[CardBonus] = []  # for named players whose card is owned
     quests: list[str] = []  # just finished
     coins: int = 0  # paid for this round (flag `packs`)
     coins_left: int | None = None  # of today's cap
+    coins_total: int | None = None
+    pack_price: int | None = None  # of a Standard pack
 
 
 def snapshot(state: progress.State) -> Snapshot:
@@ -275,20 +272,23 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
         row.state, earned, finished = quests.apply(row.state, event, today, _on())
     if settings.enabled("quests") and not done:
         row.state = quests.broke(row.state)
-    new: list[str] = []
-    if settings.enabled("cards") and correct:
+    q.payload = q.payload | {"no_card": True}  # cards come only from packs (R323)
+    bonus: list[dict[str, object]] = []
+    if settings.enabled("ultimate") and correct:
         db.flush()
-        had = set(cards.owned(db, row.id, skip=q.id))
-        new = [i for i in cards.owned(db, row.id) if i not in had]
-    coins, coins_left = 0, None
+        bonus = cardbonus.award(db, row, q, today)
+    coins, coins_left, total = 0, None, None
     if settings.enabled("packs"):
         coins = packs.earn(db, row.id, xp, str(q.id), today)
         db.flush()
         coins_left = packs.left_today(db, row.id, today)
+        total = packs.balance(db, row.id)
     out = Reward(
         coins=coins,
         coins_left=coins_left,
-        cards=[Card.model_validate(c) for c in cards.build(db, new)],
+        card_bonus=[CardBonus.model_validate(b) for b in bonus],
+        coins_total=total,
+        pack_price=t.PACKS["standard"]["price"] if total is not None else None,
         achievements=[quests.FLAT[a][1] for a in earned],
         quests=finished,
         xp=xp,
@@ -359,7 +359,16 @@ def import_local(
     inventory.move(db, other.id, mine.id)
     packs.move(db, other.id, mine.id)
     starter = bool(mine.state.get("starter") or other.state.get("starter"))
-    mine.state = progress.merge(mine.state, other.state) | {"imported": True, "starter": starter}
+    waiting = sorted({*mine.state.get("waiting", []), *other.state.get("waiting", [])})
+    used = mine.state.get("used", {})
+    for card, n in other.state.get("used", {}).items():
+        used = used | {card: used.get(card, 0) + n}
+    mine.state = progress.merge(mine.state, other.state) | {
+        "imported": True,
+        "starter": starter,
+        "waiting": waiting,
+        "used": used,
+    }
     other.state = other.state | {"merged": True}
     out = snapshot(mine.state)
     db.commit()

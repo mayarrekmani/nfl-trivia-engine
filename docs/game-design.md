@@ -116,10 +116,10 @@ Coins per paid round: 20% of the XP the server paid for it (`COIN_RATE`), so dif
 | Premium | 300 | 5 | 1 Rare or better | 35 / 35 / 22 / 6.5 / 1.5 |
 | Legend Series (Legend cards) | 500 | 3 | 1 Elite or better | 0 / 20 / 45 / 28 / 7 |
 
-Odds are per card. The first card is the guaranteed one: it uses the listed odds from its minimum rarity up, rescaled to 100%; the other cards use the listed odds. The pack page shows both rows. Starter is the one-time grant of H5 (3 Common, 1 Uncommon, 1 Rare) and is not sold.
+Odds are per card. The first card is the guaranteed one: it uses the listed odds from its minimum rarity up, rescaled to 100%; the other cards use the listed odds. The pack page shows both rows. Starter is a free pack that waits on the Packs page until opened (3 Common, 1 Uncommon, 1 Rare) and is not sold.
 
 ## Duplicates and upgrades
-Copies beyond the first stay visible as duplicates until the player converts them (a button on the card) into training points (Common 10, Uncommon 20, Rare 40, Elite 80, Iconic 160 each); nothing is converted or discarded without that choice. Points are kept in the player's progress state. Upgrade levels 1-3 cost 40/80/160 points and 50/100/200 coins, each +1 displayed rating, capped at 99; the request names the level it wants (current + 1), so a repeat is refused, not charged. The stored rating and source never change. Goals: each 5 levels 100 coins; each 25 unique cards one Standard pack.
+Copies beyond the first stay visible as duplicates until the player converts them (a button on the card) into training points (Common 10, Uncommon 20, Rare 40, Elite 80, Iconic 160 each); nothing is converted or discarded without that choice. Points are kept in the player's progress state. Upgrade levels 1-3 cost 40/80/160 points and 50/100/200 coins, each +1 displayed rating, capped at 99; the request names the level it wants (current + 1), so a repeat is refused, not charged. The stored rating and source never change. Goals: each 5 levels 100 coins; each 25 unique cards one Standard pack, waiting unopened.
 
 ## Squad
 QB, WR, WR, RB, RB, TE, FLEX (RB, WR, TE), DEF (DL, LB, DB). Team overall is the weighted mean: QB 0.22, each WR and RB 0.12, TE 0.08, FLEX 0.08, DEF 0.14.
@@ -128,3 +128,12 @@ QB, WR, WR, RB, RB, TE, FLEX (RB, WR, TE), DEF (DL, LB, DB). Team overall is the
 
 A round that was not completed pays no correct credit, streak, quest, achievement or card. A given-up Dream Team or
 Grid pays 10 XP per validly scored pick, at most 60; every other mode pays nothing.
+
+## Cards come only from packs (Phase 5)
+
+Nothing else grants a card: rounds, quests, achievements and goals pay coins, XP, training points or an unopened pack.
+Cards earned before this change are kept.
+
+Card-use bonus: a completed round in which you name a player whose card you own pays extra XP, by the best rarity
+you own of them: Common 5, Uncommon 10, Rare 15, Elite 20, Iconic 30. Once per player per round, at most 60 a round
+and 300 a day. It never changes score, coins or leaderboards. "Times used" counts the rounds a card was named in.

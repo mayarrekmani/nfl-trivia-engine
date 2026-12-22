@@ -185,6 +185,14 @@ export async function targetOf(res: Response): Promise<Target> {
   return playerByHeadshot(headshot_url);
 }
 
+/** A new player owns nothing until the free Starter pack is opened. */
+export async function openStarter(page: Page): Promise<void> {
+  await page.goto("/packs");
+  await page.getByRole("button", { name: "Open your Starter pack" }).click();
+  await expect(page.getByRole("heading", { name: "Your pack" })).toBeVisible();
+  await page.getByRole("button", { name: "Skip" }).click();
+}
+
 export const answerBox = (page: Page): Locator => page.getByRole("combobox", { name: "Your answer" });
 export const scoreboard = (page: Page): Locator => page.getByRole("region", { name: "Scoreboard" });
 export const roundOver = (page: Page): Locator => page.getByRole("heading", { name: "Round over" });

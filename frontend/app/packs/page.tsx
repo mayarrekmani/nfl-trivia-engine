@@ -6,6 +6,7 @@ import TableWrap from "@/components/TableWrap";
 import { api, ApiError, type Opened, type Pack, type Shop } from "@/lib/api";
 import { cue } from "@/lib/sound";
 import { useMeta } from "@/lib/useMeta";
+import { forgetOwned } from "@/lib/useOwned";
 
 export default function Packs() {
   const features = useMeta()?.features;
@@ -21,22 +22,26 @@ export default function Packs() {
   if (features && !features.includes("packs")) return <><h1>Packs</h1><p>Packs are not switched on yet.</p></>;
   if (!shop) return <><h1>Packs</h1>{error ? <ErrorPanel error={error} onRetry={load} /> : <Skeleton lines={4} />}</>;
 
-  const buy = async (p: Pack) => {
+  const open = async (request: () => Promise<Opened>, refused?: () => void) => {
     setBusy(true);
-    key.current ??= crypto.randomUUID();
     try {
-      const got = await api.buyPack(p.pack, key.current);
-      key.current = null;
+      const got = await request();
+      forgetOwned();
       setOpened(got);
-      setShop({ ...shop, coins: got.coins });
+      const fresh = await api.shop();
+      setShop({ ...fresh, coins: got.coins });
       const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       setShown(calm ? got.cards.length : 0);
       setError(null);
     } catch (e) {
-      if (e instanceof ApiError && e.status < 500) key.current = null; // refused: nothing was charged
+      if (e instanceof ApiError && e.status < 500) refused?.(); // refused: nothing was charged
       setError(e as ApiError);
     }
     setBusy(false);
+  };
+  const buy = (p: Pack) => {
+    key.current ??= crypto.randomUUID();
+    return open(async () => { const got = await api.buyPack(p.pack, key.current!); key.current = null; return got; }, () => { key.current = null; });
   };
   const next = () => { cue("reveal"); setShown((n) => n + 1); };
   const left = opened ? opened.cards.length - shown : 0;
@@ -46,12 +51,23 @@ export default function Packs() {
       <h1>Packs</h1>
       <p role="status">Coins: <b>{shop.coins}</b>. Earn them by finishing rounds. Rounds pay up to {shop.cap} coins a day; {shop.left} left today. Cards are never for sale for real money.</p>
       {error && <ErrorPanel error={error} onRetry={() => setError(null)} />}
+      {(shop.waiting?.length ?? 0) > 0 && (
+        <section aria-label="Free packs" className="stack">
+          <h2>Waiting for you</h2>
+          {shop.waiting!.map((w) => (
+            <p key={w.id}>
+              <button type="button" className="btn" disabled={busy} onClick={() => void open(() => api.openFree(w.id))}>Open your {w.title} pack</button>{" "}
+              <span className="small">{w.size} cards, free</span>
+            </p>
+          ))}
+        </section>
+      )}
       {opened && (
         <section aria-label="Pack opened">
           <h2>Your pack</h2>
           <ul className="utiles">
             {opened.cards.map((c, i) => (
-              <li key={i} className={i < shown ? `utile pack-card up ${c.rarity.toLowerCase()}` : "utile pack-card down"}>
+              <li key={i} data-name={i < shown ? c.display_name : undefined} className={i < shown ? `utile pack-card up ${c.rarity.toLowerCase()}` : "utile pack-card down"}>
                 {i < shown ? <><b>{c.rating}</b> {c.display_name} <span className="small">{c.position}, {c.rarity}, {c.series}</span></> : <span className="small">Face down</span>}
               </li>
             ))}

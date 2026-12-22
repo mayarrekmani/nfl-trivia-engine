@@ -32,6 +32,12 @@ export default function Hub() {
     api.trophies().then((all) => setRecent(all.filter((a) => a.earned)
       .sort((a, b) => b.earned!.localeCompare(a.earned!)).slice(0, 3).map((a) => a.title)), () => {});
   }, [on, quests]);
+  const packs = !!meta?.features?.includes("packs");
+  const [starter, setStarter] = useState(false);
+  useEffect(() => {
+    if (!on || !packs) return;
+    api.shop().then((s) => setStarter(!!s.waiting?.some((w) => w.id === "starter")), () => {});
+  }, [on, packs]);
   // space is held while the server answers, so the mode list below does not jump (layout shift)
   if (!on) return meta === null || meta.features?.includes("arcade") ? <div className="hub-loading" aria-hidden="true" /> : null;
   const playable = modes.filter((m) => RANDOM.includes(m.href));
@@ -46,6 +52,7 @@ export default function Hub() {
     <section className={p ? "card hub" : "card hub hub-loading"} aria-label="Your game">
       <button type="button" className="btn play-random" onClick={play}>Play random</button>
       <DifficultyPicker />
+      {starter && <p><Link href="/packs">Open your first pack!</Link> A free Starter pack is waiting.</p>}
       {daily !== null && (
         <p><Link href="/daily">Daily Challenge</Link>: {daily === 3 ? "rounds done today" : `${daily} of 3 rounds done today`}.</p>
       )}

@@ -27,7 +27,7 @@ def fill(client: TestClient, db: Session, ch: dict, slots: list[str]) -> None:
 def nothing_earned(client: TestClient, db: Session, cid: str, who: dict[str, str]) -> dict:
     out = claim(client, cid, who)
     assert out["correct"] == 0 and out["progress"]["streak"] == 0
-    assert out["cards"] == [] and out["achievements"] == [] and out["quests"] == []
+    assert out["card_bonus"] == [] and out["achievements"] == [] and out["quests"] == []
     assert cards.owned(db, who["x-player"]) == []
     return out
 

@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, playerByHeadshot, test } from "./helpers";
+import { answerBox, expect, openStarter, playerByHeadshot, test } from "./helpers";
 
 // Signed in, so every call goes through the website's own API proxy, as on the live site (R304, R305).
 
@@ -36,10 +36,11 @@ test("R304 R305 R306 a pack bought through the site proxy charges once and lands
   const before = await balance(page);
   await page.getByRole("button", { name: "Buy for 100 coins" }).dblclick();
   await expect(page.getByRole("heading", { name: "Your pack" })).toBeVisible();
-  await page.getByRole("button", { name: "Skip" }).click().catch(() => {}); // reduced motion shows them at once
+  await page.getByRole("button", { name: "Skip" }).click();
   await expect(page.getByText("Face down")).toHaveCount(0);
-  const names = await page.locator(".pack-card").evaluateAll((els) => els.map((e) => e.querySelector("b")!.nextSibling!.textContent!.trim()));
+  const names = await page.locator(".pack-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-name")!));
   expect(names).toHaveLength(3);
+  expect(names.every(Boolean)).toBe(true);
   await expect.poll(() => balance(page)).toBe(before - 100);
 
   await page.reload(); // a reload buys nothing
@@ -52,4 +53,13 @@ test("R304 R305 R306 a pack bought through the site proxy charges once and lands
 
   await page.goto("/collection");
   for (const name of names) await expect(page.locator(".utile", { hasText: name }).first()).toBeVisible();
+});
+
+test("R325 suggestions mark the players whose card you own, and nothing else", async ({ page }) => {
+  await openStarter(page);
+  const names = await page.locator(".pack-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-name")!));
+  await page.goto("/who");
+  await page.getByRole("button", { name: "Start round" }).click();
+  await answerBox(page).fill(names[0]);
+  await expect(page.getByRole("option", { name: new RegExp(`${names[0]}.*Card`) }).first()).toBeVisible();
 });

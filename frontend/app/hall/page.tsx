@@ -2,10 +2,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Boards from "@/components/Boards";
-import PlayingCard from "@/components/PlayingCard";
 import Skeleton from "@/components/Skeleton";
 import TableWrap from "@/components/TableWrap";
-import { api, type CardBook, type Lineup, type Trophy } from "@/lib/api";
+import { api, type Lineup, type OwnedCard, type Trophy } from "@/lib/api";
 import { useArcade } from "@/lib/arcade";
 import { useMeta } from "@/lib/useMeta";
 
@@ -14,24 +13,25 @@ const MODES: Record<string, string> = {
   grid: "Grid", career_detective: "Career Detective", dream_team: "Dream Team", endless: "Endless", connections: "Connections",
   milestone: "Milestones", daily: "Daily Challenge",
 };
-const TIER_ORDER = ["Legendary", "Epic", "Rare", "Uncommon", "Common"];
+// the catalogue rarities, the same ones the reward screen and Collection use
+const RARITY_ORDER = ["Iconic", "Elite", "Rare", "Uncommon", "Common"];
 
 export default function Hall() {
   const { progress: p } = useArcade();
   const features = useMeta()?.features;
   const has = (f: string) => !!features?.includes(f);
   const [lineups, setLineups] = useState<Lineup[]>([]);
-  const [book, setBook] = useState<CardBook | null>(null);
+  const [owned, setOwned] = useState<OwnedCard[]>([]);
   const [trophies, setTrophies] = useState<Trophy[]>([]);
-  const arcade = has("arcade"), cards = arcade && has("cards"), quests = arcade && has("quests");
+  const arcade = has("arcade"), cards = arcade && has("ultimate"), quests = arcade && has("quests");
   useEffect(() => { if (arcade) api.lineups().then(setLineups, () => {}); }, [arcade]);
-  useEffect(() => { if (cards) api.cards().then(setBook, () => {}); }, [cards]);
+  useEffect(() => { if (cards) api.collection().then((b) => setOwned(b.cards), () => {}); }, [cards]);
   useEffect(() => { if (quests) api.trophies().then(setTrophies, () => {}); }, [quests]);
 
   if (features && !arcade) return <><h1>Hall of Fame</h1><p>The Hall of Fame is not switched on yet.</p></>;
   if (!p) return <><h1>Hall of Fame</h1><Skeleton lines={5} /></>;
   const modes = Object.entries(p.modes);
-  const rarest = [...(book?.cards ?? [])].sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier)).slice(0, 4);
+  const rarest = [...owned].sort((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) || b.rating - a.rating).slice(0, 4);
   // the rarest earned first; unknown rarity sorts last
   const top = trophies.filter((t) => t.earned).sort((a, b) => (a.rarity ?? 101) - (b.rarity ?? 101)).slice(0, 6);
 
@@ -60,7 +60,9 @@ export default function Hall() {
         )}
         {rarest.length > 0 && (
           <section aria-labelledby="rare-h"><h2 id="rare-h">Rarest cards</h2>
-            <div className="pcards">{rarest.map((c) => <PlayingCard key={c.player_id} card={c} />)}</div></section>
+            <ul className="utiles">{rarest.map((c) => (
+              <li key={c.card_id} className="utile"><b>{c.rating}</b> {c.display_name} <span className="small">{c.position}, {c.rarity}, {c.series}</span></li>
+            ))}</ul></section>
         )}
         {top.length > 0 && (
           <section className="card stack" aria-labelledby="ach-h">

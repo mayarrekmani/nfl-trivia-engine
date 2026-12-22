@@ -31,18 +31,18 @@ def tier(prominence: float) -> str:
     return next((n for n, floor in pairs if prominence >= floor), TIERS[-1])
 
 
-def owned(db: Session, progress_id: object, skip: object = None) -> list[str]:
-    """Player IDs, newest first; `skip` leaves one round out."""
+def owned(db: Session, progress_id: object) -> list[str]:
+    """Players named before cards came only from packs, newest first. Nothing is added to this:
+    every round claimed now is marked `no_card`."""
     rows = db.execute(
         text(
             "SELECT a.player_id FROM user_answers a JOIN xp_awards x "
-            "ON x.question_id = a.question_id WHERE x.progress_id = :p AND a.result = 'correct' "
-            "AND x.correct > 0 "
+            "ON x.question_id = a.question_id JOIN questions q ON q.id = a.question_id "
+            "WHERE x.progress_id = :p AND a.result = 'correct' AND NOT q.payload ? 'no_card' "
             "AND a.player_id IS NOT NULL "
-            "AND (CAST(:skip AS uuid) IS NULL OR a.question_id <> :skip) "
             "GROUP BY a.player_id ORDER BY MIN(a.created_at) DESC, a.player_id"
         ),
-        {"p": progress_id, "skip": skip},
+        {"p": progress_id},
     )
     return [r[0] for r in rows]
 

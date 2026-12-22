@@ -37,9 +37,10 @@ export default function CollectionPage() {
       <h1>Collection: {book.unique} of {total || "…"} cards</h1>
       <p>{book.copies - book.unique} duplicate {book.copies - book.unique === 1 ? "copy" : "copies"}. Series: {SERIES.map((s) => `${s} ${book.cards.filter((c) => c.series === s).length}`).join(", ")}.</p>
       {features?.includes("packs") && <p>Coins: <b>{book.coins}</b>. Training points: <b>{book.training}</b>. Rounds pay up to {book.cap} coins a day; {book.left} left today.</p>}
-      {open && <div className="ucard-stage"><UltimateCard card={open} key={open.card_id} /></div>}
+      {open && <div className="ucard-stage"><UltimateCard card={open} key={open.card_id} used={mine?.used} /></div>}
       {mine && (
         <section aria-label="Upgrade this card">
+          <p>Used {mine.used} {mine.used === 1 ? "time" : "times"} for a card bonus.</p>
           <p>Level {mine.level} of {book.costs.points.length}. Shown rating {mine.shown} (rated {mine.rating} by the formula, which never changes).</p>
           {mine.level < book.costs.points.length && (
             <button type="button" className="btn" disabled={book.training < book.costs.points[mine.level] || book.coins < book.costs.coins[mine.level]}
@@ -67,11 +68,12 @@ export default function CollectionPage() {
         <label>Rating at least <input type="number" min={0} max={99} value={f.min} onChange={set("min")} /></label>
       </div>
       <p role="status">{shown.length} shown</p>
+      {book.cards.length === 0 && <p>No cards yet. <a href="/packs">Open your free Starter pack</a> on the Packs page.</p>}
       <ul className="utiles">
         {shown.map((c) => (
           <li key={c.card_id}>
             <button type="button" className="utile" onClick={() => api.ultimateCard(c.card_id).then(setOpen, (e: ApiError) => setError(e))}>
-              <b>{c.shown}</b> {c.display_name} <span className="small">{c.position}, {c.rarity}, {c.series}{c.level ? `, level ${c.level}` : ""}{c.quantity > 1 ? `, x${c.quantity}` : ""}</span>
+              <b>{c.shown}</b> {c.display_name} <span className="small">{c.position}, {c.rarity}, {c.series}{c.level ? `, level ${c.level}` : ""}{c.quantity > 1 ? `, x${c.quantity}` : ""}{c.used ? `, used ${c.used}x` : ""}</span>
             </button>
           </li>
         ))}

@@ -5,10 +5,10 @@ import uuid
 from datetime import date
 from typing import Any
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
-from app.db.models import Card, PackOpening, WalletEntry
+from app.db.models import Card, PackOpening, PlayerProgress, WalletEntry
 from app.engine import tuning as t
 from app.nfl import inventory
 
@@ -38,6 +38,48 @@ def earn(db: Session, pid: uuid.UUID, xp: int, ref: str, day: date) -> int:
     if coins > 0:
         db.add(WalletEntry(progress_id=pid, amount=coins, reason="round", ref=ref, day=day))
     return max(coins, 0)
+
+
+# keys the server uses for free packs; a purchase may not take them
+RESERVED = ("starter", "goal-")
+
+
+def waiting(db: Session, row: PlayerProgress) -> list[dict[str, Any]]:
+    """Free packs not yet opened: the one-time Starter and reached goals."""
+    out = []
+    if not row.state.get("starter"):
+        out.append({"id": "starter", "title": "Starter", "size": sum(n for _, n in t.STARTER)})
+    for key in row.state.get("waiting", []):
+        if db.get(PackOpening, (row.id, key)) is None:
+            p = t.PACKS[t.GOAL_UNIQUE_PACK]
+            out.append({"id": key, "title": p["title"], "size": p["size"]})
+    return out
+
+
+def open_waiting(
+    db: Session, row: PlayerProgress, key: str, rng: random.Random | None = None
+) -> dict[str, Any]:
+    """Open a free pack, once; the caller holds the row lock and commits."""
+    seen = db.get(PackOpening, (row.id, key))
+    if seen is not None and key.startswith(RESERVED):
+        return {"card_ids": seen.card_ids, "replay": True, "coins": balance(db, row.id)}
+    if not any(w["id"] == key for w in waiting(db, row)):
+        raise PackError(404, "no such pack")
+    pool = list(db.scalars(select(Card)))
+    if not pool:
+        raise PackError(503, "this pack has no cards yet")
+    if key == "starter":
+        pack, ids = "starter", inventory.starter_ids(pool, str(row.id))
+        row.state = row.state | {"starter": True}
+    else:
+        pack = t.GOAL_UNIQUE_PACK
+        ids = draw(pack, pool, rng or random.SystemRandom())
+        row.state = row.state | {"waiting": [k for k in row.state["waiting"] if k != key]}
+    db.add(PackOpening(progress_id=row.id, idem_key=key, pack=pack, card_ids=ids))
+    db.flush()
+    inventory.grant(db, row.id, ids, "starter" if key == "starter" else "goal")
+    db.flush()
+    return {"card_ids": ids, "replay": False, "coins": balance(db, row.id)}
 
 
 def shop() -> list[dict[str, Any]]:
@@ -79,6 +121,8 @@ def buy(
     the first result; nothing is charged or granted twice."""
     if pack not in t.PACKS:
         raise PackError(404, "no such pack")
+    if key.startswith(RESERVED):
+        raise PackError(422, "that key was used for another pack")
     seen = db.get(PackOpening, (pid, key))
     if seen is not None:
         if seen.pack != pack:
@@ -101,6 +145,16 @@ def buy(
 
 
 def move(db: Session, src: uuid.UUID, dst: uuid.UUID) -> None:
-    """Sign-up import: the browser's coins and pack history join the account's."""
+    """Sign-up import: the browser's coins and pack history join the account's. A goal or pack key
+    both already have was paid twice over, so the browser's copy of it is dropped."""
+    mine = set(db.execute(select(WalletEntry.reason, WalletEntry.ref).where(
+        WalletEntry.progress_id == dst)).tuples())  # fmt: skip
+    for w in db.scalars(select(WalletEntry).where(WalletEntry.progress_id == src)):
+        if (w.reason, w.ref) in mine:
+            db.delete(w)
+    keys = select(PackOpening.idem_key).where(PackOpening.progress_id == dst)
+    db.execute(delete(PackOpening).where(
+        PackOpening.progress_id == src, PackOpening.idem_key.in_(keys)))  # fmt: skip
+    db.flush()
     for table in (WalletEntry, PackOpening):
         db.execute(update(table).where(table.progress_id == src).values(progress_id=dst))

@@ -3,11 +3,12 @@
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
 
 from app.api.deps import Db, User, require
 from app.api.progress import Anon, _row
 from app.config import settings
-from app.db.models import Card
+from app.db.models import Card, CardInventory, PlayerProgress
 from app.engine import clock
 from app.engine import daily as calendar
 from app.engine import tuning as t
@@ -29,15 +30,33 @@ def card(card_id: str, db: Db) -> dict[str, Any]:
     return cardview.detail(db, c)
 
 
+@router.get("/owned")
+def owned(db: Db, user: User, x_player: Anon = None) -> list[str]:
+    """Players the caller holds a card of, for the badge in suggestions. Reading creates nothing."""
+    where = (
+        PlayerProgress.account_id == user.id
+        if user
+        else (PlayerProgress.id == x_player) & PlayerProgress.account_id.is_(None)
+    )
+    if not (user or x_player):
+        return []
+    held = (
+        select(Card.player_id)
+        .join(CardInventory, CardInventory.card_id == Card.card_id)
+        .join(PlayerProgress, PlayerProgress.id == CardInventory.progress_id)
+        .where(where)
+    )
+    return sorted(set(db.scalars(held)))
+
+
 @router.post("/collection")
 def collection(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
-    """The player's cards. The first call grants the starter; earned cards are folded in."""
+    """The player's cards. Grandfathered cards are folded in; nothing else is granted."""
     row = _row(db, user, x_player)
     rewards = None
-    if settings.enabled("packs"):
-        inventory.open_book(db, row)  # the starter and earned cards first
-        rewards = upgrades.settle(db, row.id, calendar.puzzle_date(clock.now()))
     cards = inventory.open_book(db, row)
+    if settings.enabled("packs"):
+        rewards = upgrades.settle(db, row, calendar.puzzle_date(clock.now()))
     out = {
         "cards": cards, "unique": len(cards), "copies": sum(c["quantity"] for c in cards),
         "training": row.state.get("training", 0), "coins": packs.balance(db, row.id),

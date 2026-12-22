@@ -237,6 +237,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .xp > span { display: block; height: 100%; background: var(--yard); transition: width 600ms var(--ease); }
 .reward { display: flex; flex-direction: column; gap: var(--s-2); animation: pop var(--dur) var(--ease) both; }
 .reward-xp { font: 800 var(--t-hero)/1 var(--font-display); }
+.card-bonus { font-weight: 700; border: 2px solid currentColor; border-radius: 8px; padding: var(--s-2); animation: cardflash .7s 2 var(--ease); }
+@keyframes cardflash { 50% { filter: brightness(1.8); scale: 1.03; } }
+.has-card { border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; margin-left: 6px; }
 .banner { position: fixed; left: 0; right: 0; top: 28vh; z-index: 40; pointer-events: none; text-align: center; background: var(--chyron); color: var(--on-chyron); border-block: 6px solid var(--yard); font: 800 var(--t-h1)/1 var(--font-display); text-transform: uppercase; padding: var(--s-4); animation: banner 1100ms var(--ease) both; }
 @keyframes banner { 0% { clip-path: inset(0 100% 0 0); translate: 0; } 18% { clip-path: inset(0); translate: -8px 0; } 26% { translate: 8px 0; } 34% { translate: 0; } 85% { opacity: 1; } 100% { opacity: 0; clip-path: inset(0); } }
 @keyframes pop { from { scale: .94; opacity: 0; } }

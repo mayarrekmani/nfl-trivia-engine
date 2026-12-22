@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useArcade } from "@/lib/arcade";
 import { useMeta } from "@/lib/useMeta";
-import PlayingCard from "../PlayingCard";
 import XpBar from "./XpBar";
 
 /** Counts up to `to`; reduced motion shows the total at once. */
@@ -44,10 +43,15 @@ export default function RewardSlot({ id }: { id?: string }) {
       {mine.coins_left != null && (
         <p className="small num">+{mine.coins ?? 0} coins. {mine.coins_left > 0 ? `${mine.coins_left} more can be earned today.` : "Today's coin limit is reached; coins return tomorrow."}</p>
       )}
-      {mine.cards && mine.cards.length > 0 && (
-        <div className="pcards">{mine.cards.slice(0, 3).map((c) => <PlayingCard key={c.player_id} card={c} fresh />)}</div>
+      {mine.card_bonus?.map((b) => (
+        <p key={b.player} className="card-bonus">CARD BONUS: {b.player}, {b.rarity} +{b.xp} XP</p>
+      ))}
+      {mine.coins_total != null && !!mine.pack_price && (
+        <p className="small">
+          {mine.coins_total >= mine.pack_price ? "You can open a Standard pack." : `${mine.coins_total} / ${mine.pack_price} coins to a Standard pack.`}{" "}
+          <Link href="/packs">Packs</Link>
+        </p>
       )}
-      {mine.cards && mine.cards.length > 0 && <p className="small">{mine.cards.length > 3 && `And ${mine.cards.length - 3} more. `}<Link href="/cards">Open your collection</Link></p>}
     </div>
   );
 }
