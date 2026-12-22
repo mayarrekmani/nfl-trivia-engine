@@ -38,14 +38,18 @@ export default function DailyRound({ challenge, onDone }: { challenge: Challenge
   return (
     <div className="stack">
       <ChallengeCard challenge={c} />
-      {c.mode === "player_identification" && <PlayerCard headshotUrl={c.headshot_url} attemptsLeft={c.attempts_left} />}
-      {c.clues && <ClueList clues={c.clues} />}
-      {error && <ErrorPanel error={error} />}
-      <AnswerInput onSubmit={submit} busy={busy} />
-      <p role="status" className={note ? "bad" : "muted"}>{note || (c.attempts_left != null ? `${c.attempts_left} guesses left` : "")}</p>
-      <div className="row">
-        {c.clues && <button type="button" className="btn" onClick={clue} aria-disabled={busy || c.clues.at(-1)?.kind === "photo"}>Next clue</button>}
-        <button type="button" className="btn ghost" onClick={giveUp} disabled={busy}>Give up</button>
+      <div className={c.mode === "player_identification" ? "daily-who stack" : "stack"}>
+        {c.mode === "player_identification" && <PlayerCard headshotUrl={c.headshot_url} attemptsLeft={c.attempts_left} />}
+        <div className="stack">
+          {c.clues && <ClueList clues={c.clues} />}
+          {error && <ErrorPanel error={error} />}
+          <AnswerInput onSubmit={submit} busy={busy} />
+          <p role="status" className={note ? "bad" : "muted"}>{note || (c.attempts_left != null ? `${c.attempts_left} guesses left` : "")}</p>
+          <div className="row">
+            {c.clues && <button type="button" className="btn" onClick={clue} aria-disabled={busy || c.clues.at(-1)?.kind === "photo"}>Next clue</button>}
+            <button type="button" className="btn ghost" onClick={giveUp} disabled={busy}>Give up</button>
+          </div>
+        </div>
       </div>
     </div>
   );
