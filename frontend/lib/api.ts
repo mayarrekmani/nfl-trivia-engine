@@ -19,7 +19,6 @@ export interface Settings {
   include_postseason: boolean;
   season_range: [number, number];
   randomize_team: boolean;
-  progressive?: boolean;
   player_status: "any" | "active" | "retired";
 }
 export interface Stats { score: number; streak: number; best_streak: number; correct: number; attempts: number }
@@ -71,9 +70,6 @@ export interface Profile extends Me { streak: number; standings: { mode: string;
 export interface BoardRow { rank: number; username: string; score: number; avatar?: Look | null }
 export interface Board { entries: BoardRow[]; you: BoardRow | null }
 export interface Share { id: string; mode: "daily" | "grid"; day: string; score: number; total: number }
-/** A progressive round's picture is served by our API. The query only makes the browser ask again. */
-export const photoUrl = (c: Challenge) =>
-  c.headshot_url?.startsWith("/") ? `${API_URL}${c.headshot_url}?v=${c.attempts_left}` : c.headshot_url;
 export type Career = Partial<Record<
   "games" | "passing_interceptions" | "passing_yards" | "passing_tds" | "rushing_yards" | "rushing_tds" |
   "receptions" | "receiving_yards" | "receiving_tds" | "def_sacks" | "def_interceptions" | "def_tackles" | "def_fumbles_forced", number>>;

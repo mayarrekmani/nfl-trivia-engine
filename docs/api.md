@@ -16,7 +16,7 @@ Settings, used by `/game/session` and as optional overrides in `/game/generate`:
 
 | Field | Values | Default |
 |---|---|---|
-| mode | `player_identification`, `statistical_roulette`, `random_generator` | required |
+| mode | `player_identification`, `statistical_roulette` | required |
 | difficulty | `easy`, `medium`, `hard`, `expert`, `random` | `medium` |
 | round_type | `single`, `unlimited`, `timed` | `single`; always `single` for player_identification unless `timed` |
 | time_limit_seconds | 15 to 300 | 60, timed rounds only |
@@ -54,8 +54,6 @@ Limits per visitor and clock minute: 60 calls that start a session or round (`/g
 - Categories are offered only for compatible positions: passing for QB; rushing for QB, RB, WR; receiving for RB, WR, TE; sacks for DL, LB; defensive interceptions for DB, LB.
 - Threshold: drawn from the tier's percentile band over players with a value above zero in the same scope, then rounded to a friendly number. Easy 25-50, medium 50-75, hard 75-90, expert 90-99.
 - Minimum eligible answers: easy 15, medium 8, hard 3, expert 1. If not met, the team or threshold is drawn again; a challenge below the minimum is never returned.
-- random_generator: wheels for team, position, season, category, difficulty and player. The player is a reference: name another player of that position with at least as many in that season, who also played for the team. The reference player's value is the threshold and falls in the tier's band. Minimum answers there: easy 5, medium 3, hard 2, expert 1.
-- `keep` holds the wheels to leave unchanged, e.g. `{"team": "PIT", "season": 2012}`. If nothing valid fits, 409 `no_valid_combination`.
 - player_identification tiers rank players with a headshot by their best category percentile within the position group: easy 90+, medium 75-90, hard 50-75, expert 25-50. Three attempts; an unknown name costs none.
 - No repeats: a session never repeats its last 50 players or last 20 stat challenges, as far as the pool allows.
 - An ambiguous name counts as correct if any player with that alias is eligible and not yet accepted. If the only eligible match was already accepted, it is a duplicate.
@@ -98,7 +96,7 @@ Exact keys, from the Pydantic models in `backend/app/api/schemas.py`. `?` means 
 ## Input rules
 - `keep` accepts only `team, position, season (integer), category, difficulty, player`; other keys or types give 422. An unknown team, position, category or player, a season outside the range or the data, or a kept player outside the difficulty's band gives 409 `no_valid_combination` at once. With `difficulty: random` a kept player gets a tier it fits.
 - Text with NUL or lone surrogates, or over 100 characters, gives 422. A 422 body is `{"detail": "<field>: <message>; ..."}` and never repeats the input.
-- `avoid` has the same keys and validation as `keep`; the new challenge never uses those values (`{"keep": {"team": "PIT", "season": 2012}, "avoid": {"position": "WR"}}` rerolls the position). It applies to random_generator and statistical_roulette (position has no effect in roulette), and `difficulty` only when the setting is `random`. The same key with the same value in `keep` and `avoid` gives 422. If nothing fits: 409 `no_valid_combination`, and the open round stays open. Candidates are filtered before drawing.
+- `avoid` has the same keys and validation as `keep`; the new challenge never uses those values (`{"keep": {"team": "PIT", "season": 2012}, "avoid": {"position": "WR"}}` rerolls the position). It applies to statistical_roulette (position has no effect there), and `difficulty` only when the setting is `random`. The same key with the same value in `keep` and `avoid` gives 422. If nothing fits: 409 `no_valid_combination`, and the open round stays open. Candidates are filtered before drawing.
 - Prompts and rules text write "the" before team names.
 - An answer is matched by its exact normalised name first; the form without a suffix (Jr., III) is tried only when nobody has the exact one.
 - Retrying an answer: if the same resolved player was already submitted in this round and judged `incorrect`, the same result comes back without using another attempt, scoring, or changing the streak or stored answers (a lost response can be retried safely). A player already judged `correct` stays `duplicate`.
@@ -128,9 +126,8 @@ Exact keys, from the Pydantic models in `backend/app/api/schemas.py`. `?` means 
 - `POST /daily/share {session_id, kind: daily|grid}`: `{id, mode, day, score, total}`, computed from stored rounds; 409 until finished.
 - `GET /share/{id}`: the same five fields.
 
-## Progressive photo (feature `progressive`)
-- `progressive: true` in the settings of Who's That Player: `headshot_url` is `/game/photo/{challenge_id}` instead of the source address.
-- `GET /game/photo/{challenge_id}`: a pixelated JPEG for the wrong guesses so far, never cached; 404 once the round is over. A correct answer is worth 100%, 70% or 40% of the usual points after 0, 1 or 2 wrong guesses.
+## Retired
+NFL Roulette (`random_generator`): `/game/session`, `/game/generate` and `/game/next` answer 422 `this mode has been retired` (`NFL_ROULETTE` in `app/nfl/categories.py`). Its stored rounds and leaderboard stay readable.
 
 ## Accounts and leaderboard (feature `accounts`)
 The website calls these through its own `/api/...` route, so the `sid` cookie (httpOnly, Secure, SameSite=Lax, 30 days) is first-party. Sign-up and log-in need the header `x-requested-with: nfl-trivia`; every other change needs `x-csrf-token` from the profile.

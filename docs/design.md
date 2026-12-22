@@ -7,6 +7,7 @@ The one memorable element: the **first-down line**, a 4px accent rule that draws
 ## Audience and tone
 Casual fans want to feel clever fast; hardcore fans want precise stat rules. Voice: a play-by-play announcer who stays out of the way. Sentence case, active verbs, short. Errors say what happened and what to do; they never apologize.
 - Modes: "Who's that player?", "Statistical Roulette", "NFL Roulette".
+- NFL Roulette was retired in v1.3.1 (R329); its wheel design below is history.
 - Prompt: "Name a player with 4,000+ career passing yards who played for the Steelers." Reference: "Ben Roethlisberger is excluded."
 - Correct: "Good. +150, streak x3." Duplicate: "Already counted. No points, streak kept." Unknown: "No player by that name. Try the full name; no attempt used."
 - Wrong: "Not this player. 2 attempts left." Expired: "Time. The round is over."

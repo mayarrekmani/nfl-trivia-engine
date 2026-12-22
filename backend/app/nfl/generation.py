@@ -107,13 +107,6 @@ def generate(
             "ends_on_correct": capped,
         },
     } | extra
-    if (
-        mode == "player_identification"
-        and st.get("progressive")
-        and settings.enabled("progressive")
-    ):
-        payload["photo"] = True  # the public headshot_url is replaced by our own address
-        payload["public"] = pub | {"headshot_url": None}
     return rounds.new_question(
         db, session, mode, payload, extra["provenance"], st["round_type"], st["time_limit_seconds"]
     )

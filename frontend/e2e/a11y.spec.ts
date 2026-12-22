@@ -21,7 +21,7 @@ for (const colorScheme of ["light", "dark"] as const) {
   test.describe(colorScheme, () => {
     test.use({ colorScheme, reducedMotion: "reduce" });
 
-    for (const [path, start] of [["/who", "Start round"], ["/roulette", "Start round"], ["/wheels", "Spin"], ["/detective", "Start round"]]) {
+    for (const [path, start] of [["/who", "Start round"], ["/roulette", "Start round"], ["/detective", "Start round"]]) {
       test(`R38 ${path} passes the accessibility rules in every state`, async ({ page }) => {
         await page.goto(path);
         await metaLoaded(page);

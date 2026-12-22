@@ -1,8 +1,7 @@
 import uuid
 from typing import Annotated, Any, get_args
 
-from fastapi import APIRouter, HTTPException, Query, Response
-from sqlalchemy import select
+from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.accounts import service as accounts
@@ -12,7 +11,7 @@ from app.config import settings
 from app.db.models import Account, GameSession, Player, Question
 from app.engine import clock, rounds, surprise
 from app.engine.scoring import BASE, MULTIPLIER, endless_multiplier
-from app.nfl import detective, generation, photo, validation
+from app.nfl import categories, detective, generation, validation
 from app.nfl.data import FIRST_SEASON, info
 
 router = APIRouter(prefix="/game")
@@ -36,6 +35,8 @@ def _resolve(db: Session, base: dict[str, Any], over: s.SettingsIn) -> dict[str,
     } | base | over.model_dump(exclude_none=True)  # fmt: skip
     if "mode" not in st:
         raise HTTPException(422, "mode is required")
+    if st["mode"] == "random_generator" and not categories.NFL_ROULETTE:
+        raise HTTPException(422, "this mode has been retired")
     start, end = st["season_range"]
     if not FIRST_SEASON <= start <= end <= max(i.seasons[-1:] or [i.cutoff]):
         raise HTTPException(422, "season_range is outside the loaded seasons")
@@ -49,7 +50,6 @@ def _challenge(db: Session, q: Question) -> s.Challenge:
     assert q.session_id is not None and q.started_at is not None
     return s.Challenge.model_validate(
         q.payload["public"]
-        | _hidden_photo(q)
         | {
             "challenge_id": q.id,
             "session_id": q.session_id,
@@ -60,13 +60,6 @@ def _challenge(db: Session, q: Question) -> s.Challenge:
             "attempts_left": rounds.attempts_left(db, q),
         }  # fmt: skip
     )
-
-
-def _hidden_photo(q: Question) -> dict[str, str]:
-    """In a progressive round the browser gets our address for the picture, not the source's."""
-    if not q.payload.get("photo"):
-        return {}
-    return {"headshot_url": f"/game/photo/{q.id}"}
 
 
 def _stats(db: Session, session_id: uuid.UUID) -> s.StatsOut:
@@ -211,31 +204,6 @@ def _worth(db: Session, q: Question) -> int | None:
     return round((base or BASE * MULTIPLIER[difficulty]) * endless_multiplier(streak))
 
 
-def _share(db: Session, q: Question) -> float:
-    """A progressive round loses points as the picture sharpens."""
-    if not q.payload.get("photo"):
-        return 1.0
-    return photo.WORTH[min(rounds.incorrect_count(db, q), len(photo.WORTH) - 1)]
-
-
-@router.get("/photo/{challenge_id}", response_class=Response)
-def hidden_photo(challenge_id: uuid.UUID, db: Db) -> Response:
-    """The degraded picture for the wrong guesses so far; the request cannot ask for more."""
-    q = db.get(Question, challenge_id)
-    if q is None or not q.payload.get("photo") or rounds.is_over(q):
-        raise HTTPException(404, "no photo")
-    url = db.scalar(
-        select(Player.headshot_url).where(Player.player_id == q.payload["target_player_id"])
-    )
-    wrong = rounds.incorrect_count(db, q)
-    db.close()  # a slow image host must not hold a pooled connection
-    try:
-        data = photo.degrade(photo.fetch(url or ""), wrong)
-    except OSError:
-        raise HTTPException(502, "the photo could not be loaded") from None
-    return Response(data, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
-
-
 @router.post("/validate", response_model=s.ValidateOut)
 def validate(body: s.ValidateIn, db: Db) -> s.ValidateOut:
     q = _answerable(db, body.challenge_id)
@@ -251,7 +219,6 @@ def validate(body: s.ValidateIn, db: Db) -> s.ValidateOut:
             db, q, body.answer or body.player_id or "",
             lambda acc: validation.evaluate(db, q, body.answer, body.player_id, acc),
             _worth(db, q),
-            _share(db, q),
         )  # fmt: skip
     over = rounds.is_over(q)
     named = db.get(Player, out.player_id) if out.player_id else None

@@ -9,7 +9,7 @@ import { useArcade } from "@/lib/arcade";
 import { useMeta } from "@/lib/useMeta";
 
 const MODES: Record<string, string> = {
-  player_identification: "Who's That Player", statistical_roulette: "Statistical Roulette", random_generator: "NFL Roulette",
+  player_identification: "Who's That Player", statistical_roulette: "Statistical Roulette", random_generator: "NFL Roulette (retired)",
   grid: "Grid", career_detective: "Career Detective", dream_team: "Dream Team", endless: "Endless", connections: "Connections",
   milestone: "Milestones", daily: "Daily Challenge",
 };

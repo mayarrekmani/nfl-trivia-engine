@@ -242,7 +242,7 @@ export async function noHorizontalOverflow(page: Page): Promise<void> {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-// ---- Stat modes (Statistical Roulette, NFL Roulette) ----
+// ---- Stat modes (Statistical Roulette) ----
 
 export interface StatChallenge {
   challenge_id: string;

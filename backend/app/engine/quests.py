@@ -46,7 +46,8 @@ ACHIEVEMENTS: dict[str, list[tuple[str, str, str, str, int]]] = {
         ("modes_6", "Do it all", "Play 6 modes", "modes", 6),
         ("photo_25", "Face of the league", "25 photos named", "mode:player_identification", 25),
         ("stat_25", "Stat head", "25 statistical roulette wins", "mode:statistical_roulette", 25),
-        ("wheel_25", "Wheel deal", "25 NFL Roulette wins", "mode:random_generator", 25),
+        # old NFL Roulette wins still count, so nobody goes backwards when the mode was retired
+        ("wheel_25", "Link up", "25 Connections wins", "mode:connections+random_generator", 25),
         ("detective_25", "Private eye", "25 careers solved", "mode:career_detective", 25),
         ("grid_full", "Clean board", "Fill all nine grid squares", "full_grids", 1),
         ("draft_a", "All-Pro draft", "A lineup at 90% or better", "draft_percent", 90),
@@ -79,7 +80,8 @@ DAILY: list[tuple[str, str, str, tuple[int, int, int], str | None]] = [
     ("hot", "Win {n} rounds in a row", "streak", (2, 3, 5), None),
     ("photo", "Name {n} players by photo", "mode:player_identification", (2, 3, 5), None),
     ("stat", "Win {n} statistical rounds", "mode:statistical_roulette", (2, 3, 4), None),
-    ("wheels", "Win {n} NFL Roulette rounds", "mode:random_generator", (1, 2, 3), None),
+    # the id is kept so a quest saved before NFL Roulette was retired keeps its progress
+    ("wheels", "Win {n} Connections rounds", "mode:connections", (1, 2, 3), "connections"),
     ("detective", "Solve {n} careers", "mode:career_detective", (1, 2, 3), "detective"),
     ("grid", "Fill {n} grid squares", "squares", (3, 5, 7), "grid"),
     ("draft", "Finish a lineup at {n}% or better", "percent", (50, 65, 80), "dreamteam"),
@@ -190,7 +192,8 @@ def _counts(old: dict[str, int], event: dict[str, Any]) -> dict[str, int]:
 
 def value(state: State, counter: str) -> int:
     if counter.startswith("mode:"):
-        return int(state["modes"].get(counter[5:], {}).get("correct", 0))
+        modes = counter[5:].split("+")
+        return sum(int(state["modes"].get(m, {}).get("correct", 0)) for m in modes)
     if counter == "modes":
         return len(state["modes"])
     if counter == "day_streak":

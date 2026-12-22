@@ -79,16 +79,15 @@ Without `PROXY_SECRET`, all signed-in visitors share one request limit, and sign
 13. Open the website and play one round of Who's that player. It must still work.
 14. Render: add `FEATURES` with the value `all`, then save and deploy again. Wait for **Live**.
 
-To turn features on one at a time, use a comma-separated list instead of `all`: `defense`, `detective`, `dreamteam`, `grid`, `daily` (needs `detective` and `grid`), `progressive`, `accounts`.
+To turn features on one at a time, use a comma-separated list instead of `all`: `defense`, `detective`, `dreamteam`, `grid`, `daily` (needs `detective` and `grid`), `accounts`.
 
 ## D. Smoke test on the live site
 
 Reload the page first. The first load can take up to a minute, because the free server sleeps.
 
 - [ ] **Home** lists seven modes.
-- [ ] **Who's that player?** Start a round and answer it. Then start one with **Sharpen the photo with each wrong guess**: the photo starts blocky and gets clearer after a wrong name.
+- [ ] **Who's that player?** Start a round and answer it.
 - [ ] **Statistical Roulette:** play a round. Tackles and forced fumbles now turn up as categories in some rounds.
-- [ ] **NFL Roulette:** spin, lock a wheel, reroll another one, answer.
 - [ ] **Career Detective:** start a round, press **Next clue**, answer or give up, and see the player.
 - [ ] **Dream Team:** start building, fill one slot, press **Give up**, and see the best lineup.
 - [ ] **Grid:** start a grid, fill one square, finish it.
