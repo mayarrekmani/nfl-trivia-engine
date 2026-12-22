@@ -4,13 +4,14 @@ owned cards."""
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from test_packs import catalogue, fund  # noqa: F401
 from test_progress import me
 from test_upgrades import own
 
 from app.config import settings
-from app.db.models import Card, PlayerProgress, UserAnswer
+from app.db.models import Card, CardInventory, PlayerProgress, UserAnswer
 from app.engine import tuning as t
 from app.nfl.dreamteam import SLOTS
 
@@ -81,7 +82,6 @@ def test_R240_flex_takes_rb_wr_or_te_and_def_takes_defence(client, db, catalogue
 
 def test_R240_an_upgraded_card_counts_at_its_shown_rating(client, db, catalogue) -> None:
     who, pid, seen = squad_of(db, catalogue)
-    from app.db.models import CardInventory
 
     db.get(CardInventory, (pid, seen["QB"].card_id)).level = 2
     db.commit()
@@ -99,7 +99,9 @@ def test_R241_a_dream_team_loads_only_owned_cards(client, db, catalogue) -> None
 
     qb, rb = seen["QB"], seen["RB"]
     # a finished, paid Dream Team that named a QB we own, an RB we own and a WR we do not
-    stranger = next(c for c in catalogue if c.position == "WR" and c.card_id != seen["WR"].card_id)
+    held = set(db.scalars(select(CardInventory.card_id).where(CardInventory.progress_id == pid)))
+    mine = {c.player_id for c in catalogue if c.card_id in held}
+    stranger = next(c for c in catalogue if c.position == "WR" and c.player_id not in mine)
     q = Question(mode="dream_team", payload={"result": {"percent": 80}})
     db.add(q)
     db.flush()
