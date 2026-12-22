@@ -187,8 +187,8 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [x] R234 Level and collection goals pay coins or a pack once. Test: `test_upgrades.py`.
 
 ## Squad (H8, flag `squad`)
-- [ ] R240 Eight slots (QB, WR, WR, RB, RB, TE, FLEX, DEF); the server checks position, ownership and no repeat; weighted overall; saved. Test: `test_squad.py`, `squad.spec.ts`.
-- [ ] R241 Share image of the eight cards drawn in code; a finished Dream Team loads only owned cards. Test: `test_squad.py`, `squad.spec.ts`.
+- [x] R240 Eight slots (QB, WR, WR, RB, RB, TE, FLEX, DEF); the server checks position, ownership and no repeat; weighted overall; saved. Test: `test_squad.py`, `squad.spec.ts`.
+- [x] R241 Share image of the eight cards drawn in code; a finished Dream Team loads only owned cards. Test: `test_squad.py`, `squad.spec.ts`.
 
 ## Carry-over and safety (H9)
 - [ ] R250 Lighthouse performance improves; before and after recorded in docs/phase4-decisions.md.
