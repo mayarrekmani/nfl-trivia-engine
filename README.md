@@ -20,6 +20,14 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 - **Milestones.** Name a player who reached a single-season mark.
 - **Dream Team spin draft.** A wheel sets the rule for each of the eight picks.
 
+## Difficulty and Ultimate Team (v1.3.0)
+
+- **Difficulty.** Easy, Medium, Hard. Easy only uses well-known players (a documented fame score from our own stats and Wikimedia page views, [docs/fame-tiers.md](docs/fame-tiers.md)) and gives four name choices in Who's that player? Medium and Hard add the less famous.
+- **Ultimate Team.** Collectible cards rated 0 to 99 by one published formula from real stats (custom rating v1, [docs/game-design.md](docs/game-design.md)). Each card has a back with a history written from our own data, and the photo credit where a free photo exists. You start with five cards, earn coins from finished rounds, open packs whose odds are shown first, turn extra copies into training points for three capped upgrades, and fill an eight-slot squad (QB, 2 WR, 2 RB, TE, FLEX, DEF) with a weighted overall and a share image drawn in code.
+- No real money, no trading, no auctions. No EA, Madden or league art or ratings: ratings are our own and the card art is drawn in code. Photos are linked from Wikimedia Commons, never stored here.
+
+The new parts are behind the flags `difficulty`, `ultimate`, `packs` and `squad`.
+
 ## The arcade
 
 XP, levels and streaks computed on the server, a mascot you dress with parts you unlock, achievements and daily quests, player cards you collect by naming players, and a Hall of Fame with your records. No loot boxes, no paid items; cosmetics never change a score.
@@ -57,7 +65,11 @@ Player photos are left out of these pictures on purpose. The game shows them fro
 |---|---|---|
 | ![Spin draft](docs/screenshots/spindraft-mobile.png) | ![Endless](docs/screenshots/endless-mobile.png) | ![Connections](docs/screenshots/connections-mobile.png) |
 
-The v1.2.0 pictures use a made-up test league.
+| Collection | Packs | Squad |
+|---|---|---|
+| ![Collection](docs/screenshots/collection-mobile.png) | ![Packs](docs/screenshots/packs-mobile.png) | ![Squad](docs/screenshots/squad-mobile.png) |
+
+The v1.2.0 pictures use a made-up test league. The v1.3.0 pictures show real player names from the local data as text; no photos.
 
 ## Prerequisites
 
@@ -147,6 +159,8 @@ Headshots are linked from the URLs in the nflverse data. They are never download
 - Leaderboards cannot stop players from looking answers up, or from using a second account.
 - Totals can differ slightly from published records: up to 11 career yards and half a sack.
 - The data source has real photos for few players whose last season was 2016 or earlier, so Who's that player? mostly covers recent players.
+- Only 34 of the 338 cards have a free action photo; the others use the linked headshot or a silhouette. K, P and OL have no cards because the data holds no stats for them.
+- Ratings are our own formula, not any video game's, so they will not match them.
 - Nicknames the source does not hold, such as Hollywood Brown, are not accepted.
 
 ## License

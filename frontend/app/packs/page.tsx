@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import ErrorPanel from "@/components/ErrorPanel";
 import Skeleton from "@/components/Skeleton";
+import TableWrap from "@/components/TableWrap";
 import { api, ApiError, type Opened, type Pack, type Shop } from "@/lib/api";
 import { cue } from "@/lib/sound";
 import { useMeta } from "@/lib/useMeta";
@@ -55,7 +56,7 @@ export default function Packs() {
               </li>
             ))}
           </ul>
-          {left > 0 && <p><button type="button" onClick={next}>Turn over next card</button> <button type="button" onClick={() => setShown(opened.cards.length)}>Skip</button></p>}
+          {left > 0 && <p><button type="button" className="btn" onClick={next}>Turn over next card</button> <button type="button" className="btn" onClick={() => setShown(opened.cards.length)}>Skip</button></p>}
           {left === 0 && <p>All cards are in your <a href="/collection">collection</a>.</p>}
         </section>
       )}
@@ -64,15 +65,15 @@ export default function Packs() {
           <li key={p.pack} className="utile">
             <h2>{p.title}</h2>
             <p><b>{p.price} coins</b>, {p.size} cards. {p.guarantee}. {p.series}.</p>
-            <table>
+            <TableWrap label={`${p.title} pack odds`}><table>
               <caption className="small">Odds per card</caption>
               <thead><tr><td />{p.rarities.map((r) => <th scope="col" key={r}>{r}</th>)}</tr></thead>
               <tbody>
                 <tr><th scope="row">First card</th>{p.first_card_odds.map((o, i) => <td key={i}>{o}%</td>)}</tr>
                 <tr><th scope="row">Other cards</th>{p.odds.map((o, i) => <td key={i}>{o}%</td>)}</tr>
               </tbody>
-            </table>
-            <button type="button" disabled={busy || shop.coins < p.price} onClick={() => void buy(p)}>
+            </table></TableWrap>
+            <button type="button" className="btn" disabled={busy || shop.coins < p.price} onClick={() => void buy(p)}>
               {shop.coins < p.price ? `Need ${p.price - shop.coins} more coins` : `Buy for ${p.price} coins`}
             </button>
           </li>

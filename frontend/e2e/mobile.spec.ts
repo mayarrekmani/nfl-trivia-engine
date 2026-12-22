@@ -1,0 +1,20 @@
+import { expect, test } from "./helpers";
+
+test.use({ viewport: { width: 360, height: 740 } });
+
+for (const path of ["/", "/who", "/collection", "/packs", "/squad", "/ultimate", "/dreamteam"]) {
+  test(`R251 ${path} does not scroll sideways at 360 px`, async ({ page }) => {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
+test("R251 the answer box of Who's that player starts above the score bar", async ({ page }) => {
+  await page.goto("/who?play=on");
+  const box = page.locator(".a-input input, .a-input button, .choices button, .choices label").first();
+  await box.waitFor();
+  const bar = await page.locator(".scorebug").boundingBox();
+  const at = await box.boundingBox();
+  expect(at!.y + at!.height).toBeLessThanOrEqual(bar!.y);
+});

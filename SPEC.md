@@ -191,7 +191,7 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [x] R241 Share image of the eight cards drawn in code; a finished Dream Team loads only owned cards. Test: `test_squad.py`, `squad.spec.ts`.
 
 ## Carry-over and safety (H9)
-- [ ] R250 Lighthouse performance improves; before and after recorded in docs/phase4-decisions.md.
-- [ ] R251 At 360 px answer boxes are above the fold, pop-ups do not cover the question, the spin draft fits. Test: `mobile.spec.ts`.
-- [ ] R252 Every new table has row level security and no `anon`/`authenticated` access. Test: `test_security.py`.
+- [ ] R250 Lighthouse performance improves; before and after recorded in docs/phase4-decisions.md. Partly: the home page only (H9a).
+- [ ] R251 At 360 px answer boxes are above the fold, pop-ups do not cover the question, the spin draft fits. Test: `mobile.spec.ts`. Partly: answer boxes yes, spin draft not one screen (H9b).
+- [x] R252 Every new table has row level security and no `anon`/`authenticated` access. Test: `test_security.py`.
 - [x] R253 Footer: "Unofficial fan project. Not affiliated with the NFL, its teams, players or EA SPORTS." Test: `smoke.spec.ts`.

@@ -1,4 +1,4 @@
-# Turn on v1.2.0 on the live site
+# Turn on v1.3.0 on the live site (sections A to G bring it to v1.2.0, section H adds v1.3.0)
 
 Do the steps in order. The site keeps working the whole time: the new code is already on `main`, and every new feature stays off until its name is in `FEATURES`. Plan about 45 minutes.
 
@@ -151,3 +151,58 @@ Last checks:
 `arcade` also turns on the home hub, the progress strip, reward screens, banners and occasional surprise rounds. Change how often with the Render variable `SURPRISE_CHANCE` (default `0.08`; `0` turns them off).
 
 To undo any of it, remove the name from `FEATURES` and redeploy (section E). Progress stays in the database.
+
+## H. Turn on v1.3.0 (difficulty, Ultimate Team, packs, squad)
+
+Do this after section G is done and the site is on the v1.2.0 flags. The new code is already on `main`. The profile fix (favorite team, jersey number) needs no step: it is live once Vercel and Render have deployed `main`. Everything else stays off until its name is in `FEATURES`. Plan about 30 minutes.
+
+You need the same things as at the top of this page.
+
+### H1. Upgrade the database
+
+1. Do steps 1 and 2 of section A (open PowerShell in the project folder, point only that window at the live database).
+2. Upgrade the tables, then check the result. The second command must print `0012 (head)`. The migrations only add tables and columns (`player_fame`, `cards`, `card_photos`, `card_inventory`, `wallet_ledger`, `pack_openings`, and the column `card_inventory.level`):
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m alembic upgrade head
+   .\.venv\Scripts\python.exe -m alembic current
+   ```
+
+3. Load the fame table, the card catalogue and the photo links (one to two minutes, ends with a line that starts with `loaded`). Cards are never deleted, so you can run it again later:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m ingest
+   ```
+
+4. Disconnect: run `Remove-Item Env:DATABASE_URL`, then close the window.
+5. Lock the new tables. In Supabase open **SQL Editor**, paste the block from step 6 of section A and click **Run**. It covers every table in `public`, so it covers the new ones.
+6. Check the lock with the query from step 7 of section A. It must return `0`. Then check the new tables are there and locked:
+
+   ```sql
+   select relname, relrowsecurity from pg_class
+   where relnamespace = 'public'::regnamespace and relkind = 'r'
+     and relname in ('player_fame', 'cards', 'card_photos', 'card_inventory', 'wallet_ledger', 'pack_openings');
+   ```
+
+   It must list six rows, each with `relrowsecurity` set to `t`.
+
+### H2. Turn the features on, one at a time
+
+For each row, in this order: on Render open **Environment**, add the name to the end of `FEATURES`, save, deploy, wait for **Live**, then do the smoke test. After the last row `FEATURES` is `all,arcade,dreamspin,endless,avatar,quests,cards,connections,challenges2,difficulty,ultimate,packs,squad`. Do not run the tests against the live database.
+
+| # | Add | Needs | Smoke test |
+|---|---|---|---|
+| 23 | `difficulty` | H1 done | On the home page pick **Easy** and play **Who's That Player**: four name choices, and the player is one you know. Switch to **Hard**: you type the name. |
+| 24 | `ultimate` | H1 done | Open **Ultimate**: a list of cards. Open one, press **F** or click it: the back shows a history and the photo credit. Open **Collection**: you start with five cards. |
+| 25 | `packs` | `ultimate` | Answer five questions correctly. **Packs** shows your coins. Buy a **Standard** pack: the odds were visible first, the cards turn over one by one, **Skip** shows the rest. The coins drop by 100. |
+| 26 | `squad` | `ultimate` | **Squad**: pick cards for the slots, **Save squad**, reload, they are still there. **Download squad image** saves a PNG. |
+
+Last checks:
+
+- [ ] `<your API address>/meta`: `features` lists every name you added.
+- [ ] **Favorite team and jersey number:** change both on your profile, reload, sign out and in again. They stay.
+- [ ] **On a phone:** open Collection, Packs and Squad. Nothing scrolls sideways.
+- [ ] **Account:** a throwaway account can be deleted (its cards and coins go with it).
+
+To undo any of it, remove the name from `FEATURES` and redeploy (section E). Cards, coins and squads stay in the database and come back when the flag is on again. The photo links point at Wikimedia Commons. If one stops working the card falls back to the NFL headshot or the silhouette.

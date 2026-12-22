@@ -51,9 +51,9 @@ export default function SquadPage() {
         ))}
       </ul>
       <p>
-        <button type="button" onClick={() => void save()}>Save squad</button>{" "}
-        <button type="button" onClick={() => void fromDream()}>Start from my best Dream Team</button>{" "}
-        <button type="button" onClick={() => void share()}>Download squad image</button>
+        <button type="button" className="btn" onClick={() => void save()}>Save squad</button>{" "}
+        <button type="button" className="btn" onClick={() => void fromDream()}>Start from my best Dream Team</button>{" "}
+        <button type="button" className="btn" onClick={() => void share()}>Download squad image</button>
       </p>
       {note && <p role="status">{note}</p>}
     </>

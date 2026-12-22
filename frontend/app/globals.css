@@ -244,6 +244,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .banner { animation: none; } }
 .confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 41; }
 .play-random { align-self: stretch; justify-content: center; min-height: 72px; font: 800 var(--t-h2)/1 var(--font-display); }
+.hub-loading { min-height: 50rem; } /* about the height of a hub with progress and quests, so the list below does not jump */
+@media (max-width: 640px) { .hub-loading { min-height: 58rem; } }
 .hub-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--s-3); margin: 0; }
 .hub-stats dt { color: var(--muted); font-size: var(--t-small); }
 .hub-stats dd { margin: 0; font: 800 var(--t-h2)/1.1 var(--font-display); }
@@ -338,4 +340,14 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .ucard.flipped .front { opacity: 0; }
   .ucard.flipped .back { opacity: 1; pointer-events: auto; }
   .ucard.foil .ucard-side.front::after { display: none; }
+}
+
+/* Small phones (H9): tighter play screens so the answer box starts above the score bar */
+@media (max-width: 479px) {
+  main > .wrap, .stack { gap: var(--s-3); }
+  .play { gap: var(--s-3); }
+  .play .card { padding: var(--s-3); gap: var(--s-2); }
+  .headshot { max-width: 112px; }
+  main .r-wheel svg { width: min(100%, 220px); margin-top: 8px; } /* the wheel and the lineup board share one screen */
+  main .field-art { max-width: 260px; }
 }
