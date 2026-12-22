@@ -5,10 +5,10 @@ import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import ErrorPanel from "@/components/ErrorPanel";
 import TableWrap from "@/components/TableWrap";
 import RewardSlot from "@/components/arcade/RewardSlot";
-import Wheel from "@/components/roulette/Wheel";
+import PrizeWheel from "@/components/PrizeWheel";
 import { api, ApiError, type LineupResult, type LineupRow, type SlotName, type Spin, type SpinPick } from "@/lib/api";
 
-const PACKS = [["team", "Teams"], ["college", "Colleges"], ["decade", "Decades"], ["theme", "Name themes"]];
+const PACKS = [["team", "Teams"], ["college", "Colleges"], ["letter", "Letters"], ["decade", "Decades"], ["theme", "Names"], ["mixed", "Mixed"]];
 const SPOTS: Record<SlotName, [number, number]> = { // where each slot lines up on the field
   WR1: [30, 92], TE: [95, 92], QB: [160, 122], WR2: [290, 92], RB1: [120, 150], RB2: [200, 150], FLEX: [240, 118], DEF: [160, 38],
 };
@@ -42,6 +42,8 @@ export default function SpinDraft() {
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [shown, setShown] = useState(""); // the spin the wheel has finished showing
+  const [auto, setAuto] = useState(false); // a re-spin turns by itself
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (result) head.current?.focus(); }, [result]);
 
@@ -51,24 +53,28 @@ export default function SpinDraft() {
     finally { setBusy(false); }
   };
   const start = (daily: boolean) => act(async () => {
+    setShown(""); setAuto(false);
     setGame(await api.spinStart({ pack, daily }));
     setSlot("QB"); setNote(null); setResult(null); setCopied(false);
   });
   const finish = () => game && act(async () => setResult(await api.dreamFinish(game.challenge_id)));
   const pick = (a: Answer) => game && act(async () => {
     const r: SpinPick = await api.spinPick(game.challenge_id, slot, a.player_id ? { player_id: a.player_id } : { answer: a.answer });
+    if (r.ok) setAuto(false);
     setGame(r);
     setNote({ ok: r.ok, text: r.ok ? `${r.picks[slot]?.name} at ${slot}: ${r.value?.toLocaleString()} points, ${r.share}% of the best there.` : (r.reason ?? "Not allowed.") });
     const open = r.slots.find((s) => !r.picks[s.slot]);
     if (r.ok && open) setSlot(open.slot);
   });
-  const respin = () => game && act(async () => { setGame(await api.respin(game.challenge_id)); setNote(null); });
+  const respin = () => game && act(async () => { const next = await api.respin(game.challenge_id); setAuto(true); setGame(next); setNote(null); });
   const search = useCallback(
     (q: string, signal?: AbortSignal) => api.dreamSearch(game?.challenge_id ?? "", slot, q, signal),
     [game?.challenge_id, slot],
   );
 
   const filled = game ? Object.keys(game.picks).length : 0;
+  const spinId = game ? `${game.challenge_id}:${filled}:${game.respins}` : "";
+  const open = !!game?.constraint && shown === spinId;
   const rows = (title: string, list: LineupRow[]) => (
     <TableWrap label={title}><table>
       <caption>{title}</caption>
@@ -102,10 +108,10 @@ export default function SpinDraft() {
         <>
           {game.constraint ? (
             <section className="card spin-card" aria-labelledby="spin-h">
-              <h2 id="spin-h" key={game.constraint.label}>Pick {filled + 1}: {game.constraint.label}</h2>
-              {game.constraint.type === "team" && <Wheel key={game.constraint.value} kind="team" value={game.constraint.value} onLanded={() => {}} />}
+              <h2 id="spin-h" key={open ? game.constraint.label : "spin"}>Pick {filled + 1}: {open ? game.constraint.label : "spin the wheel"}</h2>
+              {game.wheel && <PrizeWheel key={spinId} wedges={game.wheel.wedges} landed={game.wheel.landed} auto={auto} onLanded={() => setShown(spinId)} />}
               <div className="row">
-                <button type="button" className="btn ghost" onClick={respin} disabled={busy || !game.respins}>Re-spin ({game.respins} left)</button>
+                <button type="button" className="btn ghost" onClick={respin} disabled={busy || !open || !game.respins}>Re-spin ({game.respins} left)</button>
               </div>
             </section>
           ) : <p>All eight slots are filled.</p>}
@@ -122,7 +128,7 @@ export default function SpinDraft() {
                   </label>
                 ))}
               </fieldset>
-              <AnswerInput key={`${slot}-${filled}`} label={`Player for ${slot}`} onSubmit={pick} busy={busy} search={search} min={3} />
+              {open && <AnswerInput key={`${slot}-${filled}`} label={`Player for ${slot}`} onSubmit={pick} busy={busy} search={search} min={3} />}
             </>
           )}
           <p role="status" className={note ? (note.ok ? "ok" : "bad") : "muted"}>{note?.text ?? "Suggestions start at three letters."}</p>

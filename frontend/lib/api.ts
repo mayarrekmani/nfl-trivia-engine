@@ -49,8 +49,10 @@ export interface Lineup {
   slots: { slot: SlotName; positions: string[] }[]; picks: Partial<Record<SlotName, Pick>>; ends_at: string | null; server_now: string;
 }
 export interface LineupRow { slot: SlotName; name: string | null; value: number; share: number | null }
+export interface Wedge { tag: string; group: string; label: string; full: string }
 export interface Spin {
   challenge_id: string; session_id: string; pack: string; daily: boolean; constraint: Lineup["constraint"] | null;
+  wheel: { wedges: Wedge[]; landed: number } | null;
   slots: Lineup["slots"]; picks: Lineup["picks"]; respins: number;
 }
 export interface SpinPick extends Spin { ok: boolean; reason: string | null; value: number | null; share: number | null }

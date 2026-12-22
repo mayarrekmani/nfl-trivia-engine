@@ -69,3 +69,6 @@ Valid answers per round on real data, 60 rounds each (Easy limits which question
 | NFL Roulette (removed in J5c) | 5 / 6 / 6, and 50 of 60 spins found no round | 3 / 3 / 6 |
 
 Who's That Player and Career Detective have one answer. Grid squares fit at least 3 Easy-tier players; Dream Team slots at least 3.
+| J5b-a | The wheel waits for a "Spin the wheel" press on each new pick (Space or Enter); a re-spin turns by itself. The answer box appears when the wheel stops | R327 |
+| J5b-b | Surprise rounds show a small wheel of the two bonuses inside the question card, without blocking the answer | R326 |
+| J5b-c | Statistical Roulette keeps its own team or category wheel | It already is a drawn wheel |

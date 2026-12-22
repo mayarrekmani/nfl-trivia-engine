@@ -22,6 +22,7 @@ test("R251 the answer box of Who's that player starts above the score bar", asyn
 test("R251 the spin draft shows the wheel and the answer box on one 360 px screen", async ({ page }) => {
   await page.goto("/dreamteam");
   await page.getByRole("button", { name: "Start the draft" }).click();
+  await page.getByRole("button", { name: "Spin the wheel" }).click();
   const box = page.getByLabel("Player for QB");
   await box.waitFor();
   const at = await box.boundingBox();

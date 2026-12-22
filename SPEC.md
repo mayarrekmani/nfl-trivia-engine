@@ -236,8 +236,8 @@ R300 + n is item n of the Phase 5 brief. Tests are named `test_R<n>_...` or carr
 - [x] R320 At 360x740 all four Easy choices show clear of the score bar; at 1280x800 the Daily answer box is above the fold. Test: `mobile.spec.ts`.
 
 ## A real, visible wheel (J5b)
-- [ ] R326 A drawn round wheel with 8 to 12 labelled, coloured wedges of many kinds, a legend and selectable wheel packs. Test: `wheel.spec.ts`.
-- [ ] R327 The server picks the wheel result first and it is never impossible (500 spins per pack); keyboard, reduced motion, screen reader and 360 px. Test: `test_dreamspin.py, wheel.spec.ts`.
+- [x] R326 A drawn round wheel with 8 to 12 labelled, coloured wedges of many kinds, a legend and selectable wheel packs. Test: `wheel.spec.ts`.
+- [x] R327 The server picks the wheel result first and it is never impossible (500 spins per pack); keyboard, reduced motion, screen reader and 360 px. Test: `test_dreamspin.py, wheel.spec.ts`.
 
 ## Remove NFL Roulette and image blur (J5c)
 - [ ] R328 No blur or pixelation on any player photo and no progressive-sharpen option. Test: `test_no_blur.py, who.spec.ts`.

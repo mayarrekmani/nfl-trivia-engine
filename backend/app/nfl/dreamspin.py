@@ -12,10 +12,11 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.nfl import dreamteam as dt
-from app.nfl import tiers
+from app.nfl import tiers, wheel
 from app.nfl.data import info
 
-PACKS = ("team", "college", "decade", "theme")
+PACKS = tuple(wheel.PACKS)
+MIN_WEDGES, MAX_WEDGES, MIXED_EACH = 8, 12, 3
 RESPINS = 2
 GRADES = ((97, "A+"), (90, "A"), (80, "B"), (65, "C"), (50, "D"), (0, "F"))
 
@@ -26,19 +27,30 @@ def grade(percent: float) -> str:
 
 def daily_queue(db: Session, seed: int) -> list[str]:
     """Today's teams in spin order. A team has players for every slot, so none can be impossible."""
-    teams = sorted(dt._values(db, "team", info(db).cutoff))
+    teams = wheel.values(db, "team", [])
     order = random.Random(seed).sample(teams, len(teams))
     return (order * len(dt.SLOTS))[: len(dt.SLOTS) + RESPINS]
 
 
 def constraint(db: Session, kind: str, value: str) -> dict[str, Any]:
     cutoff = info(db).cutoff
-    return {
-        "type": kind,
-        "value": value,
-        "label": dt._label(db, kind, value),
-        "cutoff": cutoff,
-    }
+    return {"type": kind, "value": value, "label": wheel.label(db, kind, value), "cutoff": cutoff}
+
+
+def _face(db: Session, target: tuple[str, str], others: list[tuple[str, str]]) -> dict[str, Any]:
+    """The wheel as it will be drawn: the outcome among other playable wedges, never fewer than
+    MIN_WEDGES (a short list is repeated)."""
+    shown = [target, *random.sample(others, min(MAX_WEDGES - 1, len(others)))]
+    if len(shown) < MIN_WEDGES:
+        shown = (shown * MIN_WEDGES)[:MIN_WEDGES]
+    random.shuffle(shown)
+    return {"wedges": [wheel.wedge(db, *c) for c in shown], "landed": shown.index(target)}
+
+
+def team_wheel(db: Session, team: str) -> dict[str, Any]:
+    """Today's draft has a fixed order; its wheel only shows it."""
+    others = [("team", v) for v in wheel.values(db, "team", []) if v != team]
+    return _face(db, ("team", team), others)
 
 
 def spin(
@@ -48,34 +60,38 @@ def spin(
     used: set[str],
     spent: list[str],
     difficulty: str = "medium",
-) -> dict[str, Any]:
-    """A constraint under which some open slot has an eligible player.
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """(constraint, wheel). The server picks the outcome first, among constraints under which
+    some open slot has an unused eligible player; `spent` holds "type:value" keys.
 
-    A value repeats only when the pack has run out (there are three decades and four themes).
+    A value repeats only when the pack has run out.
     """
     cutoff = info(db).cutoff
-    every = dt._values(db, pack, cutoff)
-    fresh = [v for v in every if v not in spent]
-    again = [v for v in every if v in spent and v != spent[-1]]
-    # the value just played comes last: better the same again than a draft that cannot finish
-    last = [v for v in spent[-1:] if v in every]
-    order = random.sample(fresh, len(fresh)) + random.sample(again, len(again)) + last
+    rows = dt.roster(db, cutoff)
     famous = tiers.pool(db, difficulty) if difficulty == "easy" else None
-    fallback = None
-    for value in order:
-        c = constraint(db, pack, value)
-        found = dt.pool(db, c, cutoff)
-        if any(
-            p.player_id not in used and p.group in dt.SLOTS[s]
-            for p in found.values()
-            for s in open_slots
-        ):
-            if dt.well_known(found, famous, open_slots, used):
-                return c
-            fallback = fallback or c  # a thin pool of famous players still beats no spin
-    if fallback:
-        return fallback
-    raise dt.NoValidConstraint
+    groups = {g for s in open_slots for g in dt.SLOTS[s]}
+    free = [p for p in rows if p.player_id not in used and p.group in groups]
+    cands: list[tuple[str, str]] = []
+    for kind in wheel.PACKS[pack]:
+        values = wheel.values(db, kind, rows, difficulty)
+        if pack == "mixed":  # a few of each, so one large pack does not crowd the wheel
+            values = random.sample(values, len(values))
+        found = [(kind, v) for v in values if any(wheel.matches(p, kind, v) for p in free)]
+        cands += found[:MIXED_EACH] if pack == "mixed" else found
+    if not cands:
+        raise dt.NoValidConstraint
+    fresh = [c for c in cands if ":".join(c) not in spent]
+    # the value just played comes last: better the same again than a draft that cannot finish
+    pick = fresh or [c for c in cands if not spent or ":".join(c) != spent[-1]] or cands
+    target = random.choice(pick)
+    if famous is not None:  # a thin pool of famous players still beats no spin
+        # tried in random order and stopped at the first, so easy spins stay quick
+        target = next(
+            (c for c in random.sample(pick, len(pick))
+             if dt.well_known(dt.among(rows, *c), famous, open_slots, used)),
+            target,
+        )  # fmt: skip
+    return constraint(db, *target), _face(db, target, [c for c in cands if c != target])
 
 
 Lineup = list[tuple[str, dt.Candidate]]

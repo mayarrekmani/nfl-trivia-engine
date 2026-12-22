@@ -10,6 +10,7 @@ async function violations(page: Page) {
 test("R111 R112 a spin draft: spin, re-spin, give up, grade and Enter to play again", async ({ page }) => {
   await page.goto("/dreamteam");
   await page.getByRole("button", { name: "Start the draft" }).click();
+  await page.getByRole("button", { name: "Spin the wheel" }).click();
   await expect(page.getByRole("heading", { name: /^Pick 1: Played for/ })).toBeVisible();
   await page.getByRole("button", { name: "Re-spin (2 left)" }).click();
   await expect(page.getByRole("button", { name: "Re-spin (1 left)" })).toBeEnabled();

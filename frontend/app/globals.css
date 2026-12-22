@@ -262,7 +262,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .field-art .spot.full text:not(.who) { fill: var(--on-chyron); }
 .field-art .who { font-weight: 600; font-size: 8px; }
 .spin-card h2 { animation: pop var(--dur) var(--ease) both; }
-@media (max-width: 767px) { .draft .slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); /* slot text stays whole */ gap: var(--s-2); } .draft .spin-card svg { max-width: 200px; margin-inline: auto; } }
+@media (max-width: 767px) { .draft .slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); /* slot text stays whole */ gap: var(--s-2); } }
 .avatar { flex: none; vertical-align: middle; }
 .hud-me small { display: block; text-decoration: underline; }
 .hud-me { color: inherit; text-decoration: none; gap: var(--s-1); display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
@@ -359,5 +359,4 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .draft > .row:last-child { order: 2; }
   .draft .spin-card { padding: var(--s-3); gap: var(--s-2); }
   .draft .slot { min-height: 40px; gap: var(--s-2); }
-  .draft .spin-card .r-wheel svg { width: min(100%, 170px); }
 }

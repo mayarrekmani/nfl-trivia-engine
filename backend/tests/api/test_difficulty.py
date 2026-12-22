@@ -161,7 +161,7 @@ def test_R214_easy_dream_team_slots_have_several_famous_players(db: Session) -> 
             n = sum(p.group in groups and p.player_id in famous for p in found.values())
             assert n >= t.FAMOUS_SLOT["easy"], (c["label"], slot, n)
     for _ in range(100):  # the first spin of a draft, with every slot open
-        c = dreamspin.spin(db, "team", list(dt.SLOTS), set(), [], "easy")
+        c, _ = dreamspin.spin(db, "team", list(dt.SLOTS), set(), [], "easy")
         found = dt.pool(db, c, cutoff)
         for slot, groups in dt.SLOTS.items():
             n = sum(p.group in groups and p.player_id in famous for p in found.values())

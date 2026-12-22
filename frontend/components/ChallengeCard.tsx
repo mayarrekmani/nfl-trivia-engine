@@ -1,7 +1,13 @@
 import type { Challenge } from "@/lib/api";
+import PrizeWheel from "./PrizeWheel";
 import Skeleton from "./Skeleton";
 import Timer from "./Timer";
 import StatusMessage from "./StatusMessage";
+
+// the two bonuses a surprise round can bring; the server has already chosen one
+const SURPRISE = Array.from({ length: 8 }, (_, i) => i % 2
+  ? { tag: "BONUS", group: "surprise", label: "Lightning", full: "Lightning round: a 20 second timer" }
+  : { tag: "BONUS", group: "era", label: "Double XP", full: "Double experience points" });
 
 /** The challenge: prompt, rules, team chip, reference player. Timed rounds show the timer. Children go below. */
 export default function ChallengeCard({ challenge, loading, over, offsetMs = 0, onExpire, statLabel, children }: {
@@ -12,6 +18,7 @@ export default function ChallengeCard({ challenge, loading, over, offsetMs = 0, 
   return (
     <article className={`card ${over ? "over" : ""}`} aria-labelledby="challenge-prompt">
       <h2 id="challenge-prompt">{c.prompt}</h2>
+      {c.surprise && !over && <div className="prize-small"><PrizeWheel key={c.challenge_id} wedges={SURPRISE} landed={c.surprise === "double" ? 0 : 1} auto /></div>}
       <div className="row">
         <span className="chip">{c.difficulty}</span>
         {c.team && <span className="chip">{c.team.team_id}</span>}
