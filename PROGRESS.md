@@ -41,4 +41,5 @@
 
 ## Phase 5 (v1.3.1, fixes from the live QA)
 - Kickoff done: SPEC R301-R330, PLAN J1-J7, issues #82-#92, docs/phase5-decisions.md
-- J1 (#93) merged: R301-R303. J2 (#94) merged. J2b on `phase5/j2b-cards` (R323-R325; owned-card badge e2e in J6b). Next: J3.
+- J1 (#93) merged: R301-R303. J2 (#94) merged. J2b (#95) merged: R323-R325.
+- J3 (cards, ratings v2, squad, Hall): R307-R312. After deploy the data must be reloaded (`python -m ingest`; DEPLOY-STEPS I in J7). Next: J4.

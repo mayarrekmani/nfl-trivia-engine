@@ -8,6 +8,7 @@ const KNOWN: Record<string, string> = {
   "this card is at its top level": "This card is already at its top level.",
   "this card changed; reload and try again": "This card changed. Reload the page and try again.",
   "a card can fill only one slot": "A card can fill only one slot.",
+  "that position cannot play in a squad": "That position cannot play in a squad.",
   "round already over": "That round is already over. Start the next one.",
   "round not finished": "Finish the round first.",
   "no more clues": "That was the last clue.",

@@ -27,7 +27,7 @@ def build(players: pd.DataFrame, seasons: pd.DataFrame, pageviews: dict[str, int
     dup = players["display_name"].duplicated(keep=False)
     ambiguous = set(players.loc[dup, "player_id"])
     perf = performance(players, seasons)
-    fame = combine(perf, {k: v for k, v in pageviews.items() if k not in ambiguous})
+    fame = combine(perf, {k: v for k, v in pageviews.items() if k not in ambiguous}, ambiguous)
     fame.loc[fame.index.isin(ambiguous), "sources"] = "perf;ambiguous-name"
     return tiers(fame, players, seasons.groupby("player_id")["games"].sum())
 

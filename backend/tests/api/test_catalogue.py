@@ -31,7 +31,7 @@ def test_R220_one_player_can_hold_several_cards(db: Session) -> None:
     assert pid == twin["player_id"]
 
 
-def test_R221_ratings_are_custom_v1_with_six_attributes(db: Session) -> None:
+def test_R221_R309_ratings_are_custom_v2_with_six_attributes(db: Session) -> None:
     for c in _cards(db):
         assert c["rating_source"] == "custom"
         assert c["rating_formula_version"] == t.RATING_VERSION
@@ -41,11 +41,16 @@ def test_R221_ratings_are_custom_v1_with_six_attributes(db: Session) -> None:
         assert c["inputs"]["games"] > 0
 
 
-def test_R221_rarity_follows_points_and_series_is_separate() -> None:
-    assert rating.rarity(70, 0, "Base") == "Common"
-    assert rating.rarity(99, 100, "Base") == "Iconic"
-    assert rating.rarity(98, 0, "Legend") == "Rare"  # +3 for Legend
-    assert rating.rarity(98, 0, "Base") == "Uncommon"
+def test_R221_R309_rarity_follows_the_rating() -> None:
+    got = [t.RARITIES.index(rating.rarity(n)) for n in range(55, 100)]
+    assert got == sorted(got) and got[0] == 0 and got[-1] == len(t.RARITIES) - 1
+
+
+def test_R309_a_rebuild_keeps_every_card_id(db: Session) -> None:
+    first = _cards(db)
+    again = build(db.connection(), [dict(c, overall_rating=1) for c in first])
+    assert {c["card_id"] for c in first} <= {c["card_id"] for c in again}
+    assert all(c["overall_rating"] >= t.RATING_BASE for c in again)  # re-rated, not copied
 
 
 def test_R223_card_detail_comes_from_stored_rows(db: Session, client: TestClient) -> None:

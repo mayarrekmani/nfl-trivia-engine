@@ -42,12 +42,18 @@ def performance(players: pd.DataFrame, seasons: pd.DataFrame) -> pd.Series:
     return score.where(~g.isin(["DL", "LB", "DB"]), score * t.FAME_DEFENCE)
 
 
-def combine(perf: pd.Series, views: dict[str, int]) -> pd.DataFrame:
-    """Blend performance with pageview percentiles; no certain article means a neutral attention."""
+def combine(perf: pd.Series, views: dict[str, int], shared: set[str] = frozenset()) -> pd.DataFrame:
+    """Blend performance with pageview percentiles; no certain article means a neutral attention.
+
+    A player in `shared` has a namesake, so no article can be trusted. A neutral value kept stars
+    such as the two Josh Allens out of the top tiers, so their performance rank stands in.
+    """
     attention = pd.Series(views, dtype=float).reindex(perf.index)
     pct = attention.rank(pct=True) * 100
     a, b = t.FAME_WEIGHTS
-    fame = a * perf + b * pct.fillna(t.FAME_NEUTRAL_ATTENTION)
+    stand_in = pd.Series(t.FAME_NEUTRAL_ATTENTION, index=perf.index, dtype=float)
+    stand_in[perf.index.isin(shared)] = perf.rank(pct=True) * 100
+    fame = a * perf + b * pct.fillna(stand_in)
     return pd.DataFrame(
         {
             "fame_score": fame.clip(0, 100).round(2),
@@ -57,15 +63,23 @@ def combine(perf: pd.Series, views: dict[str, int]) -> pd.DataFrame:
 
 
 def tiers(fame: pd.DataFrame, players: pd.DataFrame, games: pd.Series) -> pd.DataFrame:
-    """Add `tier`. Players without a photo or enough games get no row."""
+    """Add `tier`. The tier sizes count players with a photo. A player without one who scores as
+    high as the easy cut is Medium (a star whose card needs a tier; photo modes filter on the photo
+    anyway). Everyone else without a photo, or without enough games, gets no row."""
     p = players.set_index("player_id")
-    ok = fame.index.intersection(p.index[p["headshot_url"].notna()])
-    ok = ok.intersection(games.index[games >= t.FAME_MIN_GAMES])
-    out = fame.loc[ok].sort_values("fame_score", ascending=False, kind="stable")
-    rank = pd.Series(range(len(out)), index=out.index)
-    out["tier"] = "hard"
+    enough = fame.index.intersection(games.index[games >= t.FAME_MIN_GAMES])
+    enough = enough.intersection(p.index)
+    photo = p["headshot_url"].reindex(enough).notna()
+    out = fame.loc[enough].sort_values("fame_score", ascending=False, kind="stable")
+    shown = out[photo.reindex(out.index)].copy()
+    shown["tier"] = "hard"
     start = 0
     for name, size in t.FAME_TIERS:
-        out.loc[(rank >= start) & (rank < size), "tier"] = name
-        start = size
-    return pd.DataFrame(out)
+        shown.iloc[start : start + size, shown.columns.get_loc("tier")] = name
+        start += size
+    easy = shown.loc[shown["tier"] == "easy", "fame_score"]
+    hidden = out[~photo.reindex(out.index)].copy()
+    hidden = hidden[hidden["fame_score"] >= easy.min()] if len(easy) else hidden.iloc[:0]
+    hidden["tier"] = "medium"
+    both = pd.concat([shown, hidden])
+    return pd.DataFrame(both.sort_values("fame_score", ascending=False, kind="stable"))

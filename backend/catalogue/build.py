@@ -1,3 +1,4 @@
+# ruff: noqa: B023  (the helpers are called only inside the iteration that defines them)
 """Build the card catalogue from the loaded database and fame table. Pure of the clock, so a
 re-run on the same data gives the same cards."""
 
@@ -8,6 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from app.engine import tuning as t
+from app.nfl.data import FIRST_SEASON
 
 from . import rating
 
@@ -30,7 +32,10 @@ def _frames(conn: Connection) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]
     players = pd.read_sql(
         text(
             "SELECT p.player_id, p.display_name, p.position, p.position_group AS grp, "
-            "p.last_season, f.fame_score FROM players p JOIN player_fame f USING (player_id) "
+            "p.last_season, p.headshot_url IS NOT NULL AS photo, f.fame_score, f.tier, "
+            "b.rookie_season "
+            "FROM players p LEFT JOIN player_fame f USING (player_id) "
+            "LEFT JOIN player_bio b USING (player_id) "
             "WHERE p.position_group = ANY(:g)"
         ),
         conn,
@@ -51,13 +56,27 @@ def _frames(conn: Connection) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]
     return players, seasons, career
 
 
-def _card(p: Any, series: str, row: pd.Series, pcts: pd.Series, year: int | None) -> dict[str, Any]:
-    overall = rating.overall(pcts, p.grp)
+def _card(
+    p: Any,
+    series: str,
+    row: pd.Series,
+    pcts: pd.Series,
+    career: pd.Series,
+    year: int | None,
+    card_id: str | None = None,
+) -> dict[str, Any]:
+    fame = 0.0 if pd.isna(p.fame_score) else float(p.fame_score)
+    overall = rating.overall(pcts, career, fame, p.grp)
+    if p.tier == "hard" or pd.isna(p.tier):
+        overall = min(overall, t.HARD_TIER_CAP)
+    # an existing card keeps its ID; a Legend that no longer rates as one becomes a Peak Season
+    if series == "Legend" and overall < t.LEGEND_MIN:
+        series = "Peak Season"
     inputs = {c: round(float(row[c]), 2) for _, c, _ in rating.ATTRS[p.grp]}
     inputs["games"] = int(row["games"])
     where = "career" if year is None else f"{year} REG"
     return {
-        "card_id": f"{p.player_id}:{SERIES_SLUG[series]}:{year or 'career'}",
+        "card_id": card_id or f"{p.player_id}:{SERIES_SLUG[series]}:{year or 'career'}",
         "player_id": p.player_id,
         "display_name": p.display_name,
         "position": p.position,
@@ -68,53 +87,77 @@ def _card(p: Any, series: str, row: pd.Series, pcts: pd.Series, year: int | None
         "rating_source": "custom",
         "rating_formula_version": t.RATING_VERSION,
         "source_reference": f"nflverse {where} stats of {p.player_id}",
-        "rarity": rating.rarity(overall, p.fame_score, series),
+        "rarity": rating.rarity(overall),
         "artwork_key": f"{p.grp.lower()}-{SERIES_SLUG[series]}",
         "attributes": rating.attributes(pcts, p.grp),
         "inputs": inputs,
     }
 
 
-def build(conn: Connection) -> list[dict[str, Any]]:
+def build(conn: Connection, previous: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """`previous` is the committed catalogue: its cards are all kept, under the same IDs, and
+    re-rated. New cards go to the fame quota, every Easy-tier player, and stars without a photo."""
     players, seasons, career = _frames(conn)
     cards: list[dict[str, Any]] = []
+    old: dict[str, list[dict[str, Any]]] = {}
+    for c in previous or []:
+        old.setdefault(c["player_id"], []).append(c)
     for grp, quota in t.CATALOGUE_QUOTA.items():
         s = seasons[seasons["grp"] == grp]
-        pool = s[s["games"] >= t.CARD_MIN_GAMES]
         c = career[career["grp"] == grp]
+        if c.empty:
+            continue
+        pool = s[s["games"] >= t.CARD_MIN_GAMES]
         cpool = c[c["games"] >= 2 * t.CARD_MIN_GAMES]
         sp, cp = rating.percentiles(pool, s, grp), rating.percentiles(cpool, c, grp)
-        s_over = pd.Series({i: rating.overall(sp.loc[i], grp) for i in s.index})
-        c_over = pd.Series({i: rating.overall(cp.loc[i], grp) for i in c.index})
-        top = players[players["grp"] == grp].sort_values(
-            ["fame_score", "player_id"], ascending=[False, True]
-        )
-        top = top[top["player_id"].isin(c["player_id"])].head(quota)
-        for n, p in enumerate(top.itertuples()):
-            mine = s[(s["player_id"] == p.player_id) & (s["games"] >= t.CARD_MIN_GAMES)]
+        cv = rating.volume(c, cpool, grp)
+        top = players[(players["grp"] == grp) & players["player_id"].isin(c["player_id"])]
+        top = top.sort_values(["fame_score", "player_id"], ascending=[False, True])
+        famous = set(top[top["fame_score"].notna()].head(quota)["player_id"])
+        star = (top["tier"] == "easy") | ((top["tier"] == "medium") & ~top["photo"])
+        wanted = top[top["player_id"].isin(famous | set(old)) | star]
+        for n, p in enumerate(wanted.itertuples()):
             crow = c[c["player_id"] == p.player_id].iloc[0]
             ci = crow.name
-            active = p.last_season >= t.BASE_FROM
-            if mine.empty:
+            career_volume = cv.loc[ci]
+            if p.rookie_season < FIRST_SEASON:  # years before the data must not count against him
+                career_volume = career_volume.clip(lower=cp.loc[ci])
+            all_years = s[s["player_id"] == p.player_id]
+            mine = all_years[all_years["games"] >= t.CARD_MIN_GAMES]
+            mine = all_years if mine.empty else mine
+            score = {
+                i: rating.overall(sp.loc[i], career_volume, p.fame_score, grp) for i in mine.index
+            }
+
+            def season(series: str, i: Any, card_id: str | None = None) -> dict[str, Any]:
+                year = int(s.loc[i, "season"])
+                return _card(p, series, s.loc[i], sp.loc[i], career_volume, year, card_id)
+
+            def whole(card_id: str | None = None) -> dict[str, Any]:
+                return _card(p, "Legend", crow, cp.loc[ci], career_volume, None, card_id)
+
+            if p.player_id in old:  # re-rate what exists; add nothing that would change an ID
+                for prior in old[p.player_id]:
+                    year = prior["season_year"]
+                    if year is None:
+                        cards.append(whole(prior["card_id"]))
+                        continue
+                    rows = all_years[all_years["season"] == year]
+                    if not rows.empty:
+                        series = "Base" if ":base:" in prior["card_id"] else "Peak Season"
+                        cards.append(season(series, rows.index[0], prior["card_id"]))
                 continue
-            best = s_over[mine.index].idxmax()
-            if active:
+            best = max(score, key=score.__getitem__)
+            if p.last_season >= t.BASE_FROM:
                 recent = mine.sort_values("season").tail(2).index
-                latest = s_over[recent].idxmax()
-                cards.append(
-                    _card(p, "Base", s.loc[latest], sp.loc[latest], int(s.loc[latest, "season"]))
-                )
+                latest = max(recent, key=score.__getitem__)
+                cards.append(season("Base", latest))
                 if n < t.CATALOGUE_DOUBLE and best != latest:
-                    cards.append(
-                        _card(
-                            p, "Peak Season", s.loc[best], sp.loc[best], int(s.loc[best, "season"])
-                        )
-                    )
-            elif c_over[ci] >= t.LEGEND_MIN:
-                cards.append(_card(p, "Legend", crow, cp.loc[ci], None))
+                    cards.append(season("Peak Season", best))
             else:
+                legend = whole()
                 cards.append(
-                    _card(p, "Peak Season", s.loc[best], sp.loc[best], int(s.loc[best, "season"]))
+                    legend if legend["card_series"] == "Legend" else season("Peak Season", best)
                 )
     return sorted(cards, key=lambda x: x["card_id"])
 
@@ -137,7 +180,7 @@ def validate(cards: list[dict[str, Any]]) -> list[str]:
     return bad
 
 
-def report(cards: list[dict[str, Any]]) -> str:
+def report(cards: list[dict[str, Any]], easy: dict[str, str] | None = None) -> str:
     df = pd.DataFrame(cards)
     out = [
         "# Card catalogue\n",
@@ -148,4 +191,16 @@ def report(cards: list[dict[str, Any]]) -> str:
         out.append(f"\n## By {col}\n\n| {col} | cards |\n|---|---|")
         out += [f"| {k} | {v} |" for k, v in df[col].value_counts().items()]
     out.append(f"\nRatings run from {df['overall_rating'].min()} to {df['overall_rating'].max()}.")
+    if easy:
+        out.append(f"\n## Easy-tier players ({len(easy)}) and their cards\n")
+        out.append("| Player | Cards |\n|---|---|")
+        have: dict[str, list[dict[str, Any]]] = {}
+        for c in cards:
+            have.setdefault(c["player_id"], []).append(c)
+        for pid, name in sorted(easy.items(), key=lambda x: (x[1], x[0])):
+            mine = sorted(have.get(pid, []), key=lambda c: -c["overall_rating"])
+            text_ = ", ".join(
+                f"{c['overall_rating']} {c['rarity']} {c['card_series']}" for c in mine
+            )
+            out.append(f"| {name} | {text_ or 'none'} |")
     return "\n".join(out) + "\n"

@@ -48,3 +48,8 @@
 | J2b-b | Free packs (Starter, card-count goals) are opened on the Packs page; a purchase may not use their keys | One function writes ownership |
 | J2b-c | Times used and the waiting goal packs live in the progress state | No migration |
 | J2b-d | On sign-up import, a goal both records were paid for is counted once | The old move would have collided on its unique key |
+| J3a | Ratings v2 (formula and floors in docs/game-design.md). Migration of ratings: card ids stable, rating, rarity and series updated in place by the loader; ownership rows untouched. A Legend card under 90 becomes "Peak Season" | R309; no schema change |
+| J3b | A player who shares a name uses the performance percentile as attention; a photo-less player above the Easy cut is Medium | These two rules had left stars with no card or a low tier |
+| J3c | A career that began before 1999 is not marked down for volume below its career percentile | The data starts in 1999 |
+| J3d | Wont-fix: 18 Easy-tier kickers, punters and linemen have no card (listed in backend/tests/test_ratings.py) | The data holds no stats to rate them from |
+| J3e | In the squad, FB counts as RB | One normalizing function for every position (`app/nfl/positions.py`) |

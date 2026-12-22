@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Card, CardInventory, PlayerProgress, Question, UserAnswer, XpAward
 from app.engine import tuning as t
-from app.nfl import cardview
+from app.nfl import cardview, positions
 from app.nfl.dreamteam import SLOTS
 from app.nfl.packs import PackError
 from app.nfl.upgrades import shown
@@ -39,7 +39,10 @@ def save(db: Session, row: PlayerProgress, slots: dict[str, str | None]) -> None
     for slot, cid in filled.items():
         if cid not in owned:
             raise PackError(422, "you do not own that card")
-        if owned[cid][0].position not in SLOTS[slot]:
+        at = positions.group(owned[cid][0].position)
+        if at is None:
+            raise PackError(422, "that position cannot play in a squad")
+        if at not in SLOTS[slot]:
             raise PackError(422, f"{slot} takes {', '.join(SLOTS[slot])}")
     row.state = row.state | {"squad": {s: filled.get(s) for s in ORDER}}
 
@@ -85,7 +88,9 @@ def from_dream_team(db: Session, row: PlayerProgress) -> dict[str, str | None]:
         fit = sorted(
             (-shown(c.overall_rating, lv), c.card_id)
             for c, lv in mine.values()
-            if c.player_id == player_id and c.position in SLOTS[slot] and c.card_id not in used
+            if c.player_id == player_id
+            and positions.group(c.position) in SLOTS[slot]
+            and c.card_id not in used
         )
         if fit:
             out[slot] = fit[0][1]

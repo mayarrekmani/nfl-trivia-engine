@@ -27,7 +27,7 @@ from app.db.models import (
 from app.engine import avatar, clock, progress, quests, rounds
 from app.engine import daily as calendar
 from app.engine import tuning as t
-from app.nfl import cardbonus, completion, inventory, packs
+from app.nfl import cardbonus, completion, dreamspin, inventory, packs
 
 router = APIRouter(prefix="/progress", dependencies=[Depends(require("arcade"))])
 
@@ -329,7 +329,7 @@ def lineups(db: Db, user: User, x_player: Anon = None) -> list[Lineup]:
     return [
         Lineup(
             percent=r["percent"],
-            grade=r["grade"],
+            grade=dreamspin.grade(r["percent"]),  # classic results store none
             day=day,
             players=[p["name"] for p in r["lineup"] if p["name"]],
         )

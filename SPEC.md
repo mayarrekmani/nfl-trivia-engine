@@ -216,12 +216,12 @@ R300 + n is item n of the Phase 5 brief. Tests are named `test_R<n>_...` or carr
 - [x] R325 Card-use bonus XP: server only, correct and completed answers, once per player per round, round and day caps, no effect on score, coins or boards; owned badge in pickers; times-used count. Test: `test_card_bonus.py, collection.spec.ts`.
 
 ## Cards, ratings, catalogue, squad (J3)
-- [ ] R307 Reward screen, Collection and Hall of Fame show the same catalogue card (rarity, rating, series) for a player. Test: `test_consistency.py`.
-- [ ] R308 Cards are matched by player_id; every Easy-tier player has a card; docs/catalogue.md lists them. Test: `test_catalogue.py`.
-- [ ] R309 Ratings v2: each position's top 10 are Easy or Medium tier, no Hard-tier player is Legend or Iconic, fixture pairs hold; card ids and ownership unchanged. Test: `test_catalogue.py`.
-- [ ] R310 The squad DEFENSE slot takes every defensive position from one normalizing function; unknown positions are refused with a reason. Test: `test_squad.py`.
-- [ ] R311 The squad overall updates as cards are swapped and equals the saved value after reload. Test: `squad.spec.ts`.
-- [ ] R312 Hall of Fame loads for a new player and for one with saved lineups. Test: `test_lineups.py, hall.spec.ts`.
+- [x] R307 Reward screen, Collection and Hall of Fame show the same catalogue card (rarity, rating, series) for a player. Test: `test_consistency.py`.
+- [x] R308 Cards are matched by player_id; every Easy-tier player has a card; docs/catalogue.md lists them. Test: `test_ratings.py`.
+- [x] R309 Ratings v2: each position's top 10 are Easy or Medium tier, no Hard-tier player is Legend or Iconic, fixture pairs hold; card ids and ownership unchanged. Test: `test_ratings.py`.
+- [x] R310 The squad DEFENSE slot takes every defensive position from one normalizing function; unknown positions are refused with a reason. Test: `test_squad.py`.
+- [x] R311 The squad overall updates as cards are swapped and equals the saved value after reload. Test: `squad.spec.ts`.
+- [x] R312 Hall of Fame loads for a new player and for one with saved lineups. Test: `test_lineups.py, hall.spec.ts`.
 
 ## Gameplay correctness and wording (J4)
 - [ ] R313 The team rule is defined once; prompt text, validator and answer set agree; 500 generated rounds per rule type. Test: `test_team_rule.py`.
