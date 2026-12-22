@@ -1,5 +1,10 @@
-"""A player's card inventory (H5). Cards are only ever granted from the catalogue, by the server."""
+"""A player's card inventory (H5).
 
+`grant` is the only code that writes card ownership (R323). Its callers are pack opening (packs.py)
+and `sync_earned`, which moves cards earned before packs were the only way (R324).
+"""
+
+import logging
 import random
 import uuid
 from typing import Any
@@ -11,6 +16,8 @@ from sqlalchemy.orm import Session
 from app.db.models import Card, CardInventory
 from app.engine import tuning as t
 from app.nfl import cards as earned
+
+log = logging.getLogger(__name__)
 
 
 def grant(db: Session, pid: uuid.UUID, card_ids: list[str], source: str) -> None:
@@ -41,7 +48,7 @@ def starter_ids(pool: list[Card], seed: str) -> list[str]:
 
 
 def sync_earned(db: Session, pid: uuid.UUID) -> None:
-    """Phase 3 cards (a player named in a paid round) become catalogue cards the player owns."""
+    """Grandfathering: players named before cards came only from packs keep their catalogue card."""
     players = earned.owned(db, pid)
     have = set(db.scalars(select(CardInventory.card_id).where(CardInventory.progress_id == pid)))
     new = [
@@ -49,17 +56,15 @@ def sync_earned(db: Session, pid: uuid.UUID) -> None:
         for c in db.scalars(select(Card.card_id).where(Card.player_id.in_(players)))
         if c not in have
     ]
-    grant(db, pid, new, "earned")
+    if new:
+        log.info("grandfathered %d cards earned the old way", len(new))
+        grant(db, pid, new, "earned")
 
 
 def open_book(db: Session, row: Any) -> list[dict[str, Any]]:
-    """Grant the starter once, fold in earned cards, and list the inventory."""
-    if not row.state.get("starter"):
-        pool = list(db.scalars(select(Card)))
-        if pool:  # an empty catalogue grants nothing and tries again later
-            grant(db, row.id, starter_ids(pool, str(row.id)), "starter")
-            row.state = row.state | {"starter": True}
+    """Fold in grandfathered cards and list the inventory."""
     sync_earned(db, row.id)
+    used = row.state.get("used", {})
     rows = db.execute(
         select(CardInventory, Card)
         .join(Card, Card.card_id == CardInventory.card_id)
@@ -72,6 +77,7 @@ def open_book(db: Session, row: Any) -> list[dict[str, Any]]:
             "position": c.position, "team": c.team_at_edition, "series": c.card_series,
             "season_year": c.season_year, "rating": c.overall_rating, "rarity": c.rarity,
             "quantity": i.quantity, "level": i.level, "source": i.source,
+            "used": used.get(c.card_id, 0),
             "shown": min(t.MAX_RATING, c.overall_rating + i.level),
             "acquired_at": i.acquired_at.isoformat(),
         }

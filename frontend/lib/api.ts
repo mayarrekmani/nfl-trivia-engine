@@ -154,14 +154,16 @@ export interface UCardSummary {
   card_id: string; player_id: string; display_name: string; position: string; team: string | null;
   series: string; season_year: number | null; rating: number; rarity: string;
 }
-export interface OwnedCard extends UCardSummary { quantity: number; level: number; shown: number; source: string; acquired_at: string }
-export interface Rewards { coins: number; cards: string[] }
+export interface OwnedCard extends UCardSummary { quantity: number; level: number; shown: number; used: number; source: string; acquired_at: string }
+export interface Rewards { coins: number; packs: string[] }
+export interface WaitingPack { id: string; title: string; size: number }
+export interface CardBonus { player: string; rarity: string; xp: number }
 export interface Collection { cards: OwnedCard[]; unique: number; copies: number; training: number; coins: number; cap: number; left: number; rewards: Rewards | null; costs: { points: number[]; coins: number[]; per_duplicate: Record<string, number> } }
 export interface Pack {
   pack: string; title: string; price: number; size: number; guarantee: string; series: string;
   rarities: string[]; odds: number[]; first_card_odds: number[];
 }
-export interface Shop { coins: number; cap: number; left: number; packs: Pack[] }
+export interface Shop { coins: number; cap: number; left: number; waiting?: WaitingPack[]; packs: Pack[] }
 export interface Opened { coins: number; replay: boolean; cards: UCardSummary[] }
 export interface SquadSlot { slot: string; accepts: string[]; card: (UCardSummary & { shown: number; level: number }) | null }
 export interface Squad { slots: SquadSlot[]; overall: number; weights: Record<string, number> }
@@ -178,7 +180,7 @@ export interface CardBook { cards: Card[]; positions: Completion[]; teams: Compl
 export interface AvatarState {
   avatar: Record<string, number | string>; level: number; locks: Record<string, (number | null)[]>; favorite_team: string | null;
 }
-export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress; achievements?: string[]; quests?: string[]; cards?: Card[]; coins?: number; coins_left?: number | null }
+export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress; achievements?: string[]; quests?: string[]; card_bonus?: CardBonus[]; coins?: number; coins_left?: number | null; coins_total?: number | null; pack_price?: number | null }
 
 const PLAYER = "nfl-trivia-player";
 /** This browser's anonymous progress record. Only the server writes to it. */
@@ -279,6 +281,8 @@ export const api = {
   /** `key` makes a retry safe: the same key never charges or grants twice. */
   buyPack: (pack: string, key: string) =>
     call<Opened>(`/packs/${encodeURIComponent(pack)}/buy`, { headers: { "x-player": playerId(), "idempotency-key": key }, method: "POST", json: {} }),
+  openFree: (id: string) => mine<Opened>(`/packs/open/${encodeURIComponent(id)}`, {}),
+  owned: () => mine<string[]>("/ultimate/owned"),
   convertCard: (id: string) => mine<{ gained: number; training: number }>(`/ultimate/cards/${encodeURIComponent(id)}/convert`, {}),
   upgradeCard: (id: string, to_level: number) => mine<{ level: number; training: number; coins: number; cap: number; left: number; rewards: Rewards }>(`/ultimate/cards/${encodeURIComponent(id)}/upgrade`, { to_level }),
   squad: () => mine<Squad>("/squad"),

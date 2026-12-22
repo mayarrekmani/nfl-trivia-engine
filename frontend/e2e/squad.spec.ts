@@ -1,6 +1,7 @@
-import { expect, test } from "./helpers";
+import { expect, openStarter, test } from "./helpers";
 
 test("R240 a squad is filled from owned cards, saved, and still there after a reload", async ({ page }) => {
+  await openStarter(page);
   await page.goto("/squad");
   await expect(page.getByRole("heading", { name: /^Squad: 0 overall$/ })).toBeVisible();
   const selects = page.locator("select");

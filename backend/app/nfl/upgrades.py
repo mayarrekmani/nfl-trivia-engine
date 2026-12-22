@@ -1,8 +1,6 @@
 """Duplicates, upgrades and goals (H7). Training points live in the player's progress state; coins
 only ever move through the wallet ledger. An upgrade never touches the card's stored rating."""
 
-import random
-import uuid
 from datetime import date
 from typing import Any
 
@@ -11,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Card, CardInventory, PackOpening, PlayerProgress, WalletEntry
 from app.engine import tuning as t
-from app.nfl import inventory, packs
+from app.nfl import packs
 
 
 def shown(rating: int, level: int) -> int:
@@ -63,12 +61,11 @@ def upgrade(db: Session, row: PlayerProgress, card_id: str, to_level: int, day: 
     db.flush()
 
 
-def settle(
-    db: Session, pid: uuid.UUID, day: date, rng: random.Random | None = None
-) -> dict[str, Any]:
-    """Pay the goals reached and not yet paid: coins for levels, a pack for different cards."""
-    rng = rng or random.SystemRandom()
-    out: dict[str, Any] = {"coins": 0, "cards": []}
+def settle(db: Session, row: PlayerProgress, day: date) -> dict[str, Any]:
+    """Pay the goals reached and not yet paid: coins for levels, an unopened pack for different
+    cards. No card is granted here (R323)."""
+    pid = row.id
+    out: dict[str, Any] = {"coins": 0, "packs": []}
     paid = set(db.scalars(select(WalletEntry.ref).where(
         WalletEntry.progress_id == pid, WalletEntry.reason == "goal")))  # fmt: skip
     levels = sum(db.scalars(select(CardInventory.level).where(CardInventory.progress_id == pid)))
@@ -77,21 +74,14 @@ def settle(
             db.add(WalletEntry(progress_id=pid, amount=t.GOAL_LEVEL_COINS, reason="goal",
                                ref=f"levels-{k}", day=day))  # fmt: skip
             out["coins"] += t.GOAL_LEVEL_COINS
-    pool = list(db.scalars(select(Card)))
-    k = 1
-    while pool:  # a pack adds cards, which can reach the next goal
-        unique = len(list(db.scalars(select(CardInventory.card_id).where(
-            CardInventory.progress_id == pid))))  # fmt: skip
-        if k > unique // t.GOAL_UNIQUE:
-            break
+    unique = len(list(db.scalars(select(CardInventory.card_id).where(
+        CardInventory.progress_id == pid))))  # fmt: skip
+    have = row.state.get("waiting", [])
+    for k in range(1, unique // t.GOAL_UNIQUE + 1):
         key = f"goal-unique-{k}"
-        if db.get(PackOpening, (pid, key)) is None:
-            ids = packs.draw(t.GOAL_UNIQUE_PACK, pool, rng)
-            db.add(
-                PackOpening(progress_id=pid, idem_key=key, pack=t.GOAL_UNIQUE_PACK, card_ids=ids)
-            )
-            inventory.grant(db, pid, ids, "goal")
-            db.flush()
-            out["cards"] += ids
-        k += 1
+        if key not in have and db.get(PackOpening, (pid, key)) is None:
+            out["packs"].append(key)
+    if out["packs"]:
+        row.state = row.state | {"waiting": [*have, *out["packs"]]}
+    db.flush()
     return out

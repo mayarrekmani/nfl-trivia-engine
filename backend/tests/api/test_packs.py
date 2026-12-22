@@ -196,7 +196,7 @@ def test_R230_off_by_flag(client, monkeypatch) -> None:
 
 def test_R62_deleting_an_account_removes_its_coins_cards_and_packs(client, db, catalogue) -> None:
     web = player(client, "Leaver")
-    assert web.post("/ultimate/collection").status_code == 200  # starter cards
+    assert web.post("/packs/open/starter").status_code == 200
     pid = db.scalar(select(PlayerProgress.id).where(PlayerProgress.account_id.is_not(None)))
     db.add(WalletEntry(progress_id=pid, amount=500, reason="round", ref="r", day=date(2026, 1, 1)))
     db.commit()

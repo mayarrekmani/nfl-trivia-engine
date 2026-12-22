@@ -211,9 +211,9 @@ R300 + n is item n of the Phase 5 brief. Tests are named `test_R<n>_...` or carr
 - [x] R306 The daily coin cap and the coins left today are shown wherever coins are earned or spent. Test: `test_wallet.py, packs.spec.ts`.
 
 ## Cards only from packs, card-use bonus (J2b)
-- [ ] R323 Only pack opening (and migration) writes card ownership, through one server function; other rewards give coins, XP, points or unopened packs; the starter is an unopened free pack. Test: `test_card_writes.py`.
-- [ ] R324 Owned cards are all kept; old-way earnings are logged; reward screens show coins, XP and progress to a pack. Test: `test_inventory.py`.
-- [ ] R325 Card-use bonus XP: server only, correct and completed answers, once per player per round, round and day caps, no effect on score, coins or boards; owned badge in pickers; times-used count. Test: `test_card_bonus.py, collection.spec.ts`.
+- [x] R323 Only pack opening (and migration) writes card ownership, through one server function; other rewards give coins, XP, points or unopened packs; the starter is an unopened free pack. Test: `test_card_writes.py`.
+- [x] R324 Owned cards are all kept; old-way earnings are logged; reward screens show coins, XP and progress to a pack. Test: `test_inventory.py`.
+- [x] R325 Card-use bonus XP: server only, correct and completed answers, once per player per round, round and day caps, no effect on score, coins or boards; owned badge in pickers; times-used count. Test: `test_card_bonus.py, collection.spec.ts`.
 
 ## Cards, ratings, catalogue, squad (J3)
 - [ ] R307 Reward screen, Collection and Hall of Fame show the same catalogue card (rarity, rating, series) for a player. Test: `test_consistency.py`.

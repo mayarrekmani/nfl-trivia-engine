@@ -31,10 +31,10 @@ export default function Cards() {
   return (
     <>
       <h1>Cards: {book.cards.length}</h1>
-      {book.cards.length === 0 && <p>Name a player correctly in any mode to earn their card.</p>}
+      <p>Cards now come from <a href="/packs">packs</a>. This book keeps the ones you earned before.</p>
       <div className="stack">
         {book.cards.length > 0 && (
-          <section aria-labelledby="recent-h"><h2 id="recent-h">Recently earned</h2>
+          <section aria-labelledby="recent-h"><h2 id="recent-h">Earned before packs</h2>
             <div className="pcards">{book.cards.slice(0, 4).map((c) => <PlayingCard key={c.player_id} card={c} />)}</div></section>
         )}
         {groups.map((g) => (

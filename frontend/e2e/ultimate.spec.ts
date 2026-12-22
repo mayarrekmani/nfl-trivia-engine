@@ -1,6 +1,6 @@
 import axeCore from "axe-core";
 import type { Route } from "@playwright/test";
-import { expect, test } from "./helpers";
+import { expect, openStarter, test } from "./helpers";
 
 test("R222 a card turns over with F and shows its history, source and credit line", async ({ page }) => {
   await page.goto("/ultimate");
@@ -44,6 +44,7 @@ test("R222 every position and rarity in the catalogue renders a front", async ({
 });
 
 test("R225 a new player gets a starter, filters narrow it, and it is still there after a reload", async ({ page }) => {
+  await openStarter(page);
   await page.goto("/collection");
   await expect(page.getByRole("heading", { name: /^Collection: 5 of \d+ cards$/ })).toBeVisible();
   const tiles = page.locator(".utile");

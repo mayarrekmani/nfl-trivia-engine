@@ -45,7 +45,7 @@ def upgrade(
     except packs.PackError as e:
         db.rollback()
         raise HTTPException(e.status, e.message) from None
-    rewards = upgrades.settle(db, row.id, _day())
+    rewards = upgrades.settle(db, row, _day())
     out = {
         "level": body.to_level,
         "training": row.state.get("training", 0),

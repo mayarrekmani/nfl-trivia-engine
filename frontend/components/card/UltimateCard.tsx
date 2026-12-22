@@ -31,7 +31,7 @@ function Face({ c }: { c: UCard }) {
   );
 }
 
-function Back({ c }: { c: UCard }) {
+function Back({ c, used }: { c: UCard; used?: number }) {
   return (
     <div className="ucard-back">
       <h2>{c.display_name}</h2>
@@ -47,12 +47,13 @@ function Back({ c }: { c: UCard }) {
       <p className="small">{c.formula}, from {c.rating_source} data. {c.photo
         ? <>Photo: {c.photo.author}, <a href={c.photo.page_url} target="_blank" rel="noreferrer">{c.photo.license}</a>.</>
         : "No free photo found."}</p>
+      {used != null && <p className="small">Used {used} {used === 1 ? "time" : "times"} for a card bonus.</p>}
     </div>
   );
 }
 
 /** One collectible card. Click, tap, Enter or F turns it over; reduced motion cross-fades instead. */
-export default function UltimateCard({ card: c }: { card: UCard }) {
+export default function UltimateCard({ card: c, used }: { card: UCard; used?: number }) {
   const [flipped, setFlipped] = useState(false);
   const el = useRef<HTMLDivElement>(null);
   // Foil follows the pointer. shortcut: no device tilt, add it with the DeviceOrientation API if wanted.
@@ -77,7 +78,7 @@ export default function UltimateCard({ card: c }: { card: UCard }) {
         onKeyDown={(e) => { if (e.key === "f" || e.key === "F") setFlipped(!flipped); }}
       />
       <div className="ucard-side front" aria-hidden={flipped}><Face c={c} /></div>
-      <div className="ucard-side back" aria-hidden={!flipped}><Back c={c} /></div>
+      <div className="ucard-side back" aria-hidden={!flipped}><Back c={c} used={used} /></div>
     </div>
   );
 }

@@ -99,16 +99,21 @@ def test_R234_level_goals_pay_coins_once(client, db, catalogue) -> None:
     assert ledger_sum(db, pid) == t.GOAL_LEVEL_COINS
 
 
-def test_R234_every_25_different_cards_pay_one_pack_once(client, db, catalogue) -> None:
+def test_R234_every_25_different_cards_pay_one_unopened_pack_once(client, db, catalogue) -> None:
     who, pid, _ = setup(db, catalogue, coins=0)
     for c in catalogue[: t.GOAL_UNIQUE]:
         own(db, pid, c)
     got = client.post("/ultimate/collection", headers=who).json()
-    assert len(got["rewards"]["cards"]) == t.PACKS[t.GOAL_UNIQUE_PACK]["size"]
-    assert db.get(PackOpening, (pid, "goal-unique-1")) is not None
-    before = db.scalar(select(func.sum(CardInventory.quantity)))
-    assert client.post("/ultimate/collection", headers=who).json()["rewards"]["cards"] == []
-    assert db.scalar(select(func.sum(CardInventory.quantity))) == before
+    assert got["rewards"]["packs"] == ["goal-unique-1"] and got["copies"] == t.GOAL_UNIQUE
+    assert client.post("/ultimate/collection", headers=who).json()["rewards"]["packs"] == []
+    waiting = client.get("/packs", headers=who).json()["waiting"]
+    assert [w["id"] for w in waiting] == ["goal-unique-1"]
+    opened = client.post("/packs/open/goal-unique-1", headers=who).json()
+    size = t.PACKS[t.GOAL_UNIQUE_PACK]["size"]
+    assert len(opened["cards"]) == size and db.get(PackOpening, (pid, "goal-unique-1")) is not None
+    assert client.post("/packs/open/goal-unique-1", headers=who).json()["replay"]
+    assert db.scalar(select(func.sum(CardInventory.quantity))) == t.GOAL_UNIQUE + size
+    assert client.post("/packs/open/goal-unique-9", headers=who).status_code == 404
 
 
 def test_R233_off_by_flag(client, monkeypatch) -> None:

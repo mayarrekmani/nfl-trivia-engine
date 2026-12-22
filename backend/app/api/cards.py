@@ -5,13 +5,24 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.api.deps import Db, User, require
-from app.api.progress import Anon, Card
+from app.api.progress import Anon
 from app.db.models import PlayerProgress
 from app.nfl import cards
 
 router = APIRouter(
     prefix="/cards", dependencies=[Depends(require("arcade")), Depends(require("cards"))]
 )
+
+
+class Card(BaseModel):
+    player_id: str
+    name: str
+    position: str | None
+    team: str | None
+    years: str
+    headshot_url: str | None
+    tier: str
+    stats: list[str]
 
 
 class Share(BaseModel):

@@ -44,3 +44,7 @@
 | J1b | A given-up Dream Team or Grid pays 10 XP per validly scored pick, at most 60 (`XP_GIVE_UP_PICK`, `GIVE_UP_XP_CAP`); other modes pay nothing | The brief asks for scaled-down, capped pay |
 | J1c | The daily streak, for accounts and in the browser, needs completed rounds | Giving up never pays a streak |
 | J1d | The Detective photo is the last clue on Easy too | Sorted first, it was the whole puzzle and disabled "Next clue" |
+| J2b-a | Rounds claimed from now on carry a `no_card` mark; the old card book lists only rounds without it | Grandfathers every earned card with no migration and no cut-off date |
+| J2b-b | Free packs (Starter, card-count goals) are opened on the Packs page; a purchase may not use their keys | One function writes ownership |
+| J2b-c | Times used and the waiting goal packs live in the progress state | No migration |
+| J2b-d | On sign-up import, a goal both records were paid for is counted once | The old move would have collided on its unique key |

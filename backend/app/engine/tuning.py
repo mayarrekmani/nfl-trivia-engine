@@ -85,6 +85,10 @@ LEGEND_MIN = 90  # a retired player whose career rates at least this is a Legend
 # collection (H5): the one-time starter grant, as (rarity, copies); positions are spread
 STARTER = (("Common", 3), ("Uncommon", 1), ("Rare", 1))
 
+# card-use bonus (R325): XP for naming a player you own a card of, by the best rarity owned
+CARD_BONUS = dict(zip(RARITIES, (5, 10, 15, 20, 30), strict=True))
+CARD_BONUS_ROUND_CAP, CARD_BONUS_DAILY_CAP = 60, 300
+
 # coins and packs (H6): docs/game-design.md. Coins are 20% of the XP the server paid, so the same
 # caps, difficulty and streak scaling apply; the daily cap is on coins from rounds.
 COIN_RATE = 0.2
