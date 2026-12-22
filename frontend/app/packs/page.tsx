@@ -1,0 +1,83 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import ErrorPanel from "@/components/ErrorPanel";
+import Skeleton from "@/components/Skeleton";
+import { api, ApiError, type Opened, type Pack, type Shop } from "@/lib/api";
+import { cue } from "@/lib/sound";
+import { useMeta } from "@/lib/useMeta";
+
+export default function Packs() {
+  const features = useMeta()?.features;
+  const [shop, setShop] = useState<Shop | null>(null);
+  const [opened, setOpened] = useState<Opened | null>(null);
+  const [shown, setShown] = useState(0); // cards turned face up so far
+  const [error, setError] = useState<ApiError | null>(null);
+  const [busy, setBusy] = useState(false);
+  const key = useRef<string | null>(null); // kept until the purchase answers, so a retry cannot pay twice
+  const load = () => { void api.shop().then((s) => { setShop(s); setError(null); }, (e: ApiError) => setError(e)); };
+  useEffect(load, []);
+
+  if (features && !features.includes("packs")) return <><h1>Packs</h1><p>Packs are not switched on yet.</p></>;
+  if (!shop) return <><h1>Packs</h1>{error ? <ErrorPanel error={error} onRetry={load} /> : <Skeleton lines={4} />}</>;
+
+  const buy = async (p: Pack) => {
+    setBusy(true);
+    key.current ??= crypto.randomUUID();
+    try {
+      const got = await api.buyPack(p.pack, key.current);
+      key.current = null;
+      setOpened(got);
+      setShop({ ...shop, coins: got.coins });
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setShown(calm ? got.cards.length : 0);
+      setError(null);
+    } catch (e) {
+      if (e instanceof ApiError && e.status < 500) key.current = null; // refused: nothing was charged
+      setError(e as ApiError);
+    }
+    setBusy(false);
+  };
+  const next = () => { cue("reveal"); setShown((n) => n + 1); };
+  const left = opened ? opened.cards.length - shown : 0;
+
+  return (
+    <>
+      <h1>Packs</h1>
+      <p role="status">Coins: <b>{shop.coins}</b>. Earn them by finishing rounds. Cards are never for sale for real money.</p>
+      {error && <ErrorPanel error={error} onRetry={() => setError(null)} />}
+      {opened && (
+        <section aria-label="Pack opened">
+          <h2>Your pack</h2>
+          <ul className="utiles">
+            {opened.cards.map((c, i) => (
+              <li key={i} className={i < shown ? `utile pack-card up ${c.rarity.toLowerCase()}` : "utile pack-card down"}>
+                {i < shown ? <><b>{c.rating}</b> {c.display_name} <span className="small">{c.position}, {c.rarity}, {c.series}</span></> : <span className="small">Face down</span>}
+              </li>
+            ))}
+          </ul>
+          {left > 0 && <p><button type="button" onClick={next}>Turn over next card</button> <button type="button" onClick={() => setShown(opened.cards.length)}>Skip</button></p>}
+          {left === 0 && <p>All cards are in your <a href="/collection">collection</a>.</p>}
+        </section>
+      )}
+      <ul className="utiles">
+        {shop.packs.map((p) => (
+          <li key={p.pack} className="utile">
+            <h2>{p.title}</h2>
+            <p><b>{p.price} coins</b>, {p.size} cards. {p.guarantee}. {p.series}.</p>
+            <table>
+              <caption className="small">Odds per card</caption>
+              <thead><tr><td />{p.rarities.map((r) => <th scope="col" key={r}>{r}</th>)}</tr></thead>
+              <tbody>
+                <tr><th scope="row">First card</th>{p.first_card_odds.map((o, i) => <td key={i}>{o}%</td>)}</tr>
+                <tr><th scope="row">Other cards</th>{p.odds.map((o, i) => <td key={i}>{o}%</td>)}</tr>
+              </tbody>
+            </table>
+            <button type="button" disabled={busy || shop.coins < p.price} onClick={() => void buy(p)}>
+              {shop.coins < p.price ? `Need ${p.price - shop.coins} more coins` : `Buy for ${p.price} coins`}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

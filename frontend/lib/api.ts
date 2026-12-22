@@ -158,6 +158,12 @@ export interface UCardSummary {
 }
 export interface OwnedCard extends UCardSummary { quantity: number; source: string; acquired_at: string }
 export interface Collection { cards: OwnedCard[]; unique: number; copies: number }
+export interface Pack {
+  pack: string; title: string; price: number; size: number; guarantee: string; series: string;
+  rarities: string[]; odds: number[]; first_card_odds: number[];
+}
+export interface Shop { coins: number; packs: Pack[] }
+export interface Opened { coins: number; replay: boolean; cards: UCardSummary[] }
 export interface StatLine { label: string; value: number }
 export interface UCard extends UCardSummary {
   team_name: string | null; team_color: string | null; team_color2: string | null;
@@ -171,7 +177,7 @@ export interface CardBook { cards: Card[]; positions: Completion[]; teams: Compl
 export interface AvatarState {
   avatar: Record<string, number | string>; level: number; locks: Record<string, (number | null)[]>; favorite_team: string | null;
 }
-export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress; achievements?: string[]; quests?: string[]; cards?: Card[] }
+export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress; achievements?: string[]; quests?: string[]; cards?: Card[]; coins?: number }
 
 const PLAYER = "nfl-trivia-player";
 /** This browser's anonymous progress record. Only the server writes to it. */
@@ -268,6 +274,10 @@ export const api = {
   cards: () => mine<CardBook>("/cards"),
   ultimateCards: () => call<UCardSummary[]>("/ultimate/cards"),
   collection: () => mine<Collection>("/ultimate/collection", {}),
+  shop: () => mine<Shop>("/packs"),
+  /** `key` makes a retry safe: the same key never charges or grants twice. */
+  buyPack: (pack: string, key: string) =>
+    call<Opened>(`/packs/${encodeURIComponent(pack)}/buy`, { headers: { "x-player": playerId(), "idempotency-key": key }, method: "POST", json: {} }),
   ultimateCard: (id: string) => call<UCard>(`/ultimate/cards/${encodeURIComponent(id)}`),
   saveAvatar: (look: AvatarState["avatar"]) => mine<AvatarState>("/avatar", look),
   me: () => call<Profile>("/account/me"),

@@ -1,5 +1,7 @@
 """Every Phase 3 tuning number. docs/game-design.md explains them; change both together."""
 
+from typing import Any
+
 from app.engine.scoring import MULTIPLIER as DIFFICULTY
 
 __all__ = ["DIFFICULTY"]
@@ -80,3 +82,18 @@ LEGEND_MIN = 90  # a retired player whose career rates at least this is a Legend
 
 # collection (H5): the one-time starter grant, as (rarity, copies); positions are spread
 STARTER = (("Common", 3), ("Uncommon", 1), ("Rare", 1))
+
+# coins and packs (H6): docs/game-design.md. Coins are 20% of the XP the server paid, so the same
+# caps, difficulty and streak scaling apply; the daily cap is on coins from rounds.
+COIN_RATE = 0.2
+COIN_DAILY_CAP = 1_500
+# name -> price, cards, the rarity the first card is at least, odds per rarity (t.RARITIES order,
+# percent), and the series the cards come from (None = all). Starter is the H5 grant, not for sale.
+PACKS: dict[str, dict[str, Any]] = {
+    "standard": {"title": "Standard", "price": 100, "size": 3, "min": "Uncommon",
+                 "odds": (60, 28, 9, 2.5, 0.5), "series": None},
+    "premium": {"title": "Premium", "price": 300, "size": 5, "min": "Rare",
+                "odds": (35, 35, 22, 6.5, 1.5), "series": None},
+    "legend": {"title": "Legend Series", "price": 500, "size": 3, "min": "Elite",
+               "odds": (0, 20, 45, 28, 7), "series": "Legend"},
+}  # fmt: skip

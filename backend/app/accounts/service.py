@@ -18,12 +18,15 @@ from sqlalchemy.orm import Session
 from app.db.models import (
     Account,
     AccountSession,
+    CardInventory,
     GameSession,
+    PackOpening,
     PlayerProgress,
     Question,
     SessionOwner,
     UserAnswer,
     UserStats,
+    WalletEntry,
     XpAward,
 )
 from app.engine import clock
@@ -132,5 +135,8 @@ def delete_account(db: Session, user: Account) -> None:
     if inspect(db.connection()).has_table(PlayerProgress.__tablename__):  # not yet migrated
         mine = select(PlayerProgress.id).where(PlayerProgress.account_id == user.id)
         db.execute(delete(XpAward).where(XpAward.progress_id.in_(mine)))
+        for table in (CardInventory, WalletEntry, PackOpening):  # H5, H6; may not be migrated
+            if inspect(db.connection()).has_table(table.__tablename__):
+                db.execute(delete(table).where(table.progress_id.in_(mine)))
         db.execute(delete(PlayerProgress).where(PlayerProgress.account_id == user.id))
     db.execute(delete(Account).where(Account.id == user.id))
