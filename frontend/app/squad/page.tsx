@@ -24,6 +24,10 @@ export default function SquadPage() {
   if (!squad || !book) return <><h1>Squad</h1>{error ? <ErrorPanel error={error} onRetry={load} /> : <Skeleton lines={5} />}</>;
 
   const taken = new Set(Object.values(pick).filter(Boolean));
+  // live while cards are swapped; the saved number is the server's own
+  const changed = squad.slots.some((s) => (pick[s.slot] ?? "") !== (s.card?.card_id ?? ""));
+  const overall = !changed ? squad.overall : Math.round(10 * squad.slots.reduce((sum, s) =>
+    sum + (squad.weights[s.slot] ?? 0) * (book.cards.find((c) => c.card_id === pick[s.slot])?.shown ?? 0), 0)) / 10;
   const save = () => api.saveSquad(Object.fromEntries(Object.entries(pick).map(([k, v]) => [k, v || null]))).then((s) => { fill(s); setNote("Saved."); }, (e: ApiError) => setNote(e.message));
   const fromDream = () => api.squadFromDreamTeam().then((p) => { setPick(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v ?? ""]))); setNote("Loaded from your best Dream Team. Save to keep it."); }, (e: ApiError) => setNote(e.message));
   const share = async () => {
@@ -35,7 +39,8 @@ export default function SquadPage() {
   };
   return (
     <>
-      <h1>Squad: {squad.overall} overall</h1>
+      <h1>Squad: {overall} overall</h1>
+      {changed && <p className="small muted">Not saved yet.</p>}
       <p>Eight slots from the cards you own. The overall weights each slot: QB 22%, DEF 14%, each WR and RB 12%, TE and FLEX 8%. Upgraded cards count at their shown rating.</p>
       <ul className="utiles">
         {squad.slots.map((s) => (
@@ -43,7 +48,7 @@ export default function SquadPage() {
             <label>{s.slot} ({s.accepts.join(", ")})
               <select value={pick[s.slot] ?? ""} onChange={(e) => setPick({ ...pick, [s.slot]: e.target.value })}>
                 <option value="">Empty</option>
-                {book.cards.filter((c) => s.accepts.includes(c.position) && (!taken.has(c.card_id) || pick[s.slot] === c.card_id))
+                {book.cards.filter((c) => s.accepts.includes(c.group ?? "") && (!taken.has(c.card_id) || pick[s.slot] === c.card_id))
                   .map((c) => <option key={c.card_id} value={c.card_id}>{c.shown} {c.display_name} ({c.position})</option>)}
               </select>
             </label>

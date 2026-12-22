@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Card, CardInventory
 from app.engine import tuning as t
 from app.nfl import cards as earned
+from app.nfl import cardview
 
 log = logging.getLogger(__name__)
 
@@ -73,9 +74,7 @@ def open_book(db: Session, row: Any) -> list[dict[str, Any]]:
     )
     return [
         {
-            "card_id": c.card_id, "player_id": c.player_id, "display_name": c.display_name,
-            "position": c.position, "team": c.team_at_edition, "series": c.card_series,
-            "season_year": c.season_year, "rating": c.overall_rating, "rarity": c.rarity,
+            **cardview.summary(c),
             "quantity": i.quantity, "level": i.level, "source": i.source,
             "used": used.get(c.card_id, 0),
             "shown": min(t.MAX_RATING, c.overall_rating + i.level),

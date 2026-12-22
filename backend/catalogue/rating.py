@@ -1,7 +1,8 @@
-"""Rating v1: pure functions. Each position has six attributes, each a weighted stored stat.
+"""Rating v2: pure functions. Each position has six attributes, each a weighted stored stat.
 
 An attribute is the percentile (0-1) of its stat among all seasons (or careers) of the position
-group; overall = 55 + round(44 x weighted mean). Stored with its inputs so a card can be recomputed.
+group; overall blends it with the career's volume and the player's fame (game-design.md). Stored
+with its inputs so a card can be recomputed.
 """
 
 import pandas as pd
@@ -65,9 +66,26 @@ def percentiles(pool: pd.DataFrame, rows: pd.DataFrame, group: str) -> pd.DataFr
     return out
 
 
-def overall(pcts: pd.Series, group: str) -> int:
+def _mean(values: pd.Series, group: str) -> float:
     a = ATTRS[group]
-    m = sum(w * pcts[c] for _, c, w in a) / sum(w for _, _, w in a)
+    return float(sum(w * values[c] for _, c, w in a) / sum(w for _, _, w in a))
+
+
+def volume(career: pd.DataFrame, pool: pd.DataFrame, group: str) -> pd.DataFrame:
+    """For each career, how much of an outstanding career at the position it is, per column (0-1).
+    Unlike a percentile this keeps separating the long careers from the merely good ones."""
+    cols = {c for _, c, _ in ATTRS[group]}
+    out = pd.DataFrame(index=career.index)
+    for c in cols:
+        full = float(pool[c].quantile(t.CAREER_FULL)) or 1.0
+        out[c] = (career[c] / full).clip(0, 1)
+    return out
+
+
+def overall(pcts: pd.Series, career: pd.Series, fame: float, group: str) -> int:
+    """v2: the percentile of the card's season or career, the whole career's volume, and fame."""
+    w = t.RATING_WEIGHTS
+    m = w[0] * _mean(pcts, group) + w[1] * _mean(career, group) + w[2] * (fame / 100) ** 2
     return min(99, t.RATING_BASE + round(t.RATING_SPAN * m))
 
 
@@ -77,6 +95,6 @@ def attributes(pcts: pd.Series, group: str) -> list[dict[str, int | str]]:
     ]
 
 
-def rarity(rating: int, fame: float, series: str) -> str:
-    pts = rating + t.FAME_POINTS * fame + (t.LEGEND_POINTS if series == "Legend" else 0)
-    return [r for r, floor in zip(t.RARITIES, t.RARITY_FLOORS, strict=True) if pts >= floor][-1]
+def rarity(rating: int) -> str:
+    """Rarity follows the rating, so a higher card is never the more common one."""
+    return [r for r, floor in zip(t.RARITIES, t.RARITY_FLOORS, strict=True) if rating >= floor][-1]

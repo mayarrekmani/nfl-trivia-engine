@@ -36,14 +36,18 @@ def test_R210_works_without_wikimedia_and_is_idempotent(db: Session) -> None:
     assert set(a["tier"]) == {"easy", "medium", "hard"}
 
 
-def test_R210_tiers_are_ordered_by_fame_and_need_a_photo(db: Session) -> None:
+def test_R210_R308_tiers_are_ordered_and_the_sizes_count_photo_players(db: Session) -> None:
     players, seasons = _frames(db)
     out = build(players, seasons, {})
     photo = players.set_index("player_id")["headshot_url"].notna()
-    assert photo.reindex(out.index).all()
-    low = {k: out.loc[out["tier"] == k, "fame_score"] for k in ("easy", "medium", "hard")}
+    assert (out.loc[~photo.reindex(out.index), "tier"] == "medium").all()
+    low = {
+        k: out.loc[photo.reindex(out.index) & (out["tier"] == k), "fame_score"]
+        for k in ("easy", "medium", "hard")
+    }
     assert low["easy"].min() >= low["medium"].max() >= low["medium"].min() >= low["hard"].max()
-    assert (out["tier"] == "easy").sum() == min(t.FAME_TIERS[0][1], len(out))
+    shown = out[photo.reindex(out.index)]
+    assert (shown["tier"] == "easy").sum() == min(t.FAME_TIERS[0][1], len(shown))
 
 
 def test_R210_ambiguous_names_are_never_matched(db: Session) -> None:
@@ -89,3 +93,14 @@ def test_R212_docs_list_the_top_50_of_each_tier() -> None:
     doc = (Path(__file__).resolve().parents[3] / "docs" / "fame-tiers.md").read_text()
     for tier in ("easy", "medium", "hard"):
         assert f"## {tier}" in doc
+
+
+def test_R308_a_shared_name_does_not_cost_a_star_his_tier(db: Session) -> None:
+    players, seasons = _frames(db)
+    base = build(players, seasons, {})
+    star = base.index[0]
+    other = next(i for i in players["player_id"] if i not in base.index[:20])
+    players.loc[players["player_id"].isin([star, other]), "display_name"] = "Same Name"
+    out = build(players, seasons, {})
+    assert out.loc[star, "fame_score"] >= base.loc[star, "fame_score"]
+    assert out.loc[star, "tier"] == "easy"

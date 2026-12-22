@@ -25,9 +25,9 @@ export default function CollectionPage() {
 
   if (features && !features.includes("ultimate")) return <><h1>Collection</h1><p>Ultimate Team is not switched on yet.</p></>;
   if (!book) return <><h1>Collection</h1>{error ? <ErrorPanel error={error} onRetry={load} /> : <Skeleton lines={5} />}</>;
-  const positions = [...new Set(book.cards.map((c) => c.position))].sort();
+  const positions = [...new Set(book.cards.map((c) => c.group ?? c.position))].sort();
   const shown = book.cards.filter((c) =>
-    (!f.pos || c.position === f.pos) && (!f.rarity || c.rarity === f.rarity) && (!f.series || c.series === f.series) &&
+    (!f.pos || (c.group ?? c.position) === f.pos) && (!f.rarity || c.rarity === f.rarity) && (!f.series || c.series === f.series) &&
     (!f.name || c.display_name.toLowerCase().includes(f.name.toLowerCase())) && (!f.min || c.shown >= Number(f.min)));
   const mine = open && book.cards.find((c) => c.card_id === open.card_id);
   const act = (p: Promise<unknown>, said: string) => p.then(() => { setNote(said); load(); }, (e: ApiError) => setNote(e.message));

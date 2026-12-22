@@ -151,7 +151,7 @@ export interface Card {
   headshot_url: string | null; tier: string; stats: string[];
 }
 export interface UCardSummary {
-  card_id: string; player_id: string; display_name: string; position: string; team: string | null;
+  card_id: string; player_id: string; display_name: string; position: string; group: string | null; team: string | null;
   series: string; season_year: number | null; rating: number; rarity: string;
 }
 export interface OwnedCard extends UCardSummary { quantity: number; level: number; shown: number; used: number; source: string; acquired_at: string }

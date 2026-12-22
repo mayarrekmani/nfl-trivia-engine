@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Card, CardPhoto, Player, PlayerBio, Team
 from app.engine import tuning as t
+from app.nfl import positions
 
 # group -> (label, column); six to eight per position, only columns we store
 STATS: dict[str, tuple[tuple[str, str], ...]] = {
@@ -114,7 +115,8 @@ def history(p: Player, bio: PlayerBio | None, group: str, seasons: list[dict[str
 def summary(c: Card) -> dict[str, Any]:
     return {
         "card_id": c.card_id, "player_id": c.player_id, "display_name": c.display_name,
-        "position": c.position, "team": c.team_at_edition, "series": c.card_series,
+        "position": c.position, "group": positions.group(c.position), "team": c.team_at_edition,
+        "series": c.card_series,
         "season_year": c.season_year, "rating": c.overall_rating, "rarity": c.rarity,
     }  # fmt: skip
 

@@ -69,14 +69,14 @@ one player per spun constraint to slots. Grades: 97 A+, 90 A, 80 B, 65 C, 50 D, 
 Every number below lives in `backend/app/engine/tuning.py`.
 
 ## Fame score (H2)
-Performance (0-100) within a position group: 40% percentile of the best career category, 25% percentile of the best single season, 20% career games (capped at 160), 15% recency (1.0 for a last season of 2015 or later, down to 0.6 for 1999).
+Performance (0-100) within a position group (a player who shares a name, so has no certain article, gets this percentile as their attention): 40% percentile of the best career category, 25% percentile of the best single season, 20% career games (capped at 160), 15% recency (1.0 for a last season of 2015 or later, down to 0.6 for 1999).
 Attention (0-100): percentile of 12 months of Wikipedia pageviews among the candidates.
-Fame = 0.4 x performance + 0.6 x attention; a player with no certain article (or a shared name) gets a neutral attention of 50. Quarterbacks, running backs, receivers and tight ends get full weight; defenders x 0.9.
+Fame = 0.4 x performance + 0.6 x attention; a player with no certain article gets a neutral attention of 50. Quarterbacks, running backs, receivers and tight ends get full weight; defenders x 0.9.
 
 | Tier | Who | Difficulty draws from |
 |---|---|---|
 | easy | the top 300 by fame with a real photo | easy tier |
-| medium | the next 900 (top 1,200) | easy and medium |
+| medium | the next 900 (top 1,200), plus players without a photo who score at least the easy cut | easy and medium |
 | hard | everyone else with a real photo and enough data | all |
 
 Score multipliers stay easy 1, medium 1.5, hard 2.
@@ -100,11 +100,11 @@ Answers are never limited to the pool: a real player who fits is right whatever 
 ## Card schema (H4)
 card_id, player_id, display_name, position, team_at_edition, card_series (Base, Peak Season, Legend, Special), season_year, overall_rating, rating_source (`custom`; schema also allows `madden_verified`, `editorial`), rating_formula_version, source_reference, rarity, artwork_key, attributes, inputs, created_at, version.
 
-## Rating v1
-Six attributes per position, each the percentile (0-1) of one stored stat among all seasons (Base, Peak Season) or careers (Legend) of that position group. Weighted mean m, then overall = 55 + round(44 x m). Base uses the last two seasons' better season; Peak Season the best season; Legend the career. QB: pass yards, TD, yards per game, TD-to-INT, rushing yards, games. RB: rush yards, rush TD, receptions, receiving yards, total TD, games. WR/TE: receptions, yards, yards per catch, TD, yards per game, games. Defense: tackles, sacks, interceptions, forced fumbles, takeaways, games. K, P and OL have no stats in our data and are left out.
+## Rating v2
+Six attributes per position, each the percentile (0-1) of one stored stat among all seasons (Base, Peak Season) or careers (Legend) of that position group. Volume is their weighted mean. Overall = 55 + round(44 x (0.40 x volume percentile + 0.35 x career percentile + 0.25 x fame)); a career percentile of 0.98 counts as full. A Hard-tier player is capped at 84. A career that began before 1999 is only partly in the data, so its volume is not counted below its career percentile. Base uses the last two seasons' better season; Peak Season the best season; Legend the career, and only from 90 up (below that it becomes a Peak Season card). QB: pass yards, TD, yards per game, TD-to-INT, rushing yards, games. RB: rush yards, rush TD, receptions, receiving yards, total TD, games. WR/TE: receptions, yards, yards per catch, TD, yards per game, games. Defense: tackles, sacks, interceptions, forced fumbles, takeaways, games. K, P and OL have no stats in our data and are left out. A rebuild keeps every earlier card id and re-rates it in place; ownership is never touched.
 
 ## Rarity
-Points = overall + 0.1 x fame, +3 for Legend. Iconic from 108, Elite 105, Rare 100, Uncommon 94, else Common (set so the catalogue is roughly 15, 25, 30, 20, 10 percent).
+From the rating alone: Iconic from 96, Elite 92, Rare 87, Uncommon 81, else Common.
 
 ## Economy (H6, H7)
 Coins per paid round: 20% of the XP the server paid for it (`COIN_RATE`), so difficulty, streak, grid, Dream Team, consolation and the XP caps all carry over (an easy correct answer is 20 coins). Daily cap 1,500 coins from rounds. The balance is the sum of the ledger.

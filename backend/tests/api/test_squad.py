@@ -118,3 +118,17 @@ def test_R241_a_dream_team_loads_only_owned_cards(client, db, catalogue) -> None
 def test_R240_off_by_flag(client, monkeypatch) -> None:
     monkeypatch.setattr(settings, "features", "arcade,ultimate")
     assert client.get("/squad", headers=me()).status_code == 404
+
+
+def test_R310_a_defensive_end_or_safety_card_fills_the_defense_slot(client, db, catalogue) -> None:
+    who, pid, seen = squad_of(db, catalogue)
+    card = next(c for c in catalogue if c.card_id not in {x.card_id for x in seen.values()})
+    own(db, pid, card)
+    for listed in ("DE", "SAF", "MLB"):
+        card.position = listed
+        db.commit()
+        assert put(client, who, DEF=card.card_id).status_code == 200, listed
+    card.position = "K"
+    db.commit()
+    r = put(client, who, DEF=card.card_id)
+    assert r.status_code == 422 and "cannot play" in r.json()["detail"]
