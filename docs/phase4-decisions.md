@@ -45,3 +45,7 @@
 | H4h | Same-name players are skipped by the photo script, never guessed | Accuracy |
 | H4i | The foil follows the pointer only; device tilt is not built | Time; noted as a shortcut in the component |
 | H4j | The flip control is a real button over the card (click, tap, Enter, F); each face is `aria-hidden` while hidden | Accessibility |
+| H5a | Inventory is one row per (player, card) with a quantity, the source of the first copy and its time. Copies after the first only raise the quantity | Simple; H6 adds the immutable coin ledger, and a pack log can be added if copy-level history is wanted | Per-copy rows |
+| H5b | Starter grant: 3 Common, 1 Uncommon, 1 Rare (config `STARTER`), different positions where possible, chosen from a seed of the player id, so a replay gives the same cards. A flag in the progress state makes it once only; a browser that already had one does not give the account a second on sign-up | Guaranteed mix without a random reroll | Pack-style random draw |
+| H5c | Phase 3 earned cards stay as they were (the `/cards` book, derived from paid answers, nothing deleted). Where the named player also has a catalogue card, that card is added to the inventory with source `earned`, every time the collection opens, never twice | Nobody loses anything; players without a catalogue card keep their old card | Backfill migration |
+| H5d | One POST (`/ultimate/collection`) grants, syncs and lists. Filters run in the browser on the list (a few hundred rows at most) | One round trip; the server still decides what is owned | Server-side filtering |

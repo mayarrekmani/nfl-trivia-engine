@@ -27,7 +27,7 @@ from app.db.models import (
 from app.engine import avatar, clock, progress, quests, rounds
 from app.engine import daily as calendar
 from app.engine import tuning as t
-from app.nfl import cards
+from app.nfl import cards, inventory
 
 router = APIRouter(prefix="/progress", dependencies=[Depends(require("arcade"))])
 
@@ -342,7 +342,9 @@ def import_local(
         raise HTTPException(409, "this account has already imported progress")
     # the paid rounds move too, so cards come along
     db.execute(update(XpAward).where(XpAward.progress_id == other.id).values(progress_id=mine.id))
-    mine.state = progress.merge(mine.state, other.state) | {"imported": True}
+    inventory.move(db, other.id, mine.id)
+    starter = bool(mine.state.get("starter") or other.state.get("starter"))
+    mine.state = progress.merge(mine.state, other.state) | {"imported": True, "starter": starter}
     other.state = other.state | {"merged": True}
     out = snapshot(mine.state)
     db.commit()

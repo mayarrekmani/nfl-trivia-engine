@@ -4,9 +4,10 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.api.deps import Db, require
+from app.api.deps import Db, User, require
+from app.api.progress import Anon, _row
 from app.db.models import Card
-from app.nfl import cardview
+from app.nfl import cardview, inventory
 
 router = APIRouter(prefix="/ultimate", dependencies=[Depends(require("ultimate"))])
 
@@ -22,3 +23,12 @@ def card(card_id: str, db: Db) -> dict[str, Any]:
     if c is None:
         raise HTTPException(404, "no such card")
     return cardview.detail(db, c)
+
+
+@router.post("/collection")
+def collection(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
+    """The player's cards. The first call grants the starter; earned cards are folded in."""
+    row = _row(db, user, x_player)
+    cards = inventory.open_book(db, row)
+    db.commit()
+    return {"cards": cards, "unique": len(cards), "copies": sum(c["quantity"] for c in cards)}

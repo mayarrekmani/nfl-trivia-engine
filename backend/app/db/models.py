@@ -103,6 +103,20 @@ class Card(Base):
     version: Mapped[int] = mapped_column(default=1)
 
 
+class CardInventory(Base):
+    """A card a player owns (H5): quantity, and where the first copy came from."""
+
+    __tablename__ = "card_inventory"
+    __table_args__ = (CheckConstraint("quantity >= 1", name="ck_inventory_quantity"),)
+    progress_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("player_progress.id"), primary_key=True
+    )
+    card_id: Mapped[str] = mapped_column(ForeignKey("cards.card_id"), primary_key=True)
+    quantity: Mapped[int] = mapped_column(default=1)
+    source: Mapped[str] = mapped_column(String(16))  # starter, earned (later: pack, reward)
+    acquired_at: Mapped[datetime] = _now()
+
+
 class CardPhoto(Base):
     """A freely licensed photo found by `python -m photos`: a URL and its credit, never a file."""
 
