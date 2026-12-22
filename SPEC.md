@@ -183,8 +183,8 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [x] R230 Coins come only from validated rounds, scaled and capped; the balance equals the ledger sum. Test: `test_wallet.py`.
 - [x] R231 Each pack shows price, size, guarantee and odds before purchase; odds hold over a large sample. Test: `test_packs.py`.
 - [x] R232 Purchase is atomic and idempotent; client ids and ratings are ignored. Test: `test_packs.py`.
-- [ ] R233 Duplicates become training points; capped upgrades never change the original rating. Test: `test_upgrades.py`.
-- [ ] R234 Level and collection goals pay coins or a pack once. Test: `test_upgrades.py`.
+- [x] R233 Duplicates become training points; capped upgrades never change the original rating. Test: `test_upgrades.py`.
+- [x] R234 Level and collection goals pay coins or a pack once. Test: `test_upgrades.py`.
 
 ## Squad (H8, flag `squad`)
 - [ ] R240 Eight slots (QB, WR, WR, RB, RB, TE, FLEX, DEF); the server checks position, ownership and no repeat; weighted overall; saved. Test: `test_squad.py`, `squad.spec.ts`.

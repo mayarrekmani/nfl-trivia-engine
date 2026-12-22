@@ -119,7 +119,7 @@ Coins per paid round: 20% of the XP the server paid for it (`COIN_RATE`), so dif
 Odds are per card. The first card is the guaranteed one: it uses the listed odds from its minimum rarity up, rescaled to 100%; the other cards use the listed odds. The pack page shows both rows. Starter is the one-time grant of H5 (3 Common, 1 Uncommon, 1 Rare) and is not sold.
 
 ## Duplicates and upgrades
-A duplicate becomes training points (Common 10, Uncommon 20, Rare 40, Elite 80, Iconic 160). Upgrade levels 1-3 cost 40/80/160 points and 50/100/200 coins, each +1 displayed rating, capped at 99. Goals: each 5 levels 100 coins; each 25 unique cards one Standard pack.
+Copies beyond the first stay visible as duplicates until the player converts them (a button on the card) into training points (Common 10, Uncommon 20, Rare 40, Elite 80, Iconic 160 each); nothing is converted or discarded without that choice. Points are kept in the player's progress state. Upgrade levels 1-3 cost 40/80/160 points and 50/100/200 coins, each +1 displayed rating, capped at 99; the request names the level it wants (current + 1), so a repeat is refused, not charged. The stored rating and source never change. Goals: each 5 levels 100 coins; each 25 unique cards one Standard pack.
 
 ## Squad
 QB, WR, WR, RB, RB, TE, FLEX (RB, WR, TE), DEF (DL, LB, DB). Team overall is the weighted mean: QB 0.22, each WR and RB 0.12, TE 0.08, FLEX 0.08, DEF 0.14.

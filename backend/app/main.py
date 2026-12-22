@@ -25,6 +25,7 @@ from app.api import (
     quests,
     reference,
     ultimate,
+    upgrades,
 )
 from app.config import settings
 from app.db.session import get_session
@@ -55,6 +56,7 @@ app.include_router(quests.router)
 app.include_router(cards.router)
 app.include_router(ultimate.router)
 app.include_router(packs.router)
+app.include_router(upgrades.router)
 app.include_router(connections.router)
 app.include_router(challenges.router)
 

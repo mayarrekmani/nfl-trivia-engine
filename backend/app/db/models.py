@@ -110,13 +110,17 @@ class CardInventory(Base):
     """A card a player owns (H5): quantity, and where the first copy came from."""
 
     __tablename__ = "card_inventory"
-    __table_args__ = (CheckConstraint("quantity >= 1", name="ck_inventory_quantity"),)
+    __table_args__ = (
+        CheckConstraint("quantity >= 1", name="ck_inventory_quantity"),
+        CheckConstraint("level BETWEEN 0 AND 3", name="ck_inventory_level"),
+    )
     progress_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("player_progress.id"), primary_key=True
     )
     card_id: Mapped[str] = mapped_column(ForeignKey("cards.card_id"), primary_key=True)
     quantity: Mapped[int] = mapped_column(default=1)
-    source: Mapped[str] = mapped_column(String(16))  # starter, earned (later: pack, reward)
+    source: Mapped[str] = mapped_column(String(16))  # starter, earned, pack, goal
+    level: Mapped[int] = mapped_column(default=0, server_default="0")  # upgrades; H7
     acquired_at: Mapped[datetime] = _now()
 
 

@@ -6,8 +6,12 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.api.deps import Db, User, require
 from app.api.progress import Anon, _row
+from app.config import settings
 from app.db.models import Card
-from app.nfl import cardview, inventory
+from app.engine import clock
+from app.engine import daily as calendar
+from app.engine import tuning as t
+from app.nfl import cardview, inventory, packs, upgrades
 
 router = APIRouter(prefix="/ultimate", dependencies=[Depends(require("ultimate"))])
 
@@ -29,6 +33,19 @@ def card(card_id: str, db: Db) -> dict[str, Any]:
 def collection(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
     """The player's cards. The first call grants the starter; earned cards are folded in."""
     row = _row(db, user, x_player)
+    rewards = None
+    if settings.enabled("packs"):
+        inventory.open_book(db, row)  # the starter and earned cards first
+        rewards = upgrades.settle(db, row.id, calendar.puzzle_date(clock.now()))
     cards = inventory.open_book(db, row)
+    out = {
+        "cards": cards, "unique": len(cards), "copies": sum(c["quantity"] for c in cards),
+        "training": row.state.get("training", 0), "coins": packs.balance(db, row.id),
+        "rewards": rewards,
+        "costs": {
+            "points": t.UPGRADE_POINTS, "coins": t.UPGRADE_COINS,
+            "per_duplicate": dict(zip(t.RARITIES, t.TRAINING_POINTS, strict=True)),
+        },
+    }  # fmt: skip
     db.commit()
-    return {"cards": cards, "unique": len(cards), "copies": sum(c["quantity"] for c in cards)}
+    return out

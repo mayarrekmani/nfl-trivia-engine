@@ -97,3 +97,11 @@ PACKS: dict[str, dict[str, Any]] = {
     "legend": {"title": "Legend Series", "price": 500, "size": 3, "min": "Elite",
                "odds": (0, 20, 45, 28, 7), "series": "Legend"},
 }  # fmt: skip
+
+# duplicates and upgrades (H7): docs/game-design.md
+TRAINING_POINTS = (10, 20, 40, 80, 160)  # one converted duplicate, by t.RARITIES order
+UPGRADE_POINTS = (40, 80, 160)  # to level 1, 2, 3
+UPGRADE_COINS = (50, 100, 200)
+MAX_RATING = 99
+GOAL_LEVELS, GOAL_LEVEL_COINS = 5, 100  # every 5 levels across all cards
+GOAL_UNIQUE, GOAL_UNIQUE_PACK = 25, "standard"  # every 25 different cards

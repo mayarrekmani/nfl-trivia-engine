@@ -156,8 +156,9 @@ export interface UCardSummary {
   card_id: string; player_id: string; display_name: string; position: string; team: string | null;
   series: string; season_year: number | null; rating: number; rarity: string;
 }
-export interface OwnedCard extends UCardSummary { quantity: number; source: string; acquired_at: string }
-export interface Collection { cards: OwnedCard[]; unique: number; copies: number }
+export interface OwnedCard extends UCardSummary { quantity: number; level: number; shown: number; source: string; acquired_at: string }
+export interface Rewards { coins: number; cards: string[] }
+export interface Collection { cards: OwnedCard[]; unique: number; copies: number; training: number; coins: number; rewards: Rewards | null; costs: { points: number[]; coins: number[]; per_duplicate: Record<string, number> } }
 export interface Pack {
   pack: string; title: string; price: number; size: number; guarantee: string; series: string;
   rarities: string[]; odds: number[]; first_card_odds: number[];
@@ -278,6 +279,8 @@ export const api = {
   /** `key` makes a retry safe: the same key never charges or grants twice. */
   buyPack: (pack: string, key: string) =>
     call<Opened>(`/packs/${encodeURIComponent(pack)}/buy`, { headers: { "x-player": playerId(), "idempotency-key": key }, method: "POST", json: {} }),
+  convertCard: (id: string) => mine<{ gained: number; training: number }>(`/ultimate/cards/${encodeURIComponent(id)}/convert`, {}),
+  upgradeCard: (id: string, to_level: number) => mine<{ level: number; training: number; coins: number; rewards: Rewards }>(`/ultimate/cards/${encodeURIComponent(id)}/upgrade`, { to_level }),
   ultimateCard: (id: string) => call<UCard>(`/ultimate/cards/${encodeURIComponent(id)}`),
   saveAvatar: (look: AvatarState["avatar"]) => mine<AvatarState>("/avatar", look),
   me: () => call<Profile>("/account/me"),

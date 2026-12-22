@@ -14,6 +14,7 @@ export default function CollectionPage() {
   const [book, setBook] = useState<Collection | null>(null);
   const [total, setTotal] = useState(0);
   const [open, setOpen] = useState<UCard | null>(null);
+  const [note, setNote] = useState("");
   const [error, setError] = useState<ApiError | null>(null);
   const [f, setF] = useState({ pos: "", rarity: "", series: "", name: "", min: "" });
   const load = () => {
@@ -27,13 +28,33 @@ export default function CollectionPage() {
   const positions = [...new Set(book.cards.map((c) => c.position))].sort();
   const shown = book.cards.filter((c) =>
     (!f.pos || c.position === f.pos) && (!f.rarity || c.rarity === f.rarity) && (!f.series || c.series === f.series) &&
-    (!f.name || c.display_name.toLowerCase().includes(f.name.toLowerCase())) && (!f.min || c.rating >= Number(f.min)));
+    (!f.name || c.display_name.toLowerCase().includes(f.name.toLowerCase())) && (!f.min || c.shown >= Number(f.min)));
+  const mine = open && book.cards.find((c) => c.card_id === open.card_id);
+  const act = (p: Promise<unknown>, said: string) => p.then(() => { setNote(said); load(); }, (e: ApiError) => setNote(e.message));
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   return (
     <>
       <h1>Collection: {book.unique} of {total || "…"} cards</h1>
       <p>{book.copies - book.unique} duplicate {book.copies - book.unique === 1 ? "copy" : "copies"}. Series: {SERIES.map((s) => `${s} ${book.cards.filter((c) => c.series === s).length}`).join(", ")}.</p>
+      {features?.includes("packs") && <p>Coins: <b>{book.coins}</b>. Training points: <b>{book.training}</b>.</p>}
       {open && <div className="ucard-stage"><UltimateCard card={open} key={open.card_id} /></div>}
+      {mine && (
+        <section aria-label="Upgrade this card">
+          <p>Level {mine.level} of {book.costs.points.length}. Shown rating {mine.shown} (rated {mine.rating} by the formula, which never changes).</p>
+          {mine.level < book.costs.points.length && (
+            <button type="button" disabled={book.training < book.costs.points[mine.level] || book.coins < book.costs.coins[mine.level]}
+              onClick={() => act(api.upgradeCard(mine.card_id, mine.level + 1), "Upgraded.")}>
+              Upgrade to level {mine.level + 1}: rating {mine.shown} to {Math.min(99, mine.shown + 1)}, costs {book.costs.points[mine.level]} points and {book.costs.coins[mine.level]} coins
+            </button>
+          )}
+          {mine.quantity > 1 && (
+            <button type="button" onClick={() => act(api.convertCard(mine.card_id), "Duplicates converted.")}>
+              Convert {mine.quantity - 1} duplicate {mine.quantity === 2 ? "copy" : "copies"} into {(mine.quantity - 1) * (book.costs.per_duplicate[mine.rarity] ?? 0)} training points
+            </button>
+          )}
+          {note && <p role="status">{note}</p>}
+        </section>
+      )}
       <div className="filters">
         <label>Name <input value={f.name} onChange={set("name")} /></label>
         <label>Position <select value={f.pos} onChange={set("pos")}><option value="">All</option>{positions.map((p) => <option key={p}>{p}</option>)}</select></label>
@@ -46,7 +67,7 @@ export default function CollectionPage() {
         {shown.map((c) => (
           <li key={c.card_id}>
             <button type="button" className="utile" onClick={() => api.ultimateCard(c.card_id).then(setOpen, (e: ApiError) => setError(e))}>
-              <b>{c.rating}</b> {c.display_name} <span className="small">{c.position}, {c.rarity}, {c.series}{c.quantity > 1 ? `, x${c.quantity}` : ""}</span>
+              <b>{c.shown}</b> {c.display_name} <span className="small">{c.position}, {c.rarity}, {c.series}{c.level ? `, level ${c.level}` : ""}{c.quantity > 1 ? `, x${c.quantity}` : ""}</span>
             </button>
           </li>
         ))}
