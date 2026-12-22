@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Card, CardPhoto, Player
 from app.engine import tuning as t
+from app.nfl import cardview
 from catalogue import rating
 from catalogue.build import build, validate
 from photos.licenses import is_free
@@ -108,3 +109,13 @@ def test_R220_catalogue_lists_every_card(db: Session, client: TestClient) -> Non
     db.flush()
     n = db.scalar(select(text("count(*)")).select_from(Card))
     assert len(client.get("/ultimate/cards").json()) == n
+
+
+def test_R321_a_franchise_is_named_as_it_was_in_the_season_shown() -> None:
+    name = cardview.franchise_name
+    assert name("LAC", "Los Angeles Chargers", 2006) == "San Diego Chargers"
+    assert name("LAC", "Los Angeles Chargers", 2017) == "Los Angeles Chargers"
+    assert name("LV", "Las Vegas Raiders", 2019) == "Oakland Raiders"
+    assert name("LA", "Los Angeles Rams", 2015) == "St. Louis Rams"
+    assert name("WAS", "Washington Commanders", 2021) == "Washington"
+    assert name("KC", "Kansas City Chiefs", 2006) == "Kansas City Chiefs"

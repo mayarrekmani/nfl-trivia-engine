@@ -13,7 +13,7 @@ test("R222 a card turns over with F and shows its history, source and credit lin
   await page.keyboard.press("f");
   await expect(page.getByRole("button", { name: /Show front/ })).toBeVisible();
   await expect(page.locator(".ucard-back")).toContainText("Custom rating v2");
-  await expect(page.locator(".ucard-back")).toContainText(/No free photo found|Photo:/);
+  await expect(page.locator(".ucard-back")).toContainText(/Photo:|Headshot:|No photo: original drawing/);
   await page.keyboard.press("f");
   await expect(page.getByRole("button", { name: /Show back/ })).toBeVisible();
 });

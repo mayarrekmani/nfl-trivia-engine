@@ -26,4 +26,5 @@
 - J4 (team rule, difficulty, surprises, search, history): R313-R319.
 - J5 (phone layout, Daily above the fold): R320.
 - J5b (prize wheel, 6 packs): R326, R327.
-- J5c (NFL Roulette and progressive photo removed): R328, R329. Next: J6 (card polish), then J6b, J7.
+- J5c (NFL Roulette and progressive photo removed): R328, R329. 
+- J6 (card design, franchise name of the season, credit lines): R321. Next: J6b, then J7.

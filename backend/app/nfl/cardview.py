@@ -38,6 +38,13 @@ MILESTONE = {
     "LB": ("def_sacks", 10, "10-sack"),
     "DB": ("def_interceptions", 5, "5-interception"),
 }
+# franchise -> (first season under today's name, the name before it, the code before it)
+BEFORE = {
+    "LAC": (2017, "San Diego Chargers", "SD"),
+    "LV": (2020, "Oakland Raiders", "OAK"),
+    "LA": (2016, "St. Louis Rams", "STL"),
+    "WAS": (2022, "Washington", "WAS"),
+}
 COLUMNS = sorted({c for v in STATS.values() for _, c in v} | {"games"})
 
 
@@ -74,13 +81,23 @@ def _plural(n: int, word: str) -> str:
     return f"{n} {word}{'' if n == 1 else 's'}"
 
 
+def franchise_name(team_id: str, today: str, season: int) -> str:
+    old = BEFORE.get(team_id)
+    return old[1] if old and season < old[0] else today
+
+
+def _code(team_id: str, season: int) -> str:
+    old = BEFORE.get(team_id)
+    return old[2] if old and season < old[0] else team_id
+
+
 def history(p: Player, bio: PlayerBio | None, group: str, seasons: list[dict[str, Any]]) -> str:
     """A paragraph from a fixed template and stored rows; claims only what the data supports."""
     if not seasons:
         return f"{p.display_name} has no regular-season stats in our data."
     active = (p.last_season or 0) >= t.BASE_FROM
     first, last = seasons[0]["season"], seasons[-1]["season"]
-    teams = list(dict.fromkeys(s["team"] for s in seasons))
+    teams = list(dict.fromkeys(_code(s["team"], s["season"]) for s in seasons))
     verb = "has played" if active else "played"
     out = [
         f"{p.display_name} {verb} {_plural(len(seasons), 'regular season')} in the NFL, "
@@ -130,8 +147,12 @@ def detail(db: Session, c: Card) -> dict[str, Any]:
     total = {k: sum(float(s[k] or 0) for s in seasons) for k in COLUMNS}
     team = db.get(Team, c.team_at_edition) if c.team_at_edition else None
     photo = db.get(CardPhoto, c.player_id)
+    # a whole-career card is named as the franchise was when the player last played for it
+    shown = c.season_year or max(
+        (s["season"] for s in seasons if s["team"] == c.team_at_edition), default=p.last_season or 0
+    )
     return summary(c) | {
-        "team_name": team.name if team else None,
+        "team_name": franchise_name(team.team_id, team.name, shown) if team else None,
         "team_color": team.color if team else None,
         "team_color2": team.color2 if team else None,
         "attributes": c.attributes,

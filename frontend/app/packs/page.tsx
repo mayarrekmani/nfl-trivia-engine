@@ -65,7 +65,7 @@ export default function Packs() {
       {opened && (
         <section aria-label="Pack opened">
           <h2>Your pack</h2>
-          <ul className="utiles">
+          <ul className="utiles pack-row">
             {opened.cards.map((c, i) => (
               <li key={i} data-name={i < shown ? c.display_name : undefined} className={i < shown ? `utile pack-card up ${c.rarity.toLowerCase()}` : "utile pack-card down"}>
                 {i < shown ? <><b>{c.rating}</b> {c.display_name} <span className="small">{c.position}, {c.rarity}, {c.series}</span></> : <span className="small">Face down</span>}
