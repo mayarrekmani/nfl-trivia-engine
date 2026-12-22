@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import { announce } from "@/components/AnswerList";
 import ChallengeCard from "@/components/ChallengeCard";
+import Choices from "@/components/Choices";
 import ClueList from "@/components/ClueList";
 import ConnectionsRound from "@/components/ConnectionsRound";
 import ErrorPanel from "@/components/ErrorPanel";
@@ -89,7 +90,9 @@ export default function Endless() {
             <div className="a-input stack">
               {c.mode === "connections"
                 ? <ConnectionsRound challenge={c} busy={busy} onPick={(o) => submit({ answer: o, label: o })} />
-                : <AnswerInput key={c.challenge_id} onSubmit={submit} busy={busy} />}
+                : c.choices?.length
+                  ? <Choices names={c.choices} busy={busy} onPick={submit} />
+                  : <AnswerInput key={c.challenge_id} onSubmit={submit} busy={busy} />}
               <StatusMessage tone={note?.ok ? "ok" : note ? "bad" : undefined}>{note?.text}</StatusMessage>
               <div className="row">
                 {c.mode === "career_detective" && <button type="button" className="btn" onClick={ask} aria-disabled={busy || shown.at(-1)?.kind === "photo"}>Next clue</button>}

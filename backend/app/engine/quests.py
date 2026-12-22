@@ -233,3 +233,9 @@ def apply(
     earned = [a[0] for a in FLAT.values() if a[0] not in have and value(state, a[3]) >= a[4]]
     state = state | {"achievements": have | dict.fromkeys(earned, today.isoformat())}
     return state, earned, done
+
+
+def broke(state: State) -> State:
+    """A given-up round ends a quest's run of wins without counting toward anything."""
+    quests = {k: r | {"n": r["n"] | {"run": 0}} for k, r in state.get("quests", {}).items()}
+    return state | {"quests": quests} if quests else state

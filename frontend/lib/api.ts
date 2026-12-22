@@ -63,7 +63,7 @@ export interface Grid {
   challenge_id: string; session_id: string; rows: { kind: string; label: string }[]; cols: { kind: string; label: string }[];
   cutoff: number; cells: GridCell[]; guesses_left: number; over: boolean; stats: Stats;
 }
-export interface DailyState { date: string; seconds_to_next: number; rounds: { done: boolean; solved: boolean }[]; stats: Stats | null; streak: number | null }
+export interface DailyState { date: string; seconds_to_next: number; rounds: { done: boolean; solved: boolean; gave_up: boolean }[]; stats: Stats | null; streak: number | null }
 export interface Profile extends Me { streak: number; standings: { mode: string; rank: number; score: number }[] }
 export interface BoardRow { rank: number; username: string; score: number; avatar?: Look | null }
 export interface Board { entries: BoardRow[]; you: BoardRow | null }

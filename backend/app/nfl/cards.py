@@ -37,6 +37,7 @@ def owned(db: Session, progress_id: object, skip: object = None) -> list[str]:
         text(
             "SELECT a.player_id FROM user_answers a JOIN xp_awards x "
             "ON x.question_id = a.question_id WHERE x.progress_id = :p AND a.result = 'correct' "
+            "AND x.correct > 0 "
             "AND a.player_id IS NOT NULL "
             "AND (CAST(:skip AS uuid) IS NULL OR a.question_id <> :skip) "
             "GROUP BY a.player_id ORDER BY MIN(a.created_at) DESC, a.player_id"

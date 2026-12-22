@@ -53,8 +53,8 @@ def play_day(days: dict[str, Any], today: date) -> dict[str, Any]:
     return {"last": today.isoformat(), "streak": streak, "played": played, "freezes": freezes}
 
 
-def record(state: State, mode: str, xp: int, correct: int, today: date) -> State:
-    """The state after one finished round."""
+def record(state: State, mode: str, xp: int, correct: int, today: date, done: bool = True) -> State:
+    """The state after one ended round; a given-up one (not `done`) is not a day played."""
     streak = state["streak"] + 1 if correct else 0
     m = state["modes"].get(mode, {"rounds": 0, "correct": 0, "best_xp": 0, "best_streak": 0})
     return state | {
@@ -72,7 +72,7 @@ def record(state: State, mode: str, xp: int, correct: int, today: date) -> State
                 "best_streak": max(m["best_streak"], streak),
             }
         },
-        "days": play_day(state["days"], today) if xp else state["days"],
+        "days": play_day(state["days"], today) if xp and done else state["days"],
     }
 
 

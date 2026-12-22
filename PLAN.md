@@ -75,3 +75,22 @@ One branch `phase4/hN-name` and one PR per milestone; squash-merge with the nore
 | H7 | Duplicates, upgrades, rewards | R233, R234 | same as H6 |
 | H8 | Squad builder | R240, R241 | `backend/app/`, `frontend/app/squad/` |
 | H9 | Performance, phones, docs, v1.3.0 | R250, R251 | all |
+
+# Phase 5
+
+One branch `phase5/jN-name` and one PR per milestone; squash-merge with the noreply author after CI passes. Loop: PHASE5_PROMPT section 3. Decisions: docs/phase5-decisions.md.
+
+| Milestone | Scope | Requirements |
+|---|---|---|
+| J1 | Integrity and answer leaks | R301, R302, R303 |
+| J2 | Packs and coins | R304, R305, R306 |
+| J2b | Cards only from packs, card-use bonus | R323, R324, R325 |
+| J3 | Cards, ratings, catalogue, squad | R307, R308, R309, R310, R311, R312 |
+| J4 | Gameplay correctness and wording | R313, R314, R315, R316, R317, R318, R319 |
+| J5 | Layout | R320 |
+| J5b | A real, visible wheel | R326, R327 |
+| J5c | Remove NFL Roulette and image blur | R328, R329 |
+| J6 | Card polish | R321 |
+| J6b | Sticker-album Collection | R330 |
+| J7 | Release v1.3.1 | R322 |
+

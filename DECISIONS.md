@@ -36,3 +36,4 @@
 | D32 | 2026-12-20: PRs are merged with the noreply address given explicitly (command in CLAUDE.md). If GitHub refuses it, the branch is squashed to one commit locally and main is fast-forwarded to it, without force | Plain `gh pr merge --squash` | A plain squash-merge uses the account's primary address while "Keep my email addresses private" is off, and D31 covers only #23 to #33 |
 | D33 | Phase 3 decisions are in docs/phase3-decisions.md | One file | Same pattern as D30 |
 | D34 | Phase 4 decisions are in docs/phase4-decisions.md | One file | Same pattern as D30 |
+| D35 | Phase 5 decisions are in docs/phase5-decisions.md | One file | Same pattern as D30 |

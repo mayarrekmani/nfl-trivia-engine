@@ -49,7 +49,8 @@ def _pick(db: Session, tier: str, cutoff: int, avoid: list[str]) -> str:
   SELECT p.player_id, {sums} FROM players p
   JOIN player_bio b ON b.player_id = p.player_id
   JOIN player_season_stats s ON s.player_id = p.player_id
-  WHERE p.headshot_url IS NOT NULL AND p.position_group = :g
+  WHERE p.headshot_url IS NOT NULL AND strpos(p.headshot_url, p.player_id) = 0
+    AND p.position_group = :g
     AND b.rookie_season >= :first AND b.college IS NOT NULL AND b.height IS NOT NULL
     AND b.weight IS NOT NULL AND b.jersey_number IS NOT NULL
     AND (b.draft_year IS NULL OR (b.draft_round IS NOT NULL AND b.draft_pick IS NOT NULL))
@@ -139,8 +140,6 @@ def start(db: Session, session: GameSession, st: dict[str, Any]) -> Question:
             if tier == levels[-1]:
                 raise
     clues = _clues(db, pid, ctx.cutoff)
-    if tier == "easy" and tiers.pool(db, tier) is not None:  # the strongest clue first
-        clues.sort(key=lambda c: c["kind"] != "photo")
     rules = {"percentile_band": list(BANDS[tier]), "cutoff": ctx.cutoff}
     prov = provenance(ctx, st, None, rules)
     payload = {

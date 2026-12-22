@@ -1,0 +1,46 @@
+# Phase 5 decisions
+
+## QA issues (v1.3.0, 2026-12-22)
+
+| ID | Issue | Outcome |
+|---|---|---|
+| C1 | Career Detective photo blurred only in CSS | fix J1, R301 |
+| H1 | Pack purchase fails with 422 (proxy drops Idempotency-Key) | fix J2, R304 |
+| H2 | Squad DEF slot accepts only LB | fix J3, R310 |
+| H3 | Team rule contradicts the question text | fix J4, R313 |
+| H4 | Easy Detective has one clue, Next disabled | fix J4, R314 |
+| H5 | Reward cards and catalogue disagree on rarity | fix J3, R307; J2b, R323 |
+| H6 | Missing stars and odd ratings | fix J3, R308, R309 |
+| M1 | Hall of Fame lineups 500 | fix J3, R312 |
+| M2 | Endless sends hidden Easy choices | fix J1, R302 |
+| M3 | Dream Team give-up pays out | fix J1, R303 |
+| M4 | Easy players obscure; copy does not fit four choices | copy fixed J4, R315; fame pool deferred: needs a fame data rework, not in the brief |
+| M5 | Phone hides choices; Daily box below the fold | fix J5, R320 |
+| M6 | History shows raw ids | fix J4, R316 |
+| M7 | Pre-1999 career totals, cutoff mismatch, escaped ampersand | deferred: data starts in 1999; ampersand and labels checked in J6 |
+| M8 | Difficulty handling | fix J4, R315; Medium/Hard tier order deferred with M4 |
+| M9 | Jersey 100 cut to 10 | deferred: not in the brief |
+| M10 | Daily caps not shown | fix J2, R306 |
+| L1 | Empty quest bars look full | deferred: not in the brief |
+| L2 | Daily count missing on home | fix J4, R316 |
+| L3 | Unexplained disabled Upgrade; developer text | fix J2, R305 and J4, R314 |
+| L4 | Jr. listed above exact match | fix J4, R317 |
+| L5 | No credit on nfl.com headshots; slow images | credit fixed J6, R321; speed deferred |
+| L6 | Squad overall not live; plain image; one player in two slots | live overall fix J3, R311; image and duplicate player deferred |
+| L7 | Duplicate requests on load | deferred: harmless |
+| L8 | Modern franchise names on old careers | fix J6, R321 |
+| L9 | Lowercased team name; mixed position filter | fix J4, R316 and J3, R310 |
+| L10 | CSRF token in localStorage; share link outlives account | wont-fix: the token is useless without the httpOnly cookie, and the share page shows no user data |
+| L11 | 19 nav links; trophy case buried | deferred: not in the brief |
+| L12 | Obscure Grid examples | deferred: not in the brief |
+| L13 | No boards for Dream Team, Connections, Milestones | deferred: new feature |
+
+## Choices
+
+| ID | Decision | Why |
+|---|---|---|
+| C1 | Requirement R300+n is item n of the brief | Traceable both ways |
+| J1a | A round is completed when it was answered, ran out of guesses or time, or all picks are made. Anything else is a give-up: no correct credit, streak, quests, achievements or cards | It is read from stored data, so leaving a round counts like giving up |
+| J1b | A given-up Dream Team or Grid pays 10 XP per validly scored pick, at most 60 (`XP_GIVE_UP_PICK`, `GIVE_UP_XP_CAP`); other modes pay nothing | The brief asks for scaled-down, capped pay |
+| J1c | The daily streak, for accounts and in the browser, needs completed rounds | Giving up never pays a streak |
+| J1d | The Detective photo is the last clue on Easy too | Sorted first, it was the whole puzzle and disabled "Next clue" |

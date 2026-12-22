@@ -118,3 +118,12 @@ def test_R113_harder_steps_take_rarer_grid_squares() -> None:
     for _ in range(20):
         easy, expert = endless._square(counts, "easy"), endless._square(counts, "expert")
         assert counts[easy[0]][easy[1]] >= 70 and counts[expert[0]][expert[1]] <= 30
+
+
+@pytest.mark.parametrize(("step_tier", "names"), [("easy", 4), ("medium", 0), ("hard", 0)])
+def test_R302_only_an_easy_step_sends_choices(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, step_tier: str, names: int
+) -> None:
+    monkeypatch.setattr(endless, "tier", lambda *_: step_tier)
+    ch = step(client)["challenge"]  # the first step is always a photo
+    assert ch["difficulty"] == step_tier and len(ch.get("choices") or []) == names

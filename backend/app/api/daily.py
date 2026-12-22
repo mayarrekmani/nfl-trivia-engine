@@ -16,7 +16,7 @@ from app.api.game import _challenge, _playable, _session, _stats
 from app.db.models import GameSession, ShareLink, UserAnswer
 from app.engine import clock, rounds
 from app.engine import daily as calendar
-from app.nfl import daily, generation
+from app.nfl import completion, daily, generation
 
 router = APIRouter(prefix="/daily", dependencies=[Depends(require("daily"))])
 share = APIRouter(prefix="/share", dependencies=[Depends(require("daily"))])
@@ -27,6 +27,7 @@ MODE = "daily"
 class RoundState(BaseModel):
     done: bool
     solved: bool
+    gave_up: bool = False  # a given-up day does not count toward a streak
 
 
 class StateOut(BaseModel):
@@ -86,7 +87,9 @@ def state(body: StateIn, db: Db, user: User) -> StateOut:
     for i in range(daily.ROUNDS):
         q = mine.get(str(i))
         done = q is not None and rounds.is_over(q)
-        out.append(RoundState(done=done, solved=done and q is not None and _solved(db, q.id) > 0))
+        solved = done and q is not None and _solved(db, q.id) > 0
+        gave_up = done and q is not None and not completion.completed(db, q)
+        out.append(RoundState(done=done, solved=solved, gave_up=gave_up))
     return StateOut(
         date=day,
         seconds_to_next=calendar.seconds_to_next(clock.now()),
