@@ -17,11 +17,12 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 
 from factories import build_league_once  # noqa: E402
-from sqlalchemy import create_engine, text  # noqa: E402
+from sqlalchemy import create_engine, insert, text  # noqa: E402
 from sqlalchemy.engine import make_url  # noqa: E402
 
 from app.config import settings  # noqa: E402
-from app.db.models import Base  # noqa: E402
+from app.db.models import Base, Card  # noqa: E402
+from catalogue.build import build  # noqa: E402
 
 NAME = os.environ.get("E2E_DB", "trivia_e2e")
 assert NAME.startswith("trivia_e2e"), "the seed only ever writes trivia_e2e*"
@@ -64,6 +65,8 @@ def seed() -> None:
     eng = create_engine(base.set(database=NAME))
     Base.metadata.create_all(eng)
     build_league_once(eng)
+    with eng.begin() as c:  # the catalogue, built the same way as for real data
+        c.execute(insert(Card), [{k: v for k, v in x.items() if k != "team"} for x in build(c)])
     eng.dispose()
     print(f"seeded {NAME}")
 

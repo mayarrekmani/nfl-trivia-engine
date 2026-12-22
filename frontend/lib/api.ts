@@ -152,6 +152,18 @@ export interface Card {
   player_id: string; name: string; position: string | null; team: string | null; years: string;
   headshot_url: string | null; tier: string; stats: string[];
 }
+export interface UCardSummary {
+  card_id: string; player_id: string; display_name: string; position: string; team: string | null;
+  series: string; season_year: number | null; rating: number; rarity: string;
+}
+export interface StatLine { label: string; value: number }
+export interface UCard extends UCardSummary {
+  team_name: string | null; team_color: string | null; team_color2: string | null;
+  attributes: { label: string; value: number }[]; season_line: StatLine[]; career_line: StatLine[];
+  history: string; table: Record<string, number | string | null>[]; columns: { label: string; key: string }[];
+  rating_source: string; formula: string; headshot: string | null;
+  photo: { url: string; author: string; license: string; page_url: string; action: boolean } | null;
+}
 export interface Completion { key: string; owned: number; total: number }
 export interface CardBook { cards: Card[]; positions: Completion[]; teams: Completion[] }
 export interface AvatarState {
@@ -252,6 +264,8 @@ export const api = {
   trophies: () => mine<Trophy[]>("/quests/trophies"),
   lineups: () => mine<Lineup[]>("/progress/lineups"),
   cards: () => mine<CardBook>("/cards"),
+  ultimateCards: () => call<UCardSummary[]>("/ultimate/cards"),
+  ultimateCard: (id: string) => call<UCard>(`/ultimate/cards/${encodeURIComponent(id)}`),
   saveAvatar: (look: AvatarState["avatar"]) => mine<AvatarState>("/avatar", look),
   me: () => call<Profile>("/account/me"),
   signup: (username: string, password: string) => post<Profile>("/account/signup", { username, password }).then(adopt),

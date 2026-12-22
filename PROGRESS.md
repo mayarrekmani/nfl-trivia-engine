@@ -30,3 +30,4 @@
 - H1 (#68) merged: favorite team and jersey number (no flag, no migration)
 - H2 (#70) merged: `player_fame` table, `python -m fame`, docs/fame-tiers.md. Owner runs migration 0008 then `npm run ingest` before H3 reads tiers.
 - H3 (PR open on `phase4/h3-difficulty`): selector, tiers in every mode, 500-round tests; typed Who e2e now plays at Medium. Next: H4 (cards, flag `ultimate`) on `phase4/h4-cards`.
+- H3 (#71) merged. H4 (PR open on `phase4/h4-cards`): migration 0009 (`cards`, `card_photos`, RLS), `python -m catalogue` (338 cards), `python -m photos` (34 cards with a free photo), `/ultimate/cards`, flippable card at `/ultimate`. Owner: migration 0009, `npm run ingest`. Next: H5 (collection) on `phase4/h5-collection`.

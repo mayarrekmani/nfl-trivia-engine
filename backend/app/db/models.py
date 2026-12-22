@@ -80,6 +80,41 @@ class PlayerFame(Base):
     sources: Mapped[str]
 
 
+class Card(Base):
+    """One collectible version of a player (H4), loaded from backend/catalogue/cards.json."""
+
+    __tablename__ = "cards"
+    card_id: Mapped[str] = mapped_column(primary_key=True)  # permanent, never deleted
+    player_id: Mapped[str] = mapped_column(ForeignKey("players.player_id"), index=True)
+    display_name: Mapped[str]
+    position: Mapped[str]
+    team_at_edition: Mapped[str | None] = mapped_column(ForeignKey("teams.team_id"))
+    card_series: Mapped[str] = mapped_column(String(12))  # Base, Peak Season, Legend, Special
+    season_year: Mapped[int | None]
+    overall_rating: Mapped[int]
+    rating_source: Mapped[str] = mapped_column(String(16))  # custom, madden_verified, editorial
+    rating_formula_version: Mapped[str] = mapped_column(String(8))
+    source_reference: Mapped[str]
+    rarity: Mapped[str] = mapped_column(String(10))
+    artwork_key: Mapped[str]
+    attributes: Mapped[list[Any]] = mapped_column(JSONB)
+    inputs: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = _now()
+    version: Mapped[int] = mapped_column(default=1)
+
+
+class CardPhoto(Base):
+    """A freely licensed photo found by `python -m photos`: a URL and its credit, never a file."""
+
+    __tablename__ = "card_photos"
+    player_id: Mapped[str] = mapped_column(ForeignKey("players.player_id"), primary_key=True)
+    url: Mapped[str]
+    author: Mapped[str]
+    license: Mapped[str]
+    page_url: Mapped[str]
+    action: Mapped[bool] = mapped_column(default=False)
+
+
 class PlayerAlias(Base):
     __tablename__ = "player_aliases"
     __table_args__ = (

@@ -31,3 +31,17 @@
 | H3g | Boards filter by the question's difficulty (Endless: by ceiling) | Fairness (R213) |
 | H3h | Easy multiple choice keeps three attempts, so guessing wins about 75% of rounds at Easy's lowest multiplier | Accepted: Easy is meant to be easy; revisit to one attempt if the owner finds it too generous |
 | H3i | Daily boards ignore the level filter; Grid and Dream Team ignore a sent level while `difficulty` is off | Daily rounds are stored as medium; a flag-off client must not set labels that count toward quests |
+
+## H4 (cards)
+| ID | Decision | Why |
+|---|---|---|
+| H4a | Madden-sourced ratings: schema ready (`rating_source` allows `madden_verified`), blocked pending permission. Only `custom` v1 ships | The plan's rights gate |
+| H4b | `cards` and `card_photos` are loaded by ingest from `backend/catalogue/cards.json` and `backend/photos/photos.csv`. Cards are upserted, never deleted, so later inventory rows can point at them | `card_id` is permanent |
+| H4c | The file holds rating, attributes and inputs. Stat lines, history and the season table are read from the stored stats at request time and use fixed templates | Facts stay in one place; a stat we do not store (completion %, passer rating, targets, passes defended, attempts) is left out |
+| H4d | Catalogue: 338 cards for 295 players (quota per position group by fame, 12 most famous active players also get a Peak Season card). K, P and OL have no stats in our data, so no cards | Plan: about 300, balanced where data allows |
+| H4e | Series: a player with a season in 2024 or later gets Base (better of the last two seasons); a retired player is a Legend when the career rates 90 or more, else Peak Season | Documented in game-design.md |
+| H4f | Rarity floors were set from the points distribution to give about 15, 25, 30, 20, 10 percent | The first guess made 48% of cards Iconic |
+| H4g | Photos: only 34 of 338 cards (30 players) found a freely licensed lead image on Wikipedia, 8 look like action shots (a guess from the file description). The rest use the linked NFL headshot, else a silhouette | Honest coverage; the script is repeatable and caches |
+| H4h | Same-name players are skipped by the photo script, never guessed | Accuracy |
+| H4i | The foil follows the pointer only; device tilt is not built | Time; noted as a shortcut in the component |
+| H4j | The flip control is a real button over the card (click, tap, Enter, F); each face is `aria-hidden` while hidden | Accessibility |

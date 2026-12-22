@@ -1,0 +1,20 @@
+"""R252: every table added in Phase 4 has row level security switched on."""
+
+from sqlalchemy import create_engine, text
+from test_migrations import empty, upgrade  # noqa: F401
+
+PHASE4_TABLES = ("player_fame", "cards", "card_photos")
+
+
+def test_R252_new_tables_have_row_level_security(empty: str) -> None:  # noqa: F811
+    upgrade(empty)
+    eng = create_engine(empty)
+    with eng.connect() as c:
+        on = {
+            r[0]
+            for r in c.execute(
+                text("SELECT relname FROM pg_class WHERE relkind = 'r' AND relrowsecurity")
+            )
+        }
+    eng.dispose()
+    assert set(PHASE4_TABLES) <= on
