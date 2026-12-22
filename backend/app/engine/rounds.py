@@ -9,7 +9,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.db.models import GameSession, Question, UserAnswer, UserStats
+from app.db.models import GameSession, Player, Question, UserAnswer, UserStats
 from app.engine import clock
 from app.engine.scoring import score
 
@@ -196,11 +196,12 @@ def history(db: Session, session_id: uuid.UUID) -> list[dict[str, Any]]:
         select(Question).where(Question.session_id == session_id).order_by(Question.created_at)
     ):
         done = is_over(q)
-        ans = list(
-            db.scalars(
-                select(UserAnswer).where(UserAnswer.question_id == q.id).order_by(UserAnswer.id)
-            )
-        )
+        ans = db.execute(  # a picked answer is stored as an id: history shows the name (R316)
+            select(UserAnswer, Player.display_name)
+            .outerjoin(Player, Player.player_id == UserAnswer.player_id)
+            .where(UserAnswer.question_id == q.id)
+            .order_by(UserAnswer.id)
+        ).all()
         rows.append(
             {
                 "challenge_id": q.id,
@@ -209,8 +210,10 @@ def history(db: Session, session_id: uuid.UUID) -> list[dict[str, Any]]:
                 "difficulty": q.payload["public"]["difficulty"],
                 "created_at": q.created_at,
                 "status": "finished" if done else "open",
-                "points": sum(a.points for a in ans),
-                "answers": [(a.submitted, a.result, a.points) for a in ans] if done else [],
+                "points": sum(a.points for a, _ in ans),
+                "answers": [(name or a.submitted, a.result, a.points) for a, name in ans]
+                if done
+                else [],
             }
         )
     return rows

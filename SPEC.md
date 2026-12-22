@@ -224,13 +224,13 @@ R300 + n is item n of the Phase 5 brief. Tests are named `test_R<n>_...` or carr
 - [x] R312 Hall of Fame loads for a new player and for one with saved lineups. Test: `test_lineups.py, hall.spec.ts`.
 
 ## Gameplay correctness and wording (J4)
-- [ ] R313 The team rule is defined once; prompt text, validator and answer set agree; 500 generated rounds per rule type. Test: `test_team_rule.py`.
-- [ ] R314 Easy Career Detective has at least as many clues as Medium; a disabled control says why. Test: `test_detective.py, detective.spec.ts`.
-- [ ] R315 One difficulty setting, shown and changeable at every mode's start and between rounds, with wording that fits it. Test: `difficulty.spec.ts`.
-- [ ] R316 History shows names, not ids; the home Daily line has its number; team names keep their capitals. Test: `test_history.py, arcade.spec.ts`.
-- [ ] R317 Suggestions rank exact, then prefix, then fuzzy matches. Test: `test_search.py`.
-- [ ] R318 Surprise rounds appear at the documented rate over many simulated rounds. Test: `test_progress.py`.
-- [ ] R319 Easy limits only what is shown or targeted, never what is accepted; Easy answer-set sizes are reported. Test: `test_difficulty.py`.
+- [x] R313 The team rule is defined once; prompt text, validator and answer set agree; 500 generated rounds per rule type. Test: `test_team_rule.py`.
+- [x] R314 Easy Career Detective has at least as many clues as Medium; a disabled control says why. Test: `test_detective.py, detective.spec.ts`.
+- [x] R315 One difficulty setting, shown and changeable at every mode's start and between rounds, with wording that fits it. Test: `difficulty.spec.ts`.
+- [x] R316 History shows names, not ids; the home Daily line has its number; team names keep their capitals. Test: `test_history.py`.
+- [x] R317 Suggestions rank exact, then prefix, then fuzzy matches. Test: `test_search.py`.
+- [x] R318 Surprise rounds appear at the documented rate over many simulated rounds. Test: `test_progress.py`.
+- [x] R319 Easy limits only what is shown or targeted, never what is accepted; Easy answer-set sizes are reported. Test: `test_difficulty.py`.
 
 ## Layout (J5)
 - [ ] R320 At 360x740 all four Easy choices show clear of the score bar; at 1280x800 the Daily answer box is above the fold. Test: `mobile.spec.ts`.

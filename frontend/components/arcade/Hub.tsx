@@ -54,7 +54,7 @@ export default function Hub() {
       <DifficultyPicker />
       {starter && <p><Link href="/packs">Open your first pack!</Link> A free Starter pack is waiting.</p>}
       {daily !== null && (
-        <p><Link href="/daily">Daily Challenge</Link>: {daily === 3 ? "rounds done today" : `${daily} of 3 rounds done today`}.</p>
+        <p><Link href="/daily">Daily Challenge</Link>: {daily} of 3 rounds done today.</p>
       )}
       {p && (
         <>

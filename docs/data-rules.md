@@ -3,6 +3,8 @@
 ## Participation rule
 A player played for a team in a season and season type when at least one weekly stat row exists for that player, team, season and season type. Rows with zero stats count. Contracts, practice squads and rosters without a weekly row do not.
 
+Team rule in questions ("who played for X"): a single-season question counts only that season's team (the player's total still includes other teams that year); a career question counts any season in the range.
+
 ## Season types
 `REG` and `POST` (wild card to Super Bowl) are separate rows in every table and are never summed unless a challenge's rules ask for it. `games.game_type` keeps the schedule's REG, WC, DIV, CON or SB; `season_type` is derived from it (REG to `REG`, the rest to `POST`).
 
