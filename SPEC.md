@@ -244,7 +244,7 @@ R300 + n is item n of the Phase 5 brief. Tests are named `test_R<n>_...` or carr
 - [x] R329 NFL Roulette is gone from UI, rotations, quests and server generation (one constant); old URL redirects home; history and progress are kept. Test: `test_no_roulette.py, smoke.spec.ts`.
 
 ## Card polish (J6)
-- [ ] R321 Premium card front and back, honest franchise name for the season shown, a credit line for every image source. Test: `ultimate.spec.ts, test_catalogue.py`.
+- [x] R321 Premium card front and back, honest franchise name for the season shown, a credit line for every image source. Test: `ultimate.spec.ts, test_catalogue.py`.
 
 ## Sticker-album Collection (J6b)
 - [ ] R330 Collection is a sticker album: pages and slots, uncoloured missing slots, page progress and rewards, cards stick in after a pack, filters, keyboard and screen-reader labels. Test: `test_album.py, album.spec.ts`.

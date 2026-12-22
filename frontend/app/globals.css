@@ -302,36 +302,70 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .btn.choice { width: 100%; min-height: 56px; justify-content: flex-start; font-size: 1.125rem; }
 
 /* Ultimate cards (H4): original frame, drawn in CSS. */
-.ucard { --team:#334155; --team2:#94A3B8; --mx:50%; --my:50%; position: relative; width: min(100%, 300px); aspect-ratio: 5/7; perspective: 900px; margin: var(--s-3) auto; }
-.ucard-side { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; background: #0F1B2D; color: #F2F4EF; border: 6px solid var(--team); box-shadow: 0 6px 18px rgb(0 0 0 / .35); backface-visibility: hidden; transition: transform .6s var(--ease), opacity .6s; }
-.ucard-side::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, var(--team) 0 28%, transparent 28.2%), repeating-linear-gradient(45deg, rgb(255 255 255 / .03) 0 2px, transparent 2px 5px); pointer-events: none; }
-.ucard-side.back { transform: rotateY(180deg); overflow: auto; }
+.ucard { --team:#334155; --team2:#94A3B8; --mx:50%; --my:50%; --edge:#E9E6DC; --ink-card:#0F1B2D; container-type: inline-size; position: relative; width: min(100%, 300px); aspect-ratio: 5/7; perspective: 900px; margin: var(--s-3) auto; }
+.ucard.r-uncommon { --edge: linear-gradient(160deg, #F4F6F8, #9AA7B5 50%, #E8ECF0); }
+.ucard.r-rare { --edge: repeating-linear-gradient(115deg, #9FD8FF 0 6px, #2F6BD8 6px 12px, #D7F0FF 12px 14px); }
+.ucard.r-elite { --edge: linear-gradient(150deg, #FFF1B8, #B8860B 30%, #FFE17A 55%, #8A6100 80%, #FFE9A0); }
+.ucard.r-iconic { --edge: conic-gradient(from 20deg at 50% 50%, #FF9AD5, #FFE17A, #8DF5C0, #7CC8FF, #C9A2FF, #FF9AD5); }
+/* the frame: rarity edge, then the team colour, like a printed card with a keyline */
+.ucard-side { position: absolute; inset: 0; border-radius: 5cqw; overflow: hidden; background: var(--edge); color: #F7F8F4; padding: 2.4cqw; box-shadow: 0 1px 0 rgb(255 255 255 / .5) inset, 0 2px 2px rgb(0 0 0 / .35), 0 10px 22px rgb(0 0 0 / .3); backface-visibility: hidden; transition: transform .6s var(--ease), opacity .6s; }
+.ucard-front, .ucard-back { height: 100%; border: 1.6cqw solid var(--team); border-radius: 3.4cqw; overflow: hidden; }
+.ucard-front { position: relative; container-type: size; background: repeating-linear-gradient(0deg, transparent 0 11cqw, rgb(255 255 255 / .13) 11cqw 11.6cqw), radial-gradient(120% 80% at 50% 30%, color-mix(in srgb, var(--team2) 55%, var(--team)), var(--team) 55%, var(--ink-card)); }
+/* card-stock grain, drawn in code */
+.ucard-side::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .16; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.ucard-side.back { transform: rotateY(180deg); }
 .ucard.flipped .front { transform: rotateY(-180deg); }
 .ucard.flipped .back { transform: rotateY(0); }
-.ucard-flip { position: absolute; inset: 0; z-index: 3; background: none; border: 0; cursor: pointer; border-radius: 14px; }
+.ucard-flip { position: absolute; inset: 0; z-index: 3; background: none; border: 0; cursor: pointer; border-radius: 5cqw; }
 .ucard-flip:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .ucard.flipped .ucard-flip { inset: 0 0 auto auto; width: 44px; height: 44px; }
-.ucard-front { position: relative; height: 100%; }
-.ucard-photo { position: absolute; inset: 0 0 38% 0; display: grid; place-items: end center; }
+.ucard-photo { position: absolute; inset: 6cqw 0 40cqw 0; display: grid; place-items: end center; }
 .ucard-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.ucard-photo svg { width: 70%; fill: rgb(255 255 255 / .35); }
-.ucard-rating { position: absolute; top: 8px; left: 10px; margin: 0; display: grid; font-weight: 800; text-align: center; line-height: 1; text-shadow: 0 1px 3px #000; }
-.ucard-rating span { font-size: 2.6rem; }
-.ucard-rating abbr { font-size: .95rem; text-decoration: none; background: var(--team2); color: #0F1B2D; border-radius: 4px; padding: 1px 4px; margin-top: 4px; }
-.ucard-series { position: absolute; top: 10px; right: 10px; margin: 0; font-size: .8rem; font-weight: 700; background: #0F1B2D; padding: 2px 8px; border-radius: 999px; }
-.ucard-banner { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--s-2) var(--s-3); background: linear-gradient(0deg, #0F1B2D 80%, transparent); }
-.ucard-banner h2 { margin: 0; font-size: 1.25rem; border: 0; text-transform: uppercase; }
-.ucard-banner p, .ucard-stats { margin: 2px 0 0; }
-.ucard-stats { position: absolute; left: var(--s-3); right: var(--s-3); bottom: 4px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 2px var(--s-3); }
-.ucard-banner { padding-bottom: 46px; }
-.ucard-back { position: relative; padding: var(--s-3); display: grid; gap: var(--s-2); }
-.ucard-back h2, .ucard-back p, .ucard-attrs { margin: 0; }
-.ucard-attrs { padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px var(--s-3); }
+.ucard-art { width: 74%; height: 100%; object-position: bottom; align-self: end; filter: drop-shadow(0 1cqw 2cqw rgb(0 0 0 / .45)); }
+.ucard-art .pads { fill: color-mix(in srgb, var(--team) 70%, #000); }
+.ucard-art .helmet { fill: color-mix(in srgb, var(--team) 80%, #fff); }
+.ucard-art .trim { fill: var(--team2); }
+.ucard-art .mask { fill: none; stroke: #E9E6DC; stroke-width: 2.4; stroke-linecap: round; }
+.ucard-rating { position: absolute; z-index: 1; top: 0; left: 4cqw; margin: 0; display: grid; justify-items: center; width: 22cqw; padding: 2.5cqw 0 6cqw; background: var(--ink-card); clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%); font-family: var(--font-display); line-height: 1; }
+.ucard-rating span { font-size: 14cqw; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ucard-rating abbr { font-size: 5.5cqw; font-weight: 700; text-decoration: none; color: color-mix(in srgb, var(--team2) 40%, #fff); }
+.ucard-series { position: absolute; z-index: 1; top: 3cqw; right: 3cqw; margin: 0; font: 700 4.4cqw/1.3 var(--font-text); background: var(--ink-card); padding: .8cqw 2.6cqw; border-radius: 99px; }
+.ucard-banner { position: absolute; left: 0; right: 0; bottom: 21cqw; padding: 5cqw 4cqw 2cqw; background: var(--ink-card); clip-path: polygon(0 4cqw, 100% 0, 100% 100%, 0 100%); }
+.ucard-banner::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5.4cqw; background: var(--team2); clip-path: polygon(0 4cqw, 100% 0, 100% 1.4cqw, 0 100%); }
+.ucard-banner h2 { margin: 0; border: 0; font-size: 10.5cqw; line-height: 1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ucard-banner h2.long { font-size: 8cqw; }
+.ucard-banner p { margin: 1cqw 0 0; font-size: 4.4cqw; line-height: 1.3; }
+.ucard-team { color: #C9D3E3; }
+.ucard-rarity { font-weight: 700; }
+.ucard-stats { position: absolute; left: 0; right: 0; bottom: 0; height: 21cqw; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: #F4F2EA; color: var(--ink-card); border-top: .8cqw solid var(--team2); }
+.ucard-stats div { display: flex; flex-direction: column-reverse; justify-content: center; align-items: center; text-align: center; padding: 0 .8cqw; }
+.ucard-stats div + div { border-left: 1px solid #C6C2B4; }
+.ucard-stats dt { font-size: 3.5cqw; line-height: 1.15; }
+.ucard-stats dd { margin: 0; font: 800 8.4cqw/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.ucard-back { overflow: auto; background: #F4F2EA; color: var(--ink-card); padding: 0 4cqw 3cqw; display: flex; flex-direction: column; gap: 3cqw; font-size: max(.8rem, 4.4cqw); line-height: 1.45; }
+.ucard-back > * { flex: none; margin: 0; }
+.ucard-back h2 { margin: 0 -4cqw; padding: 3cqw 4cqw; border: 0; background: var(--team); color: #fff; font-size: 8.6cqw; line-height: 1; text-shadow: 0 1px 2px #000; }
+.ucard-attrs { padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2cqw 4cqw; }
+.ucard-attrs li { display: grid; grid-template-columns: 1fr auto; }
+.ucard-attrs i { grid-column: 1 / -1; height: 1.4cqw; background: linear-gradient(90deg, var(--ink-card) var(--v), #D5D1C2 var(--v)); }
 .ucard-table { overflow-x: auto; }
 .ucard-table table { font-size: .75rem; }
-.ucard-back a { color: var(--yard); }
-.ucard.foil .ucard-side.front::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: .35; background: radial-gradient(circle at var(--mx) var(--my), #fff 0, #ffd36b 18%, #7bd8ff 36%, transparent 60%); }
-.ucard.r-iconic .ucard-side { border-image: linear-gradient(135deg, #ffd36b, #fff, #ffd36b) 1; }
+.ucard-back a { color: #1D4ED8; }
+.ucard-credit { border-top: 1px solid #C6C2B4; padding-top: 2cqw; }
+/* foil: a hard-edged sheen that moves with the pointer or the device */
+.ucard.foil .ucard-front::after { content: ""; position: absolute; inset: 0 0 40cqw 0; z-index: 2; pointer-events: none; mix-blend-mode: color-dodge; opacity: .3; background: linear-gradient(115deg, transparent 30%, #FFD36B 43%, #fff 50%, #7BD8FF 57%, transparent 70%) var(--mx) var(--my) / 250% 250%; }
+.ucard.r-iconic .ucard-front::after { opacity: .42; background: repeating-linear-gradient(115deg, #FF9AD500 0 5%, #FFE17A88 8%, #7CC8FF88 11%, #FF9AD500 14%) var(--mx) var(--my) / 220% 220%; }
+.utiles.pack-row { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); max-width: 46rem; }
+.pack-row .pack-card { display: flex; --edge:#C9D0C4; aspect-ratio: 5/7; border: 5px solid; border-color: var(--edge); border-radius: 10px; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: var(--s-1); padding: var(--s-2); }
+.pack-card.up { background: #0F1B2D; color: #F7F8F4; animation: pack-turn .45s var(--ease); }
+.pack-card.up b { font: 800 2rem/1 var(--font-display); }
+.pack-row .pack-card { overflow: hidden; overflow-wrap: anywhere; line-height: 1.2; font-size: .8rem; padding: 2px; }
+.pack-card .small { font-size: .75rem; }
+.pack-card.uncommon { --edge:#AEB9C6; } .pack-card.rare { --edge:#2F6BD8; } .pack-card.elite { --edge:#D4A017; box-shadow: 0 0 14px #D4A01788; } .pack-card.iconic { border-image: conic-gradient(#FF9AD5, #FFE17A, #8DF5C0, #7CC8FF, #C9A2FF, #FF9AD5) 1; box-shadow: 0 0 20px #C9A2FFAA; }
+/* the back of an unopened card: our own field-stripe pattern */
+.pack-card.down { color: #F7F8F4; border-color: #E9E6DC; background: radial-gradient(circle, #B45309 0 22%, #E9E6DC 23% 25%, transparent 26%), repeating-linear-gradient(0deg, #14532D 0 18px, #166534 18px 36px); }
+.pack-card.down span { background: #0F1B2D; padding: 2px 8px; border-radius: 4px; }
+@keyframes pack-turn { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
 .ucard-stage { display: grid; place-items: center; }
 .utiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--s-2); }
 .utile { width: 100%; text-align: left; min-height: 44px; display: grid; gap: 2px; }
@@ -341,7 +375,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .ucard-side.back { opacity: 0; pointer-events: none; }
   .ucard.flipped .front { opacity: 0; }
   .ucard.flipped .back { opacity: 1; pointer-events: auto; }
-  .ucard.foil .ucard-side.front::after { display: none; }
+  .ucard.foil .ucard-front::after { display: none; }
 }
 
 /* Daily photo round on a wide screen: the answer box sits beside the photo, above the fold (R320) */
