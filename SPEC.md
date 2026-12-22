@@ -233,7 +233,7 @@ R300 + n is item n of the Phase 5 brief. Tests are named `test_R<n>_...` or carr
 - [x] R319 Easy limits only what is shown or targeted, never what is accepted; Easy answer-set sizes are reported. Test: `test_difficulty.py`.
 
 ## Layout (J5)
-- [ ] R320 At 360x740 all four Easy choices show clear of the score bar; at 1280x800 the Daily answer box is above the fold. Test: `mobile.spec.ts`.
+- [x] R320 At 360x740 all four Easy choices show clear of the score bar; at 1280x800 the Daily answer box is above the fold. Test: `mobile.spec.ts`.
 
 ## A real, visible wheel (J5b)
 - [ ] R326 A drawn round wheel with 8 to 12 labelled, coloured wedges of many kinds, a legend and selectable wheel packs. Test: `wheel.spec.ts`.

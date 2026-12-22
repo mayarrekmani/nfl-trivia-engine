@@ -298,7 +298,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 @media (min-width: 640px) { .faces { grid-template-columns: repeat(4, 1fr); } }
 .faces li { display: flex; flex-direction: column; gap: var(--s-1); text-align: center; font-weight: 700; }
 .faces img, .faces .pcard-none { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
-.choices { display: grid; gap: var(--s-2); max-width: 640px; }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); max-width: 640px; } /* all four on a phone screen (R320) */
 .btn.choice { width: 100%; min-height: 56px; justify-content: flex-start; font-size: 1.125rem; }
 
 /* Ultimate cards (H4): original frame, drawn in CSS. */
@@ -343,6 +343,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .ucard.flipped .back { opacity: 1; pointer-events: auto; }
   .ucard.foil .ucard-side.front::after { display: none; }
 }
+
+/* Daily photo round on a wide screen: the answer box sits beside the photo, above the fold (R320) */
+@media (min-width: 768px) { .daily-who { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--s-5); align-items: start; } .daily-who .headshot { max-width: 240px; } }
 
 /* Small phones (H9): tighter play screens so the answer box starts above the score bar */
 @media (max-width: 479px) {

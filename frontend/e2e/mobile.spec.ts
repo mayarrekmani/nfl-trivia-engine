@@ -28,3 +28,31 @@ test("R251 the spin draft shows the wheel and the answer box on one 360 px scree
   expect(at!.y + at!.height).toBeLessThanOrEqual(740 - 58); // above the score bar
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+test.describe("R320", () => {
+  test.use({ level: "easy" });
+
+  test("R320 all four easy choices show above the score bar at 360x740", async ({ page }) => {
+    await page.goto("/who?play=on");
+    const choices = page.getByRole("group", { name: "Choose the player" }).getByRole("button");
+    await expect(choices).toHaveCount(4);
+    const bar = (await page.locator(".scorebug").boundingBox())!;
+    for (const b of await choices.all()) {
+      const at = (await b.boundingBox())!;
+      expect(at.y + at.height).toBeLessThanOrEqual(bar.y);
+    }
+    await page.screenshot({ path: "test-results/r320-who-360.png" });
+  });
+});
+
+test("R320 the Daily answer box is above the fold at 1280x800", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/daily");
+  await page.getByRole("button", { name: /Start|Play/ }).first().click();
+  const box = page.getByRole("combobox", { name: "Your answer" });
+  await box.waitFor();
+  await page.locator(".headshot img").waitFor();
+  const at = (await box.boundingBox())!;
+  expect(at.y + at.height).toBeLessThanOrEqual(800);
+  await page.screenshot({ path: "test-results/r320-daily-1280.png" });
+});
