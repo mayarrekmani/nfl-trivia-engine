@@ -13,7 +13,7 @@ from app.config import settings
 from app.db.models import GameSession, Question, UserAnswer
 from app.engine import clock, rounds
 from app.engine import daily as calendar
-from app.nfl import daily, dreamspin, players
+from app.nfl import daily, dreamspin, players, wheel
 from app.nfl import dreamteam as dt
 from app.nfl.data import FIRST_SEASON
 from app.nfl.names import normalize
@@ -38,6 +38,18 @@ class StartIn(BaseModel):
 class SlotOut(BaseModel):
     slot: SlotName
     positions: list[str]
+
+
+class Wedge(BaseModel):
+    tag: str
+    group: str
+    label: str
+    full: str
+
+
+class Wheel(BaseModel):
+    wedges: list[Wedge]
+    landed: int  # chosen by the server before the wheel moves
 
 
 class Constraint(BaseModel):
@@ -87,7 +99,7 @@ class Result(BaseModel):
 
 @router.get("/options")
 def options() -> dict[str, list[str]]:
-    return {"themes": list(dt.THEMES)}
+    return {"themes": list(wheel.THEMES)}
 
 
 def _lineup_session(db: Session, session_id: uuid.UUID | None) -> GameSession:
@@ -121,7 +133,7 @@ def _picks(q: Question) -> dict[str, dict[str, Any]]:
 def start(body: StartIn, db: Db) -> LineupOut:
     sess = _lineup_session(db, body.session_id)
     level = (body.difficulty if settings.enabled("difficulty") else None) or "medium"
-    if body.theme is not None and (body.constraint != "theme" or body.theme not in dt.THEMES):
+    if body.theme is not None and (body.constraint != "theme" or body.theme not in wheel.THEMES):
         raise HTTPException(422, "unknown theme")
     try:
         c = dt.choose(db, body.constraint, body.theme, level)
@@ -277,7 +289,7 @@ SPIN_ON = [Depends(require("dreamspin"))]
 
 
 class SpinIn(BaseModel):
-    pack: Literal["team", "college", "decade", "theme"] = "team"
+    pack: Literal["team", "college", "decade", "theme", "letter", "mixed"] = "team"
     daily: bool = False
     session_id: uuid.UUID | None = None
     difficulty: Level | None = None
@@ -289,6 +301,7 @@ class SpinState(BaseModel):
     pack: str
     daily: bool
     constraint: Constraint | None  # null once all eight are filled
+    wheel: Wheel | None
     slots: list[SlotOut]
     picks: dict[str, s.PlayerRef]
     respins: int
@@ -310,6 +323,7 @@ def _state(q: Question) -> dict[str, Any]:
         "pack": spin["pack"],
         "daily": spin["queue"] is not None,
         "constraint": None if full else q.payload["constraint"],
+        "wheel": None if full else q.payload.get("wheel"),
         "slots": [{"slot": k, "positions": list(v)} for k, v in dt.SLOTS.items()],
         "picks": q.payload["picks"],
         "respins": spin["respins"],
@@ -320,16 +334,18 @@ def _advance(db: Session, q: Question) -> None:
     """Spins the next constraint; today's draft follows its fixed order."""
     spin = q.payload["spin"]
     if spin["queue"] is not None:
-        c = dreamspin.constraint(db, "team", spin["queue"][len(spin["spent"])])
+        team = spin["queue"][len(spin["spent"])]
+        c, face = dreamspin.constraint(db, "team", team), dreamspin.team_wheel(db, team)
     else:
         open_slots = [k for k in dt.SLOTS if k not in q.payload["picks"]]
         used = {v["player_id"] for v in q.payload["picks"].values()}
-        c = dreamspin.spin(
+        c, face = dreamspin.spin(
             db, spin["pack"], open_slots, used, spin["spent"], spin.get("difficulty", "medium")
         )
     q.payload = q.payload | {
         "constraint": c,
-        "spin": spin | {"spent": [*spin["spent"], c["value"]]},
+        "wheel": face,
+        "spin": spin | {"spent": [*spin["spent"], f"{c['type']}:{c['value']}"]},
     }
 
 

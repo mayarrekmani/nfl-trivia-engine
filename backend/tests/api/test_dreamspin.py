@@ -1,4 +1,5 @@
 import itertools
+import random
 
 import pytest
 from fastapi.testclient import TestClient
@@ -8,8 +9,9 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.db.models import Player, Question
-from app.nfl import dreamspin
+from app.nfl import dreamspin, wheel
 from app.nfl import dreamteam as dt
+from app.nfl.data import info
 from app.nfl.names import normalize, strip_suffix
 
 
@@ -107,7 +109,7 @@ def test_R111_a_small_pack_still_fills_every_slot(
         for n in db.scalars(select(Player.display_name))
         for w in strip_suffix(normalize(n)).split()
     }
-    monkeypatch.setattr(dt, "THEMES", {"Any": sorted(words)})
+    monkeypatch.setattr(wheel, "THEMES", {"Any": sorted(words)})
     ch = start(client, pack=pack)
     while ch["constraint"]:
         ch = pick(client, db, ch)
@@ -129,3 +131,43 @@ def test_R112_repeated_constraints_still_give_the_true_maximum() -> None:
         if len({x.player_id, y.player_id, z.player_id}) == 3
     )
     assert sum(p.value for _, p in dreamspin.best(pools)) == brute == 240
+
+
+@pytest.mark.parametrize("pack", dreamspin.PACKS)
+def test_R327_no_spin_of_any_pack_is_impossible(db: Session, pack: str) -> None:
+    """500 spins per pack, drafts played out: the landed wedge always has a player to pick."""
+    rng = random.Random(pack)
+    cutoff = info(db).cutoff
+    rows = dt.roster(db, cutoff)
+    spins = 0
+    while spins < 500:
+        picks: dict[str, str] = {}
+        spent: list[str] = []
+        level = rng.choice(("easy", "medium", "hard"))
+        while len(picks) < len(dt.SLOTS) and spins < 500:
+            open_slots = [s for s in dt.SLOTS if s not in picks]
+            used = set(picks.values())
+            c, face = dreamspin.spin(db, pack, open_slots, used, spent, level)
+            spins += 1
+            assert c["type"] in wheel.PACKS[pack]
+            assert 8 <= len(face["wedges"]) <= 12
+            assert face["wedges"][face["landed"]]["full"] == c["label"]
+            found = dt.among(rows, c["type"], c["value"])
+            fits = [
+                (s, p.player_id)
+                for s in open_slots
+                for p in found.values()
+                if p.group in dt.SLOTS[s] and p.player_id not in used
+            ]
+            assert fits, c
+            slot, player = rng.choice(fits)
+            picks[slot] = player
+            spent.append(f"{c['type']}:{c['value']}")
+
+
+def test_R326_every_wedge_has_a_short_label_and_a_full_one(db: Session) -> None:
+    rows = dt.roster(db, info(db).cutoff)
+    for kind in wheel.PACKS["mixed"]:
+        for value in wheel.values(db, kind, rows):
+            w = wheel.wedge(db, kind, value)
+            assert 0 < len(w["label"]) <= 12 and w["full"] and w["tag"], (kind, value, w)

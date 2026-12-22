@@ -44,4 +44,5 @@
 - J1 (#93) merged: R301-R303. J2 (#94) merged. J2b (#95) merged: R323-R325.
 - J3 (cards, ratings v2, squad, Hall): R307-R312. Data reload after deploy (DEPLOY-STEPS I in J7).
 - J4 (team rule, difficulty, surprises, search, history): R313-R319.
-- J5 (phone layout, Daily above the fold): R320. Next: J5b (wheel).
+- J5 (phone layout, Daily above the fold): R320.
+- J5b (prize wheel, 6 packs): R326, R327. Next: J5c (remove NFL Roulette and blur).

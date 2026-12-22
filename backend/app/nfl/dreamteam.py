@@ -5,21 +5,17 @@ offense, IDP points (docs/data-rules.md) for defense. A constraint limits who ma
 which seasons count towards the value.
 """
 
-import json
 import random
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.engine import tuning as tune
-from app.nfl import tiers
-from app.nfl.data import FIRST_SEASON, info
-from app.nfl.names import normalize, strip_suffix
+from app.nfl import tiers, wheel
+from app.nfl.data import info
 
-THEMES: dict[str, list[str]] = json.loads(Path(__file__).with_name("themes.json").read_text())
 OFFENSE, DEFENSE = ("QB", "RB", "WR", "TE"), ("DL", "LB", "DB")
 # IDP points per tackle, sack, interception and forced fumble
 IDP = {"def_tackles": 1, "def_sacks": 4, "def_interceptions": 5, "def_fumbles_forced": 3}
@@ -30,8 +26,6 @@ SLOTS: dict[str, tuple[str, ...]] = {
 # the fewest eligible players a constraint may leave for each slot
 MINIMUM = {"QB": 3, "WR1": 5, "WR2": 5, "RB1": 5, "RB2": 5, "FLEX": 12, "TE": 3, "DEF": 5}
 KINDS = ("all_time", "team", "theme", "decade", "college")
-# 1999 counts with the 2000s: it is the only season of the nineties in the data
-DECADES = {"2000s": (1999, 2009), "2010s": (2010, 2019), "2020s": (2020, 2029)}
 TRIES = 40
 
 
@@ -48,47 +42,61 @@ class Candidate:
     last_season: int
 
 
-def pool(db: Session, c: dict[str, Any], cutoff: int) -> dict[str, Candidate]:
-    """Every player who may be picked under constraint `c`."""
+def roster(db: Session, cutoff: int) -> list[wheel.Row]:
+    """Every player a lineup could hold, with what the constraints are judged on."""
     idp = " + ".join(f"{w} * COALESCE(SUM(s.{col}), 0)" for col, w in IDP.items())
-    where, params = "", {"cutoff": cutoff, "off": list(OFFENSE), "def": list(DEFENSE)}
-    history = (
-        "AND EXISTS (SELECT 1 FROM player_team_history h WHERE h.player_id = p.player_id "
-        "AND h.season <= :cutoff AND {})"
-    )
-    if c["type"] == "team":
-        where = history.format("h.team_id = :team")
-        params["team"] = c["value"]
-    elif c["type"] == "decade":
-        where = history.format("h.season BETWEEN :a AND :b")
-        params["a"], params["b"] = DECADES[c["value"]]
-    elif c["type"] == "college":
-        where = (
-            "AND EXISTS (SELECT 1 FROM player_bio b WHERE b.player_id = p.player_id "
-            "AND :college = ANY(string_to_array(b.college, '; ')))"
-        )
-        params["college"] = c["value"]
     rows = db.execute(
         text(
-            f"""SELECT p.player_id, p.display_name, p.position_group, p.last_season,
-  CASE WHEN p.position_group = ANY(:off) THEN COALESCE(SUM(s.fantasy_points_ppr), 0)
-       ELSE {idp} END AS value
-FROM players p JOIN player_season_stats s ON s.player_id = p.player_id
-WHERE s.season_type = 'REG' AND s.season <= :cutoff
-  AND (p.position_group = ANY(:off) OR p.position_group = ANY(:def)) {where}
-GROUP BY p.player_id"""
+            f"""WITH v AS (
+  SELECT p.player_id, p.display_name, p.position_group, p.last_season,
+    CASE WHEN p.position_group = ANY(:off) THEN COALESCE(SUM(s.fantasy_points_ppr), 0)
+         ELSE {idp} END AS value
+  FROM players p JOIN player_season_stats s ON s.player_id = p.player_id
+  WHERE s.season_type = 'REG' AND s.season <= :cutoff
+    AND (p.position_group = ANY(:off) OR p.position_group = ANY(:def))
+  GROUP BY p.player_id
+), h AS (
+  SELECT player_id, array_agg(DISTINCT team_id) AS teams, array_agg(DISTINCT season) AS seasons
+  FROM player_team_history WHERE season <= :cutoff GROUP BY player_id
+)
+SELECT v.*, h.teams, h.seasons, b.college, b.draft_year, b.draft_round, b.rookie_season,
+  b.jersey_number
+FROM v LEFT JOIN h ON h.player_id = v.player_id
+LEFT JOIN player_bio b ON b.player_id = v.player_id
+WHERE v.value > 0"""
         ),
-        params,
+        {"cutoff": cutoff, "off": list(OFFENSE), "def": list(DEFENSE)},
     )
-    words = set(THEMES[c["value"]]) if c["type"] == "theme" else None
-    return {
-        r.player_id: Candidate(
-            r.player_id, r.display_name, r.position_group, float(r.value), r.last_season
-        )
+    return [
+        wheel.Row(
+            r.player_id,
+            r.display_name,
+            r.position_group,
+            float(r.value),
+            r.last_season,
+            frozenset(r.teams or ()),
+            frozenset(r.seasons or ()),
+            frozenset(r.college.split("; ")) if r.college else frozenset(),
+            r.draft_year,
+            r.draft_round,
+            r.rookie_season,
+            r.jersey_number,
+        )  # fmt: skip
         for r in rows
-        if r.value > 0
-        and (words is None or words & set(strip_suffix(normalize(r.display_name)).split()))
+    ]
+
+
+def among(rows: list[wheel.Row], kind: str, value: str) -> dict[str, Candidate]:
+    return {
+        r.player_id: Candidate(r.player_id, r.name, r.group, r.value, r.last_season)
+        for r in rows
+        if wheel.matches(r, kind, value)
     }
+
+
+def pool(db: Session, c: dict[str, Any], cutoff: int) -> dict[str, Candidate]:
+    """Every player who may be picked under constraint `c`."""
+    return among(roster(db, cutoff), c["type"], c["value"])
 
 
 def possible(players: dict[str, Candidate]) -> bool:
@@ -111,39 +119,6 @@ def well_known(
     )
 
 
-def _values(db: Session, kind: str, cutoff: int) -> list[str]:
-    if kind == "team":
-        return list(db.scalars(text("SELECT team_id FROM teams")))
-    if kind == "theme":
-        return list(THEMES)
-    if kind == "decade":
-        return [d for d, (a, _) in DECADES.items() if a <= cutoff]
-    if kind == "college":  # only well represented colleges can fill eight slots
-        return list(
-            db.scalars(
-                text(
-                    "SELECT college FROM (SELECT unnest(string_to_array(college, '; ')) AS college "
-                    "FROM player_bio WHERE rookie_season >= :f) c "
-                    "GROUP BY college ORDER BY count(*) DESC, college LIMIT 40"
-                ),
-                {"f": FIRST_SEASON},
-            )
-        )
-    return [""]
-
-
-def _label(db: Session, kind: str, value: str) -> str:
-    if kind == "team":
-        name = db.scalar(text("SELECT name FROM teams WHERE team_id = :t"), {"t": value})
-        return f"Played for the {name}"
-    return {
-        "all_time": "Anyone since 1999",
-        "theme": f"A {value.lower()} word in the name",
-        "decade": f"Played in the {value}",
-        "college": f"Went to {value}",
-    }[kind]
-
-
 def choose(
     db: Session, kind: str, value: str | None = None, difficulty: str = "medium"
 ) -> dict[str, Any]:
@@ -152,8 +127,9 @@ def choose(
     cutoff = info(db).cutoff
     kinds = random.sample(KINDS, len(KINDS)) if kind == "surprise" else [kind]
     tried = 0
+    rows = roster(db, cutoff)
     for k in kinds:
-        values = _values(db, k, cutoff)
+        values = [""] if k == "all_time" else wheel.values(db, k, rows)
         if value is not None:
             values = [v for v in values if v == value]
         for v in random.sample(values, len(values)):
@@ -161,9 +137,9 @@ def choose(
             if tried > TRIES:
                 break
             c = {"type": k, "value": v}
-            found = pool(db, c, cutoff)
+            found = among(rows, k, v)
             if possible(found) and well_known(found, famous, list(SLOTS), set()):
-                return c | {"label": _label(db, k, v), "cutoff": cutoff}
+                return c | {"label": wheel.label(db, k, v), "cutoff": cutoff}
     raise NoValidConstraint
 
 

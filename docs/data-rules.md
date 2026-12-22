@@ -70,3 +70,11 @@ Players with a headshot whose rookie season is 1999 or later, so their whole car
 for, college, draft class, round 1 or undrafted, position, and the grid's career milestones (regular season).
 Exactly one offered link holds for all four; the grid's membership rules decide, so a missing college in the source
 reads as not attended.
+
+## Prize wheel (R326, R327)
+
+`app/nfl/wheel.py` is the only list of what the wheel can land on. Packs: teams, colleges, letters (last or first name starts with), decades (decades, five-year spans, draft decade), names (themes and name shapes) and mixed, which adds draft round, jersey-number range and position. Every rule reads stored data: team participation and seasons from `player_team_history`, college, draft and jersey number from `player_bio` (the jersey number is the latest one, not the number at the time). The server picks the outcome first, only among values under which an open slot has an unused eligible player. A wheel has 8 to 12 wedges; with fewer playable values some repeat.
+
+Easy draws from the 20 best-represented colleges, letters that at least 4% of players have, and prefers constraints with several well-known players; medium draws from 40 colleges, hard from 80.
+
+Short wedge labels: team code; letters, decades and themes as they are; `Round 3`, `Undrafted`, `#80-99`, `2005-09`, `Defense`. Colleges use the table `SHORT_COLLEGES` (USC, LSU, BYU, TCU, SMU, UCF, UCLA, Miss St, N Carolina, NC State, S Carolina, Penn St, Va Tech, W Virginia); any other name has "State" shortened to "St", "University of" dropped, and is cut at 11 characters.

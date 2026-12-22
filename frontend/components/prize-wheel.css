@@ -1,0 +1,37 @@
+/* The prize wheel: original art, one colour per category, white labels on every colour. */
+.prize { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-3); }
+.prize svg { width: min(100%, 380px); height: auto; flex: 0 0 auto; overflow: visible; margin-top: 10px; }
+.prize .turn { transform-origin: 50% 50%; }
+.prize .wedge path { fill: var(--wedge); stroke: #fff; stroke-width: 2; }
+.prize .wedge.alt path { filter: brightness(1.28); }
+.prize .wedge.dim { opacity: .45; }
+.prize .wedge.lit path { stroke: var(--yard); stroke-width: 7; filter: none; }
+.prize text { fill: #fff; font-family: var(--font-display); }
+.prize .lbl { font-size: 18px; font-weight: 800; }
+.prize .tag { font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+.prize .peg { fill: #fff; stroke: #0F1B2D; stroke-width: 2; }
+.prize .rim { fill: none; stroke: #0F1B2D; stroke-width: 10; }
+.prize .hub { fill: #0F1B2D; stroke: var(--yard); stroke-width: 5; }
+.prize .cap { fill: var(--yard); }
+.prize .pointer { fill: var(--yard); stroke: #0F1B2D; stroke-width: 4; stroke-linejoin: round; }
+.prize .side { display: grid; justify-items: center; gap: var(--s-2); min-width: 0; }
+.prize .winner { margin: 0; text-align: center; font: 800 var(--t-h2)/1.1 var(--font-display); }
+.prize .winner:empty { display: none; }
+.prize .winner strong { display: block; }
+.prize .chip-tag { font-size: .8rem; background: var(--wedge); color: #fff; padding: 2px 10px; border-radius: 999px; }
+.prize .legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-1) var(--s-3); font-size: var(--t-small); }
+.prize .legend li { display: flex; align-items: center; gap: var(--s-1); }
+.prize .swatch { width: 14px; height: 14px; border-radius: 3px; background: var(--wedge); }
+.g-team { --wedge: #1d4e89; } .g-college { --wedge: #7a1f5c; } .g-letter { --wedge: #94400a; } .g-era { --wedge: #1b5e42; }
+.g-draft { --wedge: #4c2f85; } .g-jersey { --wedge: #8a1c1c; } .g-position { --wedge: #0c5259; } .g-name { --wedge: #5c4d08; }
+.g-surprise { --wedge: #94400a; }
+/* once it has stopped the wheel steps back, so the answer box fits on the same phone screen */
+@media (max-width: 767px) {
+  .prize.landed { flex-wrap: nowrap; }
+  .prize.landed svg { width: 150px; }
+  .prize.landed .legend { display: none; }
+}
+@media (min-width: 768px) { .prize.landed svg { width: min(100%, 300px); } }
+.prize.small svg, .prize-small .prize svg { width: 140px; }
+.prize-small .legend { display: none; }
+.prize-small .prize { flex-wrap: nowrap; justify-content: flex-start; }

@@ -7,6 +7,7 @@ from helpers import dump
 from sqlalchemy.orm import Session
 
 from app.nfl import dreamteam as dt
+from app.nfl import wheel
 
 
 def start(client: TestClient, constraint: str = "all_time", **body: object) -> dict:
@@ -58,7 +59,7 @@ def test_R51_theme_matches_whole_words_only(
         "stroud okafor brandt castellan eriksen fontaine garrity ibarra montalvo prescott "
         "rousseau sandoval whitlock xiong"
     ).split()
-    monkeypatch.setitem(dt.THEMES, "Test", words)
+    monkeypatch.setitem(wheel.THEMES, "Test", words)
     ch = start(client, "theme", theme="Test")
     names = [p.name for p in eligible(db, ch).values()]
     assert names and all(set(n.lower().replace(".", "").split()) & set(words) for n in names)
