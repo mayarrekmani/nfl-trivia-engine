@@ -71,7 +71,9 @@ def open_book(db: Session, row: Any) -> list[dict[str, Any]]:
             "card_id": c.card_id, "player_id": c.player_id, "display_name": c.display_name,
             "position": c.position, "team": c.team_at_edition, "series": c.card_series,
             "season_year": c.season_year, "rating": c.overall_rating, "rarity": c.rarity,
-            "quantity": i.quantity, "source": i.source, "acquired_at": i.acquired_at.isoformat(),
+            "quantity": i.quantity, "level": i.level, "source": i.source,
+            "shown": min(t.MAX_RATING, c.overall_rating + i.level),
+            "acquired_at": i.acquired_at.isoformat(),
         }
         for i, c in rows
     ]  # fmt: skip
