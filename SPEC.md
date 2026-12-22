@@ -250,4 +250,4 @@ R300 + n is item n of the Phase 5 brief. Tests are named `test_R<n>_...` or carr
 - [x] R330 Collection is a sticker album: pages and slots, uncoloured missing slots, page progress and rewards, cards stick in after a pack, filters, keyboard and screen-reader labels. Test: `test_album.py, album.spec.ts`.
 
 ## Release v1.3.1 (J7)
-- [ ] R322 Full gate, local QA pass, README and docs, DEPLOY-STEPS section I, release v1.3.1. Test: `npm run check`.
+- [x] R322 Full gate, local QA pass, README and docs, DEPLOY-STEPS section I, release v1.3.1. Test: `npm run check`.
