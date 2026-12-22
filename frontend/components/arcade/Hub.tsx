@@ -24,14 +24,16 @@ export default function Hub() {
     api.dailyState(localStorage.getItem("nfl-trivia-daily") ?? undefined)
       .then((d) => setDaily(d.rounds.filter((r) => r.done).length), () => {});
   }, [on, hasDaily]);
-  const quests = useMeta()?.features?.includes("quests");
+  const meta = useMeta();
+  const quests = meta?.features?.includes("quests");
   const [recent, setRecent] = useState<string[]>([]);
   useEffect(() => {
     if (!on || !quests) return;
     api.trophies().then((all) => setRecent(all.filter((a) => a.earned)
       .sort((a, b) => b.earned!.localeCompare(a.earned!)).slice(0, 3).map((a) => a.title)), () => {});
   }, [on, quests]);
-  if (!on) return null;
+  // space is held while the server answers, so the mode list below does not jump (layout shift)
+  if (!on) return meta === null || meta.features?.includes("arcade") ? <div className="hub-loading" aria-hidden="true" /> : null;
   const playable = modes.filter((m) => RANDOM.includes(m.href));
   const best = Math.max(0, ...Object.values(p?.modes ?? {}).map((m) => m.best_xp));
   const play = async () => {
@@ -41,7 +43,7 @@ export default function Hub() {
     router.push(`${m.href}?play=${d || (p && p.level > 2) ? "on" : "new"}`);
   };
   return (
-    <section className="card hub" aria-label="Your game">
+    <section className={p ? "card hub" : "card hub hub-loading"} aria-label="Your game">
       <button type="button" className="btn play-random" onClick={play}>Play random</button>
       <DifficultyPicker />
       {daily !== null && (

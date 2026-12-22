@@ -42,13 +42,13 @@ export default function CollectionPage() {
         <section aria-label="Upgrade this card">
           <p>Level {mine.level} of {book.costs.points.length}. Shown rating {mine.shown} (rated {mine.rating} by the formula, which never changes).</p>
           {mine.level < book.costs.points.length && (
-            <button type="button" disabled={book.training < book.costs.points[mine.level] || book.coins < book.costs.coins[mine.level]}
+            <button type="button" className="btn" disabled={book.training < book.costs.points[mine.level] || book.coins < book.costs.coins[mine.level]}
               onClick={() => act(api.upgradeCard(mine.card_id, mine.level + 1), "Upgraded.")}>
               Upgrade to level {mine.level + 1}: rating {mine.shown} to {Math.min(99, mine.shown + 1)}, costs {book.costs.points[mine.level]} points and {book.costs.coins[mine.level]} coins
             </button>
           )}
           {mine.quantity > 1 && (
-            <button type="button" onClick={() => act(api.convertCard(mine.card_id), "Duplicates converted.")}>
+            <button type="button" className="btn" onClick={() => act(api.convertCard(mine.card_id), "Duplicates converted.")}>
               Convert {mine.quantity - 1} duplicate {mine.quantity === 2 ? "copy" : "copies"} into {(mine.quantity - 1) * (book.costs.per_duplicate[mine.rarity] ?? 0)} training points
             </button>
           )}

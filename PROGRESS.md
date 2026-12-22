@@ -23,7 +23,7 @@
 - Leaderboards cannot stop outside lookups or second accounts; no password reset
 - Accepted exception (D31): squash commits of #23-#33 show the owner's personal email; merge only as in CLAUDE.md (D32)
 - Not built: single-game, franchise and Super Bowl milestones (A17, A18)
-- Minor, from the game-feel review: on small phones some answer boxes start just below the fold; toasts can cover the card
+- Minor, from the game-feel review: toasts can cover the card. The Dream Team spin draft is still tall on a 360 px phone (H9b)
 
 ## Phase 4 (v1.3.0)
 - Kickoff done: SPEC R200-R253, PLAN H1-H9, issues #59-#67, docs/game-design.md (Phase 4), docs/phase4-decisions.md
@@ -35,4 +35,4 @@
 - H5 (#74) merged: migration 0010 (`card_inventory`, RLS), starter grant, earned cards folded in, `/collection` page. Owner: migration 0010 then `npm run ingest` is not needed; revoke SQL goes in DEPLOY-STEPS H (H9).
 - H6 (#76) merged: migration 0011 (`wallet_ledger`, `pack_openings`, RLS), `/packs`, coins on claim, packs page. Deleting an account now removes inventory, ledger and openings.- H7 (#65) on `phase4/h7-upgrades`: migration 0012 (`card_inventory.level`), convert, upgrade, goals. Next: H8 squad (#66), then H9. DONE-PHASE4 not created.
 - H7 (#77) merged: migration 0012 (`card_inventory.level`), convert, upgrade, goals.
-- H8 (#66) on `phase4/h8-squad`: `/squad` (POST save, GET, from-dream-team), squad page and image, no migration. Next: H9 (perf, 360 px, docs, DEPLOY-STEPS section H, release v1.3.0). DONE-PHASE4 not created.
+- H8 (#78) merged: `/squad`, squad page and image, no migration.
