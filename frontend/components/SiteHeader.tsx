@@ -20,6 +20,7 @@ export default function SiteHeader() {
     ...(features.includes("arcade") ? [{ href: "/hall", title: "Hall of Fame" }] : []),
     ...(features.includes("ultimate") ? [{ href: "/ultimate", title: "Ultimate" }, { href: "/collection", title: "Collection" }] : []),
     ...(features.includes("packs") ? [{ href: "/packs", title: "Packs" }] : []),
+    ...(features.includes("squad") ? [{ href: "/squad", title: "Squad" }] : []),
     ...(features.includes("cards") ? [{ href: "/cards", title: "Cards" }] : []),
     ...(accounts ? [{ href: "/leaderboard", title: "Leaderboard" }, { href: "/account", title: "Account" }] : []),
   ];

@@ -165,6 +165,8 @@ export interface Pack {
 }
 export interface Shop { coins: number; packs: Pack[] }
 export interface Opened { coins: number; replay: boolean; cards: UCardSummary[] }
+export interface SquadSlot { slot: string; accepts: string[]; card: (UCardSummary & { shown: number; level: number }) | null }
+export interface Squad { slots: SquadSlot[]; overall: number; weights: Record<string, number> }
 export interface StatLine { label: string; value: number }
 export interface UCard extends UCardSummary {
   team_name: string | null; team_color: string | null; team_color2: string | null;
@@ -281,6 +283,9 @@ export const api = {
     call<Opened>(`/packs/${encodeURIComponent(pack)}/buy`, { headers: { "x-player": playerId(), "idempotency-key": key }, method: "POST", json: {} }),
   convertCard: (id: string) => mine<{ gained: number; training: number }>(`/ultimate/cards/${encodeURIComponent(id)}/convert`, {}),
   upgradeCard: (id: string, to_level: number) => mine<{ level: number; training: number; coins: number; rewards: Rewards }>(`/ultimate/cards/${encodeURIComponent(id)}/upgrade`, { to_level }),
+  squad: () => mine<Squad>("/squad"),
+  saveSquad: (slots: Record<string, string | null>) => mine<Squad>("/squad", { slots }),
+  squadFromDreamTeam: () => mine<Record<string, string | null>>("/squad/from-dream-team"),
   ultimateCard: (id: string) => call<UCard>(`/ultimate/cards/${encodeURIComponent(id)}`),
   saveAvatar: (look: AvatarState["avatar"]) => mine<AvatarState>("/avatar", look),
   me: () => call<Profile>("/account/me"),

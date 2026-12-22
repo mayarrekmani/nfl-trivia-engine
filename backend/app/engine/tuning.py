@@ -105,3 +105,7 @@ UPGRADE_COINS = (50, 100, 200)
 MAX_RATING = 99
 GOAL_LEVELS, GOAL_LEVEL_COINS = 5, 100  # every 5 levels across all cards
 GOAL_UNIQUE, GOAL_UNIQUE_PACK = 25, "standard"  # every 25 different cards
+
+# squad (H8): the weight of each slot in the team overall; they add up to 1
+SQUAD_WEIGHTS = {"QB": 0.22, "WR1": 0.12, "WR2": 0.12, "RB1": 0.12, "RB2": 0.12,
+                 "FLEX": 0.08, "TE": 0.08, "DEF": 0.14}  # fmt: skip

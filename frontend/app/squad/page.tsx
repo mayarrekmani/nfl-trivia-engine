@@ -1,0 +1,61 @@
+"use client";
+import { useEffect, useState } from "react";
+import ErrorPanel from "@/components/ErrorPanel";
+import Skeleton from "@/components/Skeleton";
+import { api, ApiError, type Collection, type Squad } from "@/lib/api";
+import { squadImage } from "@/lib/squadImage";
+import { useMeta } from "@/lib/useMeta";
+
+export default function SquadPage() {
+  const features = useMeta()?.features;
+  const [squad, setSquad] = useState<Squad | null>(null);
+  const [book, setBook] = useState<Collection | null>(null);
+  const [pick, setPick] = useState<Record<string, string>>({});
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<ApiError | null>(null);
+  const fill = (s: Squad) => { setSquad(s); setPick(Object.fromEntries(s.slots.map((x) => [x.slot, x.card?.card_id ?? ""]))); };
+  const load = () => {
+    void api.collection().then(setBook, (e: ApiError) => setError(e));
+    void api.squad().then(fill, (e: ApiError) => setError(e));
+  };
+  useEffect(load, []);
+
+  if (features && !features.includes("squad")) return <><h1>Squad</h1><p>Squads are not switched on yet.</p></>;
+  if (!squad || !book) return <><h1>Squad</h1>{error ? <ErrorPanel error={error} onRetry={load} /> : <Skeleton lines={5} />}</>;
+
+  const taken = new Set(Object.values(pick).filter(Boolean));
+  const save = () => api.saveSquad(Object.fromEntries(Object.entries(pick).map(([k, v]) => [k, v || null]))).then((s) => { fill(s); setNote("Saved."); }, (e: ApiError) => setNote(e.message));
+  const fromDream = () => api.squadFromDreamTeam().then((p) => { setPick(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v ?? ""]))); setNote("Loaded from your best Dream Team. Save to keep it."); }, (e: ApiError) => setNote(e.message));
+  const share = async () => {
+    const blob = await squadImage(squad);
+    if (!blob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "my-squad.png"; a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  return (
+    <>
+      <h1>Squad: {squad.overall} overall</h1>
+      <p>Eight slots from the cards you own. The overall weights each slot: QB 22%, DEF 14%, each WR and RB 12%, TE and FLEX 8%. Upgraded cards count at their shown rating.</p>
+      <ul className="utiles">
+        {squad.slots.map((s) => (
+          <li key={s.slot} className="utile">
+            <label>{s.slot} ({s.accepts.join(", ")})
+              <select value={pick[s.slot] ?? ""} onChange={(e) => setPick({ ...pick, [s.slot]: e.target.value })}>
+                <option value="">Empty</option>
+                {book.cards.filter((c) => s.accepts.includes(c.position) && (!taken.has(c.card_id) || pick[s.slot] === c.card_id))
+                  .map((c) => <option key={c.card_id} value={c.card_id}>{c.shown} {c.display_name} ({c.position})</option>)}
+              </select>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <p>
+        <button type="button" onClick={() => void save()}>Save squad</button>{" "}
+        <button type="button" onClick={() => void fromDream()}>Start from my best Dream Team</button>{" "}
+        <button type="button" onClick={() => void share()}>Download squad image</button>
+      </p>
+      {note && <p role="status">{note}</p>}
+    </>
+  );
+}
