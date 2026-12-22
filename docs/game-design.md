@@ -42,8 +42,8 @@ Counts New York dates with at least one rewarded round. Every 7th day played ear
 A missed day uses a freeze; without one the streak restarts at 1.
 
 ## Surprise rounds (G2)
-8% chance after a finished round, at most once per browser session unless opted in: double points,
-lightning timer (20 s) or no hints. Announced by a banner.
+8% of rounds in the long run (`SURPRISE_CHANCE`), never two in a row: double points or a 20 s lightning
+timer (Career Detective and Milestones: double points only). Announced by a banner.
 
 ## Avatar parts (G5)
 helmet shape (3), helmet color (10), facemask (4), jersey color (10), number (0-99), eye black (4), accessory (8), nickname.

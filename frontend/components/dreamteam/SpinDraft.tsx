@@ -1,4 +1,5 @@
 "use client";
+import DifficultyPicker from "@/components/DifficultyPicker";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import ErrorPanel from "@/components/ErrorPanel";
@@ -90,6 +91,7 @@ export default function SpinDraft() {
           <label className="stack">Wheel pack
             <select value={pack} onChange={(e) => setPack(e.target.value)}>{PACKS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
           </label>
+          <DifficultyPicker />
           <div className="row">
             <button type="submit" className="btn" disabled={busy}>Start the draft</button>
             <button type="button" className="btn ghost" disabled={busy} onClick={() => void start(true)}>Today&apos;s draft</button>
@@ -135,6 +137,7 @@ export default function SpinDraft() {
           <h2 id="res-h" ref={head} tabIndex={-1}>Grade {result.grade}: {result.percent}% of the best lineup</h2>
           <p className="muted small">The best lineup takes one player from each of your spins, in the slots that add up highest.</p>
           <RewardSlot id={game.challenge_id} />
+          <DifficultyPicker />
           <div className="row">
             <button type="button" className="btn" data-next onClick={() => { setGame(null); setResult(null); }}>Play again</button>
             <button type="button" className="btn ghost" onClick={share}>{copied ? "Copied" : "Copy result"}</button>

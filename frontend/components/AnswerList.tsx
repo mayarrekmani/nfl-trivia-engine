@@ -8,10 +8,11 @@ export function reason(r: ValidateResponse, c?: Challenge): string {
   if (r.result === "duplicate") return "duplicate, already counted";
   if (r.result === "expired") return "too late";
   if (!c) return "incorrect";
+  if (c.mode === "player_identification") return "not this player";
   const why: string[] = [];
   if (c.threshold != null && (r.value ?? 0) < c.threshold) why.push(`too low: ${(r.value ?? 0).toLocaleString()}, needs ${c.threshold.toLocaleString()}`);
   // Only the chosen season range counts, so say that rather than "never".
-  if (c.team && r.played_for_team === false) why.push(`no games for ${c.team.team_id} from ${c.season_range?.[0] ?? 1999} to ${c.season_range?.[1] ?? c.season_cutoff ?? ""}`.trim());
+  if (c.team && r.played_for_team === false) why.push(c.scope === "season" ? `no games for ${c.team.team_id} in ${c.season}` : `no games for ${c.team.team_id} from ${c.season_range?.[0] ?? 1999} to ${c.season_range?.[1] ?? c.season_cutoff ?? ""}`.trim());
   return why.join("; ") || "not an eligible answer";
 }
 
@@ -30,7 +31,7 @@ export function announce(r: ValidateResponse, label: string, c?: Challenge): str
 export default function AnswerList({ tries, challenge }: { tries: Try[]; challenge?: Challenge }) {
   const ok = tries.filter((t) => t.resp.result === "correct");
   const no = tries.filter((t) => t.resp.result !== "correct");
-  if (!tries.length) return <p className="empty">No answers yet. Type a name above.</p>;
+  if (!tries.length) return <p className="empty">No answers yet. {challenge?.choices?.length ? "Pick" : "Type"} a name above.</p>;
   return (
     <div className="stack">
       {ok.length > 0 && (

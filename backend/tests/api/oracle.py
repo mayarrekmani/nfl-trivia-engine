@@ -109,11 +109,12 @@ class League:
         lo, hi = ch["season_range"]
         post = ch["include_postseason"]
         ref = ch.get("reference_player")
+        first, last = (ch["season"], ch["season"]) if ch["scope"] == "season" else (lo, hi)
         out = {}
         for pid, v in self.values(ch).items():
             if v < Decimal(str(ch["threshold"])) or v <= 0:
                 continue
-            if ch["team"] and not self.played_for(pid, tid(ch["team"]), lo, hi, post):
+            if ch["team"] and not self.played_for(pid, tid(ch["team"]), first, last, post):
                 continue
             if ref and pid == ref["player_id"]:  # by ID: a namesake with the same value counts
                 continue

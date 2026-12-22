@@ -127,7 +127,7 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [x] R107 Every mode ends on a reward screen: count-up, XP bar, streak, next unlock, Next button reachable by Enter. Tests: `arcade.spec.ts`.
 - [x] R108 Banners, combo counter, shake, confetti, sounds and haptics within 100 ms; calmer under reduced motion; toggles. Tests: `arcade.spec.ts`, `sound.spec.ts`.
 - [x] R109 First reward within 15 s, first level-up within 2 min, first unlock within 5 min of a new visit. Tests: `arcade.spec.ts`.
-- [x] R110 Surprise rounds with a documented probability, at most one per session unless opted in. Tests: `test_progress.py`, `arcade.spec.ts`.
+- [x] R110 Surprise rounds with a documented probability, never two in a row (changed by R318). Tests: `test_progress.py`, `arcade.spec.ts`.
 
 ## Dream Team spin draft (G3, flag `dreamspin`)
 - [x] R111 Eight picks (optional "lock" left out), each preceded by a server spin that lands only on a constraint with an eligible player for an empty slot; 2 re-spins. Tests: `test_dreamspin.py`.

@@ -10,7 +10,7 @@ async function start(page: Page) {
   await expect(answerBox(page)).toBeVisible();
 }
 
-test("R47 clues arrive one at a time and the photo comes last, shown plainly", async ({ page, net }) => {
+test("R47, R314 clues arrive one at a time, the photo comes last, a spent button says why", async ({ page, net }) => {
   await start(page);
   await expect(clues(page)).toHaveCount(1);
   const next = page.getByRole("button", { name: "Next clue" });

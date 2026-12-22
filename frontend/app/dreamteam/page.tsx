@@ -1,4 +1,5 @@
 "use client";
+import DifficultyPicker from "@/components/DifficultyPicker";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import ErrorPanel from "@/components/ErrorPanel";
@@ -98,6 +99,7 @@ function Classic() {
       {!game && (
         <form className="card dream" onSubmit={(e) => { e.preventDefault(); start(); }}>
           <p>Fill eight slots: QB, two WR, two RB, a FLEX, a TE and one defensive player. Your total is compared with the best lineup the rule allows.</p>
+          <DifficultyPicker />
           <label className="stack">Rule
             <select value={kind} onChange={(e) => setKind(e.target.value)}>{KINDS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
           </label>
@@ -145,6 +147,7 @@ function Classic() {
             <section className="card over stack" aria-labelledby="res-h">
               <h2 id="res-h" ref={head} tabIndex={-1}>{result.percent}% of the best lineup</h2>
               <RewardSlot id={game.challenge_id} />
+              <DifficultyPicker />
               <div className="row"><button type="button" className="btn" data-next onClick={() => { setGame(null); setResult(null); }}>Play again</button></div>
               {rows("Your lineup", result.lineup, true)}
               {rows("Best possible lineup", result.optimal, false)}

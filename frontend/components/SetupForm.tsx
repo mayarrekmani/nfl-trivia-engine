@@ -21,7 +21,7 @@ export default function SetupForm({ mode, initial, busy, submitLabel = "Start ro
 }) {
   const meta = useMeta();
   const f = fields[mode];
-  const [difficulty, setDifficulty] = useLevel<Settings["difficulty"]>(initial?.difficulty ?? "medium", !!initial?.difficulty); // the global level is the default; this select overrides it for this mode
+  const [difficulty, setDifficulty] = useLevel<Settings["difficulty"]>(initial?.difficulty ?? "medium", initial?.difficulty === "expert" || initial?.difficulty === "random"); // one global setting; expert and random are this session's own
   const [round, setRound] = useState<RoundType>(initial?.round_type && f.round.includes(initial.round_type) ? initial.round_type : "single");
   const [limit, setLimit] = useState(initial?.time_limit_seconds ?? 60);
   const [post, setPost] = useState(initial?.include_postseason ?? false);

@@ -1,4 +1,5 @@
 "use client";
+import DifficultyPicker from "@/components/DifficultyPicker";
 import { useRef, useState } from "react";
 import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import { announce } from "@/components/AnswerList";
@@ -71,6 +72,7 @@ export default function Endless() {
       {!run && (
         <div className="card">
           <p>Three lives, one guess per question. Questions get harder and every correct answer in a row is worth more.</p>
+          <DifficultyPicker />
           <button type="button" className="btn" onClick={() => void step()} disabled={busy}>Start a run</button>
         </div>
       )}
@@ -103,7 +105,7 @@ export default function Endless() {
           {over && (
             <div className="a-input">
               <Reveal key={c.challenge_id} challengeId={c.challenge_id} reveal={over.reveal} summary={over.summary} headshotUrl={photoUrl(c)}
-                nextBusy={busy} onNext={next} nextLabel={run.lives > 0 ? "Next question" : "See your run"} />
+                nextBusy={busy} level={false} onNext={next} nextLabel={run.lives > 0 ? "Next question" : "See your run"} />
             </div>
           )}
           {!over && (
@@ -123,6 +125,7 @@ export default function Endless() {
             <button type="button" className="btn ghost" onClick={share}>Copy result</button>
           </div>
           <p role="status">{copied}</p>
+          <DifficultyPicker />
         </section>
       )}
     </>
