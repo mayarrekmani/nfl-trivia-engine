@@ -99,3 +99,21 @@ def test_R47_detective_sessions_stay_in_their_mode(client: TestClient) -> None:
 def test_R42_detective_off_is_404(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "features", "")
     assert client.post("/detective/start", json={}).status_code == 404
+
+
+@pytest.mark.parametrize("difficulty", ["easy", "medium", "hard"])
+def test_R301_the_photo_address_arrives_only_with_the_photo_clue(
+    client: TestClient, db: Session, difficulty: str
+) -> None:
+    ch = start(client, difficulty=difficulty)
+    who = target(db, ch["challenge_id"])
+    body = ch
+    for _ in range(len(KINDS) - 1):
+        said = dump(body)
+        assert "http" not in said and who.player_id not in said
+        assert who.display_name not in said
+        body = clue(client, ch)
+    assert body["clues"][-1]["kind"] == "photo"
+    image = body["clues"][-1]["image"]
+    assert image == who.headshot_url and who.player_id not in image
+    assert who.display_name.split()[-1].lower() not in image.lower()

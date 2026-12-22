@@ -42,7 +42,7 @@ export default function Daily() {
     try {
       const s = await withSession(SESSION, api.dailyState);
       setState(s); setRound(null); setError(null); setSid(stored(SESSION));
-      const local = s.rounds.every((r) => r.done) ? recordDay(s.date) : streakOn(s.date);
+      const local = s.rounds.every((r) => r.done && !r.gave_up) ? recordDay(s.date) : streakOn(s.date);
       setStreak(s.streak ?? local); // signed in: the server counts every device
     } catch (e) { setError(asError(e)); }
   }, []);

@@ -43,7 +43,7 @@ def test_R56_a_started_round_is_not_dealt_again(client: TestClient) -> None:
     r = client.post("/daily/start", json={"index": 0, "session_id": a["session_id"]})
     assert r.status_code == 409
     state = client.post("/daily/state", json={"session_id": a["session_id"]}).json()
-    assert state["rounds"][0] == {"done": True, "solved": False}
+    assert state["rounds"][0] == {"done": True, "solved": False, "gave_up": True}
     assert client.post("/game/next", json={"session_id": a["session_id"]}).status_code == 422
 
 

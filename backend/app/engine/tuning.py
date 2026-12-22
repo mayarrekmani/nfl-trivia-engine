@@ -11,6 +11,8 @@ XP_GRID_CELL = 60
 XP_PER_PERCENT = 4  # Dream Team: percentage of the best lineup
 XP_TRIED = 10  # finished without a correct answer, after a real attempt
 STREAK_STEP, STREAK_MAX = 0.1, 2.0
+# a given-up Dream Team or Grid: this much per validly scored pick, at most the cap
+XP_GIVE_UP_PICK, GIVE_UP_XP_CAP = 10, 60
 
 MIN_SECONDS = 1.0  # a faster correct answer is not a person reading
 TRIED_DAILY_CAP = 100

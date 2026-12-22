@@ -27,7 +27,7 @@ from app.db.models import (
 from app.engine import avatar, clock, progress, quests, rounds
 from app.engine import daily as calendar
 from app.engine import tuning as t
-from app.nfl import cards, inventory, packs
+from app.nfl import cards, completion, inventory, packs
 
 router = APIRouter(prefix="/progress", dependencies=[Depends(require("arcade"))])
 
@@ -156,20 +156,22 @@ def read(db: Db, user: User, x_player: Anon = None) -> Snapshot:
     return snapshot(row.state if row else progress.new_state())
 
 
-def _worth(db: Session, q: Question, mode: str, streak: int) -> tuple[int, int]:
-    """(XP before the daily caps, correct answers) for a finished round."""
+def _worth(db: Session, q: Question, mode: str, streak: int, done: bool) -> tuple[int, int]:
+    """(XP before the daily caps, correct answers) for an ended round; `done`: not given up."""
     answers = db.scalars(
         select(UserAnswer).where(UserAnswer.question_id == q.id).order_by(UserAnswer.id)
     ).all()
     right = [a for a in answers if a.result == "correct"]
     if mode == "dream_team":
         right = right if q.payload.get("result") else []
-        done = q.revealed_at
+        at = q.revealed_at
     else:
-        done = right[0].created_at if right else None
-    if right and done and q.started_at:
-        if (done - q.started_at).total_seconds() < t.MIN_SECONDS:
+        at = right[0].created_at if right else None
+    if right and at and q.started_at:
+        if (at - q.started_at).total_seconds() < t.MIN_SECONDS:
             return 0, 0
+    if not done:  # only what was validly picked, and never a correct round
+        return min(t.GIVE_UP_XP_CAP, t.XP_GIVE_UP_PICK * len(right)), 0
     if not right:
         return (t.XP_TRIED if any(a.result == "incorrect" for a in answers) else 0), 0
     if mode == "dream_team":
@@ -203,7 +205,7 @@ def _event(
     named = db.scalar(
         select(func.count(func.distinct(UserAnswer.player_id)))
         .join(XpAward, XpAward.question_id == UserAnswer.question_id)
-        .where(XpAward.progress_id == row.id, UserAnswer.result == "correct")
+        .where(XpAward.progress_id == row.id, XpAward.correct > 0, UserAnswer.result == "correct")
     )
     endless = sess.mode == "endless"
     stats = rounds.stats_of(db, sess.id)
@@ -242,7 +244,8 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
     row = _row(db, user, x_player)
     before = progress.level(row.state["xp"])[0]
     mode = sess.mode
-    xp, correct = _worth(db, q, mode, row.state["streak"])
+    done = completion.completed(db, q)
+    xp, correct = _worth(db, q, mode, row.state["streak"], done)
     if correct and q.payload["public"].get("surprise"):
         xp *= t.SURPRISE_XP
     if not correct:
@@ -262,13 +265,15 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
     )
     if settings.enabled("quests"):  # chosen at the level held before this round
         row.state = row.state | {"quests": quests.current(row.state, today, _on())}
-    row.state = progress.record(row.state, mode, xp, correct, today)
+    row.state = progress.record(row.state, mode, xp, correct, today, done)
     earned: list[str] = []
     finished: list[str] = []
-    if settings.enabled("quests"):
+    if settings.enabled("quests") and done:
         db.flush()
         event = _event(db, row, q, sess, correct)
         row.state, earned, finished = quests.apply(row.state, event, today, _on())
+    if settings.enabled("quests") and not done:
+        row.state = quests.broke(row.state)
     new: list[str] = []
     if settings.enabled("cards") and correct:
         db.flush()

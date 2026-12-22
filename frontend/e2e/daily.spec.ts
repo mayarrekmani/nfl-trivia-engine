@@ -1,6 +1,6 @@
 import axeCore from "axe-core";
 import type { Page } from "@playwright/test";
-import { answerBox, expect, noHorizontalOverflow, test } from "./helpers";
+import { answer, answerBox, expect, isUnique, league, noHorizontalOverflow, roundOver, test } from "./helpers";
 
 async function give(page: Page, n: number) {
   await page.getByRole("button", { name: `Play round ${n}` }).click();
@@ -9,19 +9,31 @@ async function give(page: Page, n: number) {
   await page.getByRole("button", { name: "Next", exact: true }).click();
 }
 
+/** Sees a round through by guessing until it ends: only that counts toward a streak (R303). */
+async function guessOut(page: Page, n: number) {
+  await page.getByRole("button", { name: `Play round ${n}` }).click();
+  await expect(answerBox(page)).toBeVisible();
+  for (const p of league().players.filter((x) => isUnique(x.display_name))) {
+    await answer(page, p.display_name);
+    const over = await roundOver(page).waitFor({ timeout: 500 }).then(() => true, () => false);
+    if (over) break;
+  }
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+}
+
 async function playAll(page: Page) {
   for (const n of [1, 2, 3]) await give(page, n);
   await expect(page.getByRole("heading", { name: "Today: 0 of 3" })).toBeVisible();
 }
 
-test("R57 R58 three rounds give a spoiler-free result, a countdown and a streak", async ({ page }, info) => {
+test("R57 R58 R303 given-up rounds give a spoiler-free result and a countdown, but no streak", async ({ page }, info) => {
   await page.goto("/daily");
   await expect(page.getByText("Streak: 0 days.")).toBeVisible();
   await page.getByRole("button", { name: "Play round 1" }).click();
   await expect(answerBox(page)).toBeVisible();
   await page.reload(); // an open round is the same round again
   await playAll(page);
-  await expect(page.getByText("Streak: 1 day.")).toBeVisible();
+  await expect(page.getByText("Streak: 0 days.")).toBeVisible();
   await expect(page.getByText(/Next daily in \d+:\d\d:\d\d/)).toBeVisible();
   await page.getByRole("button", { name: "Copy result" }).click();
   const shared = page.getByRole("textbox", { name: "Result to share" });
@@ -41,7 +53,7 @@ test("R57 yesterday's streak grows, an older one restarts", async ({ page }) => 
   await set(back(1));
   await page.reload();
   await expect(page.getByText("Streak: 4 days.")).toBeVisible();
-  await playAll(page);
+  for (const n of [1, 2, 3]) await guessOut(page, n);
   await expect(page.getByText("Streak: 5 days.")).toBeVisible();
 });
 

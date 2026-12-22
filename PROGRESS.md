@@ -38,3 +38,7 @@
 - H8 (#78) merged: `/squad`, squad page and image, no migration.
 - H9 (#79) merged; H9b spin draft phone layout on `phase4/h9-spin-phone`. Next: merge it, tag and release v1.3.0 (`gh release create`), then create DONE-PHASE4 if the Definition of Done holds.
 - v1.3.0 released at 53089b1; clean clone passed `npm run setup` and `npm run check`. Phase 4 complete.
+
+## Phase 5 (v1.3.1, fixes from the live QA)
+- Kickoff done: SPEC R301-R330, PLAN J1-J7, issues #82-#92, docs/phase5-decisions.md
+- J1 on `phase5/j1-integrity` (R301-R303). Next: J2.

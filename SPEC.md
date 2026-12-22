@@ -201,9 +201,9 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 R300 + n is item n of the Phase 5 brief. Tests are named `test_R<n>_...` or carry `R<n>` in the title.
 
 ## Integrity and answer leaks (J1)
-- [ ] R301 Career Detective: no photo URL, player id or name is in any response before the photo clue stage (or the reveal); the photo is shown plainly; the URL holds no name or id. Test: `test_detective.py, detective.spec.ts`.
-- [ ] R302 Endless: Easy shows four choice buttons; Medium and Hard responses carry no choices. Test: `test_endless.py, endless.spec.ts`.
-- [ ] R303 A given-up round pays no streak, correct credit or cards in any mode; Dream Team pays XP and coins only for validly scored picks, scaled down, with a documented cap; all rewards are server-computed. Test: `test_giveup.py`.
+- [x] R301 Career Detective: no photo URL, player id or name is in any response before the photo clue stage (or the reveal); the photo is shown plainly; the URL holds no name or id. Test: `test_detective.py, detective.spec.ts`.
+- [x] R302 Endless: Easy shows four choice buttons; Medium and Hard responses carry no choices. Test: `test_endless.py, endless.spec.ts`.
+- [x] R303 A given-up round pays no streak, correct credit or cards in any mode; Dream Team pays XP and coins only for validly scored picks, scaled down, with a documented cap; all rewards are server-computed. Test: `test_giveup.py`.
 
 ## Packs and coins (J2)
 - [ ] R304 The site proxy forwards Idempotency-Key (allowlist), a pack can be bought through it in a browser, and no API error reaches a player as developer text. Test: `packs.spec.ts, errors.spec.ts`.

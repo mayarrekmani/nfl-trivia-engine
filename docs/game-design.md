@@ -88,7 +88,7 @@ The player's level (easy, medium or hard; default easy) is remembered in their p
 |---|---|---|
 | Who's That Player | easy-tier target, four names (three more easy-tier players of the same position), at least 60 s on a timed round | easy and medium tiers, typed |
 | Statistical Roulette, NFL Roulette, Milestones | at least 3 easy-tier players among the answers; a roulette reference player is easy-tier | at least 2 from easy and medium |
-| Career Detective | easy-tier player, photo clue first | easy and medium |
+| Career Detective | easy-tier player, photo clue last as on every level | easy and medium |
 | Grid | every cell fits at least 3 easy-tier players (widens to medium if the easy pool cannot make a grid) | easy and medium |
 | Connections | four easy-tier players (widens to medium if needed) | easy and medium |
 | Dream Team (draft and spin) | at least 3 easy-tier players for every slot (a spin with none left falls back to any spin that can be played) | no limit |
@@ -123,3 +123,8 @@ Copies beyond the first stay visible as duplicates until the player converts the
 
 ## Squad
 QB, WR, WR, RB, RB, TE, FLEX (RB, WR, TE), DEF (DL, LB, DB). Team overall is the weighted mean: QB 0.22, each WR and RB 0.12, TE 0.08, FLEX 0.08, DEF 0.14.
+
+## Given-up rounds (Phase 5)
+
+A round that was not completed pays no correct credit, streak, quest, achievement or card. A given-up Dream Team or
+Grid pays 10 XP per validly scored pick, at most 60; every other mode pays nothing.

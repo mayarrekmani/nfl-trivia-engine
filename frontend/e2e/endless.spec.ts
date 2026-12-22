@@ -19,3 +19,10 @@ test("R113 an endless run: three passes, summary, Enter for a new run", async ({
   await page.keyboard.press("Enter");
   await expect(page.getByText("Lives 3 of 3")).toBeVisible();
 });
+
+test("R302 the easy first step shows four choice buttons and no typed box", async ({ page }) => {
+  await page.goto("/endless");
+  await page.getByRole("button", { name: "Start a run" }).click();
+  await expect(page.getByRole("group", { name: "Choose the player" }).getByRole("button")).toHaveCount(4);
+  await expect(page.getByRole("combobox")).toHaveCount(0);
+});

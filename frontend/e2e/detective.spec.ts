@@ -10,7 +10,7 @@ async function start(page: Page) {
   await expect(answerBox(page)).toBeVisible();
 }
 
-test("R47 clues arrive one at a time and the photo comes last, blurred", async ({ page, net }) => {
+test("R47 clues arrive one at a time and the photo comes last, shown plainly", async ({ page, net }) => {
   await start(page);
   await expect(clues(page)).toHaveCount(1);
   const next = page.getByRole("button", { name: "Next clue" });
@@ -20,10 +20,12 @@ test("R47 clues arrive one at a time and the photo comes last, blurred", async (
     await expect(clues(page)).toHaveCount(n);
   }
   await expect(next).toBeDisabled();
-  await expect(page.getByRole("img", { name: "Blurred photo of the mystery player" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Photo of the mystery player" })).toBeVisible();
   await noHorizontalOverflow(page);
   const early = (await net.bodies()).filter((b) => b.url.includes("/detective/"));
+  expect(await page.getByRole("img", { name: "Photo of the mystery player" }).evaluate((el) => getComputedStyle(el).filter)).toBe("none");
   for (const b of early) expect(b.body).not.toContain("player_id");
+  await expect(page.getByText("That was the last clue.")).toBeVisible();
 });
 
 test("R47 guess, give up and play the next round", async ({ page }) => {

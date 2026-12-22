@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Account, GameSession, Question, SessionOwner, UserAnswer
 from app.engine import clock
 from app.engine import daily as calendar
+from app.nfl import completion
 
 MODES = (
     "daily",
@@ -160,10 +161,11 @@ def lock(db: Session, user_id: uuid.UUID) -> None:
 
 
 def streak(db: Session, user_id: uuid.UUID) -> int:
-    """Days on which the three rounds or the daily grid were finished."""
+    """Days on which the three rounds or the daily grid were completed, not given up."""
     days: dict[str, set[str]] = {}
     for q in _rounds(db, user_id):
-        if q.revealed_at is not None or (q.ends_at and q.ends_at < clock.now()):
+        over = q.revealed_at is not None or (q.ends_at and q.ends_at < clock.now())
+        if over and completion.completed(db, q):
             tag = q.payload["daily"]
             days.setdefault(tag["day"], set()).add(str(tag["slot"]))
     played = {

@@ -4,6 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from test_grid import fits
+from test_grid import guess as square
 
 from app.accounts import service
 from app.db.models import Question, SessionOwner, UserAnswer
@@ -139,7 +141,8 @@ def test_R65_one_daily_result_per_account_on_every_device(
     points = ann.post("/game/validate", json=answer).json()["points"]
     assert other.post("/daily/start", json={"index": 0}).status_code == 409
     state = other.post("/daily/state", json={}).json()
-    assert state["rounds"][0] == {"done": True, "solved": True} and state["streak"] == 0
+    assert state["rounds"][0] == {"done": True, "solved": True, "gave_up": False}
+    assert state["streak"] == 0
     assert board(ann, "daily", "daily")["entries"] == [
         {"rank": 1, "username": "Ann_A", "score": points}
     ]
@@ -153,9 +156,18 @@ def test_R65_one_daily_grid_per_account_and_it_keeps_a_streak(
     again = ann.post("/grid/start", json={"daily": True}).json()
     assert again["challenge_id"] == first["challenge_id"]
     ann.post("/grid/finish", json={"challenge_id": first["challenge_id"]})
-    assert ann.post("/daily/state", json={}).json()["streak"] == 1
+    assert ann.post("/daily/state", json={}).json()["streak"] == 0  # given up (R303)
     assert db.scalars(select(SessionOwner)).one()
     assert db.scalar(select(UserAnswer.id)) is None
+
+    bob = player(client, "Bob_B")
+    ch = bob.post("/grid/start", json={"daily": True}).json()
+    used: set[str] = set()
+    for (row, col), ids in sorted(fits(db, ch).items(), key=lambda x: len(x[1])):
+        pid = next(i for i in ids if i not in used)
+        used.add(pid)
+        square(bob, ch, row, col, pid)
+    assert bob.post("/daily/state", json={}).json()["streak"] == 1
 
 
 def test_R65_an_account_session_takes_no_rounds_without_its_token(

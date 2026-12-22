@@ -40,3 +40,7 @@
 | ID | Decision | Why |
 |---|---|---|
 | C1 | Requirement R300+n is item n of the brief | Traceable both ways |
+| J1a | A round is completed when it was answered, ran out of guesses or time, or all picks are made. Anything else is a give-up: no correct credit, streak, quests, achievements or cards | It is read from stored data, so leaving a round counts like giving up |
+| J1b | A given-up Dream Team or Grid pays 10 XP per validly scored pick, at most 60 (`XP_GIVE_UP_PICK`, `GIVE_UP_XP_CAP`); other modes pay nothing | The brief asks for scaled-down, capped pay |
+| J1c | The daily streak, for accounts and in the browser, needs completed rounds | Giving up never pays a streak |
+| J1d | The Detective photo is the last clue on Easy too | Sorted first, it was the whole puzzle and disabled "Next clue" |

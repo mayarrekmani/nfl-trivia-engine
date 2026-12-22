@@ -103,13 +103,12 @@ def test_R214_easy_wheels_show_a_famous_reference(db: Session) -> None:
     log.warning("easy wheels famous answers: %s", spread(counts))
 
 
-def test_R214_easy_detective_picks_a_famous_player_and_opens_with_the_photo(db: Session) -> None:
+def test_R214_easy_detective_picks_a_famous_player(db: Session) -> None:
     famous = easy(db)
     sess = session(db, "career_detective")
     for _ in range(ROUNDS):
         q = detective.start(db, sess, sess.settings)
         assert q.payload["target_player_id"] in famous
-        assert q.payload["public"]["clues"][0]["kind"] == "photo"
 
 
 def test_R214_easy_milestones_have_famous_answers(db: Session) -> None:

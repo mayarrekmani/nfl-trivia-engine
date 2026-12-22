@@ -63,9 +63,10 @@ export default function Detective() {
               <StatusMessage tone={g.last?.result === "correct" ? "ok" : g.last ? "bad" : undefined}>{g.last && announce(g.last, g.tries[0]?.label ?? "", c)}</StatusMessage>
               {c.attempts_left != null && <p className="muted small">{c.attempts_left} guesses left</p>}
               {clueError && <ErrorPanel error={clueError} onRetry={ask} />}
+              {clues.at(-1)?.kind === LAST && <p className="muted small" id="no-clues">That was the last clue.</p>}
               <div className="row">
                 {/* aria-disabled keeps keyboard focus on the button between clues */}
-                <button type="button" className="btn" onClick={ask} aria-disabled={asking || g.busy || clues.at(-1)?.kind === LAST}>Next clue</button>
+                <button type="button" className="btn" onClick={ask} aria-describedby={clues.at(-1)?.kind === LAST ? "no-clues" : undefined} aria-disabled={asking || g.busy || clues.at(-1)?.kind === LAST}>Next clue</button>
                 <button type="button" className="btn ghost" onClick={g.giveUp} disabled={g.busy}>Give up</button>
               </div>
             </div>
