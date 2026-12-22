@@ -349,5 +349,10 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .play .card { padding: var(--s-3); gap: var(--s-2); }
   .headshot { max-width: 112px; }
   main .r-wheel svg { width: min(100%, 220px); margin-top: 8px; } /* the wheel and the lineup board share one screen */
-  main .field-art { max-width: 260px; }
+  main .field-art { order: 3; max-width: 260px; } /* the board drops below the lineup list */
+  .draft .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); order: 1; } /* the answer box comes first, the slot choice just below it */
+  .draft > .row:last-child { order: 2; }
+  .draft .spin-card { padding: var(--s-3); gap: var(--s-2); }
+  .draft .slot { min-height: 40px; gap: var(--s-2); }
+  .draft .spin-card .r-wheel svg { width: min(100%, 170px); }
 }

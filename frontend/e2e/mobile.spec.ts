@@ -18,3 +18,13 @@ test("R251 the answer box of Who's that player starts above the score bar", asyn
   const at = await box.boundingBox();
   expect(at!.y + at!.height).toBeLessThanOrEqual(bar!.y);
 });
+
+test("R251 the spin draft shows the wheel and the answer box on one 360 px screen", async ({ page }) => {
+  await page.goto("/dreamteam");
+  await page.getByRole("button", { name: "Start the draft" }).click();
+  const box = page.getByLabel("Player for QB");
+  await box.waitFor();
+  const at = await box.boundingBox();
+  expect(at!.y + at!.height).toBeLessThanOrEqual(740 - 58); // above the score bar
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
