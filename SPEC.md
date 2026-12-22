@@ -195,3 +195,59 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [x] R251 At 360 px answer boxes are above the fold, pop-ups do not cover the question, the spin draft fits. Test: `mobile.spec.ts`.
 - [x] R252 Every new table has row level security and no `anon`/`authenticated` access. Test: `test_security.py`.
 - [x] R253 Footer: "Unofficial fan project. Not affiliated with the NFL, its teams, players or EA SPORTS." Test: `smoke.spec.ts`.
+
+# Phase 5: fixes from the v1.3.0 QA run
+
+R300 + n is item n of the Phase 5 brief. Tests are named `test_R<n>_...` or carry `R<n>` in the title.
+
+## Integrity and answer leaks (J1)
+- [ ] R301 Career Detective: no photo URL, player id or name is in any response before the photo clue stage (or the reveal); the photo is shown plainly; the URL holds no name or id. Test: `test_detective.py, detective.spec.ts`.
+- [ ] R302 Endless: Easy shows four choice buttons; Medium and Hard responses carry no choices. Test: `test_endless.py, endless.spec.ts`.
+- [ ] R303 A given-up round pays no streak, correct credit or cards in any mode; Dream Team pays XP and coins only for validly scored picks, scaled down, with a documented cap; all rewards are server-computed. Test: `test_giveup.py`.
+
+## Packs and coins (J2)
+- [ ] R304 The site proxy forwards Idempotency-Key (allowlist), a pack can be bought through it in a browser, and no API error reaches a player as developer text. Test: `packs.spec.ts, errors.spec.ts`.
+- [ ] R305 Pack contents reach the Collection, Skip reveals the rest, double click and reload charge once, too few coins charges nothing, upgrades show before/after and cap, duplicates become training points. Test: `test_packs.py, packs.spec.ts`.
+- [ ] R306 The daily coin cap and the coins left today are shown wherever coins are earned or spent. Test: `test_wallet.py, packs.spec.ts`.
+
+## Cards only from packs, card-use bonus (J2b)
+- [ ] R323 Only pack opening (and migration) writes card ownership, through one server function; other rewards give coins, XP, points or unopened packs; the starter is an unopened free pack. Test: `test_card_writes.py`.
+- [ ] R324 Owned cards are all kept; old-way earnings are logged; reward screens show coins, XP and progress to a pack. Test: `test_inventory.py`.
+- [ ] R325 Card-use bonus XP: server only, correct and completed answers, once per player per round, round and day caps, no effect on score, coins or boards; owned badge in pickers; times-used count. Test: `test_card_bonus.py, collection.spec.ts`.
+
+## Cards, ratings, catalogue, squad (J3)
+- [ ] R307 Reward screen, Collection and Hall of Fame show the same catalogue card (rarity, rating, series) for a player. Test: `test_consistency.py`.
+- [ ] R308 Cards are matched by player_id; every Easy-tier player has a card; docs/catalogue.md lists them. Test: `test_catalogue.py`.
+- [ ] R309 Ratings v2: each position's top 10 are Easy or Medium tier, no Hard-tier player is Legend or Iconic, fixture pairs hold; card ids and ownership unchanged. Test: `test_catalogue.py`.
+- [ ] R310 The squad DEFENSE slot takes every defensive position from one normalizing function; unknown positions are refused with a reason. Test: `test_squad.py`.
+- [ ] R311 The squad overall updates as cards are swapped and equals the saved value after reload. Test: `squad.spec.ts`.
+- [ ] R312 Hall of Fame loads for a new player and for one with saved lineups. Test: `test_lineups.py, hall.spec.ts`.
+
+## Gameplay correctness and wording (J4)
+- [ ] R313 The team rule is defined once; prompt text, validator and answer set agree; 500 generated rounds per rule type. Test: `test_team_rule.py`.
+- [ ] R314 Easy Career Detective has at least as many clues as Medium; a disabled control says why. Test: `test_detective.py, detective.spec.ts`.
+- [ ] R315 One difficulty setting, shown and changeable at every mode's start and between rounds, with wording that fits it. Test: `difficulty.spec.ts`.
+- [ ] R316 History shows names, not ids; the home Daily line has its number; team names keep their capitals. Test: `test_history.py, arcade.spec.ts`.
+- [ ] R317 Suggestions rank exact, then prefix, then fuzzy matches. Test: `test_search.py`.
+- [ ] R318 Surprise rounds appear at the documented rate over many simulated rounds. Test: `test_progress.py`.
+- [ ] R319 Easy limits only what is shown or targeted, never what is accepted; Easy answer-set sizes are reported. Test: `test_difficulty.py`.
+
+## Layout (J5)
+- [ ] R320 At 360x740 all four Easy choices show clear of the score bar; at 1280x800 the Daily answer box is above the fold. Test: `mobile.spec.ts`.
+
+## A real, visible wheel (J5b)
+- [ ] R326 A drawn round wheel with 8 to 12 labelled, coloured wedges of many kinds, a legend and selectable wheel packs. Test: `wheel.spec.ts`.
+- [ ] R327 The server picks the wheel result first and it is never impossible (500 spins per pack); keyboard, reduced motion, screen reader and 360 px. Test: `test_dreamspin.py, wheel.spec.ts`.
+
+## Remove NFL Roulette and image blur (J5c)
+- [ ] R328 No blur or pixelation on any player photo and no progressive-sharpen option. Test: `test_no_blur.py, who.spec.ts`.
+- [ ] R329 NFL Roulette is gone from UI, rotations, quests and server generation (one constant); old URL redirects home; history and progress are kept. Test: `test_no_roulette.py, smoke.spec.ts`.
+
+## Card polish (J6)
+- [ ] R321 Premium card front and back, honest franchise name for the season shown, a credit line for every image source. Test: `ultimate.spec.ts, test_catalogue.py`.
+
+## Sticker-album Collection (J6b)
+- [ ] R330 Collection is a sticker album: pages and slots, uncoloured missing slots, page progress and rewards, cards stick in after a pack, filters, keyboard and screen-reader labels. Test: `test_album.py, album.spec.ts`.
+
+## Release v1.3.1 (J7)
+- [ ] R322 Full gate, local QA pass, README and docs, DEPLOY-STEPS section I, release v1.3.1. Test: `npm run check`.
