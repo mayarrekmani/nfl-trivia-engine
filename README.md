@@ -19,6 +19,10 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 - **Milestones.** Name a player who reached a single-season mark.
 - **Dream Team spin draft.** A wheel sets the rule for each of the eight picks.
 
+## v1.3.1: fixes from playing the live site
+
+Pack buying works, giving up pays nothing for unfinished work, cards come only from packs (naming a player you own pays bonus XP), ratings were recalibrated and the missing stars added, Dream Team spins a real prize wheel, the cards were redesigned, and the Collection is a sticker album. NFL Roulette and the photo blur are gone.
+
 ## Difficulty and Ultimate Team (v1.3.0)
 
 - **Difficulty.** Easy, Medium, Hard. Easy only uses well-known players (a documented fame score from our own stats and Wikimedia page views, [docs/fame-tiers.md](docs/fame-tiers.md)) and gives four name choices in Who's that player? Medium and Hard add the less famous.

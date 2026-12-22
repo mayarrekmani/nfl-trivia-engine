@@ -82,6 +82,9 @@ Who's That Player and Career Detective have one answer. Grid squares fit at leas
 
 Modes that remain (ask if any other should go): Who's That Player, Statistical Roulette, Career Detective, Dream Team (classic and spin), Grid, Endless, Connections, Milestones, Daily Challenge.
 
+## Known after the J7 local QA pass
+- `/cards` (the book of cards earned before packs) reads "Cards: 0" for anyone who joined later. Left in place; the owner can ask for it to be removed.
+
 ## J6b sticker album
 | Id | Decision | Why |
 |---|---|---|

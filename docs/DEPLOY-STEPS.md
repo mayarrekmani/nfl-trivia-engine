@@ -205,3 +205,49 @@ Last checks:
 - [ ] **Account:** a throwaway account can be deleted (its cards and coins go with it).
 
 To undo any of it, remove the name from `FEATURES` and redeploy (section E). Cards, coins and squads stay in the database and come back when the flag is on again. The photo links point at Wikimedia Commons. If one stops working the card falls back to the NFL headshot or the silhouette.
+
+## I. Update to v1.3.1 (fixes from the live QA)
+
+Vercel and Render deploy `main` by themselves, so the new code is probably live already. What is left is one data reload (new card ratings and the missing players) and a smoke test. **No database migration and no new flags.** Plan about 15 minutes.
+
+### I1. Check the deploy
+
+1. Vercel: open the project, **Deployments**. The newest production deployment says **Ready** and is from `main`.
+2. Render: open the API service, **Events**. The newest deploy says **Live**. If not, **Manual Deploy**, **Deploy latest commit**.
+
+### I2. Reload the data
+
+1. Do steps 1 and 2 of section A (PowerShell in the project folder, point only that window at the live database). First run `git pull` in the project folder so you have the new card file.
+2. Run these. `alembic current` must print `0012 (head)`; if it prints something lower, do section H first. The last command takes a few minutes and ends with a line that starts with `loaded`:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m alembic current
+   .\.venv\Scripts\python.exe -m ingest
+   ```
+
+   Ratings are updated in place under the same card IDs, so every card a player owns stays theirs. Some change rarity. `python -m catalogue` is **not** needed: the new card file is already in the repository.
+3. Run `Remove-Item Env:DATABASE_URL`, then close the window. No new tables, so nothing to lock.
+
+### I3. Flags
+
+Nothing to add. If `FEATURES` on Render lists `progressive`, you may delete that word; it is ignored now.
+
+### I4. Smoke test on the live site
+
+Reload the page first; the first load can take a minute.
+
+- [ ] **Packs:** finish rounds until you have 100 coins, buy a **Standard** pack. It opens, the coins drop by 100 once, and a reload buys nothing. Today's remaining coins are shown.
+- [ ] **Starter:** in a private window the home page says **Open your first pack!**.
+- [ ] **Cards only from packs:** answer a round in the private window before opening the Starter. Collection stays empty.
+- [ ] **Giving up:** start a Dream Team, press **Give up**. No streak, no cards.
+- [ ] **Squad:** the **DEF** slot accepts a DE, CB or S card; the overall changes as you pick; **Save squad**, reload, same number.
+- [ ] **Career Detective:** open the browser's developer tools (F12), **Network**. Start a round: no image address in the answer until the photo clue. Easy has as many clues as Medium.
+- [ ] **Hall of Fame** loads, and a card there has the same rating and rarity as in Collection.
+- [ ] **Ultimate:** Josh Allen, Lamar Jackson, Justin Jefferson, Adrian Peterson and Calvin Johnson each have a card. A back shows a photo credit line. An old San Diego season says **San Diego Chargers**.
+- [ ] **Collection** is an album: missing slots are grey with a name, **Next page** and the arrow keys turn pages.
+- [ ] **Dream Team spin draft:** pick a wheel pack, press **Spin the wheel**: a round wheel lands on a rule.
+- [ ] **NFL Roulette:** not in the menu; `/wheels` goes to the home page. No photo anywhere is blurred.
+- [ ] **On a phone:** Easy **Who's That Player** shows all four choices; Collection, Packs and Squad do not scroll sideways.
+
+To undo: use **Instant Rollback** on Vercel and **Rollback** on Render (section E). The reloaded ratings stay, which is harmless.

@@ -366,6 +366,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .pack-card.down { color: #F7F8F4; border-color: #E9E6DC; background: radial-gradient(circle, #B45309 0 22%, #E9E6DC 23% 25%, transparent 26%), repeating-linear-gradient(0deg, #14532D 0 18px, #166534 18px 36px); }
 .pack-card.down span { background: #0F1B2D; padding: 2px 8px; border-radius: 4px; }
 @keyframes pack-turn { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--s-2); align-items: end; }
+.filters label:not(.check) { display: grid; gap: 2px; min-width: 0; }
+.filters input:not([type=checkbox]) { width: 100%; }
 .album-nav { display: flex; justify-content: space-between; gap: var(--s-2); }
 .album-nav [aria-disabled="true"] { opacity: .5; }
 .toc { columns: 14rem; padding-left: var(--s-5); }

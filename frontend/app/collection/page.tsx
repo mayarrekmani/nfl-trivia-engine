@@ -91,7 +91,7 @@ export default function CollectionPage() {
         </dialog>
       )}
       <div className="filters">
-        <label>Name <input value={f.name} onChange={set("name")} /></label>
+        <label>Name <input type="text" value={f.name} onChange={set("name")} /></label>
         <label>Position <select value={f.pos} onChange={set("pos")}><option value="">All</option>{positions.map((p) => <option key={p}>{p}</option>)}</select></label>
         <label>Rarity <select value={f.rarity} onChange={set("rarity")}><option value="">All</option>{RARITIES.map((p) => <option key={p}>{p}</option>)}</select></label>
         <label>Series <select value={f.series} onChange={set("series")}><option value="">All</option>{SERIES.map((p) => <option key={p}>{p}</option>)}</select></label>
