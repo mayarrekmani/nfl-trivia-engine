@@ -176,8 +176,8 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [x] R222 Card front and flippable back (click, tap, F; cross-fade under reduced motion) for every position, rarity and series; readable at 360 px; rarity not shown by colour alone. Test: `ultimate.spec.ts`.
 - [x] R223 Stats and history come only from stored data through templates. Test: `test_catalogue.py`.
 - [x] R224 Photos are recorded URLs with a free licence only, credited on the back, with a silhouette fallback; no image files in the repo. Test: `test_photos.py`, `ultimate.spec.ts`.
-- [ ] R225 Inventory with source and time, filters, progress, visible duplicates, persistence after re-login. Test: `test_inventory.py`, `ultimate.spec.ts`.
-- [ ] R226 One-time starter grant for accounts and anonymous players; earlier earned cards are all kept. Test: `test_inventory.py`.
+- [x] R225 Inventory with source and time, filters, progress, visible duplicates, persistence after re-login. Test: `test_inventory.py`, `ultimate.spec.ts`.
+- [x] R226 One-time starter grant for accounts and anonymous players; earlier earned cards are all kept. Test: `test_inventory.py`.
 
 ## Coins, packs, upgrades (H6, H7, flag `packs`)
 - [ ] R230 Coins come only from validated rounds, scaled and capped; the balance equals the ledger sum. Test: `test_wallet.py`.

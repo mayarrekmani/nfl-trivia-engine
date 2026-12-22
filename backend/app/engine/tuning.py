@@ -77,3 +77,6 @@ CATALOGUE_DOUBLE = 12  # the most famous active players also get a Peak Season c
 BASE_FROM = 2024  # a player with a season this recent gets a Base card, anyone else a Legend
 CARD_MIN_GAMES = 8  # a season counts toward the percentile pool from this many games
 LEGEND_MIN = 90  # a retired player whose career rates at least this is a Legend, else Peak Season
+
+# collection (H5): the one-time starter grant, as (rarity, copies); positions are spread
+STARTER = (("Common", 3), ("Uncommon", 1), ("Rare", 1))

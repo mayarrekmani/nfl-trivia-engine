@@ -156,6 +156,8 @@ export interface UCardSummary {
   card_id: string; player_id: string; display_name: string; position: string; team: string | null;
   series: string; season_year: number | null; rating: number; rarity: string;
 }
+export interface OwnedCard extends UCardSummary { quantity: number; source: string; acquired_at: string }
+export interface Collection { cards: OwnedCard[]; unique: number; copies: number }
 export interface StatLine { label: string; value: number }
 export interface UCard extends UCardSummary {
   team_name: string | null; team_color: string | null; team_color2: string | null;
@@ -265,6 +267,7 @@ export const api = {
   lineups: () => mine<Lineup[]>("/progress/lineups"),
   cards: () => mine<CardBook>("/cards"),
   ultimateCards: () => call<UCardSummary[]>("/ultimate/cards"),
+  collection: () => mine<Collection>("/ultimate/collection", {}),
   ultimateCard: (id: string) => call<UCard>(`/ultimate/cards/${encodeURIComponent(id)}`),
   saveAvatar: (look: AvatarState["avatar"]) => mine<AvatarState>("/avatar", look),
   me: () => call<Profile>("/account/me"),
