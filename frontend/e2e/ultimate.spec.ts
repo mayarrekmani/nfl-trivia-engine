@@ -47,9 +47,10 @@ test("R225 a new player gets a starter, filters narrow it, and it is still there
   await openStarter(page);
   await page.goto("/collection");
   await expect(page.getByRole("heading", { name: /^Collection: 5 of \d+ cards$/ })).toBeVisible();
-  const tiles = page.locator(".utile");
+  await page.getByLabel("Show only owned").check();
+  const tiles = page.locator(".sticker");
   await expect(tiles).toHaveCount(5);
-  const name = (await tiles.first().innerText()).replace(/^\d+\s*/, "").split("\n")[0];
+  const name = await tiles.first().locator(".slot-name").innerText();
   await page.getByLabel("Name").fill(name.slice(0, 4));
   await expect(page.getByText(/^[1-5] shown$/)).toBeVisible();
   await page.getByLabel("Name").fill("");
@@ -57,8 +58,9 @@ test("R225 a new player gets a starter, filters narrow it, and it is still there
   await expect(page.getByText(/^[0-5] shown$/)).toBeVisible();
   await page.getByLabel("Rating at least").fill("");
   await page.reload();
-  await expect(page.locator(".utile")).toHaveCount(5);
-  await page.locator(".utile").first().click();
+  await page.getByLabel("Show only owned").check();
+  await expect(tiles).toHaveCount(5);
+  await tiles.first().click();
   await expect(page.locator(".ucard-front h2")).toBeVisible();
 });
 

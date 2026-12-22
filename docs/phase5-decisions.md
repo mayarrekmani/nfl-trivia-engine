@@ -81,3 +81,11 @@ Who's That Player and Career Detective have one answer. Grid squares fit at leas
 | J5c-c | The progressive photo option, its endpoint and Pillow are removed | R328, owner |
 
 Modes that remain (ask if any other should go): Who's That Player, Statistical Roulette, Career Detective, Dream Team (classic and spin), Grid, Endless, Connections, Milestones, Daily Challenge.
+
+## J6b sticker album
+| Id | Decision | Why |
+|---|---|---|
+| J6b-a | A page is one position group and series, 12 slots ordered by name: 3 across on phones, 4 on desktop | Pages must be the same for every screen, because a finished page pays |
+| J6b-b | A finished page pays 5 coins a slot, once, through the wallet ledger (reason `page`); no card, no migration | Small pages must not be worth as much as full ones |
+| J6b-c | A missing slot's rating and rarity are not sent with it; the rarity and rating filters match owned cards only | R330 |
+| J6b-d | The NEW badge is remembered in the browser and goes when the card is viewed | No migration; on a first visit every owned card is new |

@@ -27,4 +27,5 @@
 - J5 (phone layout, Daily above the fold): R320.
 - J5b (prize wheel, 6 packs): R326, R327.
 - J5c (NFL Roulette and progressive photo removed): R328, R329. 
-- J6 (card design, franchise name of the season, credit lines): R321. Next: J6b, then J7.
+- J6 (card design, franchise name of the season, credit lines): R321. 
+- J6b (sticker-album Collection): R330. Next: J7 (release v1.3.1).

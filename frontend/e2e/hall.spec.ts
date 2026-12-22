@@ -4,14 +4,16 @@ import { answer, expect, openStarter, startWho, test } from "./helpers";
 test("R120 R307 the Hall of Fame shows records, the same cards as Collection and the leaderboards", async ({ page }) => {
   await openStarter(page);
   await page.goto("/collection");
-  const best = (await page.locator(".utile").first().innerText()).replace(/\s+/g, " ").split(", used")[0];
+  await page.getByLabel("Show only owned").check(); // best first
+  const best = page.locator(".sticker").first();
+  const bestName = `${await best.locator(".slot-rating").innerText()} ${await best.locator(".slot-name").innerText()}`;
   const target = await startWho(page);
   await page.waitForTimeout(1100); // faster than a person can read earns nothing
   await answer(page, target.display_name);
   await expect(page.getByTestId("reward")).toBeVisible();
   await page.goto("/hall");
   await expect(page.getByRole("row", { name: /Who's That Player 1 1 / })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Rarest cards" })).toContainText(best.split(",")[0]);
+  await expect(page.getByRole("region", { name: "Rarest cards" })).toContainText(bestName);
   await expect(page.getByRole("heading", { name: "Leaderboards" })).toBeVisible();
   await page.evaluate(axeCore.source);
   await page.waitForTimeout(600); // entry animations

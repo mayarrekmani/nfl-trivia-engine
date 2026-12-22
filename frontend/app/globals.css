@@ -366,6 +366,44 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .pack-card.down { color: #F7F8F4; border-color: #E9E6DC; background: radial-gradient(circle, #B45309 0 22%, #E9E6DC 23% 25%, transparent 26%), repeating-linear-gradient(0deg, #14532D 0 18px, #166534 18px 36px); }
 .pack-card.down span { background: #0F1B2D; padding: 2px 8px; border-radius: 4px; }
 @keyframes pack-turn { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
+.album-nav { display: flex; justify-content: space-between; gap: var(--s-2); }
+.album-nav [aria-disabled="true"] { opacity: .5; }
+.toc { columns: 14rem; padding-left: var(--s-5); }
+.toc button { font: inherit; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; min-height: 44px; text-align: left; }
+.toc button[aria-current] { font-weight: 800; text-decoration: none; }
+/* the page is paper in both themes; the stickers sit on it */
+.album-page { --paper:#EFEBDD; --paper-ink:#2B2F38; background: var(--paper); color: var(--paper-ink); border: 1px solid #B9B29C; border-radius: 4px 12px 12px 4px; box-shadow: inset 14px 0 18px -14px rgb(0 0 0 / .5), 0 6px 16px rgb(0 0 0 / .2); padding: var(--s-3); transform-origin: left center; animation: turn .45s var(--ease); touch-action: pan-y; }
+.album-page.back { animation-name: turn-back; }
+.album-page p { margin: var(--s-1) 0; }
+.album-page .muted { color: #55596A; }
+.album-page progress { width: 100%; height: 8px; accent-color: #166534; }
+.album-page.done { border: 3px solid #B8860B; }
+@keyframes turn { from { transform: perspective(900px) rotateY(55deg); opacity: .3; } }
+@keyframes turn-back { from { transform: perspective(900px) rotateY(-35deg); opacity: .3; } }
+.slots { list-style: none; padding: 0; margin: var(--s-2) 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+@media (min-width: 768px) { .slots { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.slot { position: relative; width: 100%; aspect-ratio: 5/7; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; gap: 2px; padding: var(--s-1); font: .75rem/1.2 var(--font-text); overflow: hidden; border-radius: 6px; }
+.slot-no { position: absolute; top: 3px; left: 5px; font-weight: 700; }
+.slot-name { font-weight: 700; overflow-wrap: anywhere; }
+.slot.missing { border: 2px dashed #8B8775; background: #E2DECF; color: #45453F; }
+.slot.missing svg { position: absolute; inset: 14% 18% auto; width: 64%; fill: #C3BFAE; }
+.slot.missing .slot-name, .slot.missing .slot-meta { position: relative; }
+.sticker { border: 3px solid #fff; color: #fff; background: linear-gradient(200deg, color-mix(in srgb, var(--team2) 55%, var(--team)), var(--team) 45%, #0F1B2D 80%); box-shadow: 0 2px 4px rgb(0 0 0 / .4); text-shadow: 0 1px 2px #000; }
+.slot-open { position: absolute; inset: 0; z-index: 1; background: none; border: 0; cursor: pointer; }
+.slot-open:focus-visible { outline: 3px solid var(--yard); outline-offset: -5px; }
+.sticker::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / .2) 46%, transparent 57%); }
+.sticker.uncommon { border-color: #C3CDD8; } .sticker.rare { border-color: #4C8DF0; } .sticker.elite { border-color: #E3B52A; } .sticker.iconic { border-image: conic-gradient(#FF9AD5, #FFE17A, #8DF5C0, #7CC8FF, #C9A2FF, #FF9AD5) 1; }
+.slot-rating { font: 800 2rem/1 var(--font-display); margin-bottom: auto; margin-top: 30%; }
+.slot-dup { position: absolute; top: 3px; right: 3px; background: #fff; color: #0F1B2D; text-shadow: none; border-radius: 99px; padding: 0 6px; font-weight: 800; }
+.slot-new { position: absolute; top: 3px; left: 50%; transform: translateX(-50%); background: #B45309; border-radius: 99px; padding: 0 6px; font-weight: 800; }
+.sticker.fresh { animation: stick .7s var(--ease) calc(var(--i) * .12s) backwards; }
+@keyframes stick { from { transform: translate(40px, -120px) scale(1.5) rotate(14deg); opacity: 0; } 70% { transform: scale(.94) rotate(-2deg); opacity: 1; } }
+.cheer { border: 3px solid #B8860B; border-radius: 8px; padding: var(--s-3); font-weight: 700; animation: stick .7s var(--ease); }
+dialog.zoom { width: min(94vw, 420px); max-height: 92dvh; overflow: auto; background: var(--surface); color: var(--ink); border: 2px solid var(--border); border-radius: 12px; }
+dialog.zoom::backdrop { background: rgb(0 0 0 / .7); }
+.album { overflow-x: clip; } /* a sticker flying in must not widen the page */
+@media (prefers-reduced-motion: reduce) { .album-page, .album-page.back { animation: fade .2s; } .sticker.fresh, .cheer { animation: none; } }
+@keyframes fade { from { opacity: 0; } }
 .ucard-stage { display: grid; place-items: center; }
 .utiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--s-2); }
 .utile { width: 100%; text-align: left; min-height: 44px; display: grid; gap: 2px; }

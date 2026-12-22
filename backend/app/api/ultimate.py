@@ -12,7 +12,7 @@ from app.db.models import Card, CardInventory, PlayerProgress
 from app.engine import clock
 from app.engine import daily as calendar
 from app.engine import tuning as t
-from app.nfl import cardview, inventory, packs, upgrades
+from app.nfl import album, cardview, inventory, packs, upgrades
 
 router = APIRouter(prefix="/ultimate", dependencies=[Depends(require("ultimate"))])
 
@@ -58,7 +58,8 @@ def collection(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
     if settings.enabled("packs"):
         rewards = upgrades.settle(db, row, calendar.puzzle_date(clock.now()))
     out = {
-        "cards": cards, "unique": len(cards), "copies": sum(c["quantity"] for c in cards),
+        "cards": cards, "pages": album.pages(db), "unique": len(cards),
+        "copies": sum(c["quantity"] for c in cards),
         "training": row.state.get("training", 0), "coins": packs.balance(db, row.id),
         "cap": t.COIN_DAILY_CAP,
         "left": packs.left_today(db, row.id, calendar.puzzle_date(clock.now())),
