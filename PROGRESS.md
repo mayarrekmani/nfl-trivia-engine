@@ -37,3 +37,4 @@
 - H7 (#77) merged: migration 0012 (`card_inventory.level`), convert, upgrade, goals.
 - H8 (#78) merged: `/squad`, squad page and image, no migration.
 - H9 (#79) merged; H9b spin draft phone layout on `phase4/h9-spin-phone`. Next: merge it, tag and release v1.3.0 (`gh release create`), then create DONE-PHASE4 if the Definition of Done holds.
+- v1.3.0 released at 53089b1; clean clone passed `npm run setup` and `npm run check`. Phase 4 complete.
