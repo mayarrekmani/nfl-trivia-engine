@@ -1,6 +1,7 @@
 // Typed client for the game API. Field names match docs/api.md.
 import type { Look } from "@/components/avatar/Avatar";
 import { signedIn, type Me } from "./account";
+import { friendly } from "./errors";
 import { cue, type Cue } from "./sound";
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -101,12 +102,9 @@ export interface Category { key: string; label: string; unit: string; position_g
 export type Keep = Partial<{ team: string; position: string; season: number; category: string; difficulty: string; player: string }>;
 export type GenerateBody = Partial<Settings> & { mode: Mode; session_id?: string; keep?: Keep; avoid?: Keep };
 
-const readable: Record<string, string> = {
-  no_valid_combination: "No challenge fits these settings. Choose an easier difficulty, widen the season range or include the postseason, then start again.",
-};
 export class ApiError extends Error {
   constructor(public status: number, public detail: string) {
-    super(readable[detail] ?? detail);
+    super(friendly(detail, status));
   }
 }
 
@@ -158,12 +156,12 @@ export interface UCardSummary {
 }
 export interface OwnedCard extends UCardSummary { quantity: number; level: number; shown: number; source: string; acquired_at: string }
 export interface Rewards { coins: number; cards: string[] }
-export interface Collection { cards: OwnedCard[]; unique: number; copies: number; training: number; coins: number; rewards: Rewards | null; costs: { points: number[]; coins: number[]; per_duplicate: Record<string, number> } }
+export interface Collection { cards: OwnedCard[]; unique: number; copies: number; training: number; coins: number; cap: number; left: number; rewards: Rewards | null; costs: { points: number[]; coins: number[]; per_duplicate: Record<string, number> } }
 export interface Pack {
   pack: string; title: string; price: number; size: number; guarantee: string; series: string;
   rarities: string[]; odds: number[]; first_card_odds: number[];
 }
-export interface Shop { coins: number; packs: Pack[] }
+export interface Shop { coins: number; cap: number; left: number; packs: Pack[] }
 export interface Opened { coins: number; replay: boolean; cards: UCardSummary[] }
 export interface SquadSlot { slot: string; accepts: string[]; card: (UCardSummary & { shown: number; level: number }) | null }
 export interface Squad { slots: SquadSlot[]; overall: number; weights: Record<string, number> }
@@ -180,7 +178,7 @@ export interface CardBook { cards: Card[]; positions: Completion[]; teams: Compl
 export interface AvatarState {
   avatar: Record<string, number | string>; level: number; locks: Record<string, (number | null)[]>; favorite_team: string | null;
 }
-export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress; achievements?: string[]; quests?: string[]; cards?: Card[]; coins?: number }
+export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress; achievements?: string[]; quests?: string[]; cards?: Card[]; coins?: number; coins_left?: number | null }
 
 const PLAYER = "nfl-trivia-player";
 /** This browser's anonymous progress record. Only the server writes to it. */
@@ -282,7 +280,7 @@ export const api = {
   buyPack: (pack: string, key: string) =>
     call<Opened>(`/packs/${encodeURIComponent(pack)}/buy`, { headers: { "x-player": playerId(), "idempotency-key": key }, method: "POST", json: {} }),
   convertCard: (id: string) => mine<{ gained: number; training: number }>(`/ultimate/cards/${encodeURIComponent(id)}/convert`, {}),
-  upgradeCard: (id: string, to_level: number) => mine<{ level: number; training: number; coins: number; rewards: Rewards }>(`/ultimate/cards/${encodeURIComponent(id)}/upgrade`, { to_level }),
+  upgradeCard: (id: string, to_level: number) => mine<{ level: number; training: number; coins: number; cap: number; left: number; rewards: Rewards }>(`/ultimate/cards/${encodeURIComponent(id)}/upgrade`, { to_level }),
   squad: () => mine<Squad>("/squad"),
   saveSquad: (slots: Record<string, string | null>) => mine<Squad>("/squad", { slots }),
   squadFromDreamTeam: () => mine<Record<string, string | null>>("/squad/from-dream-team"),

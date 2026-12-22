@@ -36,7 +36,7 @@ export default function CollectionPage() {
     <>
       <h1>Collection: {book.unique} of {total || "…"} cards</h1>
       <p>{book.copies - book.unique} duplicate {book.copies - book.unique === 1 ? "copy" : "copies"}. Series: {SERIES.map((s) => `${s} ${book.cards.filter((c) => c.series === s).length}`).join(", ")}.</p>
-      {features?.includes("packs") && <p>Coins: <b>{book.coins}</b>. Training points: <b>{book.training}</b>.</p>}
+      {features?.includes("packs") && <p>Coins: <b>{book.coins}</b>. Training points: <b>{book.training}</b>. Rounds pay up to {book.cap} coins a day; {book.left} left today.</p>}
       {open && <div className="ucard-stage"><UltimateCard card={open} key={open.card_id} /></div>}
       {mine && (
         <section aria-label="Upgrade this card">
@@ -47,6 +47,10 @@ export default function CollectionPage() {
               Upgrade to level {mine.level + 1}: rating {mine.shown} to {Math.min(99, mine.shown + 1)}, costs {book.costs.points[mine.level]} points and {book.costs.coins[mine.level]} coins
             </button>
           )}
+          {mine.level < book.costs.points.length && (book.training < book.costs.points[mine.level] || book.coins < book.costs.coins[mine.level]) && (
+            <p className="small">To upgrade you need {book.costs.points[mine.level]} training points (you have {book.training}) and {book.costs.coins[mine.level]} coins (you have {book.coins}). Duplicate cards turn into training points.</p>
+          )}
+          <p className="small muted">A card can be upgraded {book.costs.points.length} times, to a shown rating of 99 at most.</p>
           {mine.quantity > 1 && (
             <button type="button" className="btn" onClick={() => act(api.convertCard(mine.card_id), "Duplicates converted.")}>
               Convert {mine.quantity - 1} duplicate {mine.quantity === 2 ? "copy" : "copies"} into {(mine.quantity - 1) * (book.costs.per_duplicate[mine.rarity] ?? 0)} training points

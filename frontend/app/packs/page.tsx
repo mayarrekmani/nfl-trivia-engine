@@ -44,7 +44,7 @@ export default function Packs() {
   return (
     <>
       <h1>Packs</h1>
-      <p role="status">Coins: <b>{shop.coins}</b>. Earn them by finishing rounds. Cards are never for sale for real money.</p>
+      <p role="status">Coins: <b>{shop.coins}</b>. Earn them by finishing rounds. Rounds pay up to {shop.cap} coins a day; {shop.left} left today. Cards are never for sale for real money.</p>
       {error && <ErrorPanel error={error} onRetry={() => setError(null)} />}
       {opened && (
         <section aria-label="Pack opened">

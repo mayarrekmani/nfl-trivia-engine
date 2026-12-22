@@ -41,4 +41,4 @@
 
 ## Phase 5 (v1.3.1, fixes from the live QA)
 - Kickoff done: SPEC R301-R330, PLAN J1-J7, issues #82-#92, docs/phase5-decisions.md
-- J1 on `phase5/j1-integrity` (R301-R303). Next: J2.
+- J1 (#93) merged: R301-R303. J2 on `phase5/j2-packs` (R304-R306). Next: J2b.

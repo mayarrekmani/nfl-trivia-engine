@@ -205,3 +205,18 @@ def test_R62_deleting_an_account_removes_its_coins_cards_and_packs(client, db, c
     assert web.post("/account/delete", json=body).status_code == 204
     for model in (CardInventory, WalletEntry, PackOpening):
         assert db.scalar(select(func.count()).select_from(model)) == 0
+
+
+def test_R306_the_daily_cap_and_what_is_left_are_reported(
+    client: TestClient,
+    db: Session,
+    later,
+    monkeypatch: pytest.MonkeyPatch,  # noqa: F811
+) -> None:
+    monkeypatch.setattr(t, "COIN_DAILY_CAP", 30)
+    who = me()
+    shop = client.get("/packs", headers=who).json()
+    assert (shop["cap"], shop["left"]) == (30, 30)
+    got = claim(client, answered(client, db, later), who)
+    assert got["coins_left"] == 30 - got["coins"]
+    assert client.get("/packs", headers=who).json()["left"] == got["coins_left"]
