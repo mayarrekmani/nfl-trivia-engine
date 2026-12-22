@@ -29,5 +29,7 @@
 - Kickoff done: SPEC R200-R253, PLAN H1-H9, issues #59-#67, docs/game-design.md (Phase 4), docs/phase4-decisions.md
 - H1 (#68) merged: favorite team and jersey number (no flag, no migration)
 - H2 (#70) merged: `player_fame` table, `python -m fame`, docs/fame-tiers.md. Owner runs migration 0008 then `npm run ingest` before H3 reads tiers.
-- H3 (PR open on `phase4/h3-difficulty`): selector, tiers in every mode, 500-round tests; typed Who e2e now plays at Medium. Next: H4 (cards, flag `ultimate`) on `phase4/h4-cards`.
-- H3 (#71) merged. H4 (PR open on `phase4/h4-cards`): migration 0009 (`cards`, `card_photos`, RLS), `python -m catalogue` (338 cards), `python -m photos` (34 cards with a free photo), `/ultimate/cards`, flippable card at `/ultimate`. Owner: migration 0009, `npm run ingest`. Next: H5 (collection) on `phase4/h5-collection`.
+
+- H3 (#71) merged: selector, tiers in every mode, 500-round tests.
+- H4 (#72) merged: migration 0009 (`cards`, `card_photos`, RLS), `python -m catalogue` (338 cards), `python -m photos` (34 cards with a free photo), `/ultimate/cards`, flippable card at `/ultimate`. Owner: migration 0009 then `npm run ingest`.
+- Next: H5 collection (#63) on `phase4/h5-collection`: inventory table, starter grant, map Phase 3 earned cards, filters. Then H6-H9. DONE-PHASE4 not created.
