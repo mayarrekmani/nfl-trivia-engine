@@ -296,3 +296,46 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .faces img, .faces .pcard-none { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
 .choices { display: grid; gap: var(--s-2); max-width: 640px; }
 .btn.choice { width: 100%; min-height: 56px; justify-content: flex-start; font-size: 1.125rem; }
+
+/* Ultimate cards (H4): original frame, drawn in CSS. */
+.ucard { --team:#334155; --team2:#94A3B8; --mx:50%; --my:50%; position: relative; width: min(100%, 300px); aspect-ratio: 5/7; perspective: 900px; margin: var(--s-3) auto; }
+.ucard-side { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; background: #0F1B2D; color: #F2F4EF; border: 6px solid var(--team); box-shadow: 0 6px 18px rgb(0 0 0 / .35); backface-visibility: hidden; transition: transform .6s var(--ease), opacity .6s; }
+.ucard-side::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, var(--team) 0 28%, transparent 28.2%), repeating-linear-gradient(45deg, rgb(255 255 255 / .03) 0 2px, transparent 2px 5px); pointer-events: none; }
+.ucard-side.back { transform: rotateY(180deg); overflow: auto; }
+.ucard.flipped .front { transform: rotateY(-180deg); }
+.ucard.flipped .back { transform: rotateY(0); }
+.ucard-flip { position: absolute; inset: 0; z-index: 3; background: none; border: 0; cursor: pointer; border-radius: 14px; }
+.ucard-flip:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.ucard.flipped .ucard-flip { inset: 0 0 auto auto; width: 44px; height: 44px; }
+.ucard-front { position: relative; height: 100%; }
+.ucard-photo { position: absolute; inset: 0 0 38% 0; display: grid; place-items: end center; }
+.ucard-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ucard-photo svg { width: 70%; fill: rgb(255 255 255 / .35); }
+.ucard-rating { position: absolute; top: 8px; left: 10px; margin: 0; display: grid; font-weight: 800; text-align: center; line-height: 1; text-shadow: 0 1px 3px #000; }
+.ucard-rating span { font-size: 2.6rem; }
+.ucard-rating abbr { font-size: .95rem; text-decoration: none; background: var(--team2); color: #0F1B2D; border-radius: 4px; padding: 1px 4px; margin-top: 4px; }
+.ucard-series { position: absolute; top: 10px; right: 10px; margin: 0; font-size: .8rem; font-weight: 700; background: #0F1B2D; padding: 2px 8px; border-radius: 999px; }
+.ucard-banner { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--s-2) var(--s-3); background: linear-gradient(0deg, #0F1B2D 80%, transparent); }
+.ucard-banner h2 { margin: 0; font-size: 1.25rem; border: 0; text-transform: uppercase; }
+.ucard-banner p, .ucard-stats { margin: 2px 0 0; }
+.ucard-stats { position: absolute; left: var(--s-3); right: var(--s-3); bottom: 4px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 2px var(--s-3); }
+.ucard-banner { padding-bottom: 46px; }
+.ucard-back { position: relative; padding: var(--s-3); display: grid; gap: var(--s-2); }
+.ucard-back h2, .ucard-back p, .ucard-attrs { margin: 0; }
+.ucard-attrs { padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px var(--s-3); }
+.ucard-table { overflow-x: auto; }
+.ucard-table table { font-size: .75rem; }
+.ucard-back a { color: var(--yard); }
+.ucard.foil .ucard-side.front::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: .35; background: radial-gradient(circle at var(--mx) var(--my), #fff 0, #ffd36b 18%, #7bd8ff 36%, transparent 60%); }
+.ucard.r-iconic .ucard-side { border-image: linear-gradient(135deg, #ffd36b, #fff, #ffd36b) 1; }
+.ucard-stage { display: grid; place-items: center; }
+.utiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--s-2); }
+.utile { width: 100%; text-align: left; min-height: 44px; display: grid; gap: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .ucard-side { transition: opacity .2s; }
+  .ucard.flipped .front, .ucard-side.back { transform: none; }
+  .ucard-side.back { opacity: 0; pointer-events: none; }
+  .ucard.flipped .front { opacity: 0; }
+  .ucard.flipped .back { opacity: 1; pointer-events: auto; }
+  .ucard.foil .ucard-side.front::after { display: none; }
+}

@@ -104,7 +104,7 @@ card_id, player_id, display_name, position, team_at_edition, card_series (Base, 
 Six attributes per position, each the percentile (0-1) of one stored stat among all seasons (Base, Peak Season) or careers (Legend) of that position group. Weighted mean m, then overall = 55 + round(44 x m). Base uses the last two seasons' better season; Peak Season the best season; Legend the career. QB: pass yards, TD, yards per game, TD-to-INT, rushing yards, games. RB: rush yards, rush TD, receptions, receiving yards, total TD, games. WR/TE: receptions, yards, yards per catch, TD, yards per game, games. Defense: tackles, sacks, interceptions, forced fumbles, takeaways, games. K, P and OL have no stats in our data and are left out.
 
 ## Rarity
-Points = overall + 0.1 x fame, +3 for Legend. Iconic from 103, Elite 97, Rare 89, Uncommon 80, else Common.
+Points = overall + 0.1 x fame, +3 for Legend. Iconic from 108, Elite 105, Rare 100, Uncommon 94, else Common (set so the catalogue is roughly 15, 25, 30, 20, 10 percent).
 
 ## Economy (H6, H7)
 Coins per paid round: 20 x difficulty x streak multiplier (easy 1, medium 1.5, hard 2); grid 12 per square; Dream Team 1 per percent; consolation 2. Daily cap 1,500.

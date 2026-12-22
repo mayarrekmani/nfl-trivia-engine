@@ -1,5 +1,6 @@
 """Checks and the single-transaction load."""
 
+import json
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -13,6 +14,8 @@ from app.db import models as m
 from .transform import STATS, Tables, transform
 
 FAME_CSV = Path(__file__).resolve().parents[1] / "fame" / "fame.csv"
+CARDS_JSON = Path(__file__).resolve().parents[1] / "catalogue" / "cards.json"
+PHOTOS_CSV = Path(__file__).resolve().parents[1] / "photos" / "photos.csv"
 _FAME_COLS = ["player_id", "fame_score", "tier", "sources"]
 MAX_DROPPED_SHARE = 0.01  # weekly rows without a known player or a team
 
@@ -105,12 +108,36 @@ def load(conn: Connection, t: Tables) -> None:
         _replace(conn, m.PlayerBio, t.bio)
     if inspect(conn).has_table(m.PlayerFame.__tablename__):  # absent before migration 0008
         _replace(conn, m.PlayerFame, _fame(t.players))
+    if inspect(conn).has_table(m.Card.__tablename__):  # absent before migration 0009
+        _upsert(conn, m.Card, _cards(t.players, t.teams))  # cards are permanent: never replaced
+        _replace(conn, m.CardPhoto, _photos(t.players))
     check_career(conn)
 
 
 def _fame(players: pd.DataFrame) -> pd.DataFrame:
     """The committed table, minus players this load does not have."""
     df = pd.read_csv(FAME_CSV) if FAME_CSV.exists() else pd.DataFrame(columns=_FAME_COLS)
+    return df[df["player_id"].isin(players["player_id"])]
+
+
+def _cards(players: pd.DataFrame, teams: pd.DataFrame) -> pd.DataFrame:
+    """The committed catalogue, minus players or teams this load does not have."""
+    df = (
+        pd.DataFrame(json.loads(CARDS_JSON.read_text(encoding="utf-8")))
+        if CARDS_JSON.exists()
+        else pd.DataFrame(columns=["card_id", "player_id"])
+    )
+    df = df[df["player_id"].isin(players["player_id"])]
+    if "team_at_edition" in df:
+        df["team_at_edition"] = df["team_at_edition"].where(
+            df["team_at_edition"].isin(teams["team_id"]), None
+        )
+    return df
+
+
+def _photos(players: pd.DataFrame) -> pd.DataFrame:
+    cols = ["player_id", "url", "author", "license", "page_url", "action"]
+    df = pd.read_csv(PHOTOS_CSV) if PHOTOS_CSV.exists() else pd.DataFrame(columns=cols)
     return df[df["player_id"].isin(players["player_id"])]
 
 

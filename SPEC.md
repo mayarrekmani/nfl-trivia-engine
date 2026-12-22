@@ -171,11 +171,11 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [ ] R215 Easy Who's That Player offers four names, one right, and no short timer. Test: `test_difficulty.py`, `difficulty.spec.ts`.
 
 ## Cards (H4, H5, flag `ultimate`)
-- [ ] R220 A card is separate from a player; one player can hold several cards; about 300 validated cards from a repeatable script. Test: `test_catalogue.py`.
-- [ ] R221 Ratings are `custom` v1, position-aware, versioned, with stored inputs and six attributes. Test: `test_catalogue.py`.
-- [ ] R222 Card front and flippable back (click, tap, F; cross-fade under reduced motion) for every position, rarity and series; readable at 360 px; rarity not shown by colour alone. Test: `ultimate.spec.ts`.
-- [ ] R223 Stats and history come only from stored data through templates. Test: `test_catalogue.py`.
-- [ ] R224 Photos are recorded URLs with a free licence only, credited on the back, with a silhouette fallback; no image files in the repo. Test: `test_photos.py`, `ultimate.spec.ts`.
+- [x] R220 A card is separate from a player; one player can hold several cards; about 300 validated cards from a repeatable script. Test: `test_catalogue.py`.
+- [x] R221 Ratings are `custom` v1, position-aware, versioned, with stored inputs and six attributes. Test: `test_catalogue.py`.
+- [x] R222 Card front and flippable back (click, tap, F; cross-fade under reduced motion) for every position, rarity and series; readable at 360 px; rarity not shown by colour alone. Test: `ultimate.spec.ts`.
+- [x] R223 Stats and history come only from stored data through templates. Test: `test_catalogue.py`.
+- [x] R224 Photos are recorded URLs with a free licence only, credited on the back, with a silhouette fallback; no image files in the repo. Test: `test_photos.py`, `ultimate.spec.ts`.
 - [ ] R225 Inventory with source and time, filters, progress, visible duplicates, persistence after re-login. Test: `test_inventory.py`, `ultimate.spec.ts`.
 - [ ] R226 One-time starter grant for accounts and anonymous players; earlier earned cards are all kept. Test: `test_inventory.py`.
 

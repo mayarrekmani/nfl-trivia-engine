@@ -23,6 +23,7 @@ from app.api import (
     progress,
     quests,
     reference,
+    ultimate,
 )
 from app.config import settings
 from app.db.session import get_session
@@ -51,6 +52,7 @@ app.include_router(endless.router)
 app.include_router(avatar.router)
 app.include_router(quests.router)
 app.include_router(cards.router)
+app.include_router(ultimate.router)
 app.include_router(connections.router)
 app.include_router(challenges.router)
 

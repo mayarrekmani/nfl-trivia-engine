@@ -65,3 +65,15 @@ FAMOUS_MIN = {"easy": 3, "medium": 2}
 FAMOUS_SLOT = {"easy": 3}
 EASY_CHOICES = 4  # Who's That Player on easy: one right name among this many
 EASY_MIN_SECONDS = 60  # a timed easy photo round gets at least this long
+
+# cards (H4): docs/game-design.md
+RATING_VERSION = "v1"
+RATING_BASE, RATING_SPAN = 55, 44  # overall = 55 + round(44 x weighted mean percentile)
+RARITIES = ("Common", "Uncommon", "Rare", "Elite", "Iconic")
+RARITY_FLOORS = (0, 94, 100, 105, 108)  # points needed for each of RARITIES
+FAME_POINTS, LEGEND_POINTS = 0.1, 3  # points = overall + 0.1 x fame (+3 for Legend)
+CATALOGUE_QUOTA = {"QB": 40, "RB": 45, "WR": 55, "TE": 30, "DL": 40, "LB": 40, "DB": 45}
+CATALOGUE_DOUBLE = 12  # the most famous active players also get a Peak Season card
+BASE_FROM = 2024  # a player with a season this recent gets a Base card, anyone else a Legend
+CARD_MIN_GAMES = 8  # a season counts toward the percentile pool from this many games
+LEGEND_MIN = 90  # a retired player whose career rates at least this is a Legend, else Peak Season
