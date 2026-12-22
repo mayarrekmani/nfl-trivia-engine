@@ -305,8 +305,7 @@ export function candidates(ch: StatChallenge): Candidate[] {
         (h) =>
           h.player_id === p.player_id &&
           h.team_id === ch.team!.team_id &&
-          h.season >= lo &&
-          h.season <= hi &&
+          (ch.scope === "season" ? h.season === ch.season : h.season >= lo && h.season <= hi) && // R313
           types.includes(h.season_type),
       );
     out.push({ player_id: p.player_id, display_name: p.display_name, val, uniq: isUnique(p.display_name), played });

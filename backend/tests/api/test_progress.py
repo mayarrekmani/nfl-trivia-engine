@@ -1,3 +1,4 @@
+import random
 import uuid
 
 import pytest
@@ -8,7 +9,7 @@ from test_leaderboard import PASSWORD, later, player, target  # noqa: F401
 
 from app.config import settings
 from app.db.models import PlayerProgress, XpAward
-from app.engine import tuning
+from app.engine import surprise, tuning
 
 
 def me() -> dict[str, str]:
@@ -110,3 +111,24 @@ def test_R110_a_surprise_round_comes_once_and_doubles_xp(client, db, later, monk
     ).json()
     assert again["surprise"] is None
     assert claim(client, cid, who)["xp"] == 300  # medium, doubled
+    third = client.post(
+        "/game/generate",
+        json={"mode": "player_identification", "session_id": first["session_id"]},
+    ).json()
+    assert third["surprise"] == "double"  # R318: a session is not limited to one
+
+
+def test_R318_surprises_come_at_the_documented_rate() -> None:
+    rng, p = random.Random(1), surprise.chance(0.08)
+    last, seen = False, 0
+    for _ in range(200_000):
+        last = not last and rng.random() < p
+        seen += last
+    assert abs(seen / 200_000 - 0.08) < 0.003
+    assert surprise.chance(0) == 0
+
+
+@pytest.mark.parametrize("path", ["/detective/start", "/challenges/start"])
+def test_R318_every_guessing_mode_can_be_a_surprise(client, monkeypatch, path) -> None:
+    monkeypatch.setattr(settings, "surprise_chance", 1.0)
+    assert client.post(path, json={}).json()["surprise"] == "double"

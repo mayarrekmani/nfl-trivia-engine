@@ -117,3 +117,12 @@ def test_R301_the_photo_address_arrives_only_with_the_photo_clue(
     image = body["clues"][-1]["image"]
     assert image == who.headshot_url and who.player_id not in image
     assert who.display_name.split()[-1].lower() not in image.lower()
+
+
+def test_R314_easy_has_as_many_clues_as_medium(client: TestClient) -> None:
+    total = {}
+    for level in ("easy", "medium"):
+        ch = client.post("/detective/start", json={"difficulty": level}).json()
+        body = {"challenge_id": ch["challenge_id"]}
+        total[level] = client.post("/detective/clue", json=body).json()["total"]
+    assert total["easy"] >= total["medium"] > 1

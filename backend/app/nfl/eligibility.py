@@ -21,14 +21,24 @@ def num(v: Any) -> int | float:
     return int(v) if v == v.to_integral_value() else float(v)
 
 
+def team_seasons(rules: Rules) -> tuple[int, int]:
+    """R313, the team rule: a single-season question means the team of that season; anything else
+    means any season in the range. Text, answer set and validator all read this."""
+    if rules["scope"] == "season":
+        return rules["season"], rules["season"]
+    r0, r1 = rules["season_range"]
+    return r0, r1
+
+
 def _base(
     rules: Rules, threshold: float, ids: list[str] | None, with_team: bool
 ) -> tuple[str, dict[str, Any]]:
     col = CATEGORIES[rules["category"]].key  # whitelisted key, safe to interpolate
+    h0, h1 = team_seasons(rules)
     r0, r1 = rules["season_range"]
     a0, a1 = (rules["season"], rules["season"]) if rules["scope"] == "season" else (r0, r1)
     params: dict[str, Any] = {
-        "a0": a0, "a1": a1, "r0": r0, "r1": r1, "types": rules["types"],
+        "a0": a0, "a1": a1, "h0": h0, "h1": h1, "types": rules["types"],
         "groups": rules["positions"], "thr": threshold,
         "excl": rules.get("exclude_player_id") or "",
         "ids": ids, "team": rules.get("team"), "pool": rules.get("pool"),
@@ -48,7 +58,7 @@ def _base(
 ), h AS (
   SELECT DISTINCT v.player_id, t.team_id FROM v
   JOIN player_team_history t ON t.player_id = v.player_id
-  WHERE t.season BETWEEN :r0 AND :r1 AND t.season_type = ANY(:types)
+  WHERE t.season BETWEEN :h0 AND :h1 AND t.season_type = ANY(:types)
     {"AND t.team_id = :team" if with_team else ""}
 )"""
     return sql, params
@@ -91,7 +101,8 @@ def player_info(db: Session, rules: Rules, player_id: str) -> tuple[int | float,
     col = CATEGORIES[rules["category"]].key
     r0, r1 = rules["season_range"]
     a0, a1 = (rules["season"], rules["season"]) if rules["scope"] == "season" else (r0, r1)
-    p = {"pid": player_id, "a0": a0, "a1": a1, "r0": r0, "r1": r1, "types": rules["types"]}
+    h0, h1 = team_seasons(rules)
+    p = {"pid": player_id, "a0": a0, "a1": a1, "h0": h0, "h1": h1, "types": rules["types"]}
     one = ", season" if rules["scope"] == "any_season" else ""
     val = db.scalar(
         text(
@@ -106,7 +117,7 @@ def player_info(db: Session, rules: Rules, player_id: str) -> tuple[int | float,
     played = db.scalar(
         text(
             "SELECT EXISTS (SELECT 1 FROM player_team_history WHERE player_id = :pid "
-            "AND team_id = :team AND season BETWEEN :r0 AND :r1 AND season_type = ANY(:types))"
+            "AND team_id = :team AND season BETWEEN :h0 AND :h1 AND season_type = ANY(:types))"
         ),
         {**p, "team": rules["team"]},
     )

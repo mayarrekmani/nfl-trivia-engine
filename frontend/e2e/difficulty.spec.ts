@@ -42,3 +42,22 @@ test("the hub with the selector fits 360px", async ({ page }) => {
   await expect(level(page, "Easy")).toBeVisible();
   await noHorizontalOverflow(page);
 });
+
+test("R315 one difficulty: it can be changed between rounds and every start screen shows it", async ({ page }) => {
+  await page.goto("/who");
+  await page.getByLabel("Difficulty").selectOption({ label: "Medium" });
+  await page.getByRole("button", { name: "Start round" }).click();
+  await expect(answerBox(page)).toBeVisible();
+  await page.getByRole("button", { name: "Give up" }).click();
+  await expect(level(page, "Medium")).toBeChecked();
+  const saved = page.waitForResponse((r) => r.url().endsWith("/progress/difficulty") && r.ok());
+  await level(page, "Easy").check();
+  await saved;
+  await page.getByRole("button", { name: "Next round" }).click();
+  await expect(page.getByRole("group", { name: "Choose the player" })).toBeVisible();
+  await expect(page.getByText("Type a name above")).toHaveCount(0);
+  await page.goto("/detective");
+  await expect(page.getByLabel("Difficulty")).toHaveValue("easy");
+  await page.goto("/grid");
+  await expect(level(page, "Easy")).toBeChecked();
+});

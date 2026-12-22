@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from sqlalchemy import func, select, text
+from sqlalchemy import case, func, select, text
 from sqlalchemy.orm import Session
 
 from app.db.models import Player, PlayerAlias, PlayerTeamHistory
@@ -34,16 +34,27 @@ def search(db: Session, q: str) -> list[Player]:
     n = normalize(q)
     if len(n) < 2:
         return []
-    ids = (
-        select(PlayerAlias.player_id)
+    # R317: exact name, then names starting with it, then a later word starting with it
+    best = func.min(
+        case((PlayerAlias.normalized == n, 0), (PlayerAlias.normalized.like(f"{n}%"), 1), else_=2)
+    )
+    hits = (
+        select(PlayerAlias.player_id, best.label("rank"))
         .where(PlayerAlias.normalized.like(f"{n}%") | PlayerAlias.normalized.like(f"% {n}%"))
-        .distinct()
+        .group_by(PlayerAlias.player_id)
+        .subquery()
     )
     return list(
         db.scalars(
             select(Player)
-            .where(Player.player_id.in_(ids))
-            .order_by(Player.last_season.desc().nulls_last(), Player.display_name)
+            .join(hits, hits.c.player_id == Player.player_id)
+            .order_by(
+                hits.c.rank,
+                # "Frank Gore" before "Frank Gore Jr.", whose alias without the suffix also matches
+                Player.display_name.regexp_match(r" (Jr\.?|Sr\.?|II|III|IV|V)$"),
+                Player.last_season.desc().nulls_last(),
+                Player.display_name,
+            )
             .limit(8)
         )
     )

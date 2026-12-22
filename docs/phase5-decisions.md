@@ -53,3 +53,19 @@
 | J3c | A career that began before 1999 is not marked down for volume below its career percentile | The data starts in 1999 |
 | J3d | Wont-fix: 18 Easy-tier kickers, punters and linemen have no card (listed in backend/tests/test_ratings.py) | The data holds no stats to rate them from |
 | J3e | In the squad, FB counts as RB | One normalizing function for every position (`app/nfl/positions.py`) |
+| J4a | Team rule: a single-season question means the team of that season (the total still includes games for other teams that year); a career question means any season in the range. One function, `eligibility.team_seasons` | R313 |
+| J4b | Surprise rounds: the rate is `SURPRISE_CHANCE` of all rounds, never two in a row, also in Career Detective and Milestones (double points there) | R318. Cause of "never seen": at most one per stored session, and only three modes could have one |
+| J4c | Difficulty is one setting: choosing it on any screen saves it, and it can be changed at round end (not inside an Endless run). Expert and Random stay per session | R315 |
+| J4d | Team-rule, clue-count and answer-set reports from QA: the 82 quarterbacks for a 3,500-yard season are all of them (83 in the current data), not an Easy limit | R319, confirmed not a bug |
+
+## Easy answer-set sizes (R319)
+
+Valid answers per round on real data, 60 rounds each (Easy limits which question is asked, never who is accepted):
+
+| Mode | Easy min / median / max | Medium min / median / max |
+|---|---|---|
+| Statistical Roulette | 15 / 112 / 304 | 8 / 64 / 170 |
+| Milestones | 68 / 199 / 316 | 42 / 110 / 199 |
+| NFL Roulette (removed in J5c) | 5 / 6 / 6, and 50 of 60 spins found no round | 3 / 3 / 6 |
+
+Who's That Player and Career Detective have one answer. Grid squares fit at least 3 Easy-tier players; Dream Team slots at least 3.

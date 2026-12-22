@@ -9,7 +9,8 @@ from app.accounts import service as accounts
 from app.api import schemas as s
 from app.api.deps import Db, User, require
 from app.api.game import _challenge, _playable, _resolve
-from app.engine import rounds
+from app.config import settings
+from app.engine import rounds, surprise
 from app.nfl import generation, milestones
 
 router = APIRouter(prefix="/challenges", dependencies=[Depends(require("challenges2"))])
@@ -40,5 +41,7 @@ def start(body: StartIn, db: Db, user: User) -> s.Challenge:
     except generation.NoValidCombination:
         db.rollback()
         raise HTTPException(409, "no_valid_combination") from None
+    if settings.enabled("arcade"):
+        surprise.maybe(db, q, ("double",))  # no timer on these screens
     db.commit()
     return _challenge(db, q)

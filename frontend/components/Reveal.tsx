@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import type { Reveal as RevealData } from "@/lib/api";
+import DifficultyPicker from "./DifficultyPicker";
 import ErrorPanel from "./ErrorPanel";
 import RewardSlot from "./arcade/RewardSlot";
 import PlayerCard, { PlayerFacts } from "./PlayerCard";
@@ -8,8 +9,8 @@ import Skeleton from "./Skeleton";
 import TableWrap from "./TableWrap";
 
 /** Round-end reveal. `reveal` null means still loading. Focus moves to the heading when it appears. */
-export default function Reveal({ reveal, challengeId, summary, headshotUrl, onNext, onAgain, nextBusy, nextLabel = "Next round" }: {
-  reveal: RevealData | null; challengeId?: string; summary: string; headshotUrl?: string | null; onNext: () => void; onAgain?: () => void; nextBusy?: boolean; nextLabel?: string;
+export default function Reveal({ reveal, challengeId, summary, headshotUrl, onNext, onAgain, nextBusy, nextLabel = "Next round", level = true }: {
+  reveal: RevealData | null; challengeId?: string; summary: string; headshotUrl?: string | null; onNext: () => void; onAgain?: () => void; nextBusy?: boolean; nextLabel?: string; level?: boolean;
 }) {
   const h = useRef<HTMLHeadingElement>(null);
   useEffect(() => { h.current?.focus(); }, []);
@@ -20,6 +21,7 @@ export default function Reveal({ reveal, challengeId, summary, headshotUrl, onNe
       <p>{summary}</p>
       {reveal?.connection && <p>The connection: <strong>{reveal.connection}</strong></p>}
       <RewardSlot id={challengeId} />
+      {level && <DifficultyPicker />}
       <div className="row">
         <button type="button" className="btn" data-next onClick={onNext} disabled={nextBusy}>{nextLabel}</button>
         {onAgain && <button type="button" className="btn ghost" onClick={onAgain}>Play again</button>}

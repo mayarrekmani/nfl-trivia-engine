@@ -22,6 +22,10 @@ def name_of(league: League, pid: str) -> str:
     return league.players[pid]["display_name"]
 
 
+def team_years(ch: dict) -> tuple[int, int]:  # R313
+    return (ch["season"],) * 2 if ch["scope"] == "season" else tuple(ch["season_range"])
+
+
 def test_R10_correct_answer_by_id_scores_and_explains(client: TestClient, league: League) -> None:
     ch = generate(client, mode="statistical_roulette", difficulty="medium", round_type="unlimited")
     pid = next(iter(league.eligible(ch)))
@@ -40,7 +44,7 @@ def test_R10_incorrect_reports_the_two_conditions(client: TestClient, league: Le
     res = validate(client, ch["challenge_id"], player_id=pid)
     assert res["result"] == "incorrect" and res["points"] == 0
     assert Decimal(str(res["value"])) == league.values(ch)[pid]
-    lo, hi = ch["season_range"]
+    lo, hi = team_years(ch)
     assert res["played_for_team"] == league.played_for(
         pid, tid(ch["team"]), lo, hi, ch["include_postseason"]
     )
@@ -53,7 +57,7 @@ def test_R10_team_must_hold_for_the_answer(client: TestClient, league: League) -
         ch = generate(
             client, mode="statistical_roulette", difficulty="easy", round_type="unlimited"
         )
-        lo, hi = ch["season_range"]
+        lo, hi = team_years(ch)
         for pid, v in league.values(ch).items():
             if v >= Decimal(str(ch["threshold"])) and not league.played_for(
                 pid, tid(ch["team"]), lo, hi, ch["include_postseason"]

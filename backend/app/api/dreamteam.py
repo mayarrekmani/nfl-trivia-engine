@@ -198,9 +198,10 @@ def _judge(db: Session, q: Question, body: PickIn) -> tuple[dt.Candidate | None,
     eligible = dt.pool(db, c, c["cutoff"])
     fits = [eligible[i] for i in ids if i in eligible]
     if not fits:
+        rule = c["label"][0].lower() + c["label"][1:]  # team names keep their capitals
         return (
             None,
-            f"That player does not fit: {c['label'].lower()}, with offense or defense stats.",
+            f"That player does not fit: {rule}, with offense or defense stats.",
         )
     groups = dt.SLOTS[body.slot]
     fits = [p for p in fits if p.group in groups]

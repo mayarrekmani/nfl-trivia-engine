@@ -127,7 +127,7 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [x] R107 Every mode ends on a reward screen: count-up, XP bar, streak, next unlock, Next button reachable by Enter. Tests: `arcade.spec.ts`.
 - [x] R108 Banners, combo counter, shake, confetti, sounds and haptics within 100 ms; calmer under reduced motion; toggles. Tests: `arcade.spec.ts`, `sound.spec.ts`.
 - [x] R109 First reward within 15 s, first level-up within 2 min, first unlock within 5 min of a new visit. Tests: `arcade.spec.ts`.
-- [x] R110 Surprise rounds with a documented probability, at most one per session unless opted in. Tests: `test_progress.py`, `arcade.spec.ts`.
+- [x] R110 Surprise rounds with a documented probability, never two in a row (changed by R318). Tests: `test_progress.py`, `arcade.spec.ts`.
 
 ## Dream Team spin draft (G3, flag `dreamspin`)
 - [x] R111 Eight picks (optional "lock" left out), each preceded by a server spin that lands only on a constraint with an eligible player for an empty slot; 2 re-spins. Tests: `test_dreamspin.py`.
@@ -224,13 +224,13 @@ R300 + n is item n of the Phase 5 brief. Tests are named `test_R<n>_...` or carr
 - [x] R312 Hall of Fame loads for a new player and for one with saved lineups. Test: `test_lineups.py, hall.spec.ts`.
 
 ## Gameplay correctness and wording (J4)
-- [ ] R313 The team rule is defined once; prompt text, validator and answer set agree; 500 generated rounds per rule type. Test: `test_team_rule.py`.
-- [ ] R314 Easy Career Detective has at least as many clues as Medium; a disabled control says why. Test: `test_detective.py, detective.spec.ts`.
-- [ ] R315 One difficulty setting, shown and changeable at every mode's start and between rounds, with wording that fits it. Test: `difficulty.spec.ts`.
-- [ ] R316 History shows names, not ids; the home Daily line has its number; team names keep their capitals. Test: `test_history.py, arcade.spec.ts`.
-- [ ] R317 Suggestions rank exact, then prefix, then fuzzy matches. Test: `test_search.py`.
-- [ ] R318 Surprise rounds appear at the documented rate over many simulated rounds. Test: `test_progress.py`.
-- [ ] R319 Easy limits only what is shown or targeted, never what is accepted; Easy answer-set sizes are reported. Test: `test_difficulty.py`.
+- [x] R313 The team rule is defined once; prompt text, validator and answer set agree; 500 generated rounds per rule type. Test: `test_team_rule.py`.
+- [x] R314 Easy Career Detective has at least as many clues as Medium; a disabled control says why. Test: `test_detective.py, detective.spec.ts`.
+- [x] R315 One difficulty setting, shown and changeable at every mode's start and between rounds, with wording that fits it. Test: `difficulty.spec.ts`.
+- [x] R316 History shows names, not ids; the home Daily line has its number; team names keep their capitals. Test: `test_history.py`.
+- [x] R317 Suggestions rank exact, then prefix, then fuzzy matches. Test: `test_search.py`.
+- [x] R318 Surprise rounds appear at the documented rate over many simulated rounds. Test: `test_progress.py`.
+- [x] R319 Easy limits only what is shown or targeted, never what is accepted; Easy answer-set sizes are reported. Test: `test_difficulty.py`.
 
 ## Layout (J5)
 - [ ] R320 At 360x740 all four Easy choices show clear of the score bar; at 1280x800 the Daily answer box is above the fold. Test: `mobile.spec.ts`.

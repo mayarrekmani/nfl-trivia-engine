@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import AnswerInput from "@/components/AnswerInput";
 import AnswerList, { announce } from "@/components/AnswerList";
 import ChallengeCard from "@/components/ChallengeCard";
@@ -8,11 +7,12 @@ import Reveal from "@/components/Reveal";
 import Scorebug from "@/components/Scorebug";
 import StatusMessage from "@/components/StatusMessage";
 import { type Difficulty } from "@/lib/api";
+import { useLevel } from "@/lib/useLevel";
 import { useGame } from "@/lib/useGame";
 
 export default function Milestones() {
   const g = useGame("milestone");
-  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
+  const [difficulty, setDifficulty] = useLevel<Difficulty>("medium");
   const c = g.challenge;
   const playing = g.phase === "playing" && c;
   const ended = g.phase === "ended" && c;

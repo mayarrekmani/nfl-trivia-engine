@@ -470,7 +470,7 @@ def _famous_ok(db: Session, rules: el.Rules, tier: str, famous: list[str] | None
 
 
 def _ref_teams(db: Session, rules: el.Rules, player_id: str) -> list[Any]:
-    r0, r1 = rules["season_range"]
+    r0, r1 = el.team_seasons(rules)
     rows = db.execute(
         text(
             "SELECT DISTINCT team_id FROM player_team_history WHERE player_id = :p "
@@ -489,7 +489,11 @@ def _texts(pub: dict[str, Any], st: Settings, ctx: DataInfo) -> tuple[str, str]:
     cat = CATEGORIES[pub["stat_category"]]
     r0, r1 = pub["season_range"]
     unit = cat.label.lower()
-    team = f" who also played for the {pub['team']['name']}" if pub["team"] else ""
+    team = ""
+    if pub["team"]:
+        name = pub["team"]["name"]
+        one = pub["scope"] == "season"  # el.team_seasons
+        team = f" who played for the {name} " + ("that season" if one else "at any time")
     when = f"in the {pub['season']} season" if pub["scope"] == "season" else f"from {r0} to {r1}"
     ref = pub["reference_player"]
     if ref:
@@ -510,7 +514,11 @@ def _texts(pub: dict[str, Any], st: Settings, ctx: DataInfo) -> tuple[str, str]:
     ]
     if pub["team"]:
         rules.append(
-            f"Players count if they appeared for the {pub['team']['name']} in those seasons."
+            f"Players count if they played for the {name} in {pub['season']}; "
+            "the season total includes games for other teams that year."
+            if one
+            else f"Players count if they played for the {name} in any season from {r0} to {r1}; "
+            "the statistic may come from any team."
         )
     if ref:
         rules.append(f"{ref['name']} is excluded.")

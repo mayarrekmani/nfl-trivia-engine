@@ -9,6 +9,7 @@ from datetime import datetime
 
 import pytest
 from fastapi.testclient import TestClient
+from oracle import League
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 from test_leaderboard import board, later, player  # noqa: F401
@@ -238,3 +239,21 @@ def test_R213_a_difficulty_label_is_ignored_while_the_flag_is_off(
     assert out.status_code == 201, out.text
     q = db.get(Question, out.json()["challenge_id"])
     assert q is not None and q.payload["public"]["difficulty"] == "medium"
+
+
+def test_R319_easy_limits_what_is_shown_never_what_is_accepted(
+    client: TestClient, db: Session, league: League
+) -> None:
+    famous = easy(db)
+    for _ in range(10):
+        ch = client.post(
+            "/game/generate",
+            json={"mode": "statistical_roulette", "difficulty": "easy", "round_type": "unlimited"},
+        ).json()
+        everyone = league.eligible(ch)
+        assert ch["eligible_count"] == len(everyone), ch["prompt"]  # not just the easy tier
+        if outside := sorted(set(everyone) - famous):
+            body = {"challenge_id": ch["challenge_id"], "player_id": outside[0]}
+            assert client.post("/game/validate", json=body).json()["result"] == "correct"
+            return
+    raise AssertionError("every answer of every round was in the easy tier")

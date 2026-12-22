@@ -1,4 +1,5 @@
 "use client";
+import DifficultyPicker from "@/components/DifficultyPicker";
 import { useEffect, useState } from "react";
 import RewardSlot from "@/components/arcade/RewardSlot";
 import ErrorPanel from "@/components/ErrorPanel";
@@ -49,11 +50,12 @@ export default function GridPage() {
         {!grid && (
           <div className="card">
             <p>Nine squares, nine guesses. Each square needs a player who meets its row and its column. The fewer players fit a square, the more it is worth.</p>
+            <DifficultyPicker />
             <button type="button" className="btn" onClick={start} disabled={busy}>Start a grid</button>
           </div>
         )}
         {grid && <GridBoard key={grid.challenge_id} grid={grid} busy={busy} note={note} onGuess={guess} onFinish={finish} />}
-        {grid?.over && <><RewardSlot id={grid.challenge_id} /><div><button type="button" className="btn" data-next onClick={start} disabled={busy}>New grid</button></div></>}
+        {grid?.over && <><RewardSlot id={grid.challenge_id} /><DifficultyPicker /><div><button type="button" className="btn" data-next onClick={start} disabled={busy}>New grid</button></div></>}
         <Scorebug stats={grid?.stats ?? null} />
       </div>
     </>

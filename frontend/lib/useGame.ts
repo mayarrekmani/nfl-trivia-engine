@@ -1,4 +1,5 @@
 "use client";
+import { LEVEL_EVENT } from "@/lib/useLevel";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cue } from "./sound";
 import { api, ApiError, type Challenge, type GenerateBody, type Keep, type Mode, type Reveal, type Settings, type Stats, type ValidateResponse } from "./api";
@@ -76,10 +77,18 @@ export function useGame(mode: Mode) {
     );
   }, [mode]);
 
+  const picked = useRef<Settings["difficulty"] | null>(null);
+  useEffect(() => {
+    const hear = (e: Event) => { picked.current = (e as CustomEvent<Settings["difficulty"]>).detail; };
+    window.addEventListener(LEVEL_EVENT, hear);
+    return () => window.removeEventListener(LEVEL_EVENT, hear);
+  }, []);
+
   /** Resolves to the error, or null on success. Only shows "loading" from idle, so a failed reroll leaves the open round playable. */
   const generate = useCallback((over: Partial<Settings> = {}, keep?: Keep, avoid?: Keep) => run(async (live) => {
     const fromIdle = phaseRef.current === "idle";
     if (fromIdle) go("loading");
+    if (picked.current) over = { ...over, difficulty: picked.current };
     if (Object.keys(over).length) lastOver.current = over;
     const body = (id: string | null): GenerateBody => ({ ...over, mode, ...(id ? { session_id: id } : {}), ...(keep ? { keep } : {}), ...(avoid ? { avoid } : {}) });
     let c: Challenge;
