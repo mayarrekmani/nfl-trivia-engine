@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.db.models import Card, CardInventory
+from app.db.models import Card, CardInventory, Team
 from app.engine import tuning as t
 from app.nfl import cards as earned
 from app.nfl import cardview
@@ -66,6 +66,7 @@ def open_book(db: Session, row: Any) -> list[dict[str, Any]]:
     """Fold in grandfathered cards and list the inventory."""
     sync_earned(db, row.id)
     used = row.state.get("used", {})
+    colors = {x.team_id: (x.color, x.color2) for x in db.scalars(select(Team))}
     rows = db.execute(
         select(CardInventory, Card)
         .join(Card, Card.card_id == CardInventory.card_id)
@@ -75,6 +76,7 @@ def open_book(db: Session, row: Any) -> list[dict[str, Any]]:
     return [
         {
             **cardview.summary(c),
+            "colors": colors.get(c.team_at_edition or ""),
             "quantity": i.quantity, "level": i.level, "source": i.source,
             "used": used.get(c.card_id, 0),
             "shown": min(t.MAX_RATING, c.overall_rating + i.level),

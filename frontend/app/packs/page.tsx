@@ -73,7 +73,7 @@ export default function Packs() {
             ))}
           </ul>
           {left > 0 && <p><button type="button" className="btn" onClick={next}>Turn over next card</button> <button type="button" className="btn" onClick={() => setShown(opened.cards.length)}>Skip</button></p>}
-          {left === 0 && <p>All cards are in your <a href="/collection">collection</a>.</p>}
+          {left === 0 && <p>All cards are yours. <a href="/collection">Stick them in your album</a>.</p>}
         </section>
       )}
       <ul className="utiles">

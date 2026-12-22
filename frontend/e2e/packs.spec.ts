@@ -52,7 +52,8 @@ test("R304 R305 R306 a pack bought through the site proxy charges once and lands
   expect(await balance(page)).toBe(before - 100);
 
   await page.goto("/collection");
-  for (const name of names) await expect(page.locator(".utile", { hasText: name }).first()).toBeVisible();
+  await page.getByLabel("Show only owned").check();
+  for (const name of names) await expect(page.locator(".sticker", { hasText: name }).first()).toBeVisible();
 });
 
 test("R325 suggestions mark the players whose card you own, and nothing else", async ({ page }) => {

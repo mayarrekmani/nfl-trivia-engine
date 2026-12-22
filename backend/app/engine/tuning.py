@@ -113,6 +113,7 @@ UPGRADE_POINTS = (40, 80, 160)  # to level 1, 2, 3
 UPGRADE_COINS = (50, 100, 200)
 MAX_RATING = 99
 GOAL_LEVELS, GOAL_LEVEL_COINS = 5, 100  # every 5 levels across all cards
+ALBUM_PAGE, ALBUM_SLOT_COINS = 12, 5  # slots per album page; a finished page pays per slot
 GOAL_UNIQUE, GOAL_UNIQUE_PACK = 25, "standard"  # every 25 different cards
 
 # squad (H8): the weight of each slot in the team overall; they add up to 1

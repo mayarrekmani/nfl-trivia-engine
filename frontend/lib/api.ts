@@ -152,11 +152,13 @@ export interface UCardSummary {
   card_id: string; player_id: string; display_name: string; position: string; group: string | null; team: string | null;
   series: string; season_year: number | null; rating: number; rarity: string;
 }
-export interface OwnedCard extends UCardSummary { quantity: number; level: number; shown: number; used: number; source: string; acquired_at: string }
-export interface Rewards { coins: number; packs: string[] }
+export interface OwnedCard extends UCardSummary { quantity: number; level: number; shown: number; used: number; source: string; acquired_at: string; colors?: [string | null, string | null] | null }
+export interface AlbumSlot { no: number; card_id: string; display_name: string; position: string }
+export interface AlbumPage { key: string; title: string; series: string; slots: AlbumSlot[] }
+export interface Rewards { coins: number; packs: string[]; pages: string[] }
 export interface WaitingPack { id: string; title: string; size: number }
 export interface CardBonus { player: string; rarity: string; xp: number }
-export interface Collection { cards: OwnedCard[]; unique: number; copies: number; training: number; coins: number; cap: number; left: number; rewards: Rewards | null; costs: { points: number[]; coins: number[]; per_duplicate: Record<string, number> } }
+export interface Collection { cards: OwnedCard[]; pages: AlbumPage[]; unique: number; copies: number; training: number; coins: number; cap: number; left: number; rewards: Rewards | null; costs: { points: number[]; coins: number[]; per_duplicate: Record<string, number> } }
 export interface Pack {
   pack: string; title: string; price: number; size: number; guarantee: string; series: string;
   rarities: string[]; odds: number[]; first_card_odds: number[];
