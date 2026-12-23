@@ -94,3 +94,16 @@ One branch `phase5/jN-name` and one PR per milestone; squash-merge with the nore
 | J6b | Sticker-album Collection | R330 |
 | J7 | Release v1.3.1 | R322 |
 
+
+# Phase 6
+
+One branch `phase6/kN-name` and one PR per milestone; squash-merge with the noreply author after CI passes. Loop: PHASE6_PROMPT section 7. Decisions: docs/phase6-decisions.md.
+
+| Milestone | Scope | Requirements |
+|---|---|---|
+| K1 | Shared engine: power, opponents, simulation, boosts, auto-fill | R500-R504 |
+| K2 | Season server, migration 0013, rewards, caps | R510-R514 |
+| K3 | Season interface, hub, Hall of Fame trophy | R515, R516 |
+| K4 | Battles server, migration 0014, rewards | R520-R522 |
+| K5 | Battles interface | R523 |
+| K6 | Achievements, playthroughs, docs, v1.4.0 | R530, R531 |

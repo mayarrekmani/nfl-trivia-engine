@@ -137,3 +137,61 @@ Cards earned before this change are kept.
 Card-use bonus: a completed round in which you name a player whose card you own pays extra XP, by the best rarity
 you own of them: Common 5, Uncommon 10, Rare 15, Elite 20, Iconic 30. Once per player per round, at most 60 a round
 and 300 a day. It never changes score, coins or leaderboards. "Times used" counts the rounds a card was named in.
+
+# Phase 6
+
+Every number below lives in `backend/app/engine/tuning.py`.
+
+## Card and team power
+Card power is the shown rating (rating plus upgrade level, at most 99). Team power is the sum of power times slot
+weight (the squad weights above: QB 0.22, DEF 0.14, WR and RB 0.12, TE and FLEX 0.08). An empty slot is 0. A game
+needs at least one card. The squad and upgrade levels are copied when the game starts.
+
+## Simulation
+Seeded, server only. The gap is `d = (a - b) / ((a + b) / 2)` of the two powers.
+
+| Level | Win chance | Equal | +10% | Cap |
+|---|---|---|---|---|
+| Game (season) | 0.5 + 2 x d, kept in 10% to 90% | 50% | 70% | 90% |
+| Matchup (battle) | 0.5 + 1.5 x d, kept in 25% to 75% | 50% | 65% | 75% |
+
+A matchup with an empty slot is lost. A battle needs 5 of 8 matchups (4-4 is not a win). With the same card
+advantage everywhere that is about 36% for equal squads, 71% at +10% and at most 89%.
+
+## Trivia boost
+Up to 3 photo questions per game at the player's chosen difficulty; a correct answer is one boost.
+Season: +2.5% of team power, on one card or the whole squad (at most +7.5%).
+Battle: +8% to one card, at most one boost per card, placed before that matchup is revealed.
+If the unboosted chance is already at the floor, a boost does not change it. Wrong answers cost nothing.
+
+## Opponents
+A franchise name, 8 catalogue cards (never one in the player's lineup) picked near a target rating. The target
+moves with the difficulty chosen when the season or battle starts: easy -4, medium 0, hard and expert +3, and is
+kept between 73 and 96 (the catalogue runs from 68 to 99).
+Season game g of 17: 74 + 0.9 x (g - 1) (74 to 88.4). Wild Card 89, Divisional 90, Conference 92, Super Bowl 93.
+Ladder stage s of 30: 74 + 0.65 x (s - 1) (74 to 92.9); bosses at 10, 20 and 30 add 2.
+
+## Season
+17 games, home and away alternating from a random start, against 17 different franchises. 9 wins make the
+playoffs (Wild Card, Divisional, Conference, Super Bowl); one playoff loss ends the season. The other 31 teams'
+records are simulated from the season's seed.
+
+| Season reward | Coins | XP | Training points | Pack |
+|---|---|---|---|---|
+| Regular-season win | 20 | 30 | 0 | |
+| All 17 played | 0 | 100 | 20 | |
+| 12 or more wins | 200 | 100 | 100 | |
+| Wild Card / Divisional / Conference / Super Bowl win | 50 / 75 / 100 / 150 | 50 each | 20 each | |
+| Champion | | | | Premium |
+
+Daily caps for season rewards: 600 coins, 1,000 XP, 200 training points, 1 Champion pack.
+
+## Card battles
+30 stages, the next opens when the one before is cleared. Stars: 5 wins 1, 6 wins 2, 7 or 8 wins 3.
+
+| Battle reward | Coins | Training points | Pack |
+|---|---|---|---|
+| First clear of stage s | 30 + 2 x s | 10 + s | 10 Standard, 20 Premium, 30 Legend |
+| Replay win | 5 | 0 | |
+
+Daily caps for battle rewards: 500 coins, 1,000 XP, 200 training points. First-clear packs happen once ever.

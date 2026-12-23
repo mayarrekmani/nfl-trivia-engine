@@ -56,7 +56,14 @@ def view(db: Session, row: PlayerProgress) -> dict[str, Any]:
         rating = shown(got[0].overall_rating, got[1]) if got else 0
         total += t.SQUAD_WEIGHTS[slot] * rating
         card = got and cardview.summary(got[0]) | {"shown": rating, "level": got[1]}
-        out.append({"slot": slot, "accepts": list(SLOTS[slot]), "card": card or None})
+        out.append(
+            {
+                "slot": slot,
+                "accepts": list(SLOTS[slot]),
+                "card": card or None,
+                "power": round(t.SQUAD_WEIGHTS[slot] * rating, 1),
+            }
+        )
     return {"slots": out, "overall": round(total, 1), "weights": t.SQUAD_WEIGHTS}
 
 

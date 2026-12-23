@@ -119,3 +119,17 @@ GOAL_UNIQUE, GOAL_UNIQUE_PACK = 25, "standard"  # every 25 different cards
 # squad (H8): the weight of each slot in the team overall; they add up to 1
 SQUAD_WEIGHTS = {"QB": 0.22, "WR1": 0.12, "WR2": 0.12, "RB1": 0.12, "RB2": 0.12,
                  "FLEX": 0.08, "TE": 0.08, "DEF": 0.14}  # fmt: skip
+
+# Phase 6 (season and card battles): docs/game-design.md
+GAME_CURVE = (2.0, 0.10, 0.90)  # slope, floor, cap of the win chance for a whole game
+MATCHUP_CURVE = (1.5, 0.25, 0.75)  # and for one position matchup in a battle
+BATTLE_WINS = 5  # matchups of 8 that win a battle
+BOOSTS_PER_GAME = 3  # one per correct trivia answer
+SEASON_BOOST = 0.025  # of team power
+BATTLE_BOOST = 0.08  # of one card's rating
+OPPONENT_OFFSET = {"easy": -4, "medium": 0, "hard": 3, "expert": 3}
+TARGET_RANGE = (73, 96)
+SEASON_TARGET = (74, 0.9)  # game 1, and the rise per game
+PLAYOFF_TARGETS = (89, 90, 92, 93)
+LADDER_TARGET = (74, 0.65)  # stage 1, and the rise per stage
+LADDER_STAGES, BOSS_EVERY, BOSS_EXTRA = 30, 10, 2
