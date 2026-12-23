@@ -268,8 +268,8 @@ Numbers are in docs/game-design.md; choices in docs/phase6-decisions.md.
 - [x] R512 A simulated league table; 9 wins reach four playoff rounds; missing them still finishes the season with participation rewards. Test: `test_season.py`.
 - [x] R513 Rewards are coins, XP, training points or unopened packs, paid once, never on tampering, within daily caps that are shown. Test: `test_season.py`.
 - [x] R514 Abandoning keeps what was paid; a new season costs nothing; reload mid-game resumes it. Test: `test_season.py`.
-- [ ] R515 Season screen: pregame trivia, dramatic reveal, result, standings, hub and menu entries with progress; keyboard, reduced motion, screen reader, 360 px. Test: `season.spec.ts`.
-- [ ] R516 A finished season shows in the Hall of Fame and profile; a Champion gets a trophy and an avatar item. Test: `test_season.py, season.spec.ts`.
+- [x] R515 Season screen: pregame trivia, dramatic reveal, result, standings, hub and menu entries with progress; keyboard, reduced motion, screen reader, 360 px. Test: `season.spec.ts`.
+- [x] R516 A finished season shows in the Hall of Fame and profile; a Champion gets a trophy and an avatar item. Test: `test_season.py, season.spec.ts`.
 
 ## Card battles (K4 server, K5 interface), flag `battles`
 - [ ] R520 A 30-stage ladder, a boss every 10; 8 matchups resolved one at a time, 5 wins the battle; up to 3 boosts, each placed before its matchup is revealed. Test: `test_battles.py`.

@@ -13,6 +13,7 @@ from test_packs import catalogue, ledger_sum  # noqa: F401
 from test_squad import squad_of
 
 from app.db.models import CardInventory, PlayerProgress, Season, SeasonGame
+from app.engine import avatar
 from app.engine import tuning as t
 
 
@@ -279,3 +280,20 @@ def test_R514_abandoning_an_unplayed_season_leaves_no_row(client, db, ready) -> 
     assert not db.scalars(select(Season)).all()
     huge = {"season": 10**12, "game": 1}
     assert client.post("/season/play", headers=who, json=huge).status_code == 422
+
+
+def test_R515_reading_creates_no_player(client, db) -> None:
+    before = len(db.scalars(select(PlayerProgress)).all())
+    got = ok(client.get("/season", headers={"x-player": str(uuid.uuid4())}))
+    assert got["season"] is None and got["history"] == []
+    assert len(db.scalars(select(PlayerProgress)).all()) == before
+
+
+def test_R516_the_champion_item_unlocks_only_for_a_champion(client, db, ready, monkeypatch) -> None:
+    who, _, _ = ready
+    last = avatar.PARTS["accessory"] - 1
+    assert ok(client.get("/avatar", headers=who))["locks"]["accessory"][last] is None
+    always(monkeypatch, True)
+    for _ in range(21):
+        play(client, who)
+    assert ok(client.get("/avatar", headers=who))["locks"]["accessory"][last] == 0

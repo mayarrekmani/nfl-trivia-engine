@@ -10,7 +10,7 @@ export const NAMES: Record<string, string[]> = {
   mask: ["Two bar", "Three bar", "Cage", "Single bar"],
   jersey: ["Red", "Blue", "Green", "Gold", "Purple", "Orange", "Teal", "Black", "Silver", "Pink"],
   eyeblack: ["None", "Bars", "Stripes", "Arrows"],
-  accessory: ["None", "Visor", "Headband", "Towel", "Star", "Mustache", "Headset", "Crown"],
+  accessory: ["None", "Visor", "Headband", "Towel", "Star", "Mustache", "Headset", "Crown", "Champion trophy"],
 };
 
 const SHELLS = [
@@ -45,6 +45,7 @@ export default function Avatar({ look, size = 96, label }: { look?: Look | null;
       {extra === 4 && <path d="M42 20l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="#FFF7D6" stroke="#111827" />}
       {extra === 6 && <path d="M28 42q-6 4-4 14l22 14" fill="none" stroke="#F2F4EF" strokeWidth="4" strokeLinecap="round" />}
       {extra === 7 && <path d="M36 14l2-13 9 8 6-9 6 9 9-8 1 13z" fill="#FFC21A" stroke="#111827" />}
+      {extra === 8 && <path d="M74 74h20v6c0 8-4 12-8 13v4h6v4H76v-4h6v-4c-4-1-8-5-8-13zM74 76h-5c0 6 3 9 7 9M94 76h5c0 6-3 9-7 9" fill="#FFC21A" stroke="#111827" strokeWidth="1.5" />}
       <path d={MASKS[at("mask")]} fill="none" stroke="#9CA3AF" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );

@@ -12,7 +12,7 @@ from app.api import trivia
 from app.api.deps import Db, User, require
 from app.api.progress import Anon, _row
 from app.db.models import PlayerProgress, Season
-from app.engine import clock
+from app.engine import clock, progress
 from app.engine import daily as calendar
 from app.engine import tuning as t
 from app.nfl import matchup, rewards, season
@@ -96,9 +96,14 @@ def _overview(db: Session, row: PlayerProgress) -> dict[str, Any]:
 
 @router.get("")
 def read(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
-    out = _overview(db, _row(db, user, x_player))
-    db.commit()
-    return out
+    """Reading creates nothing, so the home page can ask for every visitor."""
+    where = (
+        PlayerProgress.account_id == user.id
+        if user
+        else (PlayerProgress.id == x_player) & PlayerProgress.account_id.is_(None)
+    )
+    row = db.scalars(select(PlayerProgress).where(where)).first() if user or x_player else None
+    return _overview(db, row or PlayerProgress(state=progress.new_state()))
 
 
 @router.post("/start")

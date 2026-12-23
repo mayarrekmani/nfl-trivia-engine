@@ -14,7 +14,7 @@ const BANNERS: Partial<Record<Cue, string>> = {
 };
 
 /** A one-second burst on a canvas that never takes a click. */
-function confetti(canvas: HTMLCanvasElement) {
+export function confetti(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
   if (!ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   canvas.width = innerWidth; canvas.height = innerHeight;

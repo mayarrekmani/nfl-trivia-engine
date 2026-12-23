@@ -21,7 +21,7 @@ def play(state: dict, day: date = DAY, **kw: object) -> tuple[dict, list[str], l
 
 def test_R115_forty_achievements_and_some_hidden() -> None:
     assert len(quests.FLAT) >= 40 and len(quests.ACHIEVEMENTS[quests.HIDDEN]) >= 5
-    assert set(avatar.REWARDS) <= set(quests.FLAT) and len(avatar.REWARDS) == 5
+    assert set(avatar.REWARDS) <= set(quests.FLAT) and len(avatar.REWARDS) == 6
 
 
 def test_R115_each_is_earned_once() -> None:
