@@ -9,7 +9,7 @@ import random
 import uuid
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -91,12 +91,15 @@ def move(db: Session, src: uuid.UUID, dst: uuid.UUID) -> None:
     for i in db.scalars(select(CardInventory).where(CardInventory.progress_id == src)):
         ins = insert(CardInventory).values(
             progress_id=dst, card_id=i.card_id, quantity=i.quantity, source=i.source,
-            acquired_at=i.acquired_at,
+            acquired_at=i.acquired_at, level=i.level,
         )  # fmt: skip
         db.execute(
             ins.on_conflict_do_update(
                 index_elements=["progress_id", "card_id"],
-                set_={"quantity": CardInventory.quantity + i.quantity},
+                set_={
+                    "quantity": CardInventory.quantity + i.quantity,
+                    "level": func.greatest(CardInventory.level, i.level),  # upgrades were paid
+                },
             )
         )
         db.delete(i)

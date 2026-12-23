@@ -27,7 +27,7 @@ from app.db.models import (
 from app.engine import avatar, clock, progress, quests, rounds
 from app.engine import daily as calendar
 from app.engine import tuning as t
-from app.nfl import cardbonus, completion, dreamspin, inventory, packs
+from app.nfl import cardbonus, completion, dreamspin, inventory, packs, rewards, season
 
 router = APIRouter(prefix="/progress", dependencies=[Depends(require("arcade"))])
 
@@ -358,17 +358,28 @@ def import_local(
     db.execute(update(XpAward).where(XpAward.progress_id == other.id).values(progress_id=mine.id))
     inventory.move(db, other.id, mine.id)
     packs.move(db, other.id, mine.id)
+    season.move(db, other.id, mine.id)
     starter = bool(mine.state.get("starter") or other.state.get("starter"))
     waiting = sorted({*mine.state.get("waiting", []), *other.state.get("waiting", [])})
     used = mine.state.get("used", {})
     for card, n in other.state.get("used", {}).items():
         used = used | {card: used.get(card, 0) + n}
-    mine.state = progress.merge(mine.state, other.state) | {
-        "imported": True,
-        "starter": starter,
-        "waiting": waiting,
-        "used": used,
+    kept = {
+        "training": mine.state.get("training", 0) + other.state.get("training", 0),
+        "paid": rewards.merge_paid(mine.state.get("paid", {}), other.state.get("paid", {})),
     }
+    if squad := mine.state.get("squad") or other.state.get("squad"):
+        kept["squad"] = squad
+    mine.state = (
+        progress.merge(mine.state, other.state)
+        | kept
+        | {
+            "imported": True,
+            "starter": starter,
+            "waiting": waiting,
+            "used": used,
+        }
+    )
     other.state = other.state | {"merged": True}
     out = snapshot(mine.state)
     db.commit()

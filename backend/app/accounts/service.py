@@ -23,6 +23,8 @@ from app.db.models import (
     PackOpening,
     PlayerProgress,
     Question,
+    Season,
+    SeasonGame,
     SessionOwner,
     UserAnswer,
     UserStats,
@@ -135,6 +137,10 @@ def delete_account(db: Session, user: Account) -> None:
     if inspect(db.connection()).has_table(PlayerProgress.__tablename__):  # not yet migrated
         mine = select(PlayerProgress.id).where(PlayerProgress.account_id == user.id)
         db.execute(delete(XpAward).where(XpAward.progress_id.in_(mine)))
+        if inspect(db.connection()).has_table(Season.__tablename__):
+            seasons = select(Season.id).where(Season.progress_id.in_(mine))
+            db.execute(delete(SeasonGame).where(SeasonGame.season_id.in_(seasons)))
+            db.execute(delete(Season).where(Season.progress_id.in_(mine)))
         for table in (CardInventory, WalletEntry, PackOpening):  # H5, H6; may not be migrated
             if inspect(db.connection()).has_table(table.__tablename__):
                 db.execute(delete(table).where(table.progress_id.in_(mine)))

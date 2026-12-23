@@ -24,6 +24,7 @@ from app.api import (
     progress,
     quests,
     reference,
+    season,
     squad,
     ultimate,
     upgrades,
@@ -58,6 +59,7 @@ app.include_router(cards.router)
 app.include_router(ultimate.router)
 app.include_router(packs.router)
 app.include_router(squad.router)
+app.include_router(season.router)
 app.include_router(upgrades.router)
 app.include_router(connections.router)
 app.include_router(challenges.router)
