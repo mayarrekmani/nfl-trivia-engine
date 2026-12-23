@@ -251,3 +251,32 @@ R300 + n is item n of the Phase 5 brief. Tests are named `test_R<n>_...` or carr
 
 ## Release v1.3.1 (J7)
 - [x] R322 Full gate, local QA pass, README and docs, DEPLOY-STEPS section I, release v1.3.1. Test: `npm run check`.
+
+# Phase 6: Season mode and Card battles (R500+)
+Numbers are in docs/game-design.md; choices in docs/phase6-decisions.md.
+
+## Shared engine (K1)
+- [x] R500 Team power is the weighted sum of shown ratings (rating plus upgrade level) by slot weight, an empty slot counting 0; the stored rating is unchanged. Test: `test_match.py, test_power.py`.
+- [x] R501 Auto-fill saves the owned cards with the highest shown rating per slot, one player once, chosen by the server. Test: `test_power.py`.
+- [x] R502 Opponents are deterministic from a seed, carry a franchise name as text, 8 catalogue cards none of them in the player's lineup, and hit their target power within 3. Test: `test_match.py`.
+- [x] R503 A match is deterministic for a seed; measured win rates follow the documented curve, caps hold, scores are non-negative and never tied. Test: `test_match.py`.
+- [x] R504 Each correct trivia answer is one boost; boosts are capped, never lift a floor-level mismatch, and wrong answers cost nothing. Test: `test_match.py`.
+
+## Season (K2 server, K3 interface), flag `season`
+- [ ] R510 A season is 17 games with ramping opponents, a home/away mix and one active season per player; games are played in order with the squad snapshotted when the game starts. Test: `test_season.py`.
+- [ ] R511 Seeds, results and unrevealed answers are never sent before the result. Test: `test_season.py`.
+- [ ] R512 A simulated league table; 9 wins reach four playoff rounds; missing them still finishes the season with participation rewards. Test: `test_season.py`.
+- [ ] R513 Rewards are coins, XP, training points or unopened packs, paid once, never on tampering, within daily caps that are shown. Test: `test_season.py`.
+- [ ] R514 Abandoning keeps what was paid; a new season costs nothing; reload mid-game resumes it. Test: `test_season.py`.
+- [ ] R515 Season screen: pregame trivia, dramatic reveal, result, standings, hub and menu entries with progress; keyboard, reduced motion, screen reader, 360 px. Test: `season.spec.ts`.
+- [ ] R516 A finished season shows in the Hall of Fame and profile; a Champion gets a trophy and an avatar item. Test: `test_season.py, season.spec.ts`.
+
+## Card battles (K4 server, K5 interface), flag `battles`
+- [ ] R520 A 30-stage ladder, a boss every 10; 8 matchups resolved one at a time, 5 wins the battle; up to 3 boosts, each placed before its matchup is revealed. Test: `test_battles.py`.
+- [ ] R521 1 to 3 stars by margin; first-clear rewards once, packs at 10, 20, 30; replays pay less and are capped; a defeat costs nothing. Test: `test_battles.py`.
+- [ ] R522 Snapshot and seed stay on the server; revealing a matchup twice gives the same result and pays once. Test: `test_battles.py`.
+- [ ] R523 Battle screen: face-off reveal, ladder, hub and menu entries with progress; keyboard, reduced motion, screen reader, 360 px. Test: `battles.spec.ts`.
+
+## Wrap-up (K6)
+- [ ] R530 Achievements for winning a season, stage 10, and winning with an upgraded card. Test: `test_season.py, test_battles.py`.
+- [ ] R531 Full-season and 12-stage playthroughs, accessibility, code-split screens, README, DEPLOY-STEPS section J, release v1.4.0. Test: `season.spec.ts, battles.spec.ts, npm run check`.

@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from app.api.deps import Db, User, require
 from app.api.progress import Anon, _row
-from app.nfl import squad
+from app.nfl import matchup, squad
 from app.nfl.packs import PackError
 
 router = APIRouter(prefix="/squad", dependencies=[Depends(require("squad"))])
@@ -32,6 +32,16 @@ def save(body: SquadIn, db: Db, user: User, x_player: Anon = None) -> dict[str, 
     except PackError as e:
         db.rollback()
         raise HTTPException(e.status, e.message) from None
+    out = squad.view(db, row)
+    db.commit()
+    return out
+
+
+@router.post("/auto")
+def auto(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
+    """Save the best lineup the player's cards allow; the server picks it."""
+    row = _row(db, user, x_player)
+    squad.save(db, row, matchup.best(db, row))
     out = squad.view(db, row)
     db.commit()
     return out

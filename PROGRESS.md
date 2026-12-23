@@ -23,3 +23,7 @@
 - Kickoff done: SPEC R301-R330, PLAN J1-J7, issues #82-#92, docs/phase5-decisions.md
 - J1-J6b merged (#93-#102): R301-R330 except R322. Card ratings need a data reload (DEPLOY-STEPS I).
 - J7: docs/DEPLOY-STEPS.md section I, local QA crawl, v1.3.1 released. Phase 5 complete. Owner to do: section I (data reload, smoke test).
+
+## Phase 6 (season mode and card battles)
+- Kickoff done: SPEC R500-R531, PLAN K1-K6, issues #104-#109, docs/phase6-decisions.md
+- K1 done: engine/match.py, nfl/matchup.py (opponents, game, duel), POST /squad/auto. Next: K2 season server.
