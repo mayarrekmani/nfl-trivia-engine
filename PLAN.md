@@ -107,3 +107,21 @@ One branch `phase6/kN-name` and one PR per milestone; squash-merge with the nore
 | K4 | Battles server, migration 0014, rewards | R520-R522 |
 | K5 | Battles interface | R523 |
 | K6 | Achievements, playthroughs, docs, v1.4.0 | R530, R531 |
+
+# Phase 7
+
+One branch `phase7/lN-name` and one PR per milestone; loop in PHASE7_PROMPT section 3. Decisions: docs/phase7-decisions.md.
+
+| Milestone | Scope | Requirements |
+|---|---|---|
+| L1 | Bug fixes, QA leftovers, economy | R600, R601, R602, R603, R604, R605, R606, R607 |
+| L2 | Name, home page, how-to | R610, R611, R612 |
+| L3 | Smoother transitions | R620, R621, R630 |
+| L4 | Card stats and rating | R640, R641, R642, R643 |
+| L5 | Dream Team upgrades | R650, R651, R652 |
+| L6 | Grid upgrades | R660, R661, R662 |
+| L7 | Packs, collection, cleanup | R670, R671, R672, R673 |
+| L8 | Season mode rebuild | R680, R681, R682, R683, R684 |
+| L9 | Card battles, SuperCard style | R690, R691, R692, R693, R694, R695 |
+| L10 | Daily Ultimate Run | R700, R701, R702, R703 |
+| L11 | Checks and release | R710, R711 |
