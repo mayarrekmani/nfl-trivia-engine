@@ -112,7 +112,8 @@ def move(db: Session, src: uuid.UUID, dst: uuid.UUID) -> None:
     mine = ladder(db, dst)
     stages = {*mine.stars, *other.stars}
     mine.stars = {s: max(mine.stars.get(s, 0), other.stars.get(s, 0)) for s in stages}
-    mine.current = mine.current or other.current
+    if other.current and (mine.current is None or mine.current["done"]):
+        mine.current = other.current  # an open battle beats a finished one
     db.add(mine)
     db.delete(other)
     db.flush()

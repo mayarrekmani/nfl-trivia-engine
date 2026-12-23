@@ -186,3 +186,16 @@ def test_R520_off_by_flag(client, monkeypatch, off) -> None:
 
     monkeypatch.setattr(settings, "features", ",".join(f for f in FEATURES if f != off))
     assert client.get("/battles", headers={"x-player": str(uuid.uuid4())}).status_code == 404
+
+
+def test_R522_sign_up_keeps_an_open_battle_over_a_finished_one(client, db, ready) -> None:
+    who, pid, _ = ready
+    web = player(client, "keeper")
+    web.post("/squad/auto")
+    account = db.scalars(select(PlayerProgress).where(PlayerProgress.account_id.is_not(None))).one()
+    db.add(BattleProgress(progress_id=account.id, stars={}, current={"done": True}))
+    db.commit()
+    b = start(client, who)
+    ok(web.post("/progress/import", json={"player": str(pid)}))
+    db.expire_all()
+    assert db.get_one(BattleProgress, account.id).current["id"] == b["id"]
