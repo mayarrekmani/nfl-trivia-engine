@@ -7,6 +7,7 @@ import { useArcade } from "@/lib/arcade";
 import { useModes } from "@/lib/useModes";
 import { useMeta } from "@/lib/useMeta";
 import DifficultyPicker from "../DifficultyPicker";
+import { seasonLine } from "../match/line";
 import Quests from "./Quests";
 import XpBar from "./XpBar";
 
@@ -38,6 +39,12 @@ export default function Hub() {
     if (!on || !packs) return;
     api.shop().then((s) => setStarter(!!s.waiting?.some((w) => w.id === "starter")), () => {});
   }, [on, packs]);
+  const hasSeason = !!meta?.features?.includes("season");
+  const [season, setSeason] = useState("");
+  useEffect(() => {
+    if (!on || !hasSeason) return;
+    api.season().then((v) => setSeason(v.season ? seasonLine(v.season) : "Start a season against the whole league."), () => {});
+  }, [on, hasSeason]);
   // space is held while the server answers, so the mode list below does not jump (layout shift)
   if (!on) return meta === null || meta.features?.includes("arcade") ? <div className="hub-loading" aria-hidden="true" /> : null;
   const playable = modes.filter((m) => RANDOM.includes(m.href));
@@ -53,6 +60,7 @@ export default function Hub() {
       <button type="button" className="btn play-random" onClick={play}>Play random</button>
       <DifficultyPicker />
       {starter && <p><Link href="/packs">Open your first pack!</Link> A free Starter pack is waiting.</p>}
+      {hasSeason && season && <p><Link href="/season">Play Season mode</Link>: {season}</p>}
       {daily !== null && (
         <p><Link href="/daily">Daily Challenge</Link>: {daily} of 3 rounds done today.</p>
       )}

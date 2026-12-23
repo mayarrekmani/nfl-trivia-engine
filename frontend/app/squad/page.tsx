@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import ErrorPanel from "@/components/ErrorPanel";
 import Skeleton from "@/components/Skeleton";
@@ -37,11 +38,16 @@ export default function SquadPage() {
     a.href = URL.createObjectURL(blob); a.download = "my-squad.png"; a.click();
     URL.revokeObjectURL(a.href);
   };
+  const powerOf = (slot: string) => (squad.weights[slot] ?? 0) * (book.cards.find((c) => c.card_id === pick[slot])?.shown ?? 0);
+  const empty = squad.slots.filter((s) => !pick[s.slot]).length;
+  const autoFill = () => api.autoSquad().then((s) => { fill(s); setNote("Your best cards are in and saved."); }, (e: ApiError) => setNote(e.message));
   return (
     <>
       <h1>Squad: {overall} overall</h1>
       {changed && <p className="small muted">Not saved yet.</p>}
-      <p>Eight slots from the cards you own. The overall weights each slot: QB 22%, DEF 14%, each WR and RB 12%, TE and FLEX 8%. Upgraded cards count at their shown rating.</p>
+      {empty > 0 && <p><strong>Warning:</strong> {empty} empty {empty === 1 ? "slot counts" : "slots count"} as 0 power.</p>}
+      <p className="row"><button type="button" className="btn" onClick={() => void autoFill()}>Auto-fill my best squad</button> <Link href="/packs">Packs</Link> <Link href="/collection">Collection</Link></p>
+      <p>Team power is the overall. Eight slots from the cards you own. The overall weights each slot: QB 22%, DEF 14%, each WR and RB 12%, TE and FLEX 8%. Upgraded cards count at their shown rating.</p>
       <ul className="utiles">
         {squad.slots.map((s) => (
           <li key={s.slot} className="utile">
@@ -52,6 +58,7 @@ export default function SquadPage() {
                   .map((c) => <option key={c.card_id} value={c.card_id}>{c.shown} {c.display_name} ({c.position})</option>)}
               </select>
             </label>
+            <span className="small num">Adds {powerOf(s.slot).toFixed(1)} team power ({Math.round(100 * (squad.weights[s.slot] ?? 0))}% weight)</span>
           </li>
         ))}
       </ul>

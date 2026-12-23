@@ -28,3 +28,4 @@
 - Kickoff done: SPEC R500-R531, PLAN K1-K6, issues #104-#109, docs/phase6-decisions.md
 - K1 done: engine/match.py, nfl/matchup.py (opponents, game, duel), POST /squad/auto. Next: K2 season server.
 - K2 done: season API (flag `season`), migration 0013, rewards with daily caps, trivia boosts. Next: K3 season interface.
+- K3 done: /season screen, hub line, squad breakdown and auto-fill, Hall of Fame trophies, Champion avatar item. Next: K4 battles server.

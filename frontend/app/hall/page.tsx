@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Boards from "@/components/Boards";
+import Trophies from "@/components/match/Trophies";
 import Skeleton from "@/components/Skeleton";
 import TableWrap from "@/components/TableWrap";
-import { api, type Lineup, type OwnedCard, type Trophy } from "@/lib/api";
+import { api, type Lineup, type OwnedCard, type SeasonView, type Trophy } from "@/lib/api";
 import { useArcade } from "@/lib/arcade";
 import { useMeta } from "@/lib/useMeta";
 
@@ -28,6 +29,10 @@ export default function Hall() {
   useEffect(() => { if (cards) api.collection().then((b) => setOwned(b.cards), () => {}); }, [cards]);
   useEffect(() => { if (quests) api.trophies().then(setTrophies, () => {}); }, [quests]);
 
+  const [seasons, setSeasons] = useState<SeasonView["history"]>([]);
+  const season = arcade && has("season");
+  useEffect(() => { if (season) api.season().then((v) => setSeasons(v.history), () => {}); }, [season]);
+
   if (features && !arcade) return <><h1>Hall of Fame</h1><p>The Hall of Fame is not switched on yet.</p></>;
   if (!p) return <><h1>Hall of Fame</h1><Skeleton lines={5} /></>;
   const modes = Object.entries(p.modes);
@@ -50,6 +55,7 @@ export default function Hall() {
             </table></TableWrap>
           )}
         </section>
+        <Trophies history={seasons} />
         {lineups.length > 0 && (
           <section className="card stack" aria-labelledby="line-h">
             <h2 id="line-h">Best Dream Teams</h2>

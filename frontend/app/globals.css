@@ -435,3 +435,19 @@ dialog.zoom::backdrop { background: rgb(0 0 0 / .7); }
   .draft .spin-card { padding: var(--s-3); gap: var(--s-2); }
   .draft .slot { min-height: 40px; gap: var(--s-2); }
 }
+
+/* Matchups and the game reveal (Phase 6) */
+.pairs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--s-2); align-items: center; animation: pop var(--dur) var(--ease) both; }
+.pair .side { display: flex; flex-direction: column; gap: 2px; padding: var(--s-2); background: var(--surface); border: 2px solid var(--rule); border-radius: 4px; overflow-wrap: anywhere; min-height: 100%; }
+.pair .side.theirs { text-align: right; align-items: flex-end; }
+.pair .mid { display: flex; flex-direction: column; align-items: center; min-width: 64px; text-align: center; }
+.pair.win-ours .side:not(.theirs), .pair.win-theirs .side.theirs { border: 4px solid var(--yard); animation: pulse .7s 2 var(--ease); }
+.bar-fill { display: block; height: 8px; width: var(--v); background: var(--accent); transform-origin: left; animation: draw 600ms var(--ease) both; }
+.side.theirs .bar-fill { background: var(--muted); transform-origin: right; }
+.ticker { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--s-3); align-items: center; background: var(--chyron); color: var(--on-chyron); padding: var(--s-3) var(--s-4); border-left: 6px solid var(--yard); }
+.ticker > :last-child { text-align: right; }
+.ticker b { font: 800 var(--t-h1)/1 var(--font-display); }
+.result-banner { font: 800 var(--t-h1)/1.1 var(--font-display); text-transform: uppercase; text-align: center; padding: var(--s-4); border-block: 6px solid var(--muted); animation: pop var(--dur) var(--ease) both; max-width: none; }
+.result-banner.won { border-block-color: var(--yard); }
+.trophy { width: 48px; height: 48px; fill: var(--yard); stroke: var(--ink); stroke-width: 1.5; }

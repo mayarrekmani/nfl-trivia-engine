@@ -26,10 +26,13 @@ def _locks() -> dict[str, list[int | None]]:
 
 
 LOCKS = _locks()
+# added after the others were dealt, so no level moves: the Champion trophy, won with a season
+LOCKS["accessory"].append(None)
+PARTS["accessory"] += 1
 # the achievements that open the parts no level does
 REWARDS = dict(
     zip(
-        ("streak_10", "expert_10", "named_100", "grid_full", "days_30"),
+        ("streak_10", "expert_10", "named_100", "grid_full", "days_30", "champion"),
         ((part, i) for part, locks in LOCKS.items() for i, n in enumerate(locks) if n is None),
         strict=True,
     )

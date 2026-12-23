@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import DifficultyPicker from "@/components/DifficultyPicker";
+import Trophies from "@/components/match/Trophies";
 import Avatar, { NAMES } from "@/components/avatar/Avatar";
 import XpBar from "@/components/arcade/XpBar";
 import ErrorPanel from "@/components/ErrorPanel";
 import Skeleton from "@/components/Skeleton";
 import StatusMessage from "@/components/StatusMessage";
-import { api, ApiError, type AvatarState, type Team, type Trophy } from "@/lib/api";
+import { api, ApiError, type AvatarState, type SeasonView, type Team, type Trophy } from "@/lib/api";
 import { useArcade } from "@/lib/arcade";
 import { useMeta } from "@/lib/useMeta";
 
@@ -35,6 +36,9 @@ export default function Profile() {
   const quests = features?.includes("quests");
   const [trophies, setTrophies] = useState<Trophy[]>([]);
   useEffect(() => { if (quests) api.trophies().then(setTrophies, () => {}); }, [quests]);
+  const [seasons, setSeasons] = useState<SeasonView["history"]>([]);
+  const season = features?.includes("season");
+  useEffect(() => { if (season) api.season().then((v) => setSeasons(v.history), () => {}); }, [season]);
   if (off) return <><h1>Profile</h1><p>Profiles are not switched on yet.</p></>;
   if (!data || !look) return <><h1>Profile</h1>{error ? <ErrorPanel error={error} onRetry={load} /> : <Skeleton lines={5} />}</>;
   const nickname = String(look.nickname);
@@ -60,6 +64,7 @@ export default function Profile() {
           </>
         )}
       </section>
+      <Trophies history={seasons} />
       <section className="card"><DifficultyPicker /></section>
       <form className="card stack" onSubmit={save}>
         <h2 id="edit">Edit profile</h2>

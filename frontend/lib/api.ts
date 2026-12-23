@@ -165,8 +165,26 @@ export interface Pack {
 }
 export interface Shop { coins: number; cap: number; left: number; waiting?: WaitingPack[]; packs: Pack[] }
 export interface Opened { coins: number; replay: boolean; cards: UCardSummary[] }
-export interface SquadSlot { slot: string; accepts: string[]; card: (UCardSummary & { shown: number; level: number }) | null }
+export interface SquadSlot { slot: string; accepts: string[]; card: (UCardSummary & { shown: number; level: number }) | null; power: number }
 export interface Squad { slots: SquadSlot[]; overall: number; weights: Record<string, number> }
+export interface MatchCard { card_id: string; name: string; position: string; rating: number; level: number; rarity: string }
+export type MatchLineup = Partial<Record<string, MatchCard>>;
+export interface Foe { name: string; flavor: string; slots: MatchLineup; power: number; home?: boolean }
+export interface TriviaState { asked: number; most: number; earned: number; open: Challenge | null }
+export type Caps = Record<"coins" | "xp" | "training" | "packs", { cap: number; left: number }>;
+export interface Paid { coins: number; xp: number; training: number; packs: string[]; notes?: string[] }
+export interface Pairing { slot: string; ours: number; theirs: number; boost: number; name: string | null; their_name: string | null; rating: number; their_rating: number }
+export interface Play { quarter: number; ours: boolean; kind: string; text: string; score: [number, number] }
+export interface GameResult { won: boolean; score: [number, number]; chance: number; power: number; their_power: number; breakdown: Pairing[]; recap: Play[]; rewards: Paid }
+export interface NextGame { game: number; round: string; playoff: boolean; opponent: Foe; home: boolean; lineup: MatchLineup; power: number; started: boolean; trivia: TriviaState | null }
+export interface Standing { name: string; you: boolean; wins: number; losses: number; rank: number }
+export interface SeasonView {
+  season: null | { number: number; difficulty: Level; wins: number; losses: number; playoff_wins_needed: number; next: NextGame; standings: Standing[];
+    games: { game: number; round: string; opponent: string; home: boolean; won: boolean; score: [number, number] }[] };
+  history: { number: number; status: "active" | "finished" | "abandoned"; wins: number; losses: number; champion: boolean }[];
+  caps: Caps; squad: { power: number; empty: number };
+}
+export interface Played { game: number; round: string; opponent: Foe; lineup: MatchLineup; result: GameResult; champion: boolean; season_over: boolean; overview: SeasonView }
 export interface StatLine { label: string; value: number }
 export interface UCard extends UCardSummary {
   team_name: string | null; team_color: string | null; team_color2: string | null;
@@ -287,6 +305,13 @@ export const api = {
   upgradeCard: (id: string, to_level: number) => mine<{ level: number; training: number; coins: number; cap: number; left: number; rewards: Rewards }>(`/ultimate/cards/${encodeURIComponent(id)}/upgrade`, { to_level }),
   squad: () => mine<Squad>("/squad"),
   saveSquad: (slots: Record<string, string | null>) => mine<Squad>("/squad", { slots }),
+  autoSquad: () => mine<Squad>("/squad/auto", {}),
+  season: () => mine<SeasonView>("/season"),
+  seasonStart: () => mine<SeasonView>("/season/start", {}),
+  seasonGame: () => mine<SeasonView>("/season/game", {}),
+  seasonQuestion: () => mine<Challenge>("/season/question", {}),
+  seasonPlay: (season: number, game: number, boosts: string[]) => mine<Played>("/season/play", { season, game, boosts }),
+  seasonAbandon: () => mine<SeasonView>("/season/abandon", {}),
   squadFromDreamTeam: () => mine<Record<string, string | null>>("/squad/from-dream-team"),
   ultimateCard: (id: string) => call<UCard>(`/ultimate/cards/${encodeURIComponent(id)}`),
   saveAvatar: (look: AvatarState["avatar"]) => mine<AvatarState>("/avatar", look),
