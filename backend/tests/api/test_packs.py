@@ -62,13 +62,15 @@ def test_R230_a_paid_round_earns_coins_once_and_the_balance_is_the_ledger(
     got = claim(client, answered(client, db, later), who)
     assert got["coins"] == round(got["xp"] * t.COIN_RATE) > 0
     pid = uuid.UUID(who["x-player"])
-    assert client.get("/packs", headers=who).json()["coins"] == got["coins"] == ledger_sum(db, pid)
+    gift = sum(g["coins"] for g in got["gifts"])  # R602
+    assert client.get("/packs", headers=who).json()["coins"] == got["coins"] + gift
+    assert ledger_sum(db, pid) == got["coins"] + gift
 
 
 def test_R230_a_miss_or_a_replay_earns_no_extra(client, db, later) -> None:  # noqa: F811
     who = me()
     cid = answered(client, db, later)
-    first = claim(client, cid, who)["coins"]
+    first = claim(client, cid, who)["coins_total"]
     assert claim(client, cid, who)["coins"] == 0
     assert client.get("/packs", headers=who).json()["coins"] == first
 

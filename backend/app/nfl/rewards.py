@@ -12,7 +12,9 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.db.models import PlayerProgress, WalletEntry
+from app.engine import progress
 from app.engine import tuning as t
+from app.nfl import gifts
 
 KINDS = ("xp", "training", "packs")
 
@@ -60,6 +62,7 @@ def pay(
     packs = [pack] if pack and left["packs"] else []
     capped = (xp, training) != amounts[1:] or bool(pack and not packs)
     used = _used(row, reason, day)
+    before = progress.level(row.state["xp"])[0]
     if coins:
         db.add(WalletEntry(progress_id=row.id, amount=coins, reason=reason, ref=ref, day=day))
     paid = row.state.get("paid", {})
@@ -79,4 +82,6 @@ def pay(
         state["waiting"] = [*state.get("waiting", []), key]
     row.state = state
     db.flush()
-    return {"coins": coins, "xp": xp, "training": training, "packs": packs, "capped": capped}
+    got = gifts.settle(db, row, before, day)
+    return {"coins": coins, "xp": xp, "training": training, "packs": packs, "capped": capped,
+            "gifts": got}  # fmt: skip

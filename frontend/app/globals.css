@@ -455,3 +455,16 @@ dialog.zoom::backdrop { background: rgb(0 0 0 / .7); }
 .ladder .square { min-height: 72px; font: inherit; font-size: var(--t-small); }
 .ladder .square:disabled:not(.done) { opacity: .55; }
 .loading-page { min-height: 100vh; } /* keeps the footer off screen until the page is in */
+
+/* Phase 7: level-up gifts */
+.hud-gift { display: inline-flex; align-items: center; min-height: 28px; padding-inline: var(--s-2); border: 2px dashed var(--accent); border-radius: 999px; font-weight: 800; font-size: var(--t-small); white-space: nowrap; }
+.hud-gift.big { border-style: solid; background: var(--yard); border-color: var(--yard); color: #0B1220; }
+.gift { width: min(92vw, 420px); border: 4px solid var(--yard); border-radius: 20px; padding: var(--s-5) var(--s-4); text-align: center; color: var(--on-chyron); background: radial-gradient(120% 80% at 50% 0, #2b4d7a, #0B1220 70%); color: #EEF2F7; box-shadow: 0 0 60px rgb(255 194 26 / .45); }
+.gift[open] { animation: gift-in 420ms var(--ease) both; }
+.gift::backdrop { background: rgb(5 10 20 / .78); }
+.gift h2 { margin: 0; font-size: var(--t-h1); text-transform: uppercase; }
+.gift-level { margin: 0 auto; display: grid; place-items: center; width: 120px; height: 120px; border-radius: 50%; background: var(--yard); color: #0B1220; font: 800 1.5rem/1 var(--font-display); }
+.gift-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.gift-coins { display: block; font: 800 2rem/1.1 var(--font-display); color: #FFC21A; }
+.gift-pack { display: block; font-weight: 700; }
+@keyframes gift-in { from { opacity: 0; transform: scale(.6) rotate(-4deg); } }

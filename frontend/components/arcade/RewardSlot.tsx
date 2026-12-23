@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useArcade } from "@/lib/arcade";
 import { useMeta } from "@/lib/useMeta";
 import XpBar from "./XpBar";
+import { giftText } from "./Gifts";
 
 /** Counts up to `to`; reduced motion shows the total at once. */
 function useCountUp(to: number) {
@@ -36,11 +37,12 @@ export default function RewardSlot({ id }: { id?: string }) {
       <p className="reward-xp num">+{xp} XP</p>
       <XpBar p={p} />
       <p className="small">
-        Level {p.level}, {p.title}. {p.level_need ? `${p.level_need - p.level_xp} XP to level ${p.level + 1}.` : "Top level."}
+        Level {p.level}, {p.title}. {p.level_need ? `${p.level_need - p.level_xp} XP to level ${p.level + 1}${p.next_gift ? ` and ${giftText(p.next_gift)}` : ""}.` : "Top level."}
         {hasAvatar && p.next_unlock ? ` New mascot part at level ${p.next_unlock}.` : ""}
         {p.streak > 1 ? ` ${p.streak} in a row, next round pays x${p.multiplier.toFixed(1)}.` : ""}
       </p>
       {!!mine.coins && <p className="small num">+{mine.coins} coins.</p>}
+      {mine.streak_pack && <p className="card-bonus">STREAK SURPRISE: a free {mine.streak_pack} pack is waiting. <Link href="/packs">Open it</Link></p>}
       {mine.card_bonus?.map((b) => (
         <p key={b.player} className="card-bonus">CARD BONUS: {b.player}, {b.rarity} +{b.xp} XP</p>
       ))}

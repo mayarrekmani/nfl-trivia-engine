@@ -28,6 +28,7 @@ export default function Reveal({ game: g, onNext }: { game: Played; onNext: () =
   }, [shown, done]);
   useEffect(() => {
     if (!done) return;
+    window.dispatchEvent(new CustomEvent("gifts", { detail: r.rewards }));
     cue(r.won ? "reveal" : "end");
     if (r.won && canvas.current && (g.champion || r.score[0] - r.score[1] >= 14 || r.chance < 0.4)) confetti(canvas.current);
   }, [done, r, g.champion]);

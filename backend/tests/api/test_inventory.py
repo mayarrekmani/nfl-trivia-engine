@@ -73,7 +73,11 @@ def test_R323_no_reward_path_adds_a_card(client, db, later, catalogue) -> None: 
         db.add(Card(**{**_clone(catalogue[0]), "card_id": "earned-y", "player_id": pid}))
         db.flush()
     got = claim(client, cid, who)
-    assert "cards" not in got and got["coins_total"] == got["coins"] and got["pack_price"] == 100
+    assert (
+        "cards" not in got
+        and got["coins_total"] == got["coins"] + got["gifts"][0]["coins"]
+        and got["pack_price"] == 100
+    )
     assert book(client, who)["cards"] == []
 
 

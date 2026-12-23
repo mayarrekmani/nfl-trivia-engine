@@ -106,6 +106,12 @@ PACKS: dict[str, dict[str, Any]] = {
                "odds": (0, 20, 45, 28, 7), "series": "Legend"},
 }  # fmt: skip
 
+# level-up gifts (R602): coins every level, an unopened pack at these levels
+GIFT_COINS = (25, 5)  # base, and per level
+GIFT_PACKS = {5: "standard", 10: "premium", 15: "premium", 25: "legend", 35: "legend", 45: "legend"}
+# streak surprise (R603): every this many correct rounds in a row, this chance of a free pack
+STREAK_PACK_EVERY, STREAK_PACK_CHANCE, STREAK_PACK = 5, 0.25, "standard"
+
 # duplicates and upgrades (H7): docs/game-design.md
 TRAINING_POINTS = (10, 20, 40, 80, 160)  # one converted duplicate, by t.RARITIES order
 UPGRADE_POINTS = (40, 80, 160)  # to level 1, 2, 3

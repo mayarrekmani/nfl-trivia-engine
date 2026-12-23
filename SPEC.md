@@ -288,7 +288,7 @@ Design in docs/game-design.md (Phase 7); choices in docs/phase7-decisions.md.
 - [ ] R600 Every round endpoint (validate, reveal, give up, hints) answers 404 to anyone but the account or anonymous identity that made the round. Test: `test_ownership.py`.
 - [ ] R601 No coin cap anywhere (rounds, season, battles); XP, training and pack caps stay; no screen mentions a coin cap. Test: `test_coins.py`.
 - [ ] R602 Every level grants a gift once (coins; an unopened pack at 5, 10, 15, then every 10), shown on a celebration screen; the progress strip names the next gift. Test: `test_gifts.py, gifts.spec.ts`.
-- [ ] R603 A correct-answer streak of 5, 10, 15... rolls a free pack server-side at 25%, once per streak step per session. Test: `test_gifts.py`.
+- [ ] R603 A correct-answer streak of 5, 10, 15... rolls a free pack server-side at 25%, once per streak step. Test: `test_gifts.py`.
 - [ ] R604 The leaderboard page loads and shows scores. Test: `test_leaderboard.py, accounts.spec.ts`.
 - [ ] R605 Jersey number 100 is refused, never saved as 10. Test: `profile.spec.ts`.
 - [ ] R606 Capped rewards are marked as lost; focus follows Start game and screen changes; reduced motion shows results at once; counts use correct plurals; no unused-preload warnings. Test: `season.spec.ts, battles.spec.ts, a11y.spec.ts`.

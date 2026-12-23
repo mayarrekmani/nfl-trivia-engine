@@ -173,7 +173,7 @@ def test_R512_a_champion_season_pays_a_pack_a_trophy_and_an_item(
     assert "Champion" in games[-1]["result"]["rewards"]["notes"]
     state = db.get_one(PlayerProgress, pid).state
     assert "champion" in state["achievements"]
-    (key,) = [k for k in state["waiting"] if k.startswith("prize-")]
+    (key,) = [k for k in state["waiting"] if k.startswith("prize-") and "level" not in k]
     pack = ok(client.post(f"/packs/open/{key}", headers=who))
     assert len(pack["cards"]) == t.PACKS["premium"]["size"]
     view = ok(client.get("/season", headers=who))

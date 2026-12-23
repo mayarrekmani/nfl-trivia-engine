@@ -137,7 +137,9 @@ async function call<T>(path: string, init?: RequestInit & { json?: unknown; viaS
 
 const post = <T>(path: string, json: unknown) => call<T>(path, { method: "POST", json });
 
+export interface Gift { level: number; coins: number; pack: string | null }
 export interface Progress {
+  next_gift?: Gift | null;
   xp: number; level: number; title: string; level_xp: number; level_need: number; streak: number; multiplier: number;
   best_streak: number; day_streak: number; freezes: number; rounds: number; correct: number;
   modes: Record<string, { rounds: number; correct: number; best_xp: number; best_streak: number }>; imported: boolean;
@@ -174,7 +176,7 @@ export type MatchLineup = Partial<Record<string, MatchCard>>;
 export interface Foe { name: string; flavor: string; slots: MatchLineup; power: number; home?: boolean }
 export interface TriviaState { asked: number; most: number; earned: number; open: Challenge | null }
 export type Caps = Record<"xp" | "training" | "packs", { cap: number; left: number }>;
-export interface Paid { coins: number; xp: number; training: number; packs: string[]; capped?: boolean; notes?: string[] }
+export interface Paid { coins: number; xp: number; training: number; packs: string[]; capped?: boolean; notes?: string[]; gifts?: Gift[] }
 export interface Pairing { slot: string; ours: number; theirs: number; boost: number; name: string | null; their_name: string | null; rating: number; their_rating: number }
 export interface Play { quarter: number; ours: boolean; kind: string; text: string; score: [number, number] }
 export interface GameResult { won: boolean; score: [number, number]; chance: number; power: number; their_power: number; breakdown: Pairing[]; recap: Play[]; rewards: Paid }
@@ -206,7 +208,7 @@ export interface CardBook { cards: Card[]; positions: Completion[]; teams: Compl
 export interface AvatarState {
   avatar: Record<string, number | string>; level: number; locks: Record<string, (number | null)[]>; favorite_team: string | null;
 }
-export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress; achievements?: string[]; quests?: string[]; card_bonus?: CardBonus[]; coins?: number; coins_total?: number | null; pack_price?: number | null }
+export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress; achievements?: string[]; quests?: string[]; card_bonus?: CardBonus[]; coins?: number; gifts?: Gift[]; streak_pack?: string | null; coins_total?: number | null; pack_price?: number | null }
 
 const PLAYER = "nfl-trivia-player";
 /** This browser's anonymous progress record. Only the server writes to it. */

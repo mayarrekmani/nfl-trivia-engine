@@ -12,11 +12,13 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.db.models import Base
 from app.db.session import get_session
+from app.engine import tuning as t
 from app.main import app
 
 settings.rate_limit = False  # every test shares one address; test_limits.py turns it on
 settings.features = "everything"
 settings.surprise_chance = 0
+t.STREAK_PACK_CHANCE = 0
 
 
 @pytest.fixture(scope="session")
