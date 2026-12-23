@@ -169,3 +169,18 @@ Answer and reveal with the `/game` endpoints. A line nobody reached is never ask
 
 ## Sticker album (v1.3.1)
 `POST /ultimate/collection` also returns `pages: [{key, title, series, slots: [{no, card_id, display_name, position}]}]` (every catalogue card) and `rewards.pages`, the titles of pages finished and paid on this call (5 coins a slot, once).
+
+## Season mode (feature `season`, needs `ultimate` and `packs`)
+`GET /season` returns the current season, its schedule, the squad's power and the daily caps, and creates nothing.
+`POST /season/start`, `/season/game` (kick off the next game: the opponent and lineups are fixed here),
+`/season/question` (a trivia boost question, answered with `/game/validate`), `/season/play {season, game, boosts}`
+and `/season/abandon`. `play` is safe to repeat: it returns the stored result and pays nothing again.
+The client never sends a result, score, seed or card power.
+
+## Card battles (feature `battles`, needs `ultimate` and `packs`)
+`GET /battles` returns the ladder, stars, any open battle and the daily caps. `POST /battles/start {stage}`,
+`/battles/question`, and `/battles/reveal {battle, matchup, boost}`: matchups are decided in order, and asking for one
+already decided returns it unchanged. Snapshots and seeds never leave the server.
+
+## Squad auto-fill (feature `squad`)
+`POST /squad/auto` saves the strongest lineup the player's cards allow.

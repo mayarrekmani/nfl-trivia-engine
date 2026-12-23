@@ -19,6 +19,18 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 - **Milestones.** Name a player who reached a single-season mark.
 - **Dream Team spin draft.** A wheel sets the rule for each of the eight picks.
 
+## v1.4.0: season mode and card battles
+
+- **Season mode.** Your Ultimate squad plays a 17-game season and, with a winning record, the playoffs. The server simulates every game from card ratings; correct trivia answers boost a player, but a stronger squad clearly wins. Championships go to the Hall of Fame.
+- **Card battles.** A 30-stage ladder with a boss every ten: eight position matchups revealed one at a time, five wins the battle, one to three stars by margin.
+- Rewards are only coins, XP, training points and unopened packs, within daily caps shown on screen. No money, and a loss costs nothing. Rules: [docs/game-design.md](docs/game-design.md). Both are behind the flags `season` and `battles`.
+
+| Season mode | Card battles |
+|---|---|
+| ![Season mode](docs/screenshots/season-mobile.png) | ![Card battles](docs/screenshots/battles-mobile.png) |
+
+The v1.4.0 pictures were taken with a made-up test league.
+
 ## v1.3.1: fixes from playing the live site
 
 Pack buying works, giving up pays nothing for unfinished work, cards come only from packs (naming a player you own pays bonus XP), ratings were recalibrated and the missing stars added, Dream Team spins a real prize wheel, the cards were redesigned, and the Collection is a sticker album. NFL Roulette and the photo blur are gone.

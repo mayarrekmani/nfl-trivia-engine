@@ -251,3 +251,50 @@ Reload the page first; the first load can take a minute.
 - [ ] **On a phone:** Easy **Who's That Player** shows all four choices; Collection, Packs and Squad do not scroll sideways.
 
 To undo: use **Instant Rollback** on Vercel and **Rollback** on Render (section E). The reloaded ratings stay, which is harmless.
+
+## J. Turn on v1.4.0 (season mode and card battles)
+
+Do this after sections H and I. Vercel and Render deploy `main` by themselves, so the new code is probably live already, with both new modes off. What is left: two database migrations, the table lock, and two flags. Plan about 20 minutes. You need the same things as at the top of this page.
+
+### J1. Upgrade the database
+
+1. Do steps 1 and 2 of section A (PowerShell in the project folder, point only that window at the live database). First run `git pull` in the project folder so you have the new migrations.
+2. Upgrade, then check. The last command must print `0014 (head)`. The migrations only add three tables (`seasons`, `season_games`, `battle_progress`):
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m alembic upgrade head
+   .\.venv\Scripts\python.exe -m alembic current
+   ```
+
+   No data reload is needed: `python -m ingest` is not part of this update.
+3. Run `Remove-Item Env:DATABASE_URL`, then close the window.
+
+### J2. Lock the new tables
+
+1. In Supabase open **SQL Editor**, paste the block from step 6 of section A and click **Run**.
+2. Run the query from step 7 of section A. It must return `0`.
+3. Run this. It must list three rows, each with `relrowsecurity` set to `t`:
+
+   ```sql
+   select relname, relrowsecurity from pg_class
+   where relnamespace = 'public'::regnamespace and relkind = 'r'
+     and relname in ('seasons', 'season_games', 'battle_progress');
+   ```
+
+### J3. Turn the features on, one at a time
+
+Both need `ultimate`, `packs` and `squad`, which section H turned on. For each row: on Render open **Environment**, add the name to the end of `FEATURES`, save, deploy, wait for **Live**, reload the site, then do the smoke test. After both, `FEATURES` is `all,arcade,dreamspin,endless,avatar,quests,cards,connections,challenges2,difficulty,ultimate,packs,squad,season,battles`.
+
+| # | Add | Smoke test |
+|---|---|---|
+| 27 | `season` | **Season mode** is in the menu. Press **Auto-fill my best squad**, **Start season 1**, **Start game**, **Answer a question**, answer it, **Kick off**. The result shows the chance to win. Reload: the next game is waiting and your coins did not change. |
+| 28 | `battles` | **Card battles** is in the menu. Press **Fight stage 1**, then **Reveal QB**. Reload: that matchup is still decided. Reveal the other seven: **Victory!** or **Defeat**. A Starter squad usually loses until you have more cards. |
+
+Last checks:
+
+- [ ] `<your API address>/meta`: `features` lists `season` and `battles`.
+- [ ] **On a phone:** open Season mode and Card battles. Nothing scrolls sideways.
+- [ ] **Account:** a throwaway account that played a game and a battle can be deleted.
+
+To undo, remove `season` and `battles` from `FEATURES` and redeploy (section E). Seasons, stars and rewards stay in the database. Do not run `alembic downgrade`.

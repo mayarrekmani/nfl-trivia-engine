@@ -34,7 +34,7 @@ export default function SeasonPage() {
   useEffect(() => { void api.season().then(show, (e: ApiError) => setError(e)); }, []);
 
   if (features && !features.includes("season")) return <><h1>Season</h1><p>Season mode is not switched on yet.</p></>;
-  if (!view) return <><h1>Season</h1>{error ? <ErrorPanel error={error} onRetry={load} /> : <Skeleton lines={5} />}</>;
+  if (!view) return <div className="stack loading-page"><h1>Season</h1>{error ? <ErrorPanel error={error} onRetry={load} /> : <Skeleton lines={5} />}</div>;
   if (played) {
     return <><h1>Season</h1><Reveal game={played} onNext={() => { show(played.overview); setPlayed(null); setBoosts([]); window.scrollTo(0, 0); }} /></>;
   }

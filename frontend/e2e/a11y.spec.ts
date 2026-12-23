@@ -1,7 +1,7 @@
 // R38: WCAG A and AA rules (contrast included) in every state of every screen, in both themes.
 import axeCore from "axe-core";
 import type { Page } from "@playwright/test";
-import { answer, answerBox, expect, metaLoaded, noHorizontalOverflow, roundOver, test } from "./helpers";
+import { answer, answerBox, expect, metaLoaded, noHorizontalOverflow, openStarter, roundOver, test } from "./helpers";
 
 async function clean(page: Page, state: string): Promise<void> {
   // let a pending request finish: a button keeps its faded look for an instant after it is enabled again
@@ -48,6 +48,32 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.getByRole("heading", { name: /of the best lineup/ })).toBeVisible();
       await clean(page, "result");
     });
+
+    for (const [path, go] of [["/season", "Start season 1"], ["/battles", "Fight stage 1"]]) {
+      test(`R531 ${path} passes the accessibility rules in every state`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "no-preference" }); // the pack opening has its Skip
+        await openStarter(page);
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.goto(path);
+        await page.getByRole("button", { name: "Auto-fill my best squad" }).click();
+        await expect(page.getByText("Your best cards are in.")).toBeVisible();
+        await clean(page, "start");
+        await page.getByRole("button", { name: go }).click();
+        if (path === "/season") {
+          await page.getByRole("button", { name: "Start game" }).click();
+          await clean(page, "pregame");
+          await page.getByRole("button", { name: "Kick off" }).click();
+          await expect(page.getByRole("button", { name: "Next game" })).toBeVisible();
+        } else {
+          await clean(page, "before a matchup");
+          for (let i = 0; i < 8; i++) {
+            await page.getByRole("button", { name: /^Reveal / }).click();
+            await expect(page.locator(".ticker")).toContainText(i < 7 ? `${i + 1} of 8` : "Final");
+          }
+        }
+        await clean(page, "result");
+      });
+    }
 
     test("R38 /grid passes the accessibility rules in every state", async ({ page }) => {
       await page.goto("/grid");

@@ -28,10 +28,11 @@ export default function Packs() {
       const got = await request();
       forgetOwned();
       setOpened(got);
-      const fresh = await api.shop();
-      setShop({ ...fresh, coins: got.coins });
+      // with setOpened: set after the refresh below, it would turn a skipped pack face down again
       const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       setShown(calm ? got.cards.length : 0);
+      const fresh = await api.shop();
+      setShop({ ...fresh, coins: got.coins });
       setError(null);
     } catch (e) {
       if (e instanceof ApiError && e.status < 500) refused?.(); // refused: nothing was charged

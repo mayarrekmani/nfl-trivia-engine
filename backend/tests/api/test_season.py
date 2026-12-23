@@ -297,3 +297,16 @@ def test_R516_the_champion_item_unlocks_only_for_a_champion(client, db, ready, m
     for _ in range(21):
         play(client, who)
     assert ok(client.get("/avatar", headers=who))["locks"]["accessory"][last] == 0
+
+
+def test_R530_winning_with_an_upgraded_card_and_a_season_earn_achievements(
+    client, db, ready, monkeypatch
+) -> None:
+    who, pid, seen = ready
+    db.get_one(CardInventory, (pid, seen["QB"].card_id)).level = 1
+    db.commit()
+    always(monkeypatch, True)
+    for _ in range(21):
+        play(client, who)
+    have = db.get_one(PlayerProgress, pid).state["achievements"]
+    assert {"champion", "upgraded_win"} <= set(have)
