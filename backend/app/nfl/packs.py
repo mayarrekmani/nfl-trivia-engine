@@ -41,7 +41,12 @@ def earn(db: Session, pid: uuid.UUID, xp: int, ref: str, day: date) -> int:
 
 
 # keys the server uses for free packs; a purchase may not take them
-RESERVED = ("starter", "goal-")
+RESERVED = ("starter", "goal-", "prize-")
+
+
+def _kind(key: str) -> str:
+    """A free pack's type: a prize names it in its key, a goal reward is the goal pack."""
+    return key.split("-")[1] if key.startswith("prize-") else t.GOAL_UNIQUE_PACK
 
 
 def waiting(db: Session, row: PlayerProgress) -> list[dict[str, Any]]:
@@ -51,7 +56,7 @@ def waiting(db: Session, row: PlayerProgress) -> list[dict[str, Any]]:
         out.append({"id": "starter", "title": "Starter", "size": sum(n for _, n in t.STARTER)})
     for key in row.state.get("waiting", []):
         if db.get(PackOpening, (row.id, key)) is None:
-            p = t.PACKS[t.GOAL_UNIQUE_PACK]
+            p = t.PACKS[_kind(key)]
             out.append({"id": key, "title": p["title"], "size": p["size"]})
     return out
 
@@ -72,7 +77,10 @@ def open_waiting(
         pack, ids = "starter", inventory.starter_ids(pool, str(row.id))
         row.state = row.state | {"starter": True}
     else:
-        pack = t.GOAL_UNIQUE_PACK
+        pack = _kind(key)
+        series = t.PACKS[pack]["series"]
+        if series:
+            pool = [c for c in pool if c.card_series == series]
         ids = draw(pack, pool, rng or random.SystemRandom())
         row.state = row.state | {"waiting": [k for k in row.state["waiting"] if k != key]}
     db.add(PackOpening(progress_id=row.id, idem_key=key, pack=pack, card_ids=ids))

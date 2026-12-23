@@ -1,0 +1,252 @@
+# ruff: noqa: F811
+"""R510-R516: a season is played and paid by the server only."""
+
+import uuid
+
+import pytest
+from fastapi.testclient import TestClient
+from helpers import dump
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from test_leaderboard import later, player, target  # noqa: F401
+from test_packs import catalogue, ledger_sum  # noqa: F401
+from test_squad import squad_of
+
+from app.db.models import CardInventory, PlayerProgress, Season, SeasonGame
+from app.engine import tuning as t
+
+
+@pytest.fixture
+def ready(client: TestClient, db: Session, catalogue):
+    """A player with a saved squad and a started season."""
+    who, pid, seen = squad_of(db, catalogue)
+    assert client.post("/squad/auto", headers=who).status_code == 200
+    assert client.post("/season/start", headers=who).status_code == 200
+    return who, pid, seen
+
+
+def always(monkeypatch, win: bool) -> None:
+    p = float(win)
+    monkeypatch.setattr(t, "GAME_CURVE", (0.0, p, p))
+
+
+def ok(r) -> dict:
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def play(client, who, boosts=(), number=None) -> dict:
+    view = ok(client.post("/season/game", headers=who))["season"]
+    number = number or view["next"]["game"]
+    return ok(
+        client.post(
+            "/season/play",
+            headers=who,
+            json={"season": view["number"], "game": number, "boosts": list(boosts)},
+        )
+    )
+
+
+def test_R510_one_active_season_and_a_squad_is_needed(client, db, catalogue) -> None:
+    who, _, _ = squad_of(db, catalogue)
+    first = ok(client.post("/season/start", headers=who))
+    assert first["squad"]["empty"] == 8
+    assert client.post("/season/game", headers=who).status_code == 409
+    client.post("/squad/auto", headers=who)
+    again = ok(client.post("/season/start", headers=who))
+    assert again["season"]["number"] == 1 and len(again["history"]) == 1
+    assert again["season"]["next"]["game"] == 1 and again["season"]["next"]["opponent"]["slots"]
+
+
+def test_R510_games_go_in_order_and_the_squad_is_fixed_at_kickoff(client, db, ready) -> None:
+    who, pid, seen = ready
+    started = ok(client.post("/season/game", headers=who))["season"]["next"]
+    early = client.post("/season/play", headers=who, json={"season": 1, "game": 2})
+    assert early.status_code == 409
+    client.post("/squad", headers=who, json={"slots": {}})  # emptying the squad now changes nothing
+    again = ok(client.post("/season/game", headers=who))["season"]["next"]
+    assert again["opponent"] == started["opponent"] and again["lineup"] == started["lineup"]
+    got = play(client, who)
+    assert got["lineup"] == started["lineup"]
+    assert got["overview"]["season"]["next"]["game"] == 2
+
+
+def test_R510_opponents_differ_alternate_and_ramp(client, db, ready, monkeypatch) -> None:
+    who, _, _ = ready
+    always(monkeypatch, True)
+    games = [play(client, who)["opponent"] for _ in range(6)]
+    homes = [g["home"] for g in games]
+    assert all(a != b for a, b in zip(homes, homes[1:], strict=False))
+    assert len({g["name"] for g in games}) > 1
+
+
+def test_R511_no_seed_reaches_the_browser(client, db, ready) -> None:
+    who, _, _ = ready
+    seen = [ok(client.get("/season", headers=who)), ok(client.post("/season/game", headers=who))]
+    seen.append(ok(client.post("/season/question", headers=who)))
+    seeds = [s for (s,) in db.execute(select(SeasonGame.seed))]
+    seeds += [s for (s,) in db.execute(select(Season.seed))]
+    assert len(seeds) >= 2
+    assert not [s for s in seeds if s in dump(seen)]
+    assert "seed" not in dump(seen) and "result" not in seen[1]["season"]["next"]
+    cid = seen[2]["challenge_id"]
+    assert target(db, cid) not in dump(seen[2])  # the trivia answer stays hidden too
+    seen.append(play(client, who))
+    assert not [s for s in seeds if s in dump(seen)]
+
+
+def test_R514_reload_mid_game_resumes_the_same_question(client, db, ready, later) -> None:
+    who, _, _ = ready
+    assert client.post("/season/question", headers=who).status_code == 409  # not started
+    client.post("/season/game", headers=who)
+    a = ok(client.post("/season/question", headers=who))
+    assert ok(client.post("/season/question", headers=who))["challenge_id"] == a["challenge_id"]
+    held = ok(client.get("/season", headers=who))["season"]["next"]["trivia"]
+    assert held["open"]["challenge_id"] == a["challenge_id"] and held["asked"] == 1
+
+
+def answer(client, db, who, right: bool) -> None:
+    cid = ok(client.post("/season/question", headers=who))["challenge_id"]
+    body = {"player_id": target(db, cid)} if right else {"answer": "Nobody Atall"}
+    ok(client.post("/game/validate", json={"challenge_id": cid, **body}))
+    if not right:
+        client.post("/game/reveal", json={"challenge_id": cid})
+
+
+def test_R513_boosts_need_correct_answers_and_stop_at_three(client, db, ready, later) -> None:
+    who, _, _ = ready
+    client.post("/season/game", headers=who)
+    body = {"season": 1, "game": 1, "boosts": ["team"]}
+    assert client.post("/season/play", headers=who, json=body).status_code == 422
+    for right in (True, False, False):
+        answer(client, db, who, right)
+    assert client.post("/season/question", headers=who).status_code == 409
+    state = ok(client.get("/season", headers=who))["season"]["next"]["trivia"]
+    assert state["earned"] == 1 and state["asked"] == t.BOOSTS_PER_GAME
+    two = body | {"boosts": ["team", "team"]}
+    assert client.post("/season/play", headers=who, json=two).status_code == 422
+    bad = body | {"boosts": ["nowhere"]}
+    assert client.post("/season/play", headers=who, json=bad).status_code == 422
+    got = ok(client.post("/season/play", headers=who, json=body))
+    assert sum(b["boost"] for b in got["result"]["breakdown"]) > 0
+
+
+def test_R513_a_game_pays_once_and_only_to_its_owner(client, db, ready, monkeypatch) -> None:
+    who, pid, _ = ready
+    always(monkeypatch, True)
+    client.post("/season/game", headers=who)
+    body = {"season": 1, "game": 1, "won": True, "coins": 9999, "seed": "x"}
+    other = {"x-player": str(uuid.uuid4())}
+    assert client.post("/season/play", headers=other, json=body).status_code == 409
+    assert ledger_sum(db, pid) == 0  # nothing before the game is played
+    first = ok(client.post("/season/play", headers=who, json=body))
+    assert first["result"]["rewards"]["coins"] == t.SEASON_WIN[0] == ledger_sum(db, pid)
+    xp = db.get_one(PlayerProgress, pid).state["xp"]
+    again = ok(client.post("/season/play", headers=who, json=body | {"boosts": []}))
+    assert again["result"] == first["result"]
+    assert ledger_sum(db, pid) == t.SEASON_WIN[0]
+    assert db.get_one(PlayerProgress, pid).state["xp"] == xp
+
+
+def test_R513_daily_caps_hold_and_are_shown(client, db, ready, monkeypatch) -> None:
+    who, pid, _ = ready
+    always(monkeypatch, True)
+    monkeypatch.setitem(t.REWARD_CAPS, "season", (30, 40, 0, 1))
+    paid = [play(client, who)["result"]["rewards"] for _ in range(3)]
+    assert [p["coins"] for p in paid] == [20, 10, 0]
+    assert [p["xp"] for p in paid] == [30, 10, 0]
+    caps = ok(client.get("/season", headers=who))["caps"]
+    assert caps["coins"] == {"cap": 30, "left": 0}
+    assert ledger_sum(db, pid) == 30
+
+
+def test_R512_a_champion_season_pays_a_pack_a_trophy_and_an_item(
+    client, db, ready, monkeypatch
+) -> None:
+    who, pid, _ = ready
+    always(monkeypatch, True)
+    games = [play(client, who) for _ in range(21)]
+    assert [g["round"] for g in games[17:]] == list(t.PLAYOFF_NAMES)
+    assert games[-1]["champion"] and games[-1]["season_over"]
+    assert "Champion" in games[-1]["result"]["rewards"]["notes"]
+    assert sum(g["result"]["rewards"]["coins"] for g in games) <= t.REWARD_CAPS["season"][0]
+    state = db.get_one(PlayerProgress, pid).state
+    assert "champion" in state["achievements"]
+    (key,) = [k for k in state["waiting"] if k.startswith("prize-")]
+    pack = ok(client.post(f"/packs/open/{key}", headers=who))
+    assert len(pack["cards"]) == t.PACKS["premium"]["size"]
+    view = ok(client.get("/season", headers=who))
+    assert view["season"] is None
+    assert view["history"] == [
+        {"number": 1, "status": "finished", "wins": 17, "losses": 0, "champion": True}
+    ]
+    assert ok(client.post("/season/start", headers=who))["season"]["number"] == 2
+
+
+def test_R512_missing_the_playoffs_still_finishes_with_participation(
+    client, db, ready, monkeypatch
+) -> None:
+    who, pid, _ = ready
+    always(monkeypatch, False)
+    games = [play(client, who) for _ in range(17)]
+    assert games[-1]["season_over"] and not games[-1]["champion"]
+    assert games[-1]["result"]["rewards"]["xp"] == t.SEASON_PLAYED[1]
+    table = games[-1]["overview"]["history"]
+    assert table[0]["losses"] == 17 and table[0]["status"] == "finished"
+    assert client.post("/season/game", headers=who).status_code == 409
+
+
+def test_R512_the_league_table_is_deterministic_and_holds_the_player(client, db, ready) -> None:
+    who, _, _ = ready
+    play(client, who)
+    a = ok(client.get("/season", headers=who))["season"]["standings"]
+    assert a == ok(client.get("/season", headers=who))["season"]["standings"]
+    assert sum(x["you"] for x in a) == 1
+    assert [x["rank"] for x in a] == list(range(1, len(a) + 1))
+    assert all(x["wins"] + x["losses"] == 1 for x in a)
+
+
+def test_R514_abandoning_keeps_what_was_paid(client, db, ready, monkeypatch) -> None:
+    who, pid, _ = ready
+    always(monkeypatch, True)
+    play(client, who)
+    client.post("/season/game", headers=who)
+    left = ok(client.post("/season/abandon", headers=who))
+    assert left["season"] is None and left["history"][0]["status"] == "abandoned"
+    assert ledger_sum(db, pid) == t.SEASON_WIN[0]
+    body = {"season": 1, "game": 2}
+    assert client.post("/season/play", headers=who, json=body).status_code == 409
+    assert ok(client.post("/season/start", headers=who))["season"]["number"] == 2
+
+
+def test_R514_a_season_moves_with_sign_up_and_goes_with_the_account(
+    client, db, ready, monkeypatch
+) -> None:
+    who, pid, _ = ready
+    always(monkeypatch, True)
+    play(client, who)
+    web = player(client, "seasoner")
+    ok(web.post("/progress/import", json={"player": str(pid)}))
+    got = ok(web.get("/season"))
+    assert got["season"]["wins"] == 1
+    from test_leaderboard import PASSWORD
+
+    r = web.post("/account/delete", json={"password": PASSWORD})
+    assert r.status_code == 204, r.text
+    assert not db.scalars(select(Season)).all()
+
+
+def test_R513_upgrading_after_kickoff_does_not_change_the_game(client, db, ready) -> None:
+    who, pid, seen = ready
+    before = ok(client.post("/season/game", headers=who))["season"]["next"]["power"]
+    db.get_one(CardInventory, (pid, seen["QB"].card_id)).level = 3
+    db.commit()
+    assert play(client, who)["result"]["power"] == before
+
+
+@pytest.mark.parametrize("off", ["season", "packs", "ultimate", "squad"])
+def test_R510_off_by_flag(client, monkeypatch, off) -> None:
+    from app.config import FEATURES, settings
+
+    monkeypatch.setattr(settings, "features", ",".join(f for f in FEATURES if f != off))
+    assert client.get("/season", headers={"x-player": str(uuid.uuid4())}).status_code == 404

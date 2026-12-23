@@ -6,6 +6,7 @@ from sqlalchemy import func, select, text
 
 from app.api.deps import Db, User, require
 from app.api.progress import Anon
+from app.config import settings
 from app.db.models import PlayerProgress
 from app.engine import quests
 from app.engine import tuning as t
@@ -49,6 +50,8 @@ def trophies(db: Db, user: User, x_player: Anon = None) -> list[Trophy]:
     rarity = _rarity(db)
     out = []
     for group, items in quests.ACHIEVEMENTS.items():
+        if group == "season" and not (settings.enabled("season") or settings.enabled("battles")):
+            continue
         for name, title, what, _, _ in items:
             secret = group == quests.HIDDEN and name not in have
             out.append(

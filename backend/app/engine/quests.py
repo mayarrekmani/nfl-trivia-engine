@@ -70,6 +70,9 @@ ACHIEVEMENTS: dict[str, list[tuple[str, str, str, str, int]]] = {
         ("century", "Century", "100 rounds played", "rounds", 100),
         ("veteran", "Ten-year vet", "Reach level 25", "level", 25),
     ],
+    "season": [
+        ("champion", "Champion", "Win a season", "champion", 1),
+    ],
 }  # fmt: skip
 HIDDEN = "secrets"
 FLAT = {a[0]: a for group in ACHIEVEMENTS.values() for a in group}

@@ -263,11 +263,11 @@ Numbers are in docs/game-design.md; choices in docs/phase6-decisions.md.
 - [x] R504 Each correct trivia answer is one boost; boosts are capped, never lift a floor-level mismatch, and wrong answers cost nothing. Test: `test_match.py`.
 
 ## Season (K2 server, K3 interface), flag `season`
-- [ ] R510 A season is 17 games with ramping opponents, a home/away mix and one active season per player; games are played in order with the squad snapshotted when the game starts. Test: `test_season.py`.
-- [ ] R511 Seeds, results and unrevealed answers are never sent before the result. Test: `test_season.py`.
-- [ ] R512 A simulated league table; 9 wins reach four playoff rounds; missing them still finishes the season with participation rewards. Test: `test_season.py`.
-- [ ] R513 Rewards are coins, XP, training points or unopened packs, paid once, never on tampering, within daily caps that are shown. Test: `test_season.py`.
-- [ ] R514 Abandoning keeps what was paid; a new season costs nothing; reload mid-game resumes it. Test: `test_season.py`.
+- [x] R510 A season is 17 games with ramping opponents, a home/away mix and one active season per player; games are played in order with the squad snapshotted when the game starts. Test: `test_season.py`.
+- [x] R511 Seeds, results and unrevealed answers are never sent before the result. Test: `test_season.py`.
+- [x] R512 A simulated league table; 9 wins reach four playoff rounds; missing them still finishes the season with participation rewards. Test: `test_season.py`.
+- [x] R513 Rewards are coins, XP, training points or unopened packs, paid once, never on tampering, within daily caps that are shown. Test: `test_season.py`.
+- [x] R514 Abandoning keeps what was paid; a new season costs nothing; reload mid-game resumes it. Test: `test_season.py`.
 - [ ] R515 Season screen: pregame trivia, dramatic reveal, result, standings, hub and menu entries with progress; keyboard, reduced motion, screen reader, 360 px. Test: `season.spec.ts`.
 - [ ] R516 A finished season shows in the Hall of Fame and profile; a Champion gets a trophy and an avatar item. Test: `test_season.py, season.spec.ts`.
 

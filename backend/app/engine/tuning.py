@@ -133,3 +133,14 @@ SEASON_TARGET = (74, 0.9)  # game 1, and the rise per game
 PLAYOFF_TARGETS = (89, 90, 92, 93)
 LADDER_TARGET = (74, 0.65)  # stage 1, and the rise per stage
 LADDER_STAGES, BOSS_EVERY, BOSS_EXTRA = 30, 10, 2
+
+# season mode: (coins, XP, training points) for each reward
+SEASON_GAMES, PLAYOFF_WINS, BONUS_WINS = 17, 9, 12
+SEASON_WIN = (20, 30, 0)
+SEASON_PLAYED = (0, 100, 20)
+SEASON_BONUS = (200, 100, 100)
+PLAYOFF_PAY = ((50, 50, 20), (75, 50, 20), (100, 50, 20), (150, 50, 20))
+PLAYOFF_NAMES = ("Wild Card", "Divisional", "Conference", "Super Bowl")
+CHAMPION_PACK = "premium"
+# per day: coins, XP, training points, packs
+REWARD_CAPS = {"season": (600, 1_000, 200, 1), "battle": (500, 1_000, 200, 3)}

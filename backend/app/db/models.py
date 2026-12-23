@@ -388,3 +388,33 @@ class XpAward(Base):
     xp: Mapped[int]
     correct: Mapped[int]
     created_at: Mapped[datetime] = _now()
+
+
+class Season(Base):
+    """One run of season mode. `seed` makes the opponents and league; it never leaves the server."""
+
+    __tablename__ = "seasons"
+    __table_args__ = (
+        Index("uq_active_season", "progress_id", unique=True,
+              postgresql_where=text("status = 'active'")),
+    )  # fmt: skip
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    progress_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("player_progress.id"), index=True)
+    number: Mapped[int]
+    status: Mapped[str] = mapped_column(String(10))  # active, finished, abandoned
+    difficulty: Mapped[str] = mapped_column(String(6))
+    seed: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = _now()
+
+
+class SeasonGame(Base):
+    """A started game: opponent, lineup and match seed are fixed here; `result` is set once."""
+
+    __tablename__ = "season_games"
+    season_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("seasons.id"), primary_key=True)
+    game: Mapped[int] = mapped_column(primary_key=True)
+    seed: Mapped[str] = mapped_column(String(32))
+    opponent: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    trivia: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
