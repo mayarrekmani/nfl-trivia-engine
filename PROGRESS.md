@@ -30,3 +30,4 @@
 - K2 done: season API (flag `season`), migration 0013, rewards with daily caps, trivia boosts. Next: K3 season interface.
 - K3 done: /season screen, hub line, squad breakdown and auto-fill, Hall of Fame trophies, Champion avatar item. Next: K4 battles server.
 - K4 done: battles API (flag `battles`), migration 0014. Next: K5 battle screen.
+- K5 done: /battles screen, ladder, hub line; 12-stage playthrough. Next: K6.

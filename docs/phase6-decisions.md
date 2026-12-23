@@ -11,3 +11,4 @@
 | K0g | Rewards do not scale with difficulty; only opponent strength and trivia XP do | Not asked for; the daily caps stay simple |
 | K4a | A reward above the daily cap is not kept for later, also on a first clear; the battle screen says so before the fight | Claimable remainders would need a second ledger; the caps are shown |
 | K4b | A stage's opponent is the same every time; only the match seed changes | Players can learn a stage and build for it |
+| K5a | A Starter-only squad rarely clears stage 1; the screens warn about empty slots and link to Packs | Empty slots counting 0 is in the brief; one more pack usually fills the squad |
