@@ -278,5 +278,5 @@ Numbers are in docs/game-design.md; choices in docs/phase6-decisions.md.
 - [x] R523 Battle screen: face-off reveal, ladder, hub and menu entries with progress; keyboard, reduced motion, screen reader, 360 px. Test: `battles.spec.ts`.
 
 ## Wrap-up (K6)
-- [ ] R530 Achievements for winning a season, stage 10, and winning with an upgraded card. Test: `test_season.py, test_battles.py`.
-- [ ] R531 Full-season and 12-stage playthroughs, accessibility, code-split screens, README, DEPLOY-STEPS section J, release v1.4.0. Test: `season.spec.ts, battles.spec.ts, npm run check`.
+- [x] R530 Achievements for winning a season, stage 10, and winning with an upgraded card. Test: `test_season.py, test_battles.py`.
+- [x] R531 Full-season and 12-stage playthroughs, accessibility, code-split screens, README, DEPLOY-STEPS section J, release v1.4.0. Test: `season.spec.ts, battles.spec.ts, npm run check`.

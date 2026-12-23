@@ -12,7 +12,7 @@ from test_leaderboard import PASSWORD, later, player, target  # noqa: F401
 from test_packs import catalogue, ledger_sum  # noqa: F401
 from test_squad import squad_of
 
-from app.db.models import BattleProgress, PlayerProgress
+from app.db.models import BattleProgress, CardInventory, PlayerProgress
 from app.engine import tuning as t
 
 
@@ -199,3 +199,19 @@ def test_R522_sign_up_keeps_an_open_battle_over_a_finished_one(client, db, ready
     ok(web.post("/progress/import", json={"player": str(pid)}))
     db.expire_all()
     assert db.get_one(BattleProgress, account.id).current["id"] == b["id"]
+
+
+def test_R530_stage_ten_and_an_upgraded_card_earn_achievements(
+    client, db, ready, monkeypatch
+) -> None:
+    who, pid, seen = ready
+    full_squad(monkeypatch)
+    always(monkeypatch, True)
+    fight(client, who)
+    assert "upgraded_win" not in db.get_one(PlayerProgress, pid).state.get("achievements", {})
+    db.get_one(CardInventory, (pid, seen["QB"].card_id)).level = 1
+    db.commit()
+    for stage in range(2, 11):
+        fight(client, who, stage)
+    have = db.get_one(PlayerProgress, pid).state["achievements"]
+    assert {"stage_10", "upgraded_win"} <= set(have) and "stage_30" not in have

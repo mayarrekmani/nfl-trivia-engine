@@ -9,6 +9,7 @@ from sqlalchemy import inspect, select
 from sqlalchemy.orm import Session
 
 from app.db.models import BattleProgress, Card, PlayerProgress
+from app.engine import quests
 from app.engine import tuning as t
 from app.nfl import matchup, rewards, season
 from app.nfl.packs import PackError
@@ -96,6 +97,11 @@ def _finish(
         pack = t.STAGE_PACKS.get(stage)
     elif stars:
         coins = t.REPLAY_COINS
+    if out["won"]:
+        earned = [f"stage_{stage}"] if stage in (10, 30) else []
+        if any(c["level"] for c in now["lineup"].values()):
+            earned.append("upgraded_win")
+        row.state = quests.unlock(row.state, earned, day)
     if stars:
         mine.stars = mine.stars | {key: max(stars, mine.stars.get(key, 0))}
     paid = rewards.pay(db, row, "battle", now["id"], day, (coins, 0, training), pack)

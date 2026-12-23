@@ -35,7 +35,7 @@ export default function Battles() {
   useEffect(() => { void api.battles().then(arrive, (e: ApiError) => setError(e)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (features && !features.includes("battles")) return <><h1>Card battles</h1><p>Card battles are not switched on yet.</p></>;
-  if (!view) return <><h1>Card battles</h1>{error ? <ErrorPanel error={error} onRetry={() => location.reload()} /> : <Skeleton lines={5} />}</>;
+  if (!view) return <div className="stack loading-page"><h1>Card battles</h1>{error ? <ErrorPanel error={error} onRetry={() => location.reload()} /> : <Skeleton lines={5} />}</div>;
 
   const b = fight ? view.battle : null;
   const start = (stage: number) => void act(async () => { show(await api.battleStart(stage)); setFight(true); setBoost(false); setNote(""); window.scrollTo(0, 0); });
@@ -71,11 +71,12 @@ export default function Battles() {
             const got = view.cleared[n] ?? 0, open = n <= view.next, boss = view.bosses[n];
             return (
               <li key={n}>
-                <button type="button" className={`square${got ? " done" : ""}`} disabled={!open || busy || view.squad.power === 0} onClick={() => start(n)}
-                  aria-label={`Stage ${n}${boss ? `, boss: ${boss}` : ""}, ${got ? `${got} of 3 stars` : open ? "open" : "locked"}`}>
-                  <b>{n}</b>
-                  {boss && <span>Boss</span>}
-                  <span aria-hidden="true">{got ? stars(got) : open ? "Open" : "Locked"}</span>
+                <button type="button" className={`square${got ? " done" : ""}`} disabled={!open || busy || view.squad.power === 0} onClick={() => start(n)}>
+                  <b><span className="sr-only">Stage </span>{n}</b>{" "}
+                  {boss && <span>Boss<span className="sr-only">: {boss}</span></span>}{" "}
+                  {got
+                    ? <span><span aria-hidden="true">{stars(got)}</span><span className="sr-only">{got} of 3 stars</span></span>
+                    : <span>{open ? "Open" : "Locked"}</span>}
                 </button>
               </li>
             );

@@ -10,6 +10,7 @@ from sqlalchemy import inspect, select, update
 from sqlalchemy.orm import Session
 
 from app.db.models import Card, PlayerProgress, Season, SeasonGame, Team
+from app.engine import quests
 from app.engine import tuning as t
 from app.nfl import matchup, rewards
 from app.nfl.packs import PackError
@@ -128,6 +129,8 @@ def finish(
     won, number = result["won"], game.game
     wins, _ = record(played(db, season))
     due = [0, 0, 0]
+    if won and any(c["level"] for c in game.snapshot.values()):
+        row.state = quests.unlock(row.state, ["upgraded_win"], day)
     pack = None
     notes: list[str] = []
 
@@ -152,8 +155,7 @@ def finish(
             season.status = "finished"
             pack = t.CHAMPION_PACK
             notes.append("Champion")
-            have = row.state.get("achievements", {})
-            row.state = row.state | {"achievements": {"champion": day.isoformat()} | have}
+            row.state = quests.unlock(row.state, ["champion"], day)
     else:
         season.status = "finished"
     paid = rewards.pay(

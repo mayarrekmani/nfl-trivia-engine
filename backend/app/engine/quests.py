@@ -72,6 +72,9 @@ ACHIEVEMENTS: dict[str, list[tuple[str, str, str, str, int]]] = {
     ],
     "season": [
         ("champion", "Champion", "Win a season", "champion", 1),
+        ("stage_10", "Ladder climber", "Beat stage 10 in Card battles", "stage_10", 1),
+        ("stage_30", "Top of the ladder", "Beat stage 30 in Card battles", "stage_30", 1),
+        ("upgraded_win", "Coached up", "Win a game with a card you upgraded", "upgraded_win", 1),
     ],
 }  # fmt: skip
 HIDDEN = "secrets"
@@ -209,6 +212,14 @@ def value(state: State, counter: str) -> int:
     if counter in ("correct", "rounds", "best_streak"):
         return int(state[counter])
     return int(state.get("counts", {}).get(counter, 0))
+
+
+def unlock(state: State, names: list[str], today: date) -> State:
+    """Achievements earned outside a claimed round; an earlier date is kept."""
+    if not names:
+        return state
+    have = state.get("achievements", {})
+    return state | {"achievements": dict.fromkeys(names, today.isoformat()) | have}
 
 
 def apply(
