@@ -144,3 +144,15 @@ PLAYOFF_NAMES = ("Wild Card", "Divisional", "Conference", "Super Bowl")
 CHAMPION_PACK = "premium"
 # per day: coins, XP, training points, packs
 REWARD_CAPS = {"season": (600, 1_000, 200, 1), "battle": (500, 1_000, 200, 3)}
+
+# card battles: coins and training points
+STAR_WINS = (5, 6, 7)  # matchups won for 1, 2 and 3 stars
+FIRST_CLEAR_COINS = (30, 2)  # base, and per stage
+FIRST_CLEAR_TRAINING = (10, 1)
+REPLAY_COINS = 5
+STAGE_PACKS = {10: "standard", 20: "premium", 30: "legend"}
+BOSS_NAMES = {
+    10: "The Practice Field Legends",
+    20: "The Iron Curtain",
+    30: "The Hall of Fame Squad",
+}

@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.api import (
     accounts,
     avatar,
+    battles,
     cards,
     challenges,
     connections,
@@ -60,6 +61,7 @@ app.include_router(ultimate.router)
 app.include_router(packs.router)
 app.include_router(squad.router)
 app.include_router(season.router)
+app.include_router(battles.router)
 app.include_router(upgrades.router)
 app.include_router(connections.router)
 app.include_router(challenges.router)

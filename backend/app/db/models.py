@@ -418,3 +418,15 @@ class SeasonGame(Base):
     snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB)
     trivia: Mapped[dict[str, Any]] = mapped_column(JSONB)
     result: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+
+
+class BattleProgress(Base):
+    """A player's ladder: best stars per stage, and the battle being played or last played.
+    `current` holds the match seed; only parts of it are ever sent."""
+
+    __tablename__ = "battle_progress"
+    progress_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("player_progress.id"), primary_key=True
+    )
+    stars: Mapped[dict[str, int]] = mapped_column(JSONB)
+    current: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
