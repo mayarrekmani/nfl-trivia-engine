@@ -35,6 +35,18 @@ def caps(db: Session, row: PlayerProgress, reason: str, day: date) -> dict[str, 
     }
 
 
+def merge_paid(mine: dict[str, Any], other: dict[str, Any]) -> dict[str, Any]:
+    """Sign-up import: today's caps stay used up by what both records were paid."""
+    if mine.get("day") != other.get("day"):
+        return max(mine, other, key=lambda p: p.get("day", ""))
+    out = dict(mine)
+    for reason, got in other.items():
+        if reason != "day":
+            have = out.get(reason, {})
+            out[reason] = {k: have.get(k, 0) + v for k, v in got.items()}
+    return out
+
+
 def pay(
     db: Session,
     row: PlayerProgress,

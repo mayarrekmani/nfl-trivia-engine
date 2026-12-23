@@ -250,3 +250,32 @@ def test_R510_off_by_flag(client, monkeypatch, off) -> None:
 
     monkeypatch.setattr(settings, "features", ",".join(f for f in FEATURES if f != off))
     assert client.get("/season", headers={"x-player": str(uuid.uuid4())}).status_code == 404
+
+
+def test_R514_sign_up_keeps_training_squad_upgrades_and_todays_caps(
+    client, db, ready, monkeypatch
+) -> None:
+    who, pid, seen = ready
+    always(monkeypatch, True)
+    for _ in range(17):
+        play(client, who)
+    db.get_one(CardInventory, (pid, seen["QB"].card_id)).level = 2
+    db.commit()
+    before = db.get_one(PlayerProgress, pid).state
+    assert before["training"] > 0
+    web = player(client, "keeper")
+    ok(web.post("/progress/import", json={"player": str(pid)}))
+    db.expire_all()
+    mine = db.scalars(select(PlayerProgress).where(PlayerProgress.account_id.is_not(None))).one()
+    assert mine.state["training"] == before["training"]
+    assert mine.state["squad"] == before["squad"]
+    assert mine.state["paid"] == before["paid"]
+    assert db.get_one(CardInventory, (mine.id, seen["QB"].card_id)).level == 2
+
+
+def test_R514_abandoning_an_unplayed_season_leaves_no_row(client, db, ready) -> None:
+    who, _, _ = ready
+    ok(client.post("/season/abandon", headers=who))
+    assert not db.scalars(select(Season)).all()
+    huge = {"season": 10**12, "game": 1}
+    assert client.post("/season/play", headers=who, json=huge).status_code == 422

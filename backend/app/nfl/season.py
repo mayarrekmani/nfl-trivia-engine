@@ -172,8 +172,10 @@ def move(db: Session, src: uuid.UUID, dst: uuid.UUID) -> None:
     """Sign-up import: the browser's seasons join the account's, renumbered after them."""
     if not inspect(db.connection()).has_table(Season.__tablename__):  # deployed, not yet migrated
         return
-    if active(db, dst) and (other := active(db, src)):
-        other.status = "abandoned"
+    if (mine := active(db, dst)) and (other := active(db, src)):
+        # one stays active: the one further along
+        behind = mine if len(played(db, other)) > len(played(db, mine)) else other
+        behind.status = "abandoned"
         db.flush()
     last = db.scalar(
         select(Season.number)

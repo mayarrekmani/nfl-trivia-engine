@@ -24,6 +24,9 @@ router = APIRouter(
 )
 
 
+HISTORY = 10  # seasons listed; older ones stay stored
+
+
 def _day() -> Any:
     return calendar.puzzle_date(clock.now())
 
@@ -38,7 +41,7 @@ def _overview(db: Session, row: PlayerProgress) -> dict[str, Any]:
         db.scalars(select(Season).where(Season.progress_id == row.id).order_by(Season.number))
     )
     history = []
-    for x in all_:
+    for x in all_[-HISTORY:]:
         games = season.played(db, x)
         wins, losses = season.record(games)
         history.append({"number": x.number, "status": x.status, "wins": wins, "losses": losses,
@@ -139,8 +142,8 @@ def question(db: Db, user: User, x_player: Anon = None) -> s.Challenge:
 
 
 class PlayIn(BaseModel):
-    season: int
-    game: int
+    season: Annotated[int, Field(ge=1, le=1_000_000)]
+    game: Annotated[int, Field(ge=1, le=99)]
     boosts: Annotated[list[str], Field(max_length=t.BOOSTS_PER_GAME)] = []
 
 
@@ -183,7 +186,11 @@ def play(body: PlayIn, db: Db, user: User, x_player: Anon = None) -> dict[str, A
 def abandon(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
     """No penalty; what was won stays paid."""
     row = _row(db, user, x_player)
-    _current(db, row).status = "abandoned"
+    current = _current(db, row)
+    if season.played(db, current):
+        current.status = "abandoned"
+    else:  # nothing happened: keep no row, so start and abandon cannot pile them up
+        db.delete(current)
     db.flush()
     out = _overview(db, row)
     db.commit()
