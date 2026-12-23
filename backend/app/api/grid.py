@@ -12,7 +12,7 @@ from app.api import schemas as s
 from app.api.deps import Db, User, require
 from app.api.game import _locked, _playable, _stats
 from app.config import settings
-from app.db.models import Player, Question, UserAnswer
+from app.db.models import Account, Player, Question, UserAnswer
 from app.engine import clock, rounds
 from app.nfl import daily, players
 from app.nfl import grid as g
@@ -153,8 +153,8 @@ def start(body: StartIn, db: Db, user: User) -> GridOut:
     return out
 
 
-def _grid_round(db: Session, challenge_id: uuid.UUID) -> Question:
-    q = _locked(db, challenge_id)
+def _grid_round(db: Session, challenge_id: uuid.UUID, user: Account | None) -> Question:
+    q = _locked(db, challenge_id, user)
     if q.mode != MODE:
         db.rollback()
         raise HTTPException(404, "unknown challenge")
@@ -162,10 +162,10 @@ def _grid_round(db: Session, challenge_id: uuid.UUID) -> Question:
 
 
 @router.post("/guess", response_model=GuessOut)
-def guess(body: GuessIn, db: Db) -> GuessOut:
+def guess(body: GuessIn, db: Db, user: User) -> GuessOut:
     if not (body.answer and body.answer.strip()) and not body.player_id:
         raise HTTPException(422, "answer or player_id is required")
-    q = _grid_round(db, body.challenge_id)
+    q = _grid_round(db, body.challenge_id, user)
     if rounds.is_over(q):
         db.rollback()
         raise HTTPException(409, "round already over")
@@ -224,8 +224,8 @@ def guess(body: GuessIn, db: Db) -> GuessOut:
 
 
 @router.post("/finish", response_model=GridOut)
-def finish(body: s.RevealIn, db: Db) -> GridOut:
-    q = _grid_round(db, body.challenge_id)
+def finish(body: s.RevealIn, db: Db, user: User) -> GridOut:
+    q = _grid_round(db, body.challenge_id, user)
     _end(db, q)  # also a grid that a newer round closed: it has no examples yet
     out = GridOut.model_validate(_view(db, q))
     db.commit()

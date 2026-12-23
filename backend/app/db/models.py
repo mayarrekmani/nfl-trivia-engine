@@ -366,6 +366,14 @@ class SessionOwner(Base):
     account_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("accounts.id"), index=True)
 
 
+class SessionPlayer(Base):
+    """The anonymous browser a game session was started by."""
+
+    __tablename__ = "session_players"
+    session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("game_sessions.id"), primary_key=True)
+    player: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+
+
 class PlayerProgress(Base):
     """XP and records. `id` is the anonymous browser's secret; account rows never reveal theirs."""
 

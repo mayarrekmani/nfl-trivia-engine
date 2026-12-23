@@ -52,6 +52,7 @@ export default function Reveal({ game: g, onNext }: { game: Played; onNext: () =
             Earned: {r.rewards.coins} coins, {r.rewards.xp} XP, {r.rewards.training} training points
             {r.rewards.packs.length > 0 && ", and a pack waiting on the Packs page"}.
           </p>
+          {r.rewards.capped && <p className="small">Today&apos;s limit was reached: some of this reward was not paid.</p>}
           <div className="row">
             <button type="button" className="btn" data-next onClick={onNext}>{g.season_over ? "Season summary" : "Next game"}</button>
           </div>

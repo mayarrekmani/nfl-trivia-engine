@@ -109,9 +109,9 @@ def test_R514_reload_mid_game_resumes_the_same_question(client, db, ready, later
 def answer(client, db, who, right: bool) -> None:
     cid = ok(client.post("/season/question", headers=who))["challenge_id"]
     body = {"player_id": target(db, cid)} if right else {"answer": "Nobody Atall"}
-    ok(client.post("/game/validate", json={"challenge_id": cid, **body}))
+    ok(client.post("/game/validate", json={"challenge_id": cid, **body}, headers=who))
     if not right:
-        client.post("/game/reveal", json={"challenge_id": cid})
+        client.post("/game/reveal", json={"challenge_id": cid}, headers=who)
 
 
 def test_R513_boosts_need_correct_answers_and_stop_at_three(client, db, ready, later) -> None:
@@ -152,13 +152,14 @@ def test_R513_a_game_pays_once_and_only_to_its_owner(client, db, ready, monkeypa
 def test_R513_daily_caps_hold_and_are_shown(client, db, ready, monkeypatch) -> None:
     who, pid, _ = ready
     always(monkeypatch, True)
-    monkeypatch.setitem(t.REWARD_CAPS, "season", (30, 40, 0, 1))
+    monkeypatch.setitem(t.REWARD_CAPS, "season", (40, 0, 1))
     paid = [play(client, who)["result"]["rewards"] for _ in range(3)]
-    assert [p["coins"] for p in paid] == [20, 10, 0]
+    assert [p["coins"] for p in paid] == [20, 20, 20]  # R601: no coin cap
+    assert [p["capped"] for p in paid] == [False, True, True]
     assert [p["xp"] for p in paid] == [30, 10, 0]
     caps = ok(client.get("/season", headers=who))["caps"]
-    assert caps["coins"] == {"cap": 30, "left": 0}
-    assert ledger_sum(db, pid) == 30
+    assert "coins" not in caps and caps["xp"] == {"cap": 40, "left": 0}
+    assert ledger_sum(db, pid) == 60
 
 
 def test_R512_a_champion_season_pays_a_pack_a_trophy_and_an_item(
@@ -170,7 +171,6 @@ def test_R512_a_champion_season_pays_a_pack_a_trophy_and_an_item(
     assert [g["round"] for g in games[17:]] == list(t.PLAYOFF_NAMES)
     assert games[-1]["champion"] and games[-1]["season_over"]
     assert "Champion" in games[-1]["result"]["rewards"]["notes"]
-    assert sum(g["result"]["rewards"]["coins"] for g in games) <= t.REWARD_CAPS["season"][0]
     state = db.get_one(PlayerProgress, pid).state
     assert "champion" in state["achievements"]
     (key,) = [k for k in state["waiting"] if k.startswith("prize-")]

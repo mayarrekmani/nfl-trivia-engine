@@ -10,7 +10,6 @@ from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.accounts import service as accounts
 from app.api import schemas as s
 from app.api.deps import Db, User, require, require_user
 from app.api.game import _locked, _session
@@ -83,7 +82,6 @@ class Reward(BaseModel):
     card_bonus: list[CardBonus] = []  # for named players whose card is owned
     quests: list[str] = []  # just finished
     coins: int = 0  # paid for this round (flag `packs`)
-    coins_left: int | None = None  # of today's cap
     coins_total: int | None = None
     pack_price: int | None = None  # of a Standard pack
 
@@ -227,11 +225,9 @@ def _event(
 
 @router.post("/claim", response_model=Reward)
 def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward:
-    q = _locked(db, body.challenge_id)
+    q = _locked(db, body.challenge_id, user)
     assert q.session_id is not None
     sess = _session(db, q.session_id)
-    if settings.enabled("accounts") and not accounts.may_play(db, sess.id, user):
-        raise HTTPException(404, "unknown challenge")
     if not rounds.is_over(q):
         db.rollback()
         raise HTTPException(409, "round not finished")
@@ -277,15 +273,13 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
     if settings.enabled("ultimate") and correct:
         db.flush()
         bonus = cardbonus.award(db, row, q, today)
-    coins, coins_left, total = 0, None, None
+    coins, total = 0, None
     if settings.enabled("packs"):
         coins = packs.earn(db, row.id, xp, str(q.id), today)
         db.flush()
-        coins_left = packs.left_today(db, row.id, today)
         total = packs.balance(db, row.id)
     out = Reward(
         coins=coins,
-        coins_left=coins_left,
         card_bonus=[CardBonus.model_validate(b) for b in bonus],
         coins_total=total,
         pack_price=t.PACKS["standard"]["price"] if total is not None else None,

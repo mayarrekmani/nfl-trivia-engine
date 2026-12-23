@@ -93,9 +93,8 @@ CARD_BONUS = dict(zip(RARITIES, (5, 10, 15, 20, 30), strict=True))
 CARD_BONUS_ROUND_CAP, CARD_BONUS_DAILY_CAP = 60, 300
 
 # coins and packs (H6): docs/game-design.md. Coins are 20% of the XP the server paid, so the same
-# caps, difficulty and streak scaling apply; the daily cap is on coins from rounds.
+# difficulty and streak scaling apply. Coins have no daily cap (R601).
 COIN_RATE = 0.2
-COIN_DAILY_CAP = 1_500
 # name -> price, cards, the rarity the first card is at least, odds per rarity (t.RARITIES order,
 # percent), and the series the cards come from (None = all). Starter is the H5 grant, not for sale.
 PACKS: dict[str, dict[str, Any]] = {
@@ -142,8 +141,8 @@ SEASON_BONUS = (200, 100, 100)
 PLAYOFF_PAY = ((50, 50, 20), (75, 50, 20), (100, 50, 20), (150, 50, 20))
 PLAYOFF_NAMES = ("Wild Card", "Divisional", "Conference", "Super Bowl")
 CHAMPION_PACK = "premium"
-# per day: coins, XP, training points, packs
-REWARD_CAPS = {"season": (600, 1_000, 200, 1), "battle": (500, 1_000, 200, 3)}
+# per day: XP, training points, packs (coins are not capped)
+REWARD_CAPS = {"season": (1_000, 200, 1), "battle": (1_000, 200, 3)}
 
 # card battles: coins and training points
 STAR_WINS = (5, 6, 7)  # matchups won for 1, 2 and 3 stars

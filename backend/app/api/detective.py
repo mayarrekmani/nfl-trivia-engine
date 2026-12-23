@@ -51,8 +51,8 @@ def start(body: StartIn, db: Db, user: User) -> s.Challenge:
 
 
 @router.post("/clue", response_model=ClueOut)
-def clue(body: s.RevealIn, db: Db) -> ClueOut:
-    q = _locked(db, body.challenge_id)
+def clue(body: s.RevealIn, db: Db, user: User) -> ClueOut:
+    q = _locked(db, body.challenge_id, user)
     if q.mode != MODE or rounds.is_over(q):
         db.rollback()
         raise HTTPException(409, "round already over")

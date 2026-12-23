@@ -42,8 +42,8 @@ export default function Battles() {
   const autoFill = () => void act(async () => { await api.autoSquad(); show(await api.battles()); setNote("Your best cards are in."); });
   const caps = (
     <p className="small muted">
-      Battle rewards left today: {view.caps.coins.left} of {view.caps.coins.cap} coins and {view.caps.training.left} of {view.caps.training.cap} training points.
-      A reward above what is left is not paid later.
+      Battle rewards left today: {view.caps.training.left} of {view.caps.training.cap} training points.
+      Coins have no limit; training points above what is left are not paid later.
     </p>
   );
 
@@ -118,6 +118,7 @@ export default function Battles() {
               ? `Earned: ${b.rewards.coins} coins, ${b.rewards.training} training points${b.rewards.packs.length ? ", and a pack waiting on the Packs page" : ""}.`
               : "Nothing lost. Upgrade your squad or earn more boosts and try again."}
           </p>
+          {b.rewards.capped && <p className="small">Today&apos;s limit was reached: some of this reward was not paid.</p>}
           <div className="row">
             {b.won && b.stage < view.stages
               ? <button type="button" className="btn" data-next disabled={busy} onClick={() => start(b.stage + 1)}>Next stage</button>

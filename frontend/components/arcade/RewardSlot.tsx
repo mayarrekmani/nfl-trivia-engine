@@ -40,9 +40,7 @@ export default function RewardSlot({ id }: { id?: string }) {
         {hasAvatar && p.next_unlock ? ` New mascot part at level ${p.next_unlock}.` : ""}
         {p.streak > 1 ? ` ${p.streak} in a row, next round pays x${p.multiplier.toFixed(1)}.` : ""}
       </p>
-      {mine.coins_left != null && (
-        <p className="small num">+{mine.coins ?? 0} coins. {mine.coins_left > 0 ? `${mine.coins_left} more can be earned today.` : "Today's coin limit is reached; coins return tomorrow."}</p>
-      )}
+      {!!mine.coins && <p className="small num">+{mine.coins} coins.</p>}
       {mine.card_bonus?.map((b) => (
         <p key={b.player} className="card-bonus">CARD BONUS: {b.player}, {b.rarity} +{b.xp} XP</p>
       ))}

@@ -114,6 +114,8 @@ async function call<T>(path: string, init?: RequestInit & { json?: unknown; viaS
   if (init?.json !== undefined) headers["content-type"] = "application/json";
   if (own) headers["x-requested-with"] = "nfl-trivia";
   if (me) headers["x-csrf-token"] = me.csrf;
+  // the server lets only the browser that started a round play it
+  if (init?.method === "POST" || /^\/(game\/session|dreamteam\/search)/.test(path)) headers["x-player"] ??= playerId();
   let res: Response;
   try {
     res = await fetch((own ? "/api" : API_URL) + path, {
@@ -158,12 +160,12 @@ export interface AlbumPage { key: string; title: string; series: string; slots: 
 export interface Rewards { coins: number; packs: string[]; pages: string[] }
 export interface WaitingPack { id: string; title: string; size: number }
 export interface CardBonus { player: string; rarity: string; xp: number }
-export interface Collection { cards: OwnedCard[]; pages: AlbumPage[]; unique: number; copies: number; training: number; coins: number; cap: number; left: number; rewards: Rewards | null; costs: { points: number[]; coins: number[]; per_duplicate: Record<string, number> } }
+export interface Collection { cards: OwnedCard[]; pages: AlbumPage[]; unique: number; copies: number; training: number; coins: number; rewards: Rewards | null; costs: { points: number[]; coins: number[]; per_duplicate: Record<string, number> } }
 export interface Pack {
   pack: string; title: string; price: number; size: number; guarantee: string; series: string;
   rarities: string[]; odds: number[]; first_card_odds: number[];
 }
-export interface Shop { coins: number; cap: number; left: number; waiting?: WaitingPack[]; packs: Pack[] }
+export interface Shop { coins: number; waiting?: WaitingPack[]; packs: Pack[] }
 export interface Opened { coins: number; replay: boolean; cards: UCardSummary[] }
 export interface SquadSlot { slot: string; accepts: string[]; card: (UCardSummary & { shown: number; level: number }) | null; power: number }
 export interface Squad { slots: SquadSlot[]; overall: number; weights: Record<string, number> }
@@ -171,8 +173,8 @@ export interface MatchCard { card_id: string; name: string; position: string; ra
 export type MatchLineup = Partial<Record<string, MatchCard>>;
 export interface Foe { name: string; flavor: string; slots: MatchLineup; power: number; home?: boolean }
 export interface TriviaState { asked: number; most: number; earned: number; open: Challenge | null }
-export type Caps = Record<"coins" | "xp" | "training" | "packs", { cap: number; left: number }>;
-export interface Paid { coins: number; xp: number; training: number; packs: string[]; notes?: string[] }
+export type Caps = Record<"xp" | "training" | "packs", { cap: number; left: number }>;
+export interface Paid { coins: number; xp: number; training: number; packs: string[]; capped?: boolean; notes?: string[] }
 export interface Pairing { slot: string; ours: number; theirs: number; boost: number; name: string | null; their_name: string | null; rating: number; their_rating: number }
 export interface Play { quarter: number; ours: boolean; kind: string; text: string; score: [number, number] }
 export interface GameResult { won: boolean; score: [number, number]; chance: number; power: number; their_power: number; breakdown: Pairing[]; recap: Play[]; rewards: Paid }
@@ -204,7 +206,7 @@ export interface CardBook { cards: Card[]; positions: Completion[]; teams: Compl
 export interface AvatarState {
   avatar: Record<string, number | string>; level: number; locks: Record<string, (number | null)[]>; favorite_team: string | null;
 }
-export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress; achievements?: string[]; quests?: string[]; card_bonus?: CardBonus[]; coins?: number; coins_left?: number | null; coins_total?: number | null; pack_price?: number | null }
+export interface Reward { xp: number; correct: number; level_up: boolean; progress: Progress; achievements?: string[]; quests?: string[]; card_bonus?: CardBonus[]; coins?: number; coins_total?: number | null; pack_price?: number | null }
 
 const PLAYER = "nfl-trivia-player";
 /** This browser's anonymous progress record. Only the server writes to it. */
@@ -308,7 +310,7 @@ export const api = {
   openFree: (id: string) => mine<Opened>(`/packs/open/${encodeURIComponent(id)}`, {}),
   owned: () => mine<string[]>("/ultimate/owned"),
   convertCard: (id: string) => mine<{ gained: number; training: number }>(`/ultimate/cards/${encodeURIComponent(id)}/convert`, {}),
-  upgradeCard: (id: string, to_level: number) => mine<{ level: number; training: number; coins: number; cap: number; left: number; rewards: Rewards }>(`/ultimate/cards/${encodeURIComponent(id)}/upgrade`, { to_level }),
+  upgradeCard: (id: string, to_level: number) => mine<{ level: number; training: number; coins: number; rewards: Rewards }>(`/ultimate/cards/${encodeURIComponent(id)}/upgrade`, { to_level }),
   squad: () => mine<Squad>("/squad"),
   saveSquad: (slots: Record<string, string | null>) => mine<Squad>("/squad", { slots }),
   autoSquad: () => mine<Squad>("/squad/auto", {}),

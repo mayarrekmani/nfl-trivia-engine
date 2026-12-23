@@ -107,7 +107,7 @@ Six attributes per position, each the percentile (0-1) of one stored stat among 
 From the rating alone: Iconic from 96, Elite 92, Rare 87, Uncommon 81, else Common.
 
 ## Economy (H6, H7)
-Coins per paid round: 20% of the XP the server paid for it (`COIN_RATE`), so difficulty, streak, grid, Dream Team, consolation and the XP caps all carry over (an easy correct answer is 20 coins). Daily cap 1,500 coins from rounds. The balance is the sum of the ledger.
+Coins per paid round: 20% of the XP the server paid for it (`COIN_RATE`), so difficulty, streak, grid, Dream Team, consolation and the XP caps all carry over (an easy correct answer is 20 coins). Coins have no daily cap (R601). The balance is the sum of the ledger.
 
 | Pack | Price | Cards | Guarantee | Common / Uncommon / Rare / Elite / Iconic |
 |---|---|---|---|---|
@@ -184,7 +184,7 @@ records are simulated from the season's seed.
 | Wild Card / Divisional / Conference / Super Bowl win | 50 / 75 / 100 / 150 | 50 each | 20 each | |
 | Champion | | | | Premium |
 
-Daily caps for season rewards: 600 coins, 1,000 XP, 200 training points, 1 Champion pack.
+Daily caps for season rewards: 1,000 XP, 200 training points, 1 Champion pack.
 
 ## Card battles
 30 stages, the next opens when the one before is cleared. Stars: 5 wins 1, 6 wins 2, 7 or 8 wins 3.
@@ -194,7 +194,7 @@ Daily caps for season rewards: 600 coins, 1,000 XP, 200 training points, 1 Champ
 | First clear of stage s | 30 + 2 x s | 10 + s | 10 Standard, 20 Premium, 30 Legend |
 | Replay win | 5 | 0 | |
 
-Daily caps for battle rewards: 500 coins, 1,000 XP, 200 training points. First-clear packs happen once ever.
+Daily caps for battle rewards: 1,000 XP, 200 training points. First-clear packs happen once ever.
 
 # Phase 7
 

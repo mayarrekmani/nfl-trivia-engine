@@ -15,6 +15,7 @@ from argon2.exceptions import VerificationError
 from sqlalchemy import delete, inspect, select
 from sqlalchemy.orm import Session
 
+from app.accounts import caller
 from app.db.models import (
     Account,
     AccountSession,
@@ -27,6 +28,7 @@ from app.db.models import (
     Season,
     SeasonGame,
     SessionOwner,
+    SessionPlayer,
     UserAnswer,
     UserStats,
     WalletEntry,
@@ -112,16 +114,20 @@ def find_session(db: Session, token: str) -> AccountSession | None:
 
 
 def own(db: Session, session_id: uuid.UUID, user: Account | None) -> None:
-    """A game session started while signed in counts for that account."""
+    """A new game session belongs to the account, else to the anonymous browser that asked."""
     if user is not None:
         db.add(SessionOwner(session_id=session_id, account_id=user.id))
-        db.flush()
+    elif anon := caller.player.get():
+        db.add(SessionPlayer(session_id=session_id, player=anon))
+    db.flush()
 
 
 def may_play(db: Session, session_id: uuid.UUID, user: Account | None) -> bool:
-    """An account's game session takes new rounds only from that account, signed in."""
-    owner = db.get(SessionOwner, session_id)
-    return owner is None or (user is not None and owner.account_id == user.id)
+    """A session is played only by who started it. Sessions from before ownership stay open."""
+    if owner := db.get(SessionOwner, session_id):
+        return user is not None and owner.account_id == user.id
+    anon = db.get(SessionPlayer, session_id)
+    return anon is None or anon.player == caller.player.get()
 
 
 def delete_account(db: Session, user: Account) -> None:

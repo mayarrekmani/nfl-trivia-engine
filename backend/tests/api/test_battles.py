@@ -86,7 +86,11 @@ def test_R520_a_boost_is_earned_first_and_spent_before_the_reveal(client, db, re
     b = start(client, who)
     assert reveal(client, who, b, 0, boost=True).status_code == 422
     cid = ok(client.post("/battles/question", headers=who))["challenge_id"]
-    ok(client.post("/game/validate", json={"challenge_id": cid, "player_id": target(db, cid)}))
+    ok(
+        client.post(
+            "/game/validate", json={"challenge_id": cid, "player_id": target(db, cid)}, headers=who
+        )
+    )
     got = ok(reveal(client, who, b, 0, boost=True))["battle"]
     assert got["matchups"][0]["boosted"] and got["spent"] == 1
     assert reveal(client, who, b, 1, boost=True).status_code == 422
@@ -126,14 +130,17 @@ def test_R521_milestone_packs_and_daily_caps(client, db, ready, monkeypatch) -> 
     who, pid, _ = ready
     full_squad(monkeypatch)
     always(monkeypatch, True)
-    monkeypatch.setitem(t.REWARD_CAPS, "battle", (100, 0, 50, 3))
+    monkeypatch.setitem(t.REWARD_CAPS, "battle", (0, 50, 3))
     for stage in range(1, 11):
         end = fight(client, who, stage)
     assert end["battle"]["rewards"]["packs"] == ["standard"]
     state = db.get_one(PlayerProgress, pid).state
     assert len([k for k in state["waiting"] if k.startswith("prize-standard")]) == 1
-    assert ledger_sum(db, pid) == 100 and state["training"] == 50
-    assert end["caps"]["coins"] == {"cap": 100, "left": 0}
+    assert state["training"] == 50 and end["caps"]["training"] == {"cap": 50, "left": 0}
+    # R601: coins are never capped
+    assert (
+        ledger_sum(db, pid) == sum(30 + 2 * s for s in range(1, 11)) and "coins" not in end["caps"]
+    )
 
 
 def test_R522_no_seed_leaks_and_nothing_pays_twice_or_for_strangers(

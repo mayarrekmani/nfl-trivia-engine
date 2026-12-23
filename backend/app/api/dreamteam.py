@@ -6,11 +6,12 @@ from pydantic import BaseModel
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
+from app.accounts import service as accounts
 from app.api import schemas as s
-from app.api.deps import Db, require
-from app.api.game import _locked, _session
+from app.api.deps import Db, User, require
+from app.api.game import _locked, _playable
 from app.config import settings
-from app.db.models import GameSession, Question, UserAnswer
+from app.db.models import Account, GameSession, Question, UserAnswer
 from app.engine import clock, rounds
 from app.engine import daily as calendar
 from app.nfl import daily, dreamspin, players, wheel
@@ -102,14 +103,14 @@ def options() -> dict[str, list[str]]:
     return {"themes": list(wheel.THEMES)}
 
 
-def _lineup_session(db: Session, session_id: uuid.UUID | None) -> GameSession:
+def _lineup_session(db: Session, session_id: uuid.UUID | None, user: Account | None) -> GameSession:
     if session_id:
-        sess = _session(db, session_id)
+        sess = _playable(db, session_id, user)
         if sess.mode != MODE:
             raise HTTPException(422, "not a Dream Team session")
         return sess
     # the shared settings shape, so history can show the session
-    return rounds.create_session(
+    sess = rounds.create_session(
         db,
         MODE,
         {
@@ -123,6 +124,8 @@ def _lineup_session(db: Session, session_id: uuid.UUID | None) -> GameSession:
             "player_status": "any",
         },  # fmt: skip
     )
+    accounts.own(db, sess.id, user)
+    return sess
 
 
 def _picks(q: Question) -> dict[str, dict[str, Any]]:
@@ -130,8 +133,8 @@ def _picks(q: Question) -> dict[str, dict[str, Any]]:
 
 
 @router.post("/start", response_model=LineupOut, status_code=201)
-def start(body: StartIn, db: Db) -> LineupOut:
-    sess = _lineup_session(db, body.session_id)
+def start(body: StartIn, db: Db, user: User) -> LineupOut:
+    sess = _lineup_session(db, body.session_id, user)
     level = (body.difficulty if settings.enabled("difficulty") else None) or "medium"
     if body.theme is not None and (body.constraint != "theme" or body.theme not in wheel.THEMES):
         raise HTTPException(422, "unknown theme")
@@ -165,8 +168,10 @@ def start(body: StartIn, db: Db) -> LineupOut:
     )
 
 
-def _open(db: Session, challenge_id: uuid.UUID, spin: bool = False) -> Question:
-    q = _locked(db, challenge_id)
+def _open(
+    db: Session, challenge_id: uuid.UUID, user: Account | None, spin: bool = False
+) -> Question:
+    q = _locked(db, challenge_id, user)
     if q.mode != MODE or ("spin" in q.payload) != spin or rounds.is_over(q):
         db.rollback()
         raise HTTPException(409, "round already over")
@@ -176,13 +181,16 @@ def _open(db: Session, challenge_id: uuid.UUID, spin: bool = False) -> Question:
 @router.get("/search", response_model=list[s.PlayerHit])
 def search(
     db: Db,
+    user: User,
     challenge_id: uuid.UUID,
     slot: SlotName,
     q: Annotated[s.Clean, Query(min_length=3)],
 ) -> list[dict[str, Any]]:
     """Eligible players only, in name order, so the list says nothing about their value."""
     row = db.get(Question, challenge_id)
-    if row is None or row.mode != MODE:
+    if row is None or row.mode != MODE or row.session_id is None:
+        raise HTTPException(404, "unknown challenge")
+    if not accounts.may_play(db, row.session_id, user):
         raise HTTPException(404, "unknown challenge")
     # shortcut: the pool is recomputed for every suggestion (about 0.1 s), cache it if traffic grows
     eligible = dt.pool(db, row.payload["constraint"], row.payload["constraint"]["cutoff"])
@@ -229,10 +237,10 @@ def _judge(db: Session, q: Question, body: PickIn) -> tuple[dt.Candidate | None,
 
 
 @router.post("/pick", response_model=PickOut)
-def pick(body: PickIn, db: Db) -> PickOut:
+def pick(body: PickIn, db: Db, user: User) -> PickOut:
     if not (body.answer and body.answer.strip()) and not body.player_id:
         raise HTTPException(422, "answer or player_id is required")
-    q = _open(db, body.challenge_id)
+    q = _open(db, body.challenge_id, user)
     p, reason = _judge(db, q, body)
     if p:
         picks = _picks(q) | {
@@ -245,13 +253,13 @@ def pick(body: PickIn, db: Db) -> PickOut:
 
 
 @router.post("/finish", response_model=Result)
-def finish(body: s.RevealIn, db: Db) -> Result:
+def finish(body: s.RevealIn, db: Db, user: User) -> Result:
     """Ends the round, once; later calls return the same result.
 
     No session score: the best lineup is shown here and the same rule can be played again, so
     points would be free on the second try.
     """
-    q = _locked(db, body.challenge_id)
+    q = _locked(db, body.challenge_id, user)
     if q.mode != MODE:
         db.rollback()
         raise HTTPException(404, "unknown challenge")
@@ -350,8 +358,8 @@ def _advance(db: Session, q: Question) -> None:
 
 
 @router.post("/spin/start", response_model=SpinState, status_code=201, dependencies=SPIN_ON)
-def spin_start(body: SpinIn, db: Db) -> SpinState:
-    sess = _lineup_session(db, body.session_id)
+def spin_start(body: SpinIn, db: Db, user: User) -> SpinState:
+    sess = _lineup_session(db, body.session_id, user)
     level = (body.difficulty if settings.enabled("difficulty") else None) or "medium"
     queue = None
     if body.daily:
@@ -381,8 +389,8 @@ def spin_start(body: SpinIn, db: Db) -> SpinState:
 
 
 @router.post("/spin/respin", response_model=SpinState, dependencies=SPIN_ON)
-def respin(body: s.RevealIn, db: Db) -> SpinState:
-    q = _open(db, body.challenge_id, spin=True)
+def respin(body: s.RevealIn, db: Db, user: User) -> SpinState:
+    q = _open(db, body.challenge_id, user, spin=True)
     spin = q.payload["spin"]
     if not spin["respins"] or len(q.payload["picks"]) == len(dt.SLOTS):
         db.rollback()
@@ -399,10 +407,10 @@ def respin(body: s.RevealIn, db: Db) -> SpinState:
 
 
 @router.post("/spin/pick", response_model=SpinPickOut, dependencies=SPIN_ON)
-def spin_pick(body: PickIn, db: Db) -> SpinPickOut:
+def spin_pick(body: PickIn, db: Db, user: User) -> SpinPickOut:
     if not (body.answer and body.answer.strip()) and not body.player_id:
         raise HTTPException(422, "answer or player_id is required")
-    q = _open(db, body.challenge_id, spin=True)
+    q = _open(db, body.challenge_id, user, spin=True)
     if body.slot in q.payload["picks"]:
         db.rollback()
         raise HTTPException(409, "that slot is already filled")

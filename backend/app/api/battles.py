@@ -51,7 +51,7 @@ def _overview(db: Session, row: PlayerProgress) -> dict[str, Any]:
         "next": battles.next_stage(mine.stars),
         "bosses": {str(k): v for k, v in t.BOSS_NAMES.items()},
         "battle": _battle(db, mine.current) if mine.current else None,
-        "caps": rewards.caps(db, row, "battle", _day()),
+        "caps": rewards.caps(row, "battle", _day()),
         "squad": {"power": matchup.power(squad), "empty": len(t.SQUAD_WEIGHTS) - len(squad)},
     }
 

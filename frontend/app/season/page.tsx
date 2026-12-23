@@ -56,7 +56,7 @@ export default function SeasonPage() {
   );
   const caps = (
     <p className="small muted">
-      Season rewards left today: {view.caps.coins.left} of {view.caps.coins.cap} coins, {view.caps.xp.left} of {view.caps.xp.cap} XP, {view.caps.training.left} of {view.caps.training.cap} training points.
+      Season rewards left today: {view.caps.xp.left} of {view.caps.xp.cap} XP, {view.caps.training.left} of {view.caps.training.cap} training points. Coins have no limit; anything above a limit is not paid later.
     </p>
   );
 
