@@ -275,7 +275,7 @@ Numbers are in docs/game-design.md; choices in docs/phase6-decisions.md.
 - [x] R520 A 30-stage ladder, a boss every 10; 8 matchups resolved one at a time, 5 wins the battle; up to 3 boosts, each placed before its matchup is revealed. Test: `test_battles.py`.
 - [x] R521 1 to 3 stars by margin; first-clear rewards once, packs at 10, 20, 30; replays pay less and are capped; a defeat costs nothing. Test: `test_battles.py`.
 - [x] R522 Snapshot and seed stay on the server; revealing a matchup twice gives the same result and pays once. Test: `test_battles.py`.
-- [ ] R523 Battle screen: face-off reveal, ladder, hub and menu entries with progress; keyboard, reduced motion, screen reader, 360 px. Test: `battles.spec.ts`.
+- [x] R523 Battle screen: face-off reveal, ladder, hub and menu entries with progress; keyboard, reduced motion, screen reader, 360 px. Test: `battles.spec.ts`.
 
 ## Wrap-up (K6)
 - [ ] R530 Achievements for winning a season, stage 10, and winning with an upgraded card. Test: `test_season.py, test_battles.py`.

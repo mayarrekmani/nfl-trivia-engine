@@ -2,6 +2,7 @@
 
     python tests/seed_e2e.py              drop and recreate trivia_e2e, then load the league
     python tests/seed_e2e.py --dump FILE  write the seeded league as JSON for the e2e tests
+    python tests/seed_e2e.py --give ID    give that anonymous player every card, fully upgraded
 
 E2E_DB overrides the database name (it must start with trivia_e2e), so two runs can coexist.
 The script only ever connects to `postgres` and that database, never to the development one.
@@ -48,6 +49,21 @@ def dump(path: str) -> None:
     Path(path).write_text(json.dumps(out, default=float), encoding="utf-8")
 
 
+def give(player: str) -> None:
+    """For playthroughs that need a strong squad; only ever writes the e2e database."""
+    eng = create_engine(make_url(settings.database_url).set(database=NAME))
+    with eng.begin() as c:
+        c.execute(
+            text(
+                "INSERT INTO card_inventory (progress_id, card_id, quantity, level, source) "
+                "SELECT :p, card_id, 1, 3, 'pack' FROM cards "
+                "ON CONFLICT (progress_id, card_id) DO UPDATE SET level = 3"
+            ),
+            {"p": player},
+        )
+    eng.dispose()
+
+
 def seed() -> None:
     base = make_url(settings.database_url)
     admin = create_engine(base.set(database="postgres"), isolation_level="AUTOCOMMIT")
@@ -74,5 +90,7 @@ def seed() -> None:
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--dump":
         dump(sys.argv[2])
+    elif len(sys.argv) > 2 and sys.argv[1] == "--give":
+        give(sys.argv[2])
     else:
         seed()

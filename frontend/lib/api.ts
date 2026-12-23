@@ -185,6 +185,12 @@ export interface SeasonView {
   caps: Caps; squad: { power: number; empty: number };
 }
 export interface Played { game: number; round: string; opponent: Foe; lineup: MatchLineup; result: GameResult; champion: boolean; season_over: boolean; overview: SeasonView }
+export interface Battle {
+  id: string; stage: number; difficulty: Level; boss: boolean; lineup: MatchLineup; opponent: Foe; power: number; slots: string[]; spent: number;
+  matchups: { slot: string; won: boolean; boosted: boolean }[]; trivia: TriviaState;
+  done: boolean; won: boolean | null; stars: number | null; score: [number, number] | null; first: boolean | null; rewards: Paid | null;
+}
+export interface BattleView { stages: number; cleared: Record<string, number>; next: number; bosses: Record<string, string>; battle: Battle | null; caps: Caps; squad: { power: number; empty: number } }
 export interface StatLine { label: string; value: number }
 export interface UCard extends UCardSummary {
   team_name: string | null; team_color: string | null; team_color2: string | null;
@@ -312,6 +318,10 @@ export const api = {
   seasonQuestion: () => mine<Challenge>("/season/question", {}),
   seasonPlay: (season: number, game: number, boosts: string[]) => mine<Played>("/season/play", { season, game, boosts }),
   seasonAbandon: () => mine<SeasonView>("/season/abandon", {}),
+  battles: () => mine<BattleView>("/battles"),
+  battleStart: (stage: number) => mine<BattleView>("/battles/start", { stage }),
+  battleQuestion: () => mine<Challenge>("/battles/question", {}),
+  battleReveal: (battle: string, matchup: number, boost: boolean) => mine<BattleView>("/battles/reveal", { battle, matchup, boost }),
   squadFromDreamTeam: () => mine<Record<string, string | null>>("/squad/from-dream-team"),
   ultimateCard: (id: string) => call<UCard>(`/ultimate/cards/${encodeURIComponent(id)}`),
   saveAvatar: (look: AvatarState["avatar"]) => mine<AvatarState>("/avatar", look),

@@ -45,6 +45,12 @@ export default function Hub() {
     if (!on || !hasSeason) return;
     api.season().then((v) => setSeason(v.season ? seasonLine(v.season) : "Start a season against the whole league."), () => {});
   }, [on, hasSeason]);
+  const hasBattles = !!meta?.features?.includes("battles");
+  const [stage, setStage] = useState("");
+  useEffect(() => {
+    if (!on || !hasBattles) return;
+    api.battles().then((v) => setStage(`Stage ${v.next} of ${v.stages}`), () => {});
+  }, [on, hasBattles]);
   // space is held while the server answers, so the mode list below does not jump (layout shift)
   if (!on) return meta === null || meta.features?.includes("arcade") ? <div className="hub-loading" aria-hidden="true" /> : null;
   const playable = modes.filter((m) => RANDOM.includes(m.href));
@@ -61,6 +67,7 @@ export default function Hub() {
       <DifficultyPicker />
       {starter && <p><Link href="/packs">Open your first pack!</Link> A free Starter pack is waiting.</p>}
       {hasSeason && season && <p><Link href="/season">Play Season mode</Link>: {season}</p>}
+      {hasBattles && stage && <p><Link href="/battles">Play Card battles</Link>: {stage}</p>}
       {daily !== null && (
         <p><Link href="/daily">Daily Challenge</Link>: {daily} of 3 rounds done today.</p>
       )}
