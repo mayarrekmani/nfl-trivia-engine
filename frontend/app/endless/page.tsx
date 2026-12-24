@@ -12,6 +12,7 @@ import PlayerCard from "@/components/PlayerCard";
 import Reveal from "@/components/Reveal";
 import StatusMessage from "@/components/StatusMessage";
 import { api, ApiError, type Clue, type Reveal as RevealData, type Run } from "@/lib/api";
+import { APP_NAME } from "@/lib/brand";
 
 const BEST = "nfl-trivia-endless-best";
 const readBest = () => { try { return Number(localStorage.getItem(BEST)) || 0; } catch { return 0; } };
@@ -60,7 +61,7 @@ export default function Endless() {
     setDone({ best: Math.max(best, run.score), record: run.score > best });
   };
   const share = async () => {
-    const text = `NFL Trivia Endless: ${run!.score} points, ${run!.correct} correct\n${location.origin}/endless`;
+    const text = `${APP_NAME} Endless: ${run!.score} points, ${run!.correct} correct\n${location.origin}/endless`;
     await navigator.clipboard.writeText(text).then(() => setCopied("Copied."), () => setCopied(text));
   };
   const shown = clues ?? c?.clues ?? [];

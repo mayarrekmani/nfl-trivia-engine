@@ -11,6 +11,7 @@ import { signedIn } from "@/lib/account";
 import { api, ApiError, type Challenge, type DailyState, type Grid } from "@/lib/api";
 import { useMeta } from "@/lib/useMeta";
 import { recordDay, streakOn } from "@/lib/streak";
+import { APP_NAME } from "@/lib/brand";
 
 const SESSION = "nfl-trivia-daily"; // localStorage: the same rounds after closing the tab
 const GRID = "nfl-trivia-daily-grid";
@@ -98,7 +99,7 @@ export default function Daily() {
           {next < 0 && sid && (
             <section className="card" aria-labelledby="done-h">
               <h2 id="done-h">Today: {state.rounds.filter((r) => r.solved).length} of {state.rounds.length}</h2>
-              <ShareResult sessionId={sid} kind="daily" title="NFL Trivia Engine Daily" marks={marks} />
+              <ShareResult sessionId={sid} kind="daily" title={`${APP_NAME} Daily`} marks={marks} />
             </section>
           )}
           <Countdown key={state.date} seconds={state.seconds_to_next} />
@@ -106,7 +107,7 @@ export default function Daily() {
           <h2>Daily Grid</h2>
           {!grid && <div><button type="button" className="btn" onClick={openGrid} disabled={busy}>Open today&apos;s grid</button></div>}
           {grid && <GridBoard grid={grid} busy={busy} note={note} onGuess={guess} onFinish={giveUpGrid} />}
-          {grid?.over && <div className="card"><ShareResult sessionId={grid.session_id} kind="grid" title="NFL Trivia Engine Grid" marks={gridMarks} /></div>}
+          {grid?.over && <div className="card"><ShareResult sessionId={grid.session_id} kind="grid" title={`${APP_NAME} Grid`} marks={gridMarks} /></div>}
         </div>
       )}
     </>

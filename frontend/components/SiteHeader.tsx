@@ -8,6 +8,7 @@ import { useMeta } from "@/lib/useMeta";
 import { useModes } from "@/lib/useModes";
 import Icon from "./Icon";
 import { cue, isMuted, setMuted } from "@/lib/sound";
+import Wordmark from "./Wordmark";
 
 export default function SiteHeader() {
   const path = usePathname();
@@ -50,7 +51,7 @@ export default function SiteHeader() {
   return (
     <header className="bar">
       <div className="wrap">
-        <Link href="/" className="brand">NFL Trivia Engine</Link>
+        <Link href="/" className="brand"><Wordmark size={28} /></Link>
         <div className="nav-wide">{nav}</div>
         <details className="menu" key={path}>
           <summary className="navbtn"><Icon name="menu" />Menu</summary>

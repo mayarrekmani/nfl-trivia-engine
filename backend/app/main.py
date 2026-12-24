@@ -35,7 +35,7 @@ from app.config import settings
 from app.db.session import get_session
 from app.limits import RateLimit
 
-app = FastAPI(title="NFL Trivia Engine")
+app = FastAPI(title="Huddle Up")
 app.add_middleware(Caller)
 app.add_middleware(RateLimit)  # inside CORS, so the browser can read a refusal
 app.add_middleware(

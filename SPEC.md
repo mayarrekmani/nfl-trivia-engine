@@ -295,9 +295,9 @@ Design in docs/game-design.md (Phase 7); choices in docs/phase7-decisions.md.
 - [x] R607 Issue #67: a bounded pass on phone performance, measured before and after. Test: `docs/phase7-decisions.md`.
 
 ## Name, home page, how-to (L2)
-- [ ] R610 The app is called Huddle Up from one constant (title, header, metadata, share cards, how-to); the README says the same. Test: `smoke.spec.ts`.
-- [ ] R611 Home shows large buttons grouped Play, Collect, Compete, with focus states and 44 px touch targets. Test: `smoke.spec.ts, mobile.spec.ts`.
-- [ ] R612 A first visit shows a skippable, keyboard-accessible 5 to 7 card walkthrough, reopened by How to play; seen state per account, or local when anonymous. Test: `howto.spec.ts, test_howto.py`.
+- [x] R610 The app is called Huddle Up from one constant (title, header, metadata, share cards, how-to); the README says the same. Test: `smoke.spec.ts`.
+- [x] R611 Home shows large buttons grouped Play, Collect, Compete, with focus states and 44 px touch targets. Test: `smoke.spec.ts, mobile.spec.ts`.
+- [x] R612 A first visit shows a skippable, keyboard-accessible 5 to 7 card walkthrough, reopened by How to play; seen state per account, or local when anonymous. Test: `howto.spec.ts, test_howto.py`.
 
 ## Smoother transitions (L3)
 - [ ] R620 Who's That Player, Roulette, Detective, Connections and Endless prefetch the next round, keep a stable layout with skeletons, and continue on Enter; no scoring change. Test: `transitions.spec.ts`.

@@ -1,4 +1,6 @@
-# NFL Trivia Engine
+# Huddle Up
+
+A football trivia and card game (the repository keeps its first name, nfl-trivia-engine).
 
 A trivia game that builds its questions from real NFL statistics. Every round is generated from data, and the server checks every answer. It is an unofficial fan project with no affiliation with the NFL.
 

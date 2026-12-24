@@ -7,6 +7,7 @@ import TableWrap from "@/components/TableWrap";
 import RewardSlot from "@/components/arcade/RewardSlot";
 import PrizeWheel from "@/components/PrizeWheel";
 import { api, ApiError, type LineupResult, type LineupRow, type SlotName, type Spin, type SpinPick } from "@/lib/api";
+import { APP_NAME } from "@/lib/brand";
 
 const PACKS = [["team", "Teams"], ["college", "Colleges"], ["letter", "Letters"], ["decade", "Decades"], ["theme", "Names"], ["mixed", "Mixed"]];
 const SPOTS: Record<SlotName, [number, number]> = { // where each slot lines up on the field
@@ -84,7 +85,7 @@ export default function SpinDraft() {
   );
   const share = () => {
     if (!result) return;
-    const text = `NFL Trivia Engine spin draft${game?.daily ? " (today's)" : ""}: ${result.grade}, ${result.percent}% of the best lineup. ${window.location.origin}/dreamteam`;
+    const text = `${APP_NAME} spin draft${game?.daily ? " (today's)" : ""}: ${result.grade}, ${result.percent}% of the best lineup. ${window.location.origin}/dreamteam`;
     navigator.clipboard?.writeText(text).then(() => setCopied(true), () => {});
   };
 

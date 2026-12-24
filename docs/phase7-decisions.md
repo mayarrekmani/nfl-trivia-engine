@@ -12,6 +12,11 @@
 
 | L1e | A streak pack needs a round that still paid XP, so the mode's daily XP cap also bounds it | Otherwise a script could farm packs all day |
 
+| L2a | An account that already saw the walkthrough anywhere is not shown it again; a browser that saw it does not show it to a new account made there | The same person, once is enough |
+| L2b | The repository, domain and storage keys keep the old name; the how-to mentions the Daily Challenge until L10 | Renaming them would lose saved progress |
+
 ## UX review
 
 L1: the level-up gift is a full dialog with confetti; the header shows the next gift. Looked at again in L2 with the new home page.
+
+L2: stats card pushed every mode below the fold (moved under the tiles); the header mark was unreadable in the dark theme (now takes the text colour). The desktop header still wraps to two rows of links; L7 removes pages.
