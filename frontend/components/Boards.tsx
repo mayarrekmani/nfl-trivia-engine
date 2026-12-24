@@ -10,6 +10,9 @@ import { api, ApiError, type Board } from "@/lib/api";
 import { boardModes } from "@/lib/boards";
 import { useMeta } from "@/lib/useMeta";
 
+/** Brings the player's own row into view when the board appears. */
+const show = (row: HTMLTableRowElement | null) => row?.scrollIntoView({ block: "nearest" });
+
 export default function Boards() {
   const [mode, setMode] = useState("daily");
   const [period, setPeriod] = useState<"daily" | "all">("daily");
@@ -18,7 +21,6 @@ export default function Boards() {
   const [error, setError] = useState<ApiError | null>(null);
   const latest = useRef(0);
   const features = useMeta()?.features;
-  const endless = features?.includes("endless");
   const [level, setLevel] = useState(""); // a filter, never the difficulty the player plays at
 
   const load = useCallback(async () => {
@@ -39,7 +41,7 @@ export default function Boards() {
       <div className="card">
         <div className="field"><label htmlFor="mode">Mode</label>
           <select id="mode" value={mode} onChange={(e) => setMode(e.target.value)}>
-            {Object.entries(boardModes).filter(([k]) => k !== "endless" || endless).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {Object.entries(boardModes).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select></div>
         {features?.includes("difficulty") && mode !== "daily" && (
           <div className="field"><label htmlFor="level">Difficulty</label>
@@ -66,7 +68,7 @@ export default function Boards() {
           <table>
             <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Points</th></tr></thead>
             <tbody>{board.entries.map((r) => (
-              <tr key={r.username} className={r.username === you?.username ? "mine" : undefined}>
+              <tr key={r.username} ref={r.username === you?.username ? show : undefined} className={r.username === you?.username ? "mine" : undefined}>
                 <td className="num">{r.rank}</td>
                 <th scope="row">{r.avatar && <Avatar look={r.avatar} size={32} />} {r.username}{r.username === you?.username && " (you)"}</th>
                 <td className="num">{r.score.toLocaleString("en-US")}</td>

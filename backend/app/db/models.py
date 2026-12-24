@@ -462,3 +462,16 @@ class BattleResult(Base):
     result: Mapped[str] = mapped_column(String(4))
     trophies: Mapped[int]
     created_at: Mapped[datetime] = _now()
+
+
+class DailyPrize(Base):
+    """A place at the top of one day's Ultimate Run; the pack opening marks it claimed."""
+
+    __tablename__ = "daily_prizes"
+    __table_args__ = (Index("ix_daily_prizes_progress", "progress_id"),)
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    progress_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("player_progress.id"), primary_key=True
+    )
+    rank: Mapped[int]
+    created_at: Mapped[datetime] = _now()

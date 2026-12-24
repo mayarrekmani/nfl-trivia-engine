@@ -14,7 +14,7 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 - **Career Detective.** Clues about one career arrive one at a time; fewer clues score more. The photo comes last.
 - **Dream Team Builder.** Fill an eight-slot lineup under one rule (a random team, a season, a name theme) and compare it with the best possible one.
 - **Grid.** Nine squares, nine guesses: name a player who meets both the row and the column. Rarer picks score more.
-- **Daily Challenge.** The same three rounds and one grid for everyone each New York day, a streak, and a spoiler-free result you can share.
+- **Daily Challenge.** An Ultimate Run (hard, three lives, no end) and one grid, the same for everyone each New York day, with a leaderboard, a prize pack for the top three, a streak and a spoiler-free result you can share.
 
 - **Endless.** Three lives, mixed questions, rising difficulty and a ranked best run.
 - **Connections.** Four players, four possible links, one of them true for all four.

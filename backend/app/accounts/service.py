@@ -23,6 +23,7 @@ from app.db.models import (
     BattleProgress,
     BattleResult,
     CardInventory,
+    DailyPrize,
     GameSession,
     PackOpening,
     PlayerProgress,
@@ -187,6 +188,8 @@ def delete_account(db: Session, user: Account) -> None:
             db.execute(delete(Season).where(Season.progress_id.in_(mine)))
         if inspect(db.connection()).has_table(BattleProgress.__tablename__):
             db.execute(delete(BattleProgress).where(BattleProgress.progress_id.in_(mine)))
+        if inspect(db.connection()).has_table(DailyPrize.__tablename__):
+            db.execute(delete(DailyPrize).where(DailyPrize.progress_id.in_(mine)))
         if inspect(db.connection()).has_table(BattleHand.__tablename__):
             db.execute(delete(BattleHand).where(BattleHand.progress_id.in_(mine)))
             db.execute(delete(BattleResult).where(BattleResult.progress_id.in_(mine)))

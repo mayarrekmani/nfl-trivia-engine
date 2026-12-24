@@ -3,6 +3,7 @@
     python tests/seed_e2e.py              drop and recreate trivia_e2e, then load the league
     python tests/seed_e2e.py --dump FILE  write the seeded league as JSON for the e2e tests
     python tests/seed_e2e.py --give ID    give that anonymous player every card, fully upgraded
+    python tests/seed_e2e.py --answer ID  print who that photo round is, as JSON
 
 E2E_DB overrides the database name (it must start with trivia_e2e), so two runs can coexist.
 The script only ever connects to `postgres` and that database, never to the development one.
@@ -64,6 +65,21 @@ def give(player: str) -> None:
     eng.dispose()
 
 
+def answer(challenge: str) -> None:
+    """So a playthrough can get a hard photo round right; reads the e2e database only."""
+    eng = create_engine(make_url(settings.database_url).set(database=NAME))
+    with eng.connect() as c:
+        row = c.execute(
+            text(
+                "SELECT p.player_id, p.display_name FROM questions q JOIN players p "
+                "ON p.player_id = q.payload->>'target_player_id' WHERE q.id = :q"
+            ),
+            {"q": challenge},
+        ).one()
+    print(json.dumps({"player_id": row.player_id, "name": row.display_name}))
+    eng.dispose()
+
+
 def seed() -> None:
     base = make_url(settings.database_url)
     admin = create_engine(base.set(database="postgres"), isolation_level="AUTOCOMMIT")
@@ -92,5 +108,7 @@ if __name__ == "__main__":
         dump(sys.argv[2])
     elif len(sys.argv) > 2 and sys.argv[1] == "--give":
         give(sys.argv[2])
+    elif len(sys.argv) > 2 and sys.argv[1] == "--answer":
+        answer(sys.argv[2])
     else:
         seed()

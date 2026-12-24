@@ -238,7 +238,18 @@ Overall = 0.85 x the v2 rating + 0.15 x CLT moved onto the rating's 55-99 scale 
 Daily caps for battle rewards: 1,000 XP, 200 training points, 3 packs. First-clear packs happen once ever.
 
 ## Ultimate Run (daily)
-Endless rules (3 lives, one guess per step), Hard for every step, one seed per New York day, one ranked run per account per day (more runs are practice). Daily and all-time boards rank the best run score.
+The Daily's main game. One endless run a New York day: the Endless mix of questions, Hard at every step, one guess each,
+3 lives. The first player to reach a step creates it and everyone else gets the same one. A reload shows the same step
+again. When the last life goes the player is taken to today's leaderboard.
+- **Ranking:** points as in Endless (Hard base times the run's own streak multiplier). Daily shows each account's run of
+  the day, All-time its best run. Answers under 2 seconds, or after the run's day has ended, do not count.
+- **Pay:** a correct step pays twice the normal XP, and coins at 40% of it, once per player per day and step. The mode's
+  5,000 XP daily cap still applies.
+- **Streak:** a day counts once a step was answered (a pass does not count), or the daily grid was finished.
+- **Prize:** rank 3 or better on a finished day wins one Ultimate pack. Ties share the rank, so there can be more than
+  three winners. Settled by the first visit five minutes or more after midnight, up to 7 days back, once per player per day; claimed from
+  the Daily or Packs page. Signed-in accounts only.
+- **Endless** stays as practice, with no leaderboard tab.
 
 ## Rewards
 | Source | XP | Coins | Extra |

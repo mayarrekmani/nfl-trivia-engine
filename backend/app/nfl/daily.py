@@ -8,13 +8,12 @@ from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.db.models import DailyPuzzle, GameSession, Question, UserStats
+from app.db.models import DailyPuzzle, GameSession, Question, UserAnswer, UserStats
 from app.engine import clock, rounds
 from app.engine import daily as calendar
-from app.nfl import connections, detective, generation, grid
+from app.engine import tuning as t
+from app.nfl import connections, endless, grid
 from app.nfl.data import info
-
-ROUNDS = 3  # Who's That Player, Statistical Roulette (one answer), Career Detective
 
 
 def today() -> date:
@@ -29,23 +28,21 @@ def settings_for(cutoff: int, mode: str) -> dict[str, Any]:
     }  # fmt: skip
 
 
-def _make_rounds(db: Session, day: date) -> dict[str, Any]:
-    """Build the three rounds with the ordinary generators, in a session that is thrown away."""
+def _make_step(db: Session, day: date, step: int) -> dict[str, Any]:
+    """Build one step of the run with the Endless generators, in a session that is thrown away."""
     cutoff = info(db).cutoff
     sess = rounds.create_session(db, "daily", settings_for(cutoff, "daily"))
-    made = []
-    for mode in ("player_identification", "statistical_roulette", "career_detective"):
-        st = settings_for(cutoff, mode)
-        q = (
-            detective.start(db, sess, st)
-            if mode == "career_detective"
-            else generation.generate(db, sess, st, {}, {})
-        )
-        made.append({"mode": q.mode, "payload": q.payload, "provenance": q.provenance})
+    # earlier steps are this session's history, so nothing answered comes back (R23)
+    earlier = [_stored(db, day, f"run{k}") for k in range(step)]
+    for old in earlier:
+        rounds.new_question(db, sess, old["mode"], old["payload"], old["provenance"], "single", 0)
+    last = earlier[-1]["mode"] if earlier else None
+    q = endless.start(db, sess, settings_for(cutoff, "daily"), step, last, level=t.RUN_LEVEL)
+    made = {"mode": q.mode, "payload": q.payload, "provenance": q.provenance}
     db.execute(delete(Question).where(Question.session_id == sess.id))
     db.execute(delete(UserStats).where(UserStats.session_id == sess.id))
     db.execute(delete(GameSession).where(GameSession.id == sess.id))
-    return {"rounds": made}
+    return made
 
 
 def _stored(db: Session, day: date, kind: str) -> dict[str, Any]:
@@ -59,7 +56,7 @@ def _stored(db: Session, day: date, kind: str) -> dict[str, Any]:
         rng = random.Random(calendar.seed(day, kind))
         built = connections.build(db, info(db).cutoff, "medium", rng)
     else:
-        built = _make_rounds(db, day)
+        built = _make_step(db, day, int(kind.removeprefix("run")))
     # two first visitors may both build one; the first to insert wins and both serve that
     db.execute(
         insert(DailyPuzzle).values(day=day, kind=kind, payload=built).on_conflict_do_nothing()
@@ -97,10 +94,58 @@ def existing(db: Session, sess: GameSession, day: date, slot: str) -> Question |
     return played(db, sess, day).get(slot)
 
 
-def open_round(db: Session, sess: GameSession, day: date, index: int) -> Question:
-    """The session's copy of one daily round; asking again returns the same one."""
-    if old := existing(db, sess, day, str(index)):
-        return old
-    made = _stored(db, day, "rounds")["rounds"][index]
-    payload = made["payload"] | {"daily": {"day": day.isoformat(), "slot": index}}
+def run_steps(db: Session, sess: GameSession, day: date) -> list[Question]:
+    """This session's run of one day, in the order dealt. Rounds from before v1.5.0 are not it."""
+    q = select(Question).where(Question.session_id == sess.id)
+    steps = {n: r for r in db.scalars(q) if (n := step_of(r)) is not None}
+    return [r for n, r in sorted(steps.items()) if r.payload["daily"]["day"] == day.isoformat()]
+
+
+def solved(db: Session, steps: list[Question]) -> list[bool]:
+    won = set(
+        db.scalars(
+            select(UserAnswer.question_id).where(
+                UserAnswer.question_id.in_([q.id for q in steps]), UserAnswer.result == "correct"
+            )
+        )
+    )
+    return [q.id in won for q in steps]
+
+
+def lives(db: Session, steps: list[Question]) -> int:
+    """A finished step without a correct answer cost a life."""
+    lost = sum(
+        rounds.is_over(q) and not won for q, won in zip(steps, solved(db, steps), strict=True)
+    )
+    return max(0, t.ENDLESS_LIVES - lost)
+
+
+def step_of(q: Question) -> int | None:
+    """Which step of a run this round is; None for anything else."""
+    tag = q.payload.get("daily", {})
+    return tag["slot"] if tag.get("run") else None
+
+
+def streak_before(db: Session, sess: GameSession, q: Question) -> int:
+    """Correct answers in a row in this run, just before this step."""
+    day = date.fromisoformat(q.payload["daily"]["day"])
+    n = 0
+    for won in reversed(solved(db, run_steps(db, sess, day)[: step_of(q)])):
+        if not won:
+            break
+        n += 1
+    return n
+
+
+def open_step(db: Session, sess: GameSession, day: date) -> Question | None:
+    """The step on the table, else the next one; None when the lives are gone. Asking again
+    returns the same step, so a reload costs nothing."""
+    steps = run_steps(db, sess, day)
+    if steps and not rounds.is_over(steps[-1]):
+        return steps[-1]
+    if not lives(db, steps):
+        return None
+    n = len(steps)
+    made = _stored(db, day, f"run{n}")
+    payload = made["payload"] | {"daily": {"day": day.isoformat(), "slot": n, "run": True}}
     return rounds.new_question(db, sess, made["mode"], payload, made["provenance"], "single", 0)

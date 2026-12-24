@@ -10,7 +10,7 @@ from app.api.progress import Anon, _row
 from app.db.models import Card, PlayerProgress
 from app.engine import clock
 from app.engine import daily as calendar
-from app.nfl import cardview, packs
+from app.nfl import cardview, packs, prizes
 
 router = APIRouter(prefix="/packs", dependencies=[Depends(require("packs"))])
 
@@ -24,6 +24,8 @@ def read(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
         else (PlayerProgress.id == x_player) & PlayerProgress.account_id.is_(None)
     )
     row = db.scalars(select(PlayerProgress).where(where)).first() if user or x_player else None
+    prizes.settle(db)
+    db.commit()
     free = row or PlayerProgress(id=x_player, state={})  # a new visitor's Starter waits too
     return {
         "waiting": packs.waiting(db, free),

@@ -13,7 +13,7 @@ from app.config import settings
 from app.db.models import Account, GameSession, Player, Question
 from app.engine import clock, rounds, surprise
 from app.engine.scoring import BASE, MULTIPLIER, endless_multiplier
-from app.nfl import categories, detective, generation, milestones, validation
+from app.nfl import categories, daily, detective, generation, milestones, validation
 from app.nfl.data import FIRST_SEASON, info
 
 router = APIRouter(prefix="/game")
@@ -246,9 +246,13 @@ def _worth(db: Session, q: Question) -> int | None:
     if q.mode == "career_detective":
         clues = len(q.payload["public"]["clues"])
         base = detective.points(MULTIPLIER[difficulty], clues, rounds.incorrect_count(db, q))
-    if _session(db, q.session_id).mode != "endless":
+    sess = _session(db, q.session_id)
+    if sess.mode == "daily" and daily.step_of(q) is not None:  # the run counts its own streak
+        streak = daily.streak_before(db, sess, q)
+    elif sess.mode == "endless":
+        streak = rounds.stats_of(db, q.session_id).streak
+    else:
         return base
-    streak = rounds.stats_of(db, q.session_id).streak
     return round((base or BASE * MULTIPLIER[difficulty]) * endless_multiplier(streak))
 
 

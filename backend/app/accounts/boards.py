@@ -7,7 +7,7 @@ import uuid
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import String, cast, func, select
+from sqlalchemy import Date, DateTime, String, cast, func, literal_column, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
@@ -31,8 +31,10 @@ MIN_ANSWER = timedelta(seconds=2)
 
 
 def _ranked(mode: str, today: date | None, level: str | None = None) -> Any:
+    if mode == "daily":
+        return _best(_daily_runs(today))
     if mode == "endless":
-        return _best_runs(today, level)
+        return _best(_endless_runs(today, level))
     score = func.sum(UserAnswer.points)
     # the same question again adds nothing: only the first time an account was asked it counts
     asked = func.concat(
@@ -73,16 +75,54 @@ def _ranked(mode: str, today: date | None, level: str | None = None) -> Any:
     )
     if level:  # a board per difficulty keeps easy play from outranking hard play
         q = q.where(Question.payload["public"]["difficulty"].astext == level)
-    if today and mode == "daily":  # by puzzle date, so a late answer stays on its own day
-        q = q.where(Question.payload["daily"]["day"].astext == today.isoformat())
-    elif today:
+    if today:
         midnight = datetime.combine(today, datetime.min.time(), calendar.NEW_YORK)
         q = q.where(UserAnswer.created_at >= midnight)
     return q.subquery()
 
 
-def _best_runs(today: date | None, level: str | None = None) -> Any:
-    """Endless ranks each account's best single run."""
+def _daily_runs(today: date | None, since: date | None = None) -> Any:
+    """One Ultimate Run per account per puzzle date. An answer after that date has ended does not
+    count, so a finished day's board never changes."""
+    day = Question.payload["daily"]["day"].astext
+    ends = func.timezone("America/New_York", cast(cast(day, Date) + literal_column("1"), DateTime))
+    run = (
+        select(
+            SessionOwner.account_id.label("account_id"),
+            day.label("day"),
+            func.sum(UserAnswer.points).label("score"),
+        )
+        .join(Question, Question.session_id == SessionOwner.session_id)
+        .join(GameSession, GameSession.id == Question.session_id)
+        .join(UserAnswer, UserAnswer.question_id == Question.id)
+        .where(
+            GameSession.mode == "daily",
+            Question.payload["daily"]["run"].astext.is_not(None),  # not the old three rounds
+            UserAnswer.result == "correct",
+            UserAnswer.created_at - func.coalesce(Question.started_at, Question.created_at)
+            >= MIN_ANSWER,
+            UserAnswer.created_at < ends,
+        )
+        .group_by(SessionOwner.account_id, day)
+    )
+    if today:
+        run = run.where(day == today.isoformat())
+    if since:  # ISO dates sort as text
+        run = run.where(day >= since.isoformat())
+    return run.subquery()
+
+
+def winners(db: Session, since: date, places: int) -> list[tuple[str, uuid.UUID, int]]:
+    """(day, account, rank) for rank `places` or better on each day from `since`, in one query;
+    a tie shares the rank."""
+    runs = _daily_runs(None, since)
+    rank = func.rank().over(partition_by=runs.c.day, order_by=runs.c.score.desc())
+    t = select(runs.c.day, runs.c.account_id, rank.label("rank")).where(runs.c.score > 0).subquery()
+    top = db.execute(select(t.c.day, t.c.account_id, t.c.rank).where(t.c.rank <= places))
+    return [(d, a, int(r)) for d, a, r in top]
+
+
+def _endless_runs(today: date | None, level: str | None = None) -> Any:
     run = (
         select(
             SessionOwner.account_id.label("account_id"),
@@ -104,7 +144,11 @@ def _best_runs(today: date | None, level: str | None = None) -> Any:
     if today:
         midnight = datetime.combine(today, datetime.min.time(), calendar.NEW_YORK)
         run = run.where(GameSession.created_at >= midnight)
-    runs = run.subquery()
+    return run.subquery()
+
+
+def _best(runs: Any) -> Any:
+    """Each account's best single run, ranked."""
     score = func.max(runs.c.score)
     return (
         select(
@@ -161,7 +205,7 @@ def lock(db: Session, user_id: uuid.UUID) -> None:
 
 
 def streak(db: Session, user_id: uuid.UUID) -> int:
-    """Days on which the three rounds or the daily grid were completed, not given up."""
+    """Days on which a step of the run, or the daily grid, was completed, not given up."""
     days: dict[str, set[str]] = {}
     for q in _rounds(db, user_id):
         over = q.revealed_at is not None or (q.ends_at and q.ends_at < clock.now())
@@ -171,6 +215,6 @@ def streak(db: Session, user_id: uuid.UUID) -> int:
     played = {
         date.fromisoformat(d)
         for d, slots in days.items()
-        if "grid" in slots or {"0", "1", "2"} <= slots
+        if "grid" in slots or any(slot.isdigit() for slot in slots)
     }
     return calendar.streak(played, calendar.puzzle_date(clock.now()))

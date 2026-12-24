@@ -41,6 +41,12 @@
 | L9d | A practice win pays a little (5 coins, 10 XP); an online win 40 and 80, a pack every 5th | R693 |
 | L9e | Online needs a signed-in account, so there is a display name to show; guests practise | R692 |
 | L9f | A battle from before v1.5.0 has no hand and is dropped; stars are untouched, so no data migration | R694 |
+| L10a | The run replaces the three daily rounds; the daily grid and Daily Connections stay | R700 |
+| L10b | Endless stays as unranked practice (its board tab is gone); merging it away would leave nothing to practise on | R700 |
+| L10c | Each step is built by the first player to reach it and stored, so the run is the same without seeding every generator | R700 |
+| L10d | Run rounds are tagged `run`; old three-round dailies count on no board and win no prize (streak days still do) | R701 |
+| L10e | Ties share a rank and all get the pack; a day settles up to 7 days late, and never before it has ended | R702 |
+| L10f | Accepted: by replaying as a guest, someone can learn today's run before playing it ranked, and win the prize that way. Stopping it means no guest play or no shared run | R700 |
 
 ## UX review
 
@@ -61,3 +67,5 @@ L7: odds tables cut off Elite and Iconic (now one row per rarity); sticker names
 L8: board names broke mid-word on phones (last name only there); the card list sat below the preview; the board stretched on desktop.
 
 L9: the round prompt sat left of the stage on desktop; the finale word widened the page while landing; a white button was unreadable on the result panel in the dark theme; "Tennyson takes the round" did not say whose.
+
+L10: a one-guess step said how many guesses were left twice.

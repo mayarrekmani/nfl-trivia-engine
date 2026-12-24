@@ -66,6 +66,8 @@ def own_page(request: Request) -> None:
 def _profile(db: Session, user: Account, sess: AccountSession) -> Profile:
     mine = []
     for mode in boards.MODES:
+        if mode == "endless":  # practice since v1.5.0: no board to stand on
+            continue
         row = boards.board(db, mode, "all", user.id)[1]
         if row:
             mine.append(Standing(mode=mode, rank=row.rank, score=row.score))

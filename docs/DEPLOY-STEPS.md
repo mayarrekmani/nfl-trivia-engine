@@ -306,7 +306,7 @@ Do this after section J. Vercel and Render deploy `main` by themselves, so the n
 ### K1. Upgrade the database and reload the data
 
 1. Do steps 1 and 2 of section A. First run `git pull` in the project folder.
-2. Upgrade, then check. The last command must print `0016 (head)` (three new tables: `session_players`, `battle_hands`, `battle_results`):
+2. Upgrade, then check. The last command must print `0017 (head)` (four new tables: `session_players`, `battle_hands`, `battle_results`, `daily_prizes`):
 
    ```powershell
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -326,12 +326,12 @@ Do this after section J. Vercel and Render deploy `main` by themselves, so the n
 
 1. In Supabase open **SQL Editor**, paste the block from step 6 of section A and click **Run**.
 2. Run the query from step 7 of section A. It must return `0`.
-3. Run this. It must list three rows, each with `relrowsecurity` set to `t`:
+3. Run this. It must list four rows, each with `relrowsecurity` set to `t`:
 
    ```sql
    select relname, relrowsecurity from pg_class
    where relnamespace = 'public'::regnamespace and relkind = 'r'
-     and relname in ('session_players', 'battle_hands', 'battle_results');
+     and relname in ('session_players', 'battle_hands', 'battle_results', 'daily_prizes');
    ```
 
 ### K3. Turn on online battles
@@ -341,3 +341,11 @@ On Render open **Environment**, add `,pvp` to the end of `FEATURES`, save, deplo
 Smoke test: **Card battles** shows an **Online** panel and a **Trophy ladder**. Signed out, its button reads **Play a
 practice match**. Signed in, it reads **Find an opponent**; until a second account has battled, you meet the Practice
 opponent. To undo, remove `pvp` from `FEATURES` and redeploy. Do not run `alembic downgrade`.
+
+### K4. Check the Ultimate Run
+
+No flag to add: it replaces the three daily rounds (`daily`, `endless` and `detective` are already on).
+
+Smoke test: **Daily Challenge** shows **Ultimate Run**. Start it, answer or pass until the three lives are gone: the
+leaderboard opens. Back on the Daily page the run shows its score and **Copy result**. The day after a logged-in account
+scored, its Daily page offers **Claim your Ultimate pack**.

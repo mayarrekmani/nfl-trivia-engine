@@ -100,9 +100,9 @@ for (const colorScheme of ["light", "dark"] as const) {
 
     test("R38 /daily passes the accessibility rules in every state", async ({ page }) => {
       await page.goto("/daily");
-      await expect(page.getByRole("button", { name: "Play round 1" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Start the run" })).toBeVisible();
       await clean(page, "before");
-      await page.getByRole("button", { name: "Play round 1" }).click();
+      await page.getByRole("button", { name: "Start the run" }).click();
       await expect(answerBox(page)).toBeVisible();
       await clean(page, "playing");
     });

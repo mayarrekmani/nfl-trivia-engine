@@ -13,7 +13,7 @@ const CARDS: { icon: IconName; title: string; text: string }[] = [
   { icon: "pack", title: "Coins and packs", text: "Spend coins on packs of player cards. You start with a free one. Coins pile up with no limit." },
   { icon: "book", title: "Cards and your album", text: "Every card goes into your sticker album. Extra copies turn into upgrades." },
   { icon: "swords", title: "Season and Battles", text: "Field a squad from your cards, play a full season, or send cards head to head." },
-  { icon: "calendar", title: "The daily challenge", text: "The same puzzle for everyone, once a day. Come back to keep your streak." },
+  { icon: "calendar", title: "The daily challenge", text: "One hard run with three lives, the same for everyone. It pays the most XP and coins, and the day's top three win an Ultimate pack." },
   { icon: "podium", title: "The leaderboard", text: "Make an account to put your scores on the board. That is all you need: huddle up!" },
 ];
 

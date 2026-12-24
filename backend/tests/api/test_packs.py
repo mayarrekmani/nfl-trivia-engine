@@ -88,13 +88,23 @@ def test_R601_coins_have_no_daily_cap(client, db, later) -> None:  # noqa: F811
 
 def test_R231_the_shop_shows_price_size_guarantee_and_odds_that_add_up(client) -> None:
     shop = client.get("/packs", headers=me()).json()["packs"]
-    assert [p["pack"] for p in shop] == list(t.PACKS)
+    assert [p["pack"] for p in shop] == [k for k, v in t.PACKS.items() if v["price"] is not None]
     for p in shop:
         assert p["price"] > 0 and p["size"] >= 3 and p["guarantee"]
         assert sum(p["odds"]) == pytest.approx(100) and sum(p["first_card_odds"]) == pytest.approx(
             100
         )
         assert len(p["odds"]) == len(t.RARITIES)
+
+
+def test_R703_the_ultimate_pack_is_far_better_than_standard_and_not_sold(client, db) -> None:
+    ultimate, standard = t.PACKS["ultimate"], t.PACKS["standard"]
+    assert ultimate["price"] is None and ultimate["size"] == 5 and ultimate["min"] == "Elite"
+    assert ultimate["odds"] == (0, 15, 40, 33, 12)
+    assert sum(ultimate["odds"][3:]) > 10 * sum(standard["odds"][3:])
+    who = me()
+    fund(db, who, 10_000)
+    assert buy(client, who, "ultimate").status_code == 404
 
 
 def _pool(n: int = 40) -> list[SimpleNamespace]:
@@ -115,7 +125,7 @@ def test_R231_odds_hold_over_a_large_sample(pack: str) -> None:
     assert all(t.RARITIES.index(r) >= floor for r in first)
     for i, r in enumerate(t.RARITIES):
         assert 100 * rest.count(r) / len(rest) == pytest.approx(p["odds"][i], abs=0.8)
-        want = packs.shop()[list(t.PACKS).index(pack)]["first_card_odds"][i]
+        want = 100 * (p["odds"][i] if i >= floor else 0) / sum(p["odds"][floor:])
         assert 100 * first.count(r) / len(first) == pytest.approx(want, abs=0.8)
 
 
