@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Wedge } from "@/lib/api";
 import { cue } from "@/lib/sound";
-import "./prize-wheel.css";
 
 const SIZE = 400, C = SIZE / 2, R = C - 12, SPIN_MS = 2300, SWEEP_MS = 90, TURNS = 4;
 const GROUPS: Record<string, string> = {

@@ -280,3 +280,73 @@ Numbers are in docs/game-design.md; choices in docs/phase6-decisions.md.
 ## Wrap-up (K6)
 - [x] R530 Achievements for winning a season, stage 10, and winning with an upgraded card. Test: `test_season.py, test_battles.py`.
 - [x] R531 Full-season and 12-stage playthroughs, accessibility, code-split screens, README, DEPLOY-STEPS section J, release v1.4.0. Test: `season.spec.ts, battles.spec.ts, npm run check`.
+
+# Phase 7: Huddle Up (R600+)
+Design in docs/game-design.md (Phase 7); choices in docs/phase7-decisions.md.
+
+## Bug fixes, QA leftovers, economy (L1)
+- [x] R600 Every round endpoint (validate, reveal, give up, hints) answers 404 to anyone but the account or anonymous identity that made the round. Test: `test_ownership.py`.
+- [x] R601 No coin cap anywhere (rounds, season, battles); XP, training and pack caps stay; no screen mentions a coin cap. Test: `test_packs.py, test_season.py, test_battles.py`.
+- [x] R602 Every level grants a gift once (coins; an unopened pack at 5, 10, 15, then every 10), shown on a celebration screen; the progress strip names the next gift. Test: `test_gifts.py, gifts.spec.ts`.
+- [x] R603 A correct-answer streak of 5, 10, 15... rolls a free pack server-side at 25%, once per streak step. Test: `test_gifts.py`.
+- [x] R604 The leaderboard page loads and shows scores. Test: `test_leaderboard.py, accounts.spec.ts`.
+- [x] R605 Jersey number 100 is refused, never saved as 10. Test: `profile.spec.ts`.
+- [x] R606 Capped rewards are marked as lost; focus follows Start game and screen changes; reduced motion shows results at once; counts use correct plurals; no unused-preload warnings. Test: `season.spec.ts, battles.spec.ts, a11y.spec.ts`.
+- [x] R607 Issue #67: a bounded pass on phone performance, measured before and after. Test: `docs/phase7-decisions.md`.
+
+## Name, home page, how-to (L2)
+- [ ] R610 The app is called Huddle Up from one constant (title, header, metadata, share cards, how-to); the README says the same. Test: `smoke.spec.ts`.
+- [ ] R611 Home shows large buttons grouped Play, Collect, Compete, with focus states and 44 px touch targets. Test: `smoke.spec.ts, mobile.spec.ts`.
+- [ ] R612 A first visit shows a skippable, keyboard-accessible 5 to 7 card walkthrough, reopened by How to play; seen state per account, or local when anonymous. Test: `howto.spec.ts, test_howto.py`.
+
+## Smoother transitions (L3)
+- [ ] R620 Who's That Player, Roulette, Detective, Connections and Endless prefetch the next round, keep a stable layout with skeletons, and continue on Enter; no scoring change. Test: `transitions.spec.ts`.
+- [ ] R621 Milestones is a round type inside Statistical Roulette; its old routes redirect there. Test: `test_milestones.py, milestones.spec.ts`.
+- [ ] R630 Every shown card flips by click, F or a Flip button, with a reduced-motion cross-fade, without any server call or selection change. Test: `flip.spec.ts`.
+
+## Card stats and rating (L4)
+- [ ] R640 Each card has STR, SPD, SKL, DEF and CLT from 0 to 100, derived deterministically by the catalogue builder with a model version. Test: `test_stats.py`.
+- [ ] R641 Famous players land in sensible ranges per stat. Test: `test_stats.py`.
+- [ ] R642 Additive migration; card ids are unchanged and owned cards stay owned; clutch weighs in the overall rating. Test: `test_migrations.py, test_ratings.py`.
+- [ ] R643 Card faces show the five stats. Test: `cards.spec.ts`.
+
+## Dream Team upgrades (L5)
+- [ ] R650 Picked players show their picture on the team cards. Test: `dreamteam.spec.ts`.
+- [ ] R651 An empty field circle selects its slot; a filled one shows the card. Test: `dreamteam.spec.ts`.
+- [ ] R652 Double spin needs a rule wheel and a position wheel per pick, server-checked; the best team respects both, and says so if best-effort. Test: `test_dreamteam.py, dreamspin.spec.ts`.
+
+## Grid upgrades (L6)
+- [ ] R660 The Grid fills the available space with readable cells on phone and desktop. Test: `grid.spec.ts, mobile.spec.ts`.
+- [ ] R661 A filled cell shows the player's picture. Test: `grid.spec.ts`.
+- [ ] R662 College and team headers are original crest badges with accessible names and 'Played at X' tooltips; undrafted stays text. Test: `grid.spec.ts`.
+
+## Packs, collection, cleanup (L7)
+- [ ] R670 Packs page: distinct pack designs, odds before buying, coins shown, a satisfying buy. Test: `packs.spec.ts`.
+- [ ] R671 Opening takes the full screen: charge, shake by rarity, burst, cards one by one with picture, skip, sound, haptics, reduced motion; the server opening is unchanged. Test: `packs.spec.ts, test_packs.py`.
+- [ ] R672 Collection shows faces as soon as it loads, lazily, with placeholders. Test: `album.spec.ts`.
+- [ ] R673 Ultimate and Squad pages are removed (redirects); History and Hall of Fame are one page with tabs. Test: `hall.spec.ts`.
+
+## Season mode rebuild (L8)
+- [ ] R680 A squad-builder board with 8 slots, drag and drop by pointer and touch, a keyboard way, and the team number before Start season. Test: `season.spec.ts`.
+- [ ] R681 Generate my best team fills the best owned cards. Test: `season.spec.ts, test_power.py`.
+- [ ] R682 Sim game and Sim to end of season (stopping at the playoffs): seeded, server-side, deterministic, using the five stats; no pregame trivia boost. Test: `test_season.py, test_match.py`.
+- [ ] R683 Close games have 1 or 2 clutch moments with one mixed trivia question; a right answer improves that moment by a capped amount, computed on the server. Test: `test_clutch.py`.
+- [ ] R684 The champion path pays once on a strong local squad; XP at the cap pays zero. Test: `test_season.py`.
+
+## Card battles, SuperCard style (L9)
+- [ ] R690 Five-card hands; each round announces a stat, both lock a card, higher value wins, used cards leave; documented bonuses and tie rule. Test: `test_battles.py`.
+- [ ] R691 The opponent's cards and lock are not in any response before the player's own lock for that round. Test: `test_battles.py, battles.spec.ts`.
+- [ ] R692 With flag pvp, opponents are other players' saved squad snapshots of similar power, else a labelled practice opponent; a trophy count and a ladder show display names only. Test: `test_pvp.py`.
+- [ ] R693 Rewards are server-decided and idempotent, with a per-opponent cooldown and a timeout for abandoned battles. Test: `test_pvp.py`.
+- [ ] R694 The 30-stage Campaign uses the new rules; earned stars are kept by an additive migration. Test: `test_battles.py, test_migrations.py`.
+- [ ] R695 A card-show battle screen: stat spotlight, filling bars, face-off, winner shockwave, finale, sound, haptics, reduced motion, keyboard, 360 px. Test: `battles.spec.ts`.
+
+## Daily Ultimate Run (L10)
+- [ ] R700 The Daily is an endless Hard run with 3 lives and one seed for everyone, the best source of XP and coins. Test: `test_daily.py, daily.spec.ts`.
+- [ ] R701 A finished run goes to the daily leaderboard with the player's rank highlighted; daily and all-time tabs. Test: `daily.spec.ts`.
+- [ ] R702 The top 3 of a day get one Ultimate pack each, settled lazily and exactly once, claimed on the next visit. Test: `test_settlement.py`.
+- [ ] R703 The Ultimate pack has documented odds clearly better than Standard and is not sold. Test: `test_packs.py`.
+
+## Checks and release (L11)
+- [ ] R710 Local Playwright playthroughs of every changed mode, reduced motion on and off, phone and keyboard; accessibility and bundle review. Test: `npm run check`.
+- [ ] R711 README, screenshots, DEPLOY-STEPS section K, release v1.5.0. Test: `docs/DEPLOY-STEPS.md`.

@@ -27,7 +27,17 @@ from app.db.models import (
 from app.engine import avatar, clock, progress, quests, rounds
 from app.engine import daily as calendar
 from app.engine import tuning as t
-from app.nfl import battles, cardbonus, completion, dreamspin, inventory, packs, rewards, season
+from app.nfl import (
+    battles,
+    cardbonus,
+    completion,
+    dreamspin,
+    gifts,
+    inventory,
+    packs,
+    rewards,
+    season,
+)
 
 router = APIRouter(prefix="/progress", dependencies=[Depends(require("arcade"))])
 
@@ -45,6 +55,12 @@ class Quest(BaseModel):
 
 def _on() -> set[str]:
     return {f for f in ("grid", "detective", "dreamteam", "endless") if settings.enabled(f)}
+
+
+class Gift(BaseModel):
+    level: int
+    coins: int
+    pack: str | None
 
 
 class Snapshot(BaseModel):
@@ -66,6 +82,7 @@ class Snapshot(BaseModel):
     next_unlock: int | None = None  # the level that gives the next avatar part
     difficulty: Literal["easy", "medium", "hard", "expert"] = "easy"  # the remembered choice
     quests: list[Quest] = []
+    next_gift: Gift | None = None
 
 
 class CardBonus(BaseModel):
@@ -83,8 +100,9 @@ class Reward(BaseModel):
     card_bonus: list[CardBonus] = []  # for named players whose card is owned
     quests: list[str] = []  # just finished
     coins: int = 0  # paid for this round (flag `packs`)
-    coins_left: int | None = None  # of today's cap
     coins_total: int | None = None
+    gifts: list[Gift] = []  # one per level reached by this round
+    streak_pack: str | None = None  # title of a surprise pack now waiting
     pack_price: int | None = None  # of a Standard pack
 
 
@@ -102,6 +120,7 @@ def snapshot(state: progress.State) -> Snapshot:
             "freezes": state["days"]["freezes"],
             "imported": state.get("imported", False),
             "next_unlock": avatar.next_unlock(n),
+            "next_gift": gifts.next_gift(n) if settings.enabled("packs") else None,
             "quests": quests.view(state, calendar.puzzle_date(clock.now()), _on())
             if settings.enabled("quests")
             else [],
@@ -227,11 +246,9 @@ def _event(
 
 @router.post("/claim", response_model=Reward)
 def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward:
-    q = _locked(db, body.challenge_id)
+    q = _locked(db, body.challenge_id, user)
     assert q.session_id is not None
     sess = _session(db, q.session_id)
-    if settings.enabled("accounts") and not accounts.may_play(db, sess.id, user):
-        raise HTTPException(404, "unknown challenge")
     if not rounds.is_over(q):
         db.rollback()
         raise HTTPException(409, "round not finished")
@@ -277,17 +294,22 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
     if settings.enabled("ultimate") and correct:
         db.flush()
         bonus = cardbonus.award(db, row, q, today)
-    coins, coins_left, total = 0, None, None
+    coins, total = 0, None
+    got: list[gifts.Gift] = []
+    surprise = None
     if settings.enabled("packs"):
         coins = packs.earn(db, row.id, xp, str(q.id), today)
+        got = gifts.settle(db, row, before, today)
+        if correct and xp:  # nothing once the mode's daily XP is used up
+            surprise = gifts.streak_pack(row, q.id.hex)
         db.flush()
-        coins_left = packs.left_today(db, row.id, today)
         total = packs.balance(db, row.id)
     out = Reward(
         coins=coins,
-        coins_left=coins_left,
         card_bonus=[CardBonus.model_validate(b) for b in bonus],
         coins_total=total,
+        gifts=[Gift.model_validate(g) for g in got],
+        streak_pack=surprise,
         pack_price=t.PACKS["standard"]["price"] if total is not None else None,
         achievements=[quests.FLAT[a][1] for a in earned],
         quests=finished,
@@ -360,6 +382,7 @@ def import_local(
     packs.move(db, other.id, mine.id)
     season.move(db, other.id, mine.id)
     battles.move(db, other.id, mine.id)
+    accounts.adopt_open(db, other.id, user[0].id)
     starter = bool(mine.state.get("starter") or other.state.get("starter"))
     waiting = sorted({*mine.state.get("waiting", []), *other.state.get("waiting", [])})
     used = mine.state.get("used", {})
@@ -377,6 +400,7 @@ def import_local(
         | {
             "imported": True,
             "starter": starter,
+            "gifted": max(gifts.gifted(mine.state), gifts.gifted(other.state)),
             "waiting": waiting,
             "used": used,
         }

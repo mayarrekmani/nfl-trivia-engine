@@ -65,3 +65,13 @@ test("R200 R201 R202 team and number are saved, survive a reload, sign-up and lo
   await choose("12", "None");
   await check("12", "None");
 });
+
+test("R605 jersey number 100 is refused, never cut to 10", async ({ page }) => {
+  await page.goto("/profile");
+  const box = page.getByLabel("Jersey number");
+  await box.fill("100");
+  await expect(box).toHaveValue("100");
+  await page.getByRole("button", { name: "Save" }).click();
+  expect(await box.evaluate((el: HTMLInputElement) => el.validity.patternMismatch)).toBe(true);
+  await expect(page.getByText("Saved.")).toBeHidden();
+});

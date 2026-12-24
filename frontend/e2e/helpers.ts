@@ -105,12 +105,15 @@ export async function expectSeen(net: Net, text: string): Promise<void> {
   await expect.poll(async () => (await net.bodies()).some((b) => b.body.includes(text)), { timeout: 10_000 }).toBe(true);
 }
 
-export const test = base.extend<{ net: Net; level: string | null }>({
+export const test = base.extend<{ net: Net; level: string | null; collectGifts: boolean }>({
+  // the level-up screen is modal; specs that are not about it close it as a player would
+  collectGifts: [true, { option: true }],
   // Older specs type answers, which is how Medium plays; the saved level is Easy (multiple choice) unless a spec sets `level: null`.
   level: ["medium", { option: true }],
   net: [
-    async ({ page, level }, provide) => {
+    async ({ page, level, collectGifts }, provide) => {
       const net = await wireNetwork(page);
+      if (collectGifts) await page.addLocatorHandler(page.locator("dialog.gift[open]"), (d) => d.getByRole("button", { name: "Collect" }).click());
       if (level) {
         await page.route(/\/progress$/, async (route) => {
           if (route.request().method() !== "GET") return route.fallback();

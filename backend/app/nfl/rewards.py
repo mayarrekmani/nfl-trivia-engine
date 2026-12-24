@@ -1,4 +1,5 @@
-"""Season and battle rewards: coins, XP, training points and unopened packs, within daily caps.
+"""Season and battle rewards: coins, XP, training points and unopened packs.
+XP, training points and packs have daily caps; coins do not.
 
 The caller holds the player's row lock and pays each thing once (the stored result says so); the
 wallet's unique (reason, ref) backs that up for coins.
@@ -8,27 +9,25 @@ import uuid
 from datetime import date
 from typing import Any
 
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db.models import PlayerProgress, WalletEntry
+from app.engine import progress
 from app.engine import tuning as t
+from app.nfl import gifts
 
-KINDS = ("coins", "xp", "training", "packs")
+KINDS = ("xp", "training", "packs")
 
 
-def _used(db: Session, row: PlayerProgress, reason: str, day: date) -> dict[str, int]:
-    coins = db.scalar(select(func.coalesce(func.sum(WalletEntry.amount), 0)).where(
-        WalletEntry.progress_id == row.id, WalletEntry.day == day,
-        WalletEntry.reason == reason)) or 0  # fmt: skip
+def _used(row: PlayerProgress, reason: str, day: date) -> dict[str, int]:
     paid = row.state.get("paid", {})
     today = paid.get(reason, {}) if paid.get("day") == day.isoformat() else {}
-    return {"xp": 0, "training": 0, "packs": 0} | today | {"coins": coins}
+    return {"xp": 0, "training": 0, "packs": 0} | today
 
 
-def caps(db: Session, row: PlayerProgress, reason: str, day: date) -> dict[str, dict[str, int]]:
+def caps(row: PlayerProgress, reason: str, day: date) -> dict[str, dict[str, int]]:
     """What each daily cap is and how much of it is left, for the screen."""
-    used = _used(db, row, reason, day)
+    used = _used(row, reason, day)
     return {
         k: {"cap": cap, "left": max(0, cap - used[k])}
         for k, cap in zip(KINDS, t.REWARD_CAPS[reason], strict=True)
@@ -56,11 +55,14 @@ def pay(
     amounts: tuple[int, int, int],
     pack: str | None = None,
 ) -> dict[str, Any]:
-    """Pay what the day's caps still allow and say what was paid."""
-    left = {k: v["left"] for k, v in caps(db, row, reason, day).items()}
-    coins, xp, training = (min(a, left[k]) for a, k in zip(amounts, KINDS, strict=False))
+    """Pay what the day's caps still allow and say what was paid, and whether any was lost."""
+    left = {k: v["left"] for k, v in caps(row, reason, day).items()}
+    coins = amounts[0]
+    xp, training = min(amounts[1], left["xp"]), min(amounts[2], left["training"])
     packs = [pack] if pack and left["packs"] else []
-    used = _used(db, row, reason, day)
+    capped = (xp, training) != amounts[1:] or bool(pack and not packs)
+    used = _used(row, reason, day)
+    before = progress.level(row.state["xp"])[0]
     if coins:
         db.add(WalletEntry(progress_id=row.id, amount=coins, reason=reason, ref=ref, day=day))
     paid = row.state.get("paid", {})
@@ -80,4 +82,6 @@ def pay(
         state["waiting"] = [*state.get("waiting", []), key]
     row.state = state
     db.flush()
-    return {"coins": coins, "xp": xp, "training": training, "packs": packs}
+    got = gifts.settle(db, row, before, day)
+    return {"coins": coins, "xp": xp, "training": training, "packs": packs, "capped": capped,
+            "gifts": got}  # fmt: skip

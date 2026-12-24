@@ -107,7 +107,7 @@ Six attributes per position, each the percentile (0-1) of one stored stat among 
 From the rating alone: Iconic from 96, Elite 92, Rare 87, Uncommon 81, else Common.
 
 ## Economy (H6, H7)
-Coins per paid round: 20% of the XP the server paid for it (`COIN_RATE`), so difficulty, streak, grid, Dream Team, consolation and the XP caps all carry over (an easy correct answer is 20 coins). Daily cap 1,500 coins from rounds. The balance is the sum of the ledger.
+Coins per paid round: 20% of the XP the server paid for it (`COIN_RATE`), so difficulty, streak, grid, Dream Team, consolation and the XP caps all carry over (an easy correct answer is 20 coins). Coins have no daily cap (R601). The balance is the sum of the ledger.
 
 | Pack | Price | Cards | Guarantee | Common / Uncommon / Rare / Elite / Iconic |
 |---|---|---|---|---|
@@ -184,7 +184,7 @@ records are simulated from the season's seed.
 | Wild Card / Divisional / Conference / Super Bowl win | 50 / 75 / 100 / 150 | 50 each | 20 each | |
 | Champion | | | | Premium |
 
-Daily caps for season rewards: 600 coins, 1,000 XP, 200 training points, 1 Champion pack.
+Daily caps for season rewards: 1,000 XP, 200 training points, 1 Champion pack.
 
 ## Card battles
 30 stages, the next opens when the one before is cleared. Stars: 5 wins 1, 6 wins 2, 7 or 8 wins 3.
@@ -194,4 +194,43 @@ Daily caps for season rewards: 600 coins, 1,000 XP, 200 training points, 1 Champ
 | First clear of stage s | 30 + 2 x s | 10 + s | 10 Standard, 20 Premium, 30 Legend |
 | Replay win | 5 | 0 | |
 
-Daily caps for battle rewards: 500 coins, 1,000 XP, 200 training points. First-clear packs happen once ever.
+Daily caps for battle rewards: 1,000 XP, 200 training points. First-clear packs happen once ever.
+
+# Phase 7
+
+Numbers go to `backend/app/engine/tuning.py`; change both together.
+
+## Card stats (model s1)
+Each stat is 0 to 100: `40 + 60 x percentile` of the card's season (Base, Peak Season) or career (Legend) input within its position group, with a fame nudge of up to 5 for CLT. A group's natural stats use stored data; the others are position proxies with a lower ceiling.
+
+| Group | STR | SPD | SKL | DEF | CLT |
+|---|---|---|---|---|---|
+| QB | weight and height | rushing yards per game | pass yards, TD, TD-to-INT | proxy 10-30 | late-game production |
+| RB | weight, rush yards per game | yards per carry | total yards, TD | proxy 10-35 | late-game production |
+| WR, TE | weight and height | yards per catch | receptions, yards, TD | proxy 10-35 | late-game production |
+| DL, LB, DB | weight, forced fumbles | position base (DB over LB over DL) | takeaways | tackles, sacks, interceptions | postseason takeaways and sacks |
+
+Late-game production is fourth-quarter and postseason output where the data has it, else postseason games and yards. Overall = 0.85 x the v2 rating + 0.15 x CLT, rounded, at most 99. L4 records the exact columns.
+
+## Card battles (SuperCard style)
+- Hand of 5 cards from the saved battle squad; 5 rounds, one announced stat each (every stat once, order from the server seed).
+- Both sides lock secretly; the server reveals both. Higher value wins; a tie goes to the higher overall, then nobody.
+- Bonuses, added to the announced stat: position (QB SKL +3, RB STR +3, WR SPD +3, TE SKL +2, DL STR +3, LB DEF +3, DB SPD +2) and rarity (Elite +1, Iconic +2 on every stat). Upgrade level adds 1 per level.
+- Most rounds wins; level rounds is a draw with no first-clear.
+- PvP: the opponent is a saved squad of another `pvp` account within 5 power, else a practice opponent. Only the display name is shown. Rewards from one opponent once per 24 h. A battle untouched for 24 h is closed as abandoned, with no reward and no loss. Win +10 trophies, loss -5, never below 0.
+- Campaign: the 30 stages of Phase 6 with these rules; old stars are kept.
+
+## Ultimate Run (daily)
+Endless rules (3 lives, one guess per step), Hard for every step, one seed per New York day, one ranked run per account per day (more runs are practice). Daily and all-time boards rank the best run score.
+
+## Rewards
+| Source | XP | Coins | Extra |
+|---|---|---|---|
+| Ultimate Run, per correct step | 2x the normal XP | 40% of XP | |
+| Other rounds | as before | 20% of XP | streak surprise pack |
+| Level up | | 25 + 5 x level | Standard at 5; Premium at 10 and 15; Legend at 25, 35, 45 |
+| Daily top 3 | | | one Ultimate pack |
+| PvP win | 80 | 40 | |
+
+Ultimate pack: 5 cards, first card Elite or better, odds Common 0, Uncommon 15, Rare 40, Elite 33, Iconic 12. Not sold.
+No daily coin cap (rate limits, server validation and idempotency remain).

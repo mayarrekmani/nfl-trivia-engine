@@ -80,7 +80,8 @@ def state(body: StateIn, db: Db, user: User) -> StateOut:
         body.session_id = own.id if own else None
     day = daily.today()
     mine, stats = {}, None
-    if body.session_id:
+    # another player's session reads as no session at all
+    if body.session_id and (user or accounts.may_play(db, body.session_id, user)):
         sess = _daily_session(db, body.session_id)
         mine, stats = daily.played(db, sess, day), _stats(db, sess.id)
     out = []
@@ -136,7 +137,7 @@ def create_share(body: ShareIn, db: Db, user: User) -> ShareLink:
     mode = MODE if body.kind == "daily" else "grid"
     if user and (own := boards.daily_session(db, user.id, mode)):
         body.session_id = own.id
-    sess = _daily_session(db, body.session_id)
+    sess = _daily_session(db, _playable(db, body.session_id, user).id)
     # the newest day this session played: a result finished before midnight can still be copied
     day = daily.last_day(db, sess)
     if day is None:

@@ -39,3 +39,4 @@
 | D35 | Phase 5 decisions are in docs/phase5-decisions.md | One file | Same pattern as D30 |
 | D36 | NFL Roulette is removed; `NFL_ROULETTE` in `app/nfl/categories.py` restores the server side (R329) | Delete the generator too | Owner asked for removal that can be undone |
 | D37 | Phase 6 decisions are in docs/phase6-decisions.md | One file | Same pattern as D30 |
+| D38 | Phase 7 decisions are in docs/phase7-decisions.md | One file | Same pattern as D30 |

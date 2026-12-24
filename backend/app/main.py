@@ -8,6 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.accounts.caller import Caller
 from app.api import (
     accounts,
     avatar,
@@ -35,6 +36,7 @@ from app.db.session import get_session
 from app.limits import RateLimit
 
 app = FastAPI(title="NFL Trivia Engine")
+app.add_middleware(Caller)
 app.add_middleware(RateLimit)  # inside CORS, so the browser can read a refusal
 app.add_middleware(
     CORSMiddleware,

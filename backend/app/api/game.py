@@ -80,7 +80,7 @@ def _session(db: Session, session_id: uuid.UUID) -> GameSession:
 def _playable(db: Session, session_id: uuid.UUID, user: Account | None) -> GameSession:
     """A session this request may add rounds to; 404 makes the browser start a fresh one."""
     sess = _session(db, session_id)
-    if settings.enabled("accounts") and not accounts.may_play(db, sess.id, user):
+    if not accounts.may_play(db, sess.id, user):
         raise HTTPException(404, "unknown session")
     return sess
 
@@ -118,8 +118,8 @@ def create_session(body: s.SettingsIn, db: Db, user: User) -> s.SessionOut:
 
 
 @router.get("/session/{session_id}", response_model=s.SessionDetail)
-def get_session_detail(session_id: uuid.UUID, db: Db) -> s.SessionDetail:
-    sess = _session(db, session_id)
+def get_session_detail(session_id: uuid.UUID, db: Db, user: User) -> s.SessionDetail:
+    sess = _playable(db, session_id, user)
     return s.SessionDetail(
         session_id=sess.id,
         settings=s.SettingsOut(**sess.settings),
@@ -159,17 +159,18 @@ def next_challenge(body: s.NextIn, db: Db, user: User) -> s.Challenge:
     return _generate(db, _playable(db, body.session_id, user), s.SettingsIn(), {}, {})
 
 
-def _locked(db: Session, challenge_id: uuid.UUID) -> Question:
+def _locked(db: Session, challenge_id: uuid.UUID, user: Account | None) -> Question:
+    """A round of the caller's own; anyone else gets the same 404 as for a made-up id."""
     q = rounds.lock_question(db, challenge_id)
-    if q is None:
+    if q is None or q.session_id is None or not accounts.may_play(db, q.session_id, user):
         db.rollback()
         raise HTTPException(404, "unknown challenge")
     return q
 
 
-def _answerable(db: Session, challenge_id: uuid.UUID) -> Question:
+def _answerable(db: Session, challenge_id: uuid.UUID, user: Account | None) -> Question:
     """A locked round that takes single answers; other modes have their own endpoints."""
-    q = _locked(db, challenge_id)
+    q = _locked(db, challenge_id, user)
     if q.mode not in (
         *get_args(s.Mode),
         "career_detective",
@@ -205,8 +206,8 @@ def _worth(db: Session, q: Question) -> int | None:
 
 
 @router.post("/validate", response_model=s.ValidateOut)
-def validate(body: s.ValidateIn, db: Db) -> s.ValidateOut:
-    q = _answerable(db, body.challenge_id)
+def validate(body: s.ValidateIn, db: Db, user: User) -> s.ValidateOut:
+    q = _answerable(db, body.challenge_id, user)
     assert q.session_id is not None
     if q.revealed_at is not None:
         db.rollback()
@@ -243,8 +244,8 @@ def validate(body: s.ValidateIn, db: Db) -> s.ValidateOut:
 
 
 @router.post("/reveal", response_model=s.Reveal)
-def reveal(body: s.RevealIn, db: Db) -> s.Reveal:
-    q = _answerable(db, body.challenge_id)
+def reveal(body: s.RevealIn, db: Db, user: User) -> s.Reveal:
+    q = _answerable(db, body.challenge_id, user)
     rounds.end_round(db, q)
     out = _reveal(db, q)
     db.commit()

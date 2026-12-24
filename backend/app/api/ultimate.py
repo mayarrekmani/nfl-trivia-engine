@@ -61,8 +61,6 @@ def collection(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
         "cards": cards, "pages": album.pages(db), "unique": len(cards),
         "copies": sum(c["quantity"] for c in cards),
         "training": row.state.get("training", 0), "coins": packs.balance(db, row.id),
-        "cap": t.COIN_DAILY_CAP,
-        "left": packs.left_today(db, row.id, calendar.puzzle_date(clock.now())),
         "rewards": rewards,
         "costs": {
             "points": t.UPGRADE_POINTS, "coins": t.UPGRADE_COINS,

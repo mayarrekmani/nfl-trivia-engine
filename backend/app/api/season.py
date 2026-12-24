@@ -50,7 +50,7 @@ def _overview(db: Session, row: PlayerProgress) -> dict[str, Any]:
     out: dict[str, Any] = {
         "season": None,
         "history": history,
-        "caps": rewards.caps(db, row, "season", _day()),
+        "caps": rewards.caps(row, "season", _day()),
         "squad": {"power": matchup.power(squad), "empty": len(t.SQUAD_WEIGHTS) - len(squad)},
     }
     current = season.active(db, row.id)

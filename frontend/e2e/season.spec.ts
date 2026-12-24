@@ -45,6 +45,12 @@ test("R515 a game: trivia, reveal, result, and it survives a reload", async ({ p
   await expect(page.getByText(/Season 1: game 2 of 17/)).toBeVisible();
 });
 
+test("R606 keyboard focus follows the screen after Start game", async ({ page }) => {
+  await ready(page);
+  await page.getByRole("button", { name: "Start game" }).press("Enter");
+  await expect(page.getByRole("heading", { level: 2, name: /^Week|against|away at/ })).toBeFocused();
+});
+
 test("R515 R516 a full season reaches its summary and the Hall of Fame", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one full season is enough");
   test.setTimeout(240_000);

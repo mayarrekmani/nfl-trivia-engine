@@ -15,6 +15,7 @@ from argon2.exceptions import VerificationError
 from sqlalchemy import delete, inspect, select
 from sqlalchemy.orm import Session
 
+from app.accounts import caller
 from app.db.models import (
     Account,
     AccountSession,
@@ -27,6 +28,7 @@ from app.db.models import (
     Season,
     SeasonGame,
     SessionOwner,
+    SessionPlayer,
     UserAnswer,
     UserStats,
     WalletEntry,
@@ -111,17 +113,54 @@ def find_session(db: Session, token: str) -> AccountSession | None:
     return row if row is not None and row.expires_at > clock.now() else None
 
 
+_players_ready = False
+
+
+def _players(db: Session) -> bool:
+    """main deploys before the owner migrates: until 0015, anonymous rounds are unowned."""
+    global _players_ready
+    _players_ready = _players_ready or inspect(db.connection()).has_table(
+        SessionPlayer.__tablename__
+    )
+    return _players_ready
+
+
 def own(db: Session, session_id: uuid.UUID, user: Account | None) -> None:
-    """A game session started while signed in counts for that account."""
+    """A new game session belongs to the account, else to the anonymous browser that asked."""
     if user is not None:
         db.add(SessionOwner(session_id=session_id, account_id=user.id))
-        db.flush()
+    elif (anon := caller.player.get()) and _players(db):
+        db.add(SessionPlayer(session_id=session_id, player=anon))
+    db.flush()
 
 
 def may_play(db: Session, session_id: uuid.UUID, user: Account | None) -> bool:
-    """An account's game session takes new rounds only from that account, signed in."""
-    owner = db.get(SessionOwner, session_id)
-    return owner is None or (user is not None and owner.account_id == user.id)
+    """A session is played only by who started it. Sessions from before ownership stay open."""
+    if owner := db.get(SessionOwner, session_id):
+        return user is not None and owner.account_id == user.id
+    anon = db.get(SessionPlayer, session_id) if _players(db) else None
+    return anon is None or anon.player == caller.player.get()
+
+
+def adopt_open(db: Session, anon: uuid.UUID, account_id: uuid.UUID) -> None:
+    """At sign-up import, the browser's unanswered photo rounds (an open trivia question) follow
+    the account. Nothing with a correct answer moves, so no past score reaches a board."""
+    if not _players(db):
+        return
+    scored = select(Question.session_id).join(UserAnswer, UserAnswer.question_id == Question.id)
+    mine = db.scalars(
+        select(SessionPlayer)
+        .join(GameSession, GameSession.id == SessionPlayer.session_id)
+        .where(
+            SessionPlayer.player == anon,
+            GameSession.mode == "player_identification",
+            SessionPlayer.session_id.not_in(scored.where(UserAnswer.result == "correct")),
+        )
+    )
+    for row in list(mine):
+        db.add(SessionOwner(session_id=row.session_id, account_id=account_id))
+        db.delete(row)
+    db.flush()
 
 
 def delete_account(db: Session, user: Account) -> None:

@@ -6,6 +6,7 @@ import { hapticsOff, setHapticsOff, type Cue } from "@/lib/sound";
 import { useMeta } from "@/lib/useMeta";
 import Avatar from "../avatar/Avatar";
 import Icon from "../Icon";
+import Gifts, { giftText } from "./Gifts";
 import XpBar from "./XpBar";
 
 const BANNERS: Partial<Record<Cue, string>> = {
@@ -50,7 +51,8 @@ export default function Arcade() {
   const [banner, setBanner] = useState<{ text: string; n: number } | null>(null);
   const [noBuzz, setNoBuzz] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const hasAvatar = useMeta()?.features?.includes("avatar");
+  const features = useMeta()?.features;
+  const hasAvatar = features?.includes("avatar");
   useEffect(() => { setNoBuzz(hapticsOff()); }, []); // eslint-disable-line react-hooks/set-state-in-effect
 
   useEffect(() => {
@@ -76,6 +78,7 @@ export default function Arcade() {
 
   return (
     <>
+      {!(on && p) && (!features || features.includes("arcade")) && <div className="hud hud-wait" aria-hidden="true"><div className="wrap" /></div>}
       {on && p && (
         <section className="hud" aria-label="Your progress">
           <div className="wrap">
@@ -87,6 +90,12 @@ export default function Arcade() {
             )}
             <Link href="/" className="hud-level num">Lv {p.level}<span className="hud-title"> {p.title}</span></Link>
             <XpBar p={p} />
+            {p.next_gift && (
+              <span className={`hud-gift num${p.next_gift.pack ? " big" : ""}`} title={`Level ${p.next_gift.level} gift: ${giftText(p.next_gift)}`}>
+                <span aria-hidden="true">{p.next_gift.pack ? "PACK " : "+"}{p.next_gift.pack ? "" : p.next_gift.coins}</span>
+                <span className="sr-only">Level {p.next_gift.level} gift: {giftText(p.next_gift)}</span>
+              </span>
+            )}
             <span className="num" title="Correct rounds in a row"><Icon name="flame" /> <span className="sr-only">Streak </span>{p.streak}</span>
             <span className="num hud-day">{p.day_streak}<span className="sr-only"> days played in a row</span><span aria-hidden="true">d</span></span>
             {p.quests && p.quests.length > 0 && (
@@ -102,6 +111,7 @@ export default function Arcade() {
       <div className="toasts" role="status">{toasts.map((t) => <p key={t} className="toast">{t}</p>)}</div>
       {banner && <div key={banner.n} className="banner" aria-hidden="true">{banner.text}</div>}
       <canvas ref={canvas} className="confetti" aria-hidden="true" />
+      <Gifts confetti={confetti} />
     </>
   );
 }

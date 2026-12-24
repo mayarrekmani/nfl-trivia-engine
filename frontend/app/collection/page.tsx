@@ -60,7 +60,7 @@ export default function CollectionPage() {
     <>
       <h1>Collection: {book.unique} of {total || "…"} cards</h1>
       <p>{book.copies - book.unique} duplicate {book.copies - book.unique === 1 ? "copy" : "copies"}. Series: {SERIES.map((s) => `${s} ${book.cards.filter((c) => c.series === s).length}`).join(", ")}.</p>
-      {features?.includes("packs") && <p>Coins: <b>{book.coins}</b>. Training points: <b>{book.training}</b>. Rounds pay up to {book.cap} coins a day; {book.left} left today.</p>}
+      {features?.includes("packs") && <p>Coins: <b>{book.coins}</b>. Training points: <b>{book.training}</b>.</p>}
       {cheer.length > 0 && <p className="cheer" role="status">Page complete: {cheer.join("; ")}. Your coins have been added.</p>}
       {open && (
         <dialog ref={zoom} className="zoom stack" aria-label={open.display_name} onClose={() => setOpen(null)}>

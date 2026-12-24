@@ -23,6 +23,9 @@ export default function Battles() {
   const [busy, setBusy] = useState(false);
   const working = useRef(false);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const land = useRef(false); // a battle was just started: focus follows the new screen
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (land.current && heading.current) { land.current = false; heading.current.focus(); } });
 
   const act = async (fn: () => Promise<void>) => {
     if (working.current) return;
@@ -38,12 +41,12 @@ export default function Battles() {
   if (!view) return <div className="stack loading-page"><h1>Card battles</h1>{error ? <ErrorPanel error={error} onRetry={() => location.reload()} /> : <Skeleton lines={5} />}</div>;
 
   const b = fight ? view.battle : null;
-  const start = (stage: number) => void act(async () => { show(await api.battleStart(stage)); setFight(true); setBoost(false); setNote(""); window.scrollTo(0, 0); });
+  const start = (stage: number) => void act(async () => { land.current = true; show(await api.battleStart(stage)); setFight(true); setBoost(false); setNote(""); window.scrollTo(0, 0); });
   const autoFill = () => void act(async () => { await api.autoSquad(); show(await api.battles()); setNote("Your best cards are in."); });
   const caps = (
     <p className="small muted">
-      Battle rewards left today: {view.caps.coins.left} of {view.caps.coins.cap} coins and {view.caps.training.left} of {view.caps.training.cap} training points.
-      A reward above what is left is not paid later.
+      Battle rewards left today: {view.caps.training.left} of {view.caps.training.cap} training points.
+      Coins have no limit; training points above what is left are not paid later.
     </p>
   );
 
@@ -54,7 +57,7 @@ export default function Battles() {
         {error && <ErrorPanel error={error} />}
         <p>Eight position matchups decide each stage: win five. Trivia answers give boosts. Losing costs nothing.</p>
         {view.squad.empty > 0 && (
-          <p><strong>Warning:</strong> {view.squad.empty} of 8 squad slots are empty and lose their matchup. Open <Link href="/packs">Packs</Link> to fill them.</p>
+          <p><strong>Warning:</strong> {view.squad.empty} of 8 squad {view.squad.empty === 1 ? "slot is empty and loses its" : "slots are empty and lose their"} matchup. Open <Link href="/packs">Packs</Link> to fill them.</p>
         )}
         <div className="row">
           <button type="button" className="btn ghost" onClick={autoFill} disabled={busy}>Auto-fill my best squad</button>
@@ -102,7 +105,7 @@ export default function Battles() {
   });
   return (
     <>
-      <h1>Stage {b.stage}: {b.opponent.name}</h1>
+      <h1 ref={heading} tabIndex={-1}>Stage {b.stage}: {b.opponent.name}</h1>
       <canvas ref={canvas} className="confetti" aria-hidden="true" />
       {error && <ErrorPanel error={error} />}
       <p>{b.boss && <strong>Boss battle. </strong>}{b.opponent.flavor}</p>
@@ -118,6 +121,7 @@ export default function Battles() {
               ? `Earned: ${b.rewards.coins} coins, ${b.rewards.training} training points${b.rewards.packs.length ? ", and a pack waiting on the Packs page" : ""}.`
               : "Nothing lost. Upgrade your squad or earn more boosts and try again."}
           </p>
+          {b.rewards.capped && <p className="small">Today&apos;s limit was reached: some of this reward was not paid.</p>}
           <div className="row">
             {b.won && b.stage < view.stages
               ? <button type="button" className="btn" data-next disabled={busy} onClick={() => start(b.stage + 1)}>Next stage</button>
