@@ -177,7 +177,6 @@ export interface Squad { slots: SquadSlot[]; overall: number; weights: Record<st
 export interface MatchCard { card_id: string; name: string; position: string; rating: number; level: number; rarity: string }
 export type MatchLineup = Partial<Record<string, MatchCard>>;
 export interface Foe { name: string; flavor: string; slots: MatchLineup; power: number; home?: boolean }
-export interface TriviaState { asked: number; most: number; earned: number; open: Challenge | null }
 export type Caps = Record<"xp" | "training" | "packs", { cap: number; left: number }>;
 export interface Paid { coins: number; xp: number; training: number; packs: string[]; capped?: boolean; notes?: string[]; gifts?: Gift[] }
 export interface Pairing { slot: string; ours: number; theirs: number; boost: number; name: string | null; their_name: string | null; rating: number; their_rating: number }
@@ -193,12 +192,19 @@ export interface SeasonView {
   caps: Caps; squad: { power: number; empty: number };
 }
 export interface Played { game: number; round: string; opponent: Foe; lineup: MatchLineup; result: GameResult; champion: boolean; season_over: boolean; overview: SeasonView }
+export type Stat = "str" | "spd" | "skl" | "def" | "clt";
+export interface BattleCard extends MatchCard { player_id: string; picture: string | null; credit: string | null; credit_url: string | null; values: Record<Stat, number> }
+export interface Round { stat: Stat; mine: string; theirs: BattleCard; mine_value: number; theirs_value: number; winner: "you" | "them" | "draw" }
 export interface Battle {
-  id: string; stage: number; difficulty: Level; boss: boolean; lineup: MatchLineup; opponent: Foe; power: number; slots: string[]; spent: number;
-  matchups: { slot: string; won: boolean; boosted: boolean }[]; trivia: TriviaState;
-  done: boolean; won: boolean | null; stars: number | null; score: [number, number] | null; first: boolean | null; rewards: Paid | null;
+  id: string; kind: "campaign" | "online" | "practice"; stage: number | null; name: string; boss: boolean; hand: BattleCard[]; rounds: Round[];
+  stat: Stat | null; score: [number, number]; of: number; done: boolean; result: "won" | "lost" | "draw" | null; stars: number | null;
+  first: boolean | null; rewards: Paid | null; trophies: number | null; forfeit: boolean | null;
 }
-export interface BattleView { stages: number; cleared: Record<string, number>; next: number; bosses: Record<string, string>; battle: Battle | null; caps: Caps; squad: { power: number; empty: number } }
+export interface Ranked { rank: number; name: string; trophies: number; you: boolean }
+export interface BattleView {
+  stages: number; cleared: Record<string, number>; next: number; bosses: Record<string, string>; battle: Battle | null; caps: Caps;
+  hand: BattleCard[]; size: number; online: { signed_in: boolean; trophies: number; week: Ranked[]; all: Ranked[] } | null;
+}
 export interface StatLine { label: string; value: number }
 export interface UCard extends UCardSummary {
   team_name: string | null; team_color: string | null; team_color2: string | null;
@@ -328,8 +334,10 @@ export const api = {
   seasonAbandon: () => mine<SeasonView>("/season/abandon", {}),
   battles: () => mine<BattleView>("/battles"),
   battleStart: (stage: number) => mine<BattleView>("/battles/start", { stage }),
-  battleQuestion: () => mine<Challenge>("/battles/question", {}),
-  battleReveal: (battle: string, matchup: number, boost: boolean) => mine<BattleView>("/battles/reveal", { battle, matchup, boost }),
+  battleHand: (cards: string[]) => mine<BattleView>("/battles/hand", { cards }),
+  battleMatch: () => mine<BattleView>("/battles/match", {}),
+  battleLock: (battle: string, round: number, card: string) => mine<BattleView>("/battles/lock", { battle, round, card }),
+  battleForfeit: (battle: string) => mine<BattleView>("/battles/forfeit", { battle }),
   squadFromDreamTeam: () => mine<Record<string, string | null>>("/squad/from-dream-team"),
   ultimateCard: (id: string) => call<UCard>(`/ultimate/cards/${encodeURIComponent(id)}`),
   saveAvatar: (look: AvatarState["avatar"]) => mine<AvatarState>("/avatar", look),

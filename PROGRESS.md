@@ -12,7 +12,8 @@
 - L5 done (#120): pictures in Dream Team, clickable field, double spin
 - L6, L7 done (#121, #122): larger Grid with crests; pack shelf, full-screen opening, faces in Collection, History tab; Ultimate page gone
 - L8 done (#123): squad builder with drag and drop, sim game or season, clutch questions, five-stat matchups
-- Next: L9..L11. Card stats (L4) should avoid new columns on `cards` (main deploys before migrations)
+- L9 done (#124): five-card battles with a called stat, online opponents and trophy ladder (flag `pvp`, migration 0016)
+- Next: L10, L11. Card stats (L4) should avoid new columns on `cards` (main deploys before migrations)
 
 ## Owner to do
 - docs/DEPLOY-STEPS.md section I (data reload, v1.3.1), then section J (migrations, lock-down, flags)
@@ -21,10 +22,8 @@
 - Awards categories (P9, R66): no openly licensed awards data (docs/data-sources.md)
 
 ## Known issues
-- nflverse differs from published records by up to 11 career yards and half a sack (docs/data-rules.md)
-- Nicknames missing from the source, such as Hollywood Brown, are not accepted
+- nflverse differs from published records by up to 11 career yards and half a sack (docs/data-rules.md); nicknames missing from it, such as Hollywood Brown, are refused
 - `/cards` (cards earned before packs) reads "Cards: 0" for newer players; deferred QA items are in docs/phase5-decisions.md
-- A Starter squad has empty slots, so it rarely clears battle stage 1; rewards above a daily cap are lost (K4a)
 - Season page layout shifts when the header loads late (local Lighthouse performance 79, CLS 0.17; battles 91)
 - `wheel.spec.ts` R327 (reduced motion) failed once in CI and passed on rerun
 - Lighthouse (local): accessibility and best practices 100; older pages scored 40-64 on performance, recheck live

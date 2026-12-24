@@ -35,6 +35,12 @@
 | L8b | Clutch question at the season's chosen difficulty, photo, stat or clue round; one per game, +8 points | R683 |
 | L8c | Sim to end stops once before the playoffs, then plays through them; it asks no questions | R682 |
 | L8d | Unanswered clutch rounds of all three kinds follow a guest into a new account | R600 |
+| L9a | The hand is five owned cards (squad first), not only the squad: a Starter squad cannot fill five | R690 |
+| L9b | Position bonus is a flat +5 and there is no rarity bonus: one rule to read on screen (the kickoff had +2 or +3 and a rarity bonus) | R690 |
+| L9c | Trophies are 3 for a win, 1 for a draw, none lost: nothing is taken away, as everywhere on this site (the kickoff had +10 and -5) | R692 |
+| L9d | A practice win pays a little (5 coins, 10 XP); an online win 40 and 80, a pack every 5th | R693 |
+| L9e | Online needs a signed-in account, so there is a display name to show; guests practise | R692 |
+| L9f | A battle from before v1.5.0 has no hand and is dropped; stars are untouched, so no data migration | R694 |
 
 ## UX review
 
@@ -53,3 +59,5 @@ L6: the data-table padding squeezed the squares; hidden tooltips still widened t
 L7: odds tables cut off Elite and Iconic (now one row per rarity); sticker names were painted under the fade; filtered stickers were oversized.
 
 L8: board names broke mid-word on phones (last name only there); the card list sat below the preview; the board stretched on desktop.
+
+L9: the round prompt sat left of the stage on desktop; the finale word widened the page while landing; a white button was unreadable on the result panel in the dark theme; "Tennyson takes the round" did not say whose.

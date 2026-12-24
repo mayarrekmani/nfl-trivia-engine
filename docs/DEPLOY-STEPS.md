@@ -289,7 +289,7 @@ Both need `ultimate`, `packs` and `squad`, which section H turned on. For each r
 | # | Add | Smoke test |
 |---|---|---|
 | 27 | `season` | **Season mode** is in the menu. Press **Generate my best team**, **Start season 1**, **Sim game** (in a close game, **Take the clutch question** first). The result shows the chance to win. Reload: the next game is waiting and your coins did not change. |
-| 28 | `battles` | **Card battles** is in the menu. Press **Fight stage 1**, then **Reveal QB**. Reload: that matchup is still decided. Reveal the other seven: **Victory!** or **Defeat**. A Starter squad usually loses until you have more cards. |
+| 28 | `battles` | **Card battles** is in the menu. Press **Fight stage 1**, choose a card, **Lock in**, **Next round**. Reload: that round stays played. Play the other four: **Victory!**, **Defeat** or **Draw**. |
 
 Last checks:
 
@@ -306,7 +306,7 @@ Do this after section J. Vercel and Render deploy `main` by themselves, so the n
 ### K1. Upgrade the database and reload the data
 
 1. Do steps 1 and 2 of section A. First run `git pull` in the project folder.
-2. Upgrade, then check. The last command must print `0015 (head)` (one new table, `session_players`):
+2. Upgrade, then check. The last command must print `0016 (head)` (three new tables: `session_players`, `battle_hands`, `battle_results`):
 
    ```powershell
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -322,7 +322,22 @@ Do this after section J. Vercel and Render deploy `main` by themselves, so the n
 
 4. Run `Remove-Item Env:DATABASE_URL`, then close the window.
 
-### K2. Lock the new table
+### K2. Lock the new tables
 
 1. In Supabase open **SQL Editor**, paste the block from step 6 of section A and click **Run**.
 2. Run the query from step 7 of section A. It must return `0`.
+3. Run this. It must list three rows, each with `relrowsecurity` set to `t`:
+
+   ```sql
+   select relname, relrowsecurity from pg_class
+   where relnamespace = 'public'::regnamespace and relkind = 'r'
+     and relname in ('session_players', 'battle_hands', 'battle_results');
+   ```
+
+### K3. Turn on online battles
+
+On Render open **Environment**, add `,pvp` to the end of `FEATURES`, save, deploy and wait for **Live**.
+
+Smoke test: **Card battles** shows an **Online** panel and a **Trophy ladder**. Signed out, its button reads **Play a
+practice match**. Signed in, it reads **Find an opponent**; until a second account has battled, you meet the Practice
+opponent. To undo, remove `pvp` from `FEATURES` and redeploy. Do not run `alembic downgrade`.

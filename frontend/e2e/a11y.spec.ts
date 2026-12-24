@@ -49,33 +49,43 @@ for (const colorScheme of ["light", "dark"] as const) {
       await clean(page, "result");
     });
 
-    for (const [path, go] of [["/season", "Start season 1"], ["/battles", "Fight stage 1"]]) {
-      test(`R531 ${path} passes the accessibility rules in every state`, async ({ page }) => {
-        await page.emulateMedia({ reducedMotion: "no-preference" }); // the pack opening has its Skip
-        await openStarter(page);
-        await page.emulateMedia({ reducedMotion: "reduce" });
-        await page.goto(path);
-        await page.getByRole("button", { name: path === "/season" ? "Generate my best team" : "Auto-fill my best squad" }).click();
-        await expect(page.getByText("Your best cards are in.")).toBeVisible();
-        await clean(page, "start");
-        await page.getByRole("button", { name: go }).click();
-        if (path === "/season") {
-          await clean(page, "pregame");
-          await page.getByRole("button", { name: "Sim game" }).click();
-          const finish = page.getByRole("button", { name: "Finish the game" });
-          await expect(finish.or(page.getByRole("button", { name: "Next game" }))).toBeVisible();
-          if (await finish.isVisible()) await finish.click();
-          await expect(page.getByRole("button", { name: "Next game" })).toBeVisible();
-        } else {
-          await clean(page, "before a matchup");
-          for (let i = 0; i < 8; i++) {
-            await page.getByRole("button", { name: /^Reveal / }).click();
-            await expect(page.locator(".ticker")).toContainText(i < 7 ? `${i + 1} of 8` : "Final");
-          }
-        }
-        await clean(page, "result");
-      });
-    }
+    test("R531 /season passes the accessibility rules in every state", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" }); // the pack opening has its Skip
+      await openStarter(page);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/season");
+      await page.getByRole("button", { name: "Generate my best team" }).click();
+      await expect(page.getByText("Your best cards are in.")).toBeVisible();
+      await clean(page, "start");
+      await page.getByRole("button", { name: "Start season 1" }).click();
+      await clean(page, "pregame");
+      await page.getByRole("button", { name: "Sim game" }).click();
+      const finish = page.getByRole("button", { name: "Finish the game" });
+      await expect(finish.or(page.getByRole("button", { name: "Next game" }))).toBeVisible();
+      if (await finish.isVisible()) await finish.click();
+      await expect(page.getByRole("button", { name: "Next game" })).toBeVisible();
+      await clean(page, "result");
+    });
+
+    test("R695 /battles passes the accessibility rules in every state", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" }); // the pack opening has its Skip
+      await openStarter(page);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/battles");
+      await page.getByRole("button", { name: "Change your five" }).click();
+      await expect(page.getByRole("checkbox").first()).toBeVisible();
+      await clean(page, "lobby");
+      await page.getByRole("button", { name: "Fight stage 1" }).click();
+      await page.locator(".hand .pick").first().click();
+      await clean(page, "choosing");
+      await page.getByRole("button", { name: /^Lock in / }).click();
+      await expect(page.getByRole("button", { name: "Next round" })).toBeVisible();
+      await clean(page, "revealed");
+      await page.getByRole("button", { name: "Give up" }).click();
+      await page.getByRole("button", { name: "Yes, give up" }).click();
+      await page.getByRole("button", { name: "Next round" }).click();
+      await clean(page, "result");
+    });
 
     test("R38 /grid passes the accessibility rules in every state", async ({ page }) => {
       await page.goto("/grid");

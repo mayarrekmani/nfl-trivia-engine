@@ -25,3 +25,13 @@ def test_R252_new_tables_have_row_level_security(empty: str) -> None:  # noqa: F
         }
     eng.dispose()
     assert set(PHASE4_TABLES) <= on
+
+
+def test_R692_battle_tables_have_row_level_security(empty: str) -> None:  # noqa: F811
+    upgrade(empty)
+    eng = create_engine(empty)
+    with eng.connect() as c:
+        q = "SELECT relname FROM pg_class WHERE relkind = 'r' AND relrowsecurity"
+        on = {r[0] for r in c.execute(text(q))}
+    eng.dispose()
+    assert {"battle_hands", "battle_results"} <= on

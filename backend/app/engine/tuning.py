@@ -129,9 +129,6 @@ SQUAD_WEIGHTS = {"QB": 0.22, "WR1": 0.12, "WR2": 0.12, "RB1": 0.12, "RB2": 0.12,
 
 # Phase 6 (season and card battles): docs/game-design.md
 GAME_CURVE = (2.0, 0.10, 0.90)  # slope, floor, cap of the win chance for a whole game
-MATCHUP_CURVE = (1.5, 0.25, 0.75)  # and for one position matchup in a battle
-BATTLE_WINS = 5  # matchups of 8 that win a battle
-BOOSTS_PER_GAME = 3  # one per correct trivia answer
 # a season matchup: this share of a card's strength comes from its five stats, by position
 STAT_SHARE = 0.3
 STAT_MIX = {
@@ -144,7 +141,6 @@ STAT_MIX = {
 # clutch moments: a game within CLUTCH_CLOSE of a coin flip has one, within CLUTCH_TIGHT two.
 # One right answer adds CLUTCH_BONUS to the win chance of that game.
 CLUTCH_CLOSE, CLUTCH_TIGHT, CLUTCH_BONUS = 0.15, 0.07, 0.08
-BATTLE_BOOST = 0.08  # of one card's rating
 OPPONENT_OFFSET = {"easy": -4, "medium": 0, "hard": 3, "expert": 3}
 TARGET_RANGE = (73, 96)
 SEASON_TARGET = (74, 0.9)  # game 1, and the rise per game
@@ -163,8 +159,25 @@ CHAMPION_PACK = "premium"
 # per day: XP, training points, packs (coins are not capped)
 REWARD_CAPS = {"season": (1_000, 200, 1), "battle": (1_000, 200, 3)}
 
-# card battles: coins and training points
-STAR_WINS = (5, 6, 7)  # matchups won for 1, 2 and 3 stars
+# card battles (v1.5.0): five cards, one stat a round. docs/game-design.md
+HAND = 5
+BATTLE_STATS = ("str", "spd", "skl", "def", "clt")
+BATTLE_BONUS = 5  # added to a stat that suits the card's position
+BATTLE_BONUS_FOR = {
+    "str": ("RB", "TE", "DL"),
+    "spd": ("WR", "DB"),
+    "skl": ("QB",),
+    "def": ("DL", "LB", "DB"),
+    "clt": ("QB",),
+}
+FOE_SHARPNESS = 0.6  # how often the opponent plays its best card for the stat
+BATTLE_TIMEOUT_HOURS, COOLDOWN_HOURS, MATCH_BAND = 24, 24, 5
+PRACTICE_WIN = (5, 10, 0)  # coins, XP, training points
+ONLINE_PAY = {"won": (40, 80, 0), "draw": (15, 20, 0), "lost": (0, 0, 0)}
+TROPHIES = {"won": 3, "draw": 1, "lost": 0}
+WINS_PER_PACK, ONLINE_PACK = 5, "standard"
+
+# campaign: coins and training points
 FIRST_CLEAR_COINS = (30, 2)  # base, and per stage
 FIRST_CLEAR_TRAINING = (10, 1)
 REPLAY_COINS = 5

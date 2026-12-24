@@ -19,7 +19,9 @@ from app.accounts import caller
 from app.db.models import (
     Account,
     AccountSession,
+    BattleHand,
     BattleProgress,
+    BattleResult,
     CardInventory,
     GameSession,
     PackOpening,
@@ -185,6 +187,9 @@ def delete_account(db: Session, user: Account) -> None:
             db.execute(delete(Season).where(Season.progress_id.in_(mine)))
         if inspect(db.connection()).has_table(BattleProgress.__tablename__):
             db.execute(delete(BattleProgress).where(BattleProgress.progress_id.in_(mine)))
+        if inspect(db.connection()).has_table(BattleHand.__tablename__):
+            db.execute(delete(BattleHand).where(BattleHand.progress_id.in_(mine)))
+            db.execute(delete(BattleResult).where(BattleResult.progress_id.in_(mine)))
         for table in (CardInventory, WalletEntry, PackOpening):  # H5, H6; may not be migrated
             if inspect(db.connection()).has_table(table.__tablename__):
                 db.execute(delete(table).where(table.progress_id.in_(mine)))

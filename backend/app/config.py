@@ -8,7 +8,7 @@ ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
 FEATURES = (
     "defense", "detective", "dreamteam", "grid", "daily", "accounts",
     "arcade", "dreamspin", "endless", "avatar", "quests", "cards", "connections", "challenges2",
-    "difficulty", "ultimate", "packs", "squad", "season", "battles",
+    "difficulty", "ultimate", "packs", "squad", "season", "battles", "pvp",
 )  # fmt: skip
 # "all" stays what it meant when the live site set it: Phase 3 names need tables first
 IN_ALL = FEATURES[:6]

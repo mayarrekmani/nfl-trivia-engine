@@ -1,6 +1,4 @@
-"""Sport-neutral match maths: power, the win chance and seeded draws. docs/game-design.md."""
-
-import random
+"""Sport-neutral match maths: power, the win chance. docs/game-design.md."""
 
 Curve = tuple[float, float, float]  # slope, floor, cap
 
@@ -16,14 +14,3 @@ def chance(mine: float, theirs: float, curve: Curve) -> float:
     mean = (mine + theirs) / 2
     gap = (mine - theirs) / mean if mean else 0.0
     return min(cap, max(floor, 0.5 + slope * gap))
-
-
-def boosted_chance(base: float, boosted: float, theirs: float, curve: Curve) -> float:
-    """A boost never moves a mismatch that was already at the floor."""
-    if chance(base, theirs, curve) <= curve[1]:
-        return curve[1]
-    return chance(boosted, theirs, curve)
-
-
-def wins(seed: str, p: float) -> bool:
-    return random.Random(seed).random() < p

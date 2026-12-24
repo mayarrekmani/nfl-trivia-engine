@@ -1,5 +1,6 @@
-"""Card battles (flag `battles`). The client names a stage, a matchup and whether to boost."""
+"""Card battles (flag `battles`; other accounts need `pvp`). The client names cards, no more."""
 
+from datetime import datetime, time, timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -7,16 +8,16 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api import schemas as s
-from app.api import trivia
 from app.api.deps import Db, User, require
 from app.api.progress import Anon, _row
+from app.config import settings
 from app.db.models import BattleProgress, PlayerProgress
 from app.engine import clock, progress
 from app.engine import daily as calendar
 from app.engine import tuning as t
-from app.nfl import battles, matchup, rewards
+from app.nfl import battles, rewards
 from app.nfl.packs import PackError
+from app.nfl.pictures import pictures
 
 router = APIRouter(
     prefix="/battles",
@@ -28,55 +29,91 @@ def _day() -> Any:
     return calendar.puzzle_date(clock.now())
 
 
+def _week() -> datetime:
+    """Monday 00:00 of the game's day."""
+    day = _day()
+    start = day - timedelta(days=day.weekday())
+    return datetime.combine(start, time(), tzinfo=calendar.NEW_YORK)
+
+
+def _cards(db: Session, cards: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Cards as the screen shows them: the picture, and each stat's number with its bonus."""
+    faces = pictures(db, [c["player_id"] for c in cards])
+    return [
+        c | {k: faces[c["player_id"]][k] for k in ("picture", "credit", "credit_url")}
+        | {"values": {s: battles.value(c, s) for s in t.BATTLE_STATS}}
+        for c in cards
+    ]  # fmt: skip
+
+
 def _battle(db: Session, now: dict[str, Any]) -> dict[str, Any]:
-    """What the browser may see of a battle: never the seed, never an unrevealed matchup."""
-    spent = sum(m["boosted"] for m in now["matchups"])
-    shown = ("id", "stage", "difficulty", "lineup", "opponent", "matchups", "done")
-    result = ("won", "stars", "score", "first", "rewards")
-    return {k: now[k] for k in shown} | {k: now.get(k) for k in result} | {
-        "boss": now["stage"] in t.BOSS_NAMES,
-        "power": matchup.power(now["lineup"]),
-        "slots": matchup.ORDER,
-        "spent": spent,
-        "trivia": trivia.status(db, now["trivia"]),
-    }  # fmt: skip
+    """What the browser may see: never the seed, never an opponent card before its round."""
+    up, down = battles.score(now)
+    seen = _cards(db, [r["theirs"] for r in now["rounds"]])
+    keys = ("id", "kind", "stage", "name", "done", "result", "stars", "first", "rewards",
+            "trophies", "forfeit")  # fmt: skip
+    return {k: now.get(k) for k in keys} | {
+        "boss": now.get("stage") in t.BOSS_NAMES,
+        "hand": _cards(db, now["hand"]),
+        "rounds": [r | {"theirs": c} for r, c in zip(now["rounds"], seen, strict=True)],
+        "stat": None if now["done"] else battles.stat_order(now["seed"])[len(now["rounds"])],
+        "score": [up, down],
+        "of": t.HAND,
+    }
 
 
 def _overview(db: Session, row: PlayerProgress) -> dict[str, Any]:
     mine = battles.ladder(db, row.id)
-    squad = matchup.lineup(db, row)
+    now = battles.current(mine)
+    pvp = settings.enabled("pvp")
     return {
         "stages": t.LADDER_STAGES,
         "cleared": mine.stars,
         "next": battles.next_stage(mine.stars),
         "bosses": {str(k): v for k, v in t.BOSS_NAMES.items()},
-        "battle": _battle(db, mine.current) if mine.current else None,
+        "battle": _battle(db, now) if now else None,
         "caps": rewards.caps(row, "battle", _day()),
-        "squad": {"power": matchup.power(squad), "empty": len(t.SQUAD_WEIGHTS) - len(squad)},
+        "hand": _cards(db, battles.hand(db, row)) if row.id else [],
+        "size": t.HAND,
+        "online": {"signed_in": row.account_id is not None} | battles.boards(db, row.id, _week())
+        if pvp
+        else None,
     }
 
 
-@router.get("")
-def read(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
-    """Reading creates nothing."""
+def _find(db: Session, user: User, x_player: Anon) -> PlayerProgress | None:
     where = (
         PlayerProgress.account_id == user.id
         if user
         else (PlayerProgress.id == x_player) & PlayerProgress.account_id.is_(None)
     )
-    row = db.scalars(select(PlayerProgress).where(where)).first() if user or x_player else None
-    return _overview(db, row or PlayerProgress(state=progress.new_state()))
+    return db.scalars(select(PlayerProgress).where(where)).first() if user or x_player else None
 
 
-class StartIn(BaseModel):
-    stage: Annotated[int, Field(ge=1, le=t.LADDER_STAGES)]
+@router.get("")
+def read(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
+    """Reading creates nothing; it only closes a battle left past its time."""
+    row = _find(db, user, x_player)
+    if row is None:
+        return _overview(db, PlayerProgress(state=progress.new_state()))
+    mine = battles.ladder(db, row.id)
+    now = battles.current(mine)
+    if now and not now["done"]:
+        row = _row(db, user, x_player)  # locked, then looked at again
+        mine = db.get_one(BattleProgress, row.id, populate_existing=True)
+        battles.expire(db, row, mine, _day())
+    out = _overview(db, row)
+    db.commit()
+    return out
 
 
-@router.post("/start")
-def start(body: StartIn, db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
+def _act(db: Db, user: User, x_player: Anon, do: Any) -> dict[str, Any]:
     row = _row(db, user, x_player)
     try:
-        battles.start(db, row, body.stage)
+        if battles.expire(db, row, battles.ladder(db, row.id), _day()):
+            db.commit()  # the timeout stands even if the request is then refused
+            row = _row(db, user, x_player)
+        do(row)
     except PackError as e:
         db.rollback()
         raise HTTPException(e.status, e.message) from None
@@ -85,53 +122,71 @@ def start(body: StartIn, db: Db, user: User, x_player: Anon = None) -> dict[str,
     return out
 
 
-def _current(db: Session, row: PlayerProgress) -> BattleProgress:
+class HandIn(BaseModel):
+    cards: Annotated[list[Annotated[str, Field(max_length=64)]], Field(max_length=t.HAND)]
+
+
+@router.post("/hand")
+def save_hand(body: HandIn, db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
+    return _act(db, user, x_player, lambda row: battles.save_hand(db, row, body.cards))
+
+
+class StartIn(BaseModel):
+    stage: Annotated[int, Field(ge=1, le=t.LADDER_STAGES)]
+
+
+@router.post("/start")
+def start(body: StartIn, db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
+    return _act(db, user, x_player, lambda row: battles.start(db, row, body.stage))
+
+
+@router.post("/match")
+def match(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
+    pvp = settings.enabled("pvp")
+    return _act(db, user, x_player, lambda row: battles.match(db, row, pvp))
+
+
+def _current(db: Session, row: PlayerProgress, battle: str) -> BattleProgress:
     mine = battles.ladder(db, row.id)
-    if mine.current is None:
-        raise HTTPException(409, "start a battle first")
+    now = battles.current(mine)
+    if now is None or now["id"] != battle:
+        raise PackError(409, "that battle is over")
     return mine
 
 
-@router.post("/question", response_model=s.Challenge)
-def question(db: Db, user: User, x_player: Anon = None) -> s.Challenge:
-    row = _row(db, user, x_player)
-    mine = _current(db, row)
-    now = mine.current or {}
-    if now["done"]:
-        raise HTTPException(409, "this battle is over")
-    held, challenge = trivia.ask(db, user, now["trivia"], now["difficulty"])
-    mine.current = now | {"trivia": held}
-    db.commit()
-    return challenge
-
-
-class RevealIn(BaseModel):
+class LockIn(BaseModel):
     battle: Annotated[str, Field(max_length=32)]
-    matchup: Annotated[int, Field(ge=0, le=7)]
-    boost: bool = False
+    round: Annotated[int, Field(ge=0, lt=t.HAND)]
+    card: Annotated[str, Field(max_length=64)]
 
 
-@router.post("/reveal")
-def reveal(body: RevealIn, db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
-    """Decide one matchup. Asking for one already decided returns it as it was."""
-    row = _row(db, user, x_player)
-    mine = _current(db, row)
-    now = mine.current or {}
-    if now["id"] != body.battle:
-        raise HTTPException(409, "that battle is over")
-    done = len(now["matchups"])
-    if body.matchup > done:
-        raise HTTPException(409, "matchups are revealed in order")
-    if body.matchup == done:
-        if body.boost and sum(m["boosted"] for m in now["matchups"]) >= trivia.correct(
-            db, now["trivia"]
-        ):
-            raise HTTPException(422, "no boost to spend")
-        try:
-            battles.reveal(db, row, mine, body.boost, _day())
-        except PackError as e:
-            db.rollback()
-            raise HTTPException(e.status, e.message) from None
-    out = _overview(db, row)
-    db.commit()
-    return out
+@router.post("/lock")
+def lock(body: LockIn, db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
+    """Lock a card for one round. Asking again for a round already played changes nothing."""
+
+    def do(row: PlayerProgress) -> None:
+        mine = _current(db, row, body.battle)
+        now = mine.current or {}
+        done = len(now["rounds"])
+        if body.round > done:
+            raise PackError(409, "rounds are played in order")
+        if body.round == done:
+            if now["done"]:
+                raise PackError(409, "that battle is over")
+            battles.lock(db, row, mine, body.card, _day())
+
+    return _act(db, user, x_player, do)
+
+
+class ForfeitIn(BaseModel):
+    battle: Annotated[str, Field(max_length=32)]
+
+
+@router.post("/forfeit")
+def forfeit(body: ForfeitIn, db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
+    def do(row: PlayerProgress) -> None:
+        mine = _current(db, row, body.battle)
+        if not (mine.current or {})["done"]:
+            battles.give_up(db, row, mine, _day())
+
+    return _act(db, user, x_player, do)
