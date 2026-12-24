@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ErrorPanel from "@/components/ErrorPanel";
 import Skeleton from "@/components/Skeleton";
@@ -7,7 +6,8 @@ import TableWrap from "@/components/TableWrap";
 import { seasonLine } from "@/components/match/line";
 import Pair from "@/components/match/Pair";
 import Reveal from "@/components/match/Reveal";
-import Trivia from "@/components/match/Trivia";
+import DailyRound from "@/components/DailyRound";
+import SquadBuilder from "@/components/squad/SquadBuilder";
 import { api, ApiError, type Challenge, type Played, type SeasonView } from "@/lib/api";
 import { useMeta } from "@/lib/useMeta";
 
@@ -15,7 +15,6 @@ export default function SeasonPage() {
   const features = useMeta()?.features;
   const [view, setView] = useState<SeasonView | null>(null);
   const [question, setQuestion] = useState<Challenge | null>(null);
-  const [boosts, setBoosts] = useState<string[]>([]);
   const [played, setPlayed] = useState<Played | null>(null);
   const [note, setNote] = useState("");
   const [sure, setSure] = useState(false);
@@ -32,31 +31,23 @@ export default function SeasonPage() {
     try { await fn(); } catch (e) { setError(e as ApiError); }
     finally { working.current = false; setBusy(false); }
   };
-  const show = (v: SeasonView) => { setView(v); setQuestion(v.season?.next.trivia?.open ?? null); };
+  const show = (v: SeasonView) => { setView(v); setQuestion(v.season?.next.clutch?.open ?? null); };
   const load = () => void act(async () => show(await api.season()));
   useEffect(() => { void api.season().then(show, (e: ApiError) => setError(e)); }, []);
 
-  if (features && !features.includes("season")) return <><h1>Season</h1><p>Season mode is not switched on yet.</p></>;
+  if (features && !features.includes("season")) {
+    // the squad is edited here, so it stays when only season mode is off
+    return features.includes("squad") ? <><h1>Squad</h1><SquadBuilder onChange={() => {}} /></> : <><h1>Season</h1><p>Season mode is not switched on yet.</p></>;
+  }
   if (!view) return <div className="stack loading-page"><h1>Season</h1>{error ? <ErrorPanel error={error} onRetry={load} /> : <Skeleton lines={5} />}</div>;
   if (played) {
-    return <><h1>Season</h1><Reveal game={played} onNext={() => { show(played.overview); setPlayed(null); setBoosts([]); window.scrollTo(0, 0); }} /></>;
+    return <><h1>Season</h1><Reveal game={played} onNext={() => { show(played.overview); setPlayed(null); setNote(""); window.scrollTo(0, 0); }} /></>;
   }
 
   const s = view.season;
   const last = view.history.at(-1);
-  const autoFill = () => void act(async () => { await api.autoSquad(); show(await api.season()); setNote("Your best cards are in."); });
-  const squad = (
-    <div className="stack">
-      {view.squad.empty > 0 && (
-        <p><strong>Warning:</strong> {view.squad.empty} of 8 squad {view.squad.empty === 1 ? "slot is empty and counts" : "slots are empty and count"} as 0 power. Open <Link href="/packs">Packs</Link> to fill them.</p>
-      )}
-      <div className="row">
-        <button type="button" className="btn ghost" onClick={autoFill} disabled={busy}>Auto-fill my best squad</button>
-        <Link href="/squad">Edit squad</Link> <Link href="/collection">Collection</Link>
-      </div>
-      {note && <p role="status">{note}</p>}
-    </div>
-  );
+  // the builder saves on its own; the matchups and power below follow it
+  const reread = () => void api.season().then(show, (e: ApiError) => setError(e));
   const caps = (
     <p className="small muted">
       Season rewards left today: {view.caps.xp.left} of {view.caps.xp.cap} XP, {view.caps.training.left} of {view.caps.training.cap} training points. Coins have no limit; anything above a limit is not paid later.
@@ -75,8 +66,8 @@ export default function SeasonPage() {
           </section>
         )}
         <div className="card stack">
-          <p>17 games against generated teams, then the playoffs with 9 wins. Trivia answers before each game boost your squad.</p>
-          {squad}
+          <p>17 games against generated teams, then the playoffs with 9 wins. Close games have a clutch moment: one right answer tilts it your way.</p>
+          <SquadBuilder onChange={reread} />
           <div className="row">
             <button type="button" className="btn" data-next disabled={busy} onClick={() => void act(async () => { land.current = true; show(await api.seasonStart()); setNote(""); })}>
               Start season {(last?.number ?? 0) + 1}
@@ -89,11 +80,21 @@ export default function SeasonPage() {
   }
 
   const next = s.next;
-  const trivia = next.trivia;
-  const earned = trivia?.earned ?? 0;
-  const chosen = Array.from({ length: earned }, (_, i) => boosts[i] ?? "team");
+  const clutch = next.clutch;
   const max = 99;
-  const ask = () => void act(async () => setQuestion(await api.seasonQuestion()));
+  const finish = async () => setPlayed(await api.seasonPlay(s.number, next.game));
+  // a close game stops at its clutch moment; any other is played straight through
+  const simGame = () => void act(async () => {
+    const v = await api.seasonGame();
+    const started = v.season!.next;
+    if (started.clutch?.moments.length) { land.current = true; show(v); } else setPlayed(await api.seasonPlay(s.number, started.game));
+  });
+  const simRest = () => void act(async () => {
+    const r = await api.seasonSim(s.number, next.game);
+    land.current = true;
+    show(r.overview);
+    setNote(`${r.played} ${r.played === 1 ? "game" : "games"} played${r.overview.season?.next.playoff ? ". You are in the playoffs" : ""}.`);
+  });
   return (
     <>
       <h1>{seasonLine(s)}</h1>
@@ -102,36 +103,31 @@ export default function SeasonPage() {
         <h2 id="next-h" ref={heading} tabIndex={-1}>{next.round}: {next.home ? "home against" : "away at"} {next.opponent.name}</h2>
         <p>{next.opponent.flavor}</p>
         <p className="num">Your team power <strong>{next.power.toFixed(1)}</strong>, theirs <strong>{next.opponent.power.toFixed(1)}</strong>.</p>
-        {!next.started && squad}
         {!next.started && (
           <div className="row">
-            <button type="button" className="btn" data-next disabled={busy || next.power === 0} onClick={() => void act(async () => { land.current = true; show(await api.seasonGame()); })}>Start game</button>
+            <button type="button" className="btn" data-next disabled={busy || next.power === 0} onClick={simGame}>Sim game</button>
+            <button type="button" className="btn ghost" disabled={busy || next.power === 0} onClick={simRest}>Sim to end of season</button>
           </div>
         )}
-        {next.started && trivia && !question && (
+        {next.started && !question && (
           <>
-            <h3>Trivia boost: {earned} of {trivia.most} earned</h3>
-            <p>Each correct answer adds 2.5% to your team power for this game.</p>
-            {chosen.map((target, i) => (
-              <label key={i} className="stack" style={{ gap: 4 }}>Boost {i + 1}
-                <select value={target} onChange={(e) => setBoosts(chosen.map((x, k) => (k === i ? e.target.value : x)))}>
-                  <option value="team">Whole squad</option>
-                  {Object.entries(next.lineup).map(([slot, card]) => <option key={slot} value={slot}>{slot}: {card!.name}</option>)}
-                </select>
-              </label>
-            ))}
+            {!!clutch?.moments.length && (
+              <>
+                <h3>Clutch {clutch.moments.length === 1 ? "moment" : "moments"}</h3>
+                <ul>{clutch.moments.map((m) => <li key={m}>{m}.</li>)}</ul>
+                <p>{clutch.earned ? "You delivered: the odds of this game moved your way." : clutch.asked ? "Missed. No penalty." : "Answer one question right to tilt the game your way. Skipping costs nothing."}</p>
+              </>
+            )}
             <div className="row">
-              {trivia.asked < trivia.most && <button type="button" className="btn ghost" disabled={busy} onClick={ask}>Answer a question</button>}
-              <button type="button" className="btn" data-next disabled={busy} onClick={() => void act(async () => setPlayed(await api.seasonPlay(s.number, next.game, chosen)))}>Kick off</button>
+              {!!clutch?.moments.length && !clutch.asked && <button type="button" className="btn" disabled={busy} onClick={() => void act(async () => setQuestion(await api.seasonQuestion()))}>Take the clutch question</button>}
+              <button type="button" className={clutch?.asked ? "btn" : "btn ghost"} data-next disabled={busy} onClick={() => void act(finish)}>Finish the game</button>
             </div>
           </>
         )}
       </section>
-      {question && (
-        <Trivia key={question.challenge_id} challenge={question}
-          onOver={(right) => { setNote(right ? "Correct: boost earned." : "No boost this time."); void act(async () => show(await api.season())); }} />
-      )}
-      {next.started && !question && note && <p role="status">{note}</p>}
+      {question && <DailyRound key={question.challenge_id} challenge={question} onDone={reread} />}
+      {note && <p role="status">{note}</p>}
+      {!next.started && <SquadBuilder onChange={reread} />}
       <section aria-labelledby="match-h">
         <h2 id="match-h">Matchups</h2>
         <ul className="pairs">

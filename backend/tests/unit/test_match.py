@@ -46,16 +46,16 @@ def test_R503_the_game_curve(mine, theirs, want) -> None:
 
 def test_R503_a_seed_always_gives_the_same_game() -> None:
     mine, theirs = matchup.opponent(CARDS, 1, 85, TEAMS[0]), matchup.opponent(CARDS, 2, 80, "B")
-    a = matchup.play("seed", mine["slots"], theirs["slots"], [])
-    assert a == matchup.play("seed", mine["slots"], theirs["slots"], [])
-    assert a != matchup.play("other", mine["slots"], theirs["slots"], [])
+    a = matchup.play("seed", mine["slots"], theirs["slots"])
+    assert a == matchup.play("seed", mine["slots"], theirs["slots"])
+    assert a != matchup.play("other", mine["slots"], theirs["slots"])
 
 
 def test_R503_scores_are_possible_and_match_the_winner_and_the_recap() -> None:
     mine = matchup.opponent(CARDS, 1, 85, "A")["slots"]
     theirs = matchup.opponent(CARDS, 2, 85, "B")["slots"]
     for seed in range(400):
-        g = matchup.play(str(seed), mine, theirs, [])
+        g = matchup.play(str(seed), mine, theirs)
         us, them = g["score"]
         assert us >= 0 and them >= 0 and us != them
         assert g["won"] == (us > them)
@@ -80,18 +80,6 @@ def test_R503_battle_win_rate_matches_the_documented_curve() -> None:
     assert battles(80, 80) == pytest.approx(0.36, abs=0.03)
     assert battles(84, 76) == pytest.approx(0.71, abs=0.03)
     assert battles(99, 70) == pytest.approx(0.89, abs=0.03)
-
-
-def test_R504_a_boost_raises_the_chance_and_is_capped() -> None:
-    base = squad(80)
-    for targets in (["team"] * 3, ["QB"] * 3, ["TE", "team", "DEF"]):
-        up = match.boost(base, t.SQUAD_WEIGHTS, targets, t.SEASON_BOOST)
-        gain = match.power(up, t.SQUAD_WEIGHTS) / 80 - 1
-        assert gain == pytest.approx(3 * t.SEASON_BOOST) and gain <= 0.08
-    with pytest.raises(ValueError):
-        match.boost(base, t.SQUAD_WEIGHTS, ["team"] * (t.BOOSTS_PER_GAME + 1), t.SEASON_BOOST)
-    with pytest.raises(ValueError):
-        match.boost({"QB": 80}, t.SQUAD_WEIGHTS, ["TE"], t.SEASON_BOOST)
 
 
 def test_R504_a_boost_never_lifts_a_floor_level_mismatch() -> None:

@@ -143,7 +143,7 @@ def may_play(db: Session, session_id: uuid.UUID, user: Account | None) -> bool:
 
 
 def adopt_open(db: Session, anon: uuid.UUID, account_id: uuid.UUID) -> None:
-    """At sign-up import, the browser's unanswered photo rounds (an open trivia question) follow
+    """At sign-up import, the browser's unanswered rounds (an open trivia or clutch question) follow
     the account. Nothing with a correct answer moves, so no past score reaches a board."""
     if not _players(db):
         return
@@ -153,7 +153,9 @@ def adopt_open(db: Session, anon: uuid.UUID, account_id: uuid.UUID) -> None:
         .join(GameSession, GameSession.id == SessionPlayer.session_id)
         .where(
             SessionPlayer.player == anon,
-            GameSession.mode == "player_identification",
+            GameSession.mode.in_(
+                ("player_identification", "statistical_roulette", "career_detective")
+            ),
             SessionPlayer.session_id.not_in(scored.where(UserAnswer.result == "correct")),
         )
     )

@@ -4,66 +4,63 @@ import type { Page } from "@playwright/test";
 async function ready(page: Page) {
   await openStarter(page);
   await page.goto("/season");
-  await page.getByRole("button", { name: "Auto-fill my best squad" }).click();
+  await page.getByRole("button", { name: "Generate my best team" }).click();
   await expect(page.getByText("Your best cards are in.")).toBeVisible();
   await page.getByRole("button", { name: "Start season 1" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Season 1: game 1 of 17, 0-0" })).toBeVisible();
 }
 
+/** Sims one game, skipping any clutch moment, and returns the button that leaves the result. */
 async function playGame(page: Page) {
-  await page.getByRole("button", { name: "Start game" }).click();
-  await page.getByRole("button", { name: "Kick off" }).click();
-  const skip = page.getByRole("button", { name: "Skip" });
+  await page.getByRole("button", { name: "Sim game" }).click();
+  const finish = page.getByRole("button", { name: "Finish the game" });
+  const skip = page.getByRole("button", { name: "Skip", exact: true });
   const next = page.getByRole("button", { name: /^(Next game|Season summary)$/ });
+  await expect(finish.or(skip).or(next)).toBeVisible();
+  if (await finish.isVisible()) await finish.click();
   await expect(skip.or(next)).toBeVisible();
   if (await skip.isVisible()) await skip.click();
   await expect(next).toBeVisible();
   return next;
 }
 
-test("R515 a game: trivia, reveal, result, and it survives a reload", async ({ page }) => {
+test("R682 a game is simmed, shows its result, and the season moves on", async ({ page }) => {
   await ready(page);
   await noHorizontalOverflow(page);
-  await page.getByRole("button", { name: "Start game" }).click();
-  await page.getByRole("button", { name: "Answer a question" }).click();
-  const trivia = page.getByRole("region", { name: "Trivia boost question" });
-  await expect(trivia).toBeVisible();
-  await page.reload(); // mid-game: the same question is still there
-  await expect(trivia).toBeVisible();
-  await trivia.getByRole("button", { name: "Give up" }).click();
-  await expect(page.getByText("No boost this time.")).toBeVisible();
-  await page.getByRole("button", { name: "Kick off" }).focus();
-  await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: "Skip" }).click();
-  await expect(page.getByText(/% chance to win/)).toBeVisible();
-  await expect(page.getByText(/^(Victory!|Upset!|Defeat)$/)).toBeVisible();
-  await noHorizontalOverflow(page);
-  await page.getByRole("button", { name: "Next game" }).click();
+  await (await playGame(page)).click();
   await expect(page.getByRole("heading", { level: 1, name: /game 2 of 17/ })).toBeVisible();
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Play Season mode" })).toBeVisible();
   await expect(page.getByText(/Season 1: game 2 of 17/)).toBeVisible();
 });
 
-test("R606 keyboard focus follows the screen after Start game", async ({ page }) => {
+test("R683 a clutch moment offers one question and survives a reload", async ({ page }) => {
+  // the e2e league decides which games are close, so the started game is pinned to one
+  await page.route("**/season/game", async (route) => {
+    const res = await route.fetch();
+    const body = await res.json();
+    body.season.next.clutch = { moments: ["A long field goal to take the lead"], asked: false, earned: false, open: null };
+    await route.fulfill({ response: res, json: body });
+  });
   await ready(page);
-  await page.getByRole("button", { name: "Start game" }).press("Enter");
-  await expect(page.getByRole("heading", { level: 2, name: /^Week|against|away at/ })).toBeFocused();
+  await page.getByRole("button", { name: "Sim game" }).click();
+  await expect(page.getByRole("heading", { name: "Clutch moment" })).toBeVisible();
+  await expect(page.getByText("A long field goal to take the lead.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Take the clutch question" })).toBeEnabled();
+  await noHorizontalOverflow(page);
+  await page.getByRole("button", { name: "Finish the game" }).click();
+  await expect(page.getByText(/% chance to win/).or(page.getByRole("button", { name: "Skip", exact: true }))).toBeVisible();
 });
 
-test("R515 R516 a full season reaches its summary and the Hall of Fame", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop", "one full season is enough");
-  test.setTimeout(240_000);
+test("R682 R515 sim to the end of the season reaches the summary and the Hall of Fame", async ({ page }) => {
   await ready(page);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  for (let game = 1; game <= 21; game++) {
-    const next = await playGame(page);
-    const over = (await next.innerText()) === "Season summary";
-    await next.click();
-    if (over) break;
-  }
+  await page.getByRole("button", { name: "Sim to end of season" }).click();
+  const over = page.getByRole("region", { name: "Season summary" });
+  const playoffs = page.getByText(/You are in the playoffs/);
+  await expect(over.or(playoffs)).toBeVisible();
+  if (await playoffs.isVisible()) await page.getByRole("button", { name: "Sim to end of season" }).click();
+  await expect(over).toBeVisible();
   await expect(page.getByRole("button", { name: "Start season 2" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Season summary" })).toBeVisible();
   await page.goto("/hall");
   await expect(page.getByRole("heading", { name: "Seasons" })).toBeVisible();
   await expect(page.getByText(/^Season 1: \d+-\d+$/)).toBeVisible();

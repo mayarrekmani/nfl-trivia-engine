@@ -49,6 +49,9 @@ export default function Reveal({ game: g, onNext }: { game: Played; onNext: () =
           <p>
             Team power {r.power.toFixed(1)} against {r.their_power.toFixed(1)}. That gave you a {Math.round(100 * r.chance)}% chance to win.
           </p>
+          {!!r.clutch?.moments.length && (
+            <p>Clutch: {r.clutch.moments.join("; ")}. {r.clutch.bonus ? `Your answer added ${Math.round(100 * r.clutch.bonus)} points to your chance.` : "No bonus this time."}</p>
+          )}
           <p>
             Earned: {r.rewards.coins} coins, {r.rewards.xp} XP, {r.rewards.training} training points
             {r.rewards.packs.length > 0 && ", and a pack waiting on the Packs page"}.

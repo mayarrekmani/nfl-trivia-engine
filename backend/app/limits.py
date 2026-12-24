@@ -19,6 +19,7 @@ NEW_ROUND_PATHS = {
     "/detective/start",
     "/connections/start",
     "/endless/next",
+    "/season/sim",  # up to a whole season in one call
     "/dreamteam/start",
     "/grid/start",
     "/daily/start",

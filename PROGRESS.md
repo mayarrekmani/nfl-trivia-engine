@@ -11,7 +11,8 @@
 - L4 done (#119): five card stats (model s1, rating v3, 538 cards), Flip control; no migration, needs a data reload
 - L5 done (#120): pictures in Dream Team, clickable field, double spin
 - L6, L7 done (#121, #122): larger Grid with crests; pack shelf, full-screen opening, faces in Collection, History tab; Ultimate page gone
-- Next: L8 (also removes the Squad page, L7a), then L9..L11. Card stats (L4) should avoid new columns on `cards` (main deploys before migrations)
+- L8 done (#123): squad builder with drag and drop, sim game or season, clutch questions, five-stat matchups
+- Next: L9..L11. Card stats (L4) should avoid new columns on `cards` (main deploys before migrations)
 
 ## Owner to do
 - docs/DEPLOY-STEPS.md section I (data reload, v1.3.1), then section J (migrations, lock-down, flags)

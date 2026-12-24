@@ -31,19 +31,24 @@ def always(monkeypatch, win: bool) -> None:
     monkeypatch.setattr(t, "GAME_CURVE", (0.0, p, p))
 
 
+def close(monkeypatch) -> None:
+    """Every game a coin flip, so it has clutch moments."""
+    monkeypatch.setattr(t, "GAME_CURVE", (0.0, 0.5, 0.5))
+
+
 def ok(r) -> dict:
     assert r.status_code == 200, r.text
     return r.json()
 
 
-def play(client, who, boosts=(), number=None) -> dict:
+def play(client, who, number=None) -> dict:
     view = ok(client.post("/season/game", headers=who))["season"]
     number = number or view["next"]["game"]
     return ok(
         client.post(
             "/season/play",
             headers=who,
-            json={"season": view["number"], "game": number, "boosts": list(boosts)},
+            json={"season": view["number"], "game": number},
         )
     )
 
@@ -81,8 +86,9 @@ def test_R510_opponents_differ_alternate_and_ramp(client, db, ready, monkeypatch
     assert len({g["name"] for g in games}) > 1
 
 
-def test_R511_no_seed_reaches_the_browser(client, db, ready) -> None:
+def test_R511_no_seed_reaches_the_browser(client, db, ready, monkeypatch) -> None:
     who, _, _ = ready
+    close(monkeypatch)
     seen = [ok(client.get("/season", headers=who)), ok(client.post("/season/game", headers=who))]
     seen.append(ok(client.post("/season/question", headers=who)))
     seeds = [s for (s,) in db.execute(select(SeasonGame.seed))]
@@ -90,46 +96,21 @@ def test_R511_no_seed_reaches_the_browser(client, db, ready) -> None:
     assert len(seeds) >= 2
     assert not [s for s in seeds if s in dump(seen)]
     assert "seed" not in dump(seen) and "result" not in seen[1]["season"]["next"]
-    cid = seen[2]["challenge_id"]
-    assert target(db, cid) not in dump(seen[2])  # the trivia answer stays hidden too
     seen.append(play(client, who))
     assert not [s for s in seeds if s in dump(seen)]
 
 
-def test_R514_reload_mid_game_resumes_the_same_question(client, db, ready, later) -> None:
+def test_R514_reload_mid_game_resumes_the_same_question(
+    client, db, ready, later, monkeypatch
+) -> None:
     who, _, _ = ready
+    close(monkeypatch)
     assert client.post("/season/question", headers=who).status_code == 409  # not started
     client.post("/season/game", headers=who)
     a = ok(client.post("/season/question", headers=who))
     assert ok(client.post("/season/question", headers=who))["challenge_id"] == a["challenge_id"]
-    held = ok(client.get("/season", headers=who))["season"]["next"]["trivia"]
-    assert held["open"]["challenge_id"] == a["challenge_id"] and held["asked"] == 1
-
-
-def answer(client, db, who, right: bool) -> None:
-    cid = ok(client.post("/season/question", headers=who))["challenge_id"]
-    body = {"player_id": target(db, cid)} if right else {"answer": "Nobody Atall"}
-    ok(client.post("/game/validate", json={"challenge_id": cid, **body}, headers=who))
-    if not right:
-        client.post("/game/reveal", json={"challenge_id": cid}, headers=who)
-
-
-def test_R513_boosts_need_correct_answers_and_stop_at_three(client, db, ready, later) -> None:
-    who, _, _ = ready
-    client.post("/season/game", headers=who)
-    body = {"season": 1, "game": 1, "boosts": ["team"]}
-    assert client.post("/season/play", headers=who, json=body).status_code == 422
-    for right in (True, False, False):
-        answer(client, db, who, right)
-    assert client.post("/season/question", headers=who).status_code == 409
-    state = ok(client.get("/season", headers=who))["season"]["next"]["trivia"]
-    assert state["earned"] == 1 and state["asked"] == t.BOOSTS_PER_GAME
-    two = body | {"boosts": ["team", "team"]}
-    assert client.post("/season/play", headers=who, json=two).status_code == 422
-    bad = body | {"boosts": ["nowhere"]}
-    assert client.post("/season/play", headers=who, json=bad).status_code == 422
-    got = ok(client.post("/season/play", headers=who, json=body))
-    assert sum(b["boost"] for b in got["result"]["breakdown"]) > 0
+    held = ok(client.get("/season", headers=who))["season"]["next"]["clutch"]
+    assert held["open"]["challenge_id"] == a["challenge_id"] and held["asked"]
 
 
 def test_R513_a_game_pays_once_and_only_to_its_owner(client, db, ready, monkeypatch) -> None:
@@ -143,7 +124,7 @@ def test_R513_a_game_pays_once_and_only_to_its_owner(client, db, ready, monkeypa
     first = ok(client.post("/season/play", headers=who, json=body))
     assert first["result"]["rewards"]["coins"] == t.SEASON_WIN[0] == ledger_sum(db, pid)
     xp = db.get_one(PlayerProgress, pid).state["xp"]
-    again = ok(client.post("/season/play", headers=who, json=body | {"boosts": []}))
+    again = ok(client.post("/season/play", headers=who, json=body | {"clutch": True}))
     assert again["result"] == first["result"]
     assert ledger_sum(db, pid) == t.SEASON_WIN[0]
     assert db.get_one(PlayerProgress, pid).state["xp"] == xp
@@ -312,10 +293,48 @@ def test_R530_winning_with_an_upgraded_card_and_a_season_earn_achievements(
     assert {"champion", "upgraded_win"} <= set(have)
 
 
-def test_R600_an_open_question_follows_the_sign_up(client, db, ready) -> None:
+def test_R600_an_open_question_follows_the_sign_up(client, db, ready, monkeypatch) -> None:
     who, pid, _ = ready
+    close(monkeypatch)
     ok(client.post("/season/game", headers=who))
     cid = ok(client.post("/season/question", headers=who))["challenge_id"]
     web = player(client, "midgame")
     ok(web.post("/progress/import", json={"player": str(pid)}))
-    ok(web.post("/game/validate", json={"challenge_id": cid, "player_id": target(db, cid)}))
+    ok(web.post("/game/reveal", json={"challenge_id": cid}))  # any kind of question: still theirs
+
+
+def sim(client, who, game: int, season: int = 1):
+    return client.post("/season/sim", headers=who, json={"season": season, "game": game})
+
+
+def test_R682_sim_stops_at_the_playoffs_and_a_repeat_is_refused(
+    client, db, ready, monkeypatch
+) -> None:
+    who, pid, _ = ready
+    always(monkeypatch, True)
+    got = ok(sim(client, who, 1))
+    assert got["played"] == t.SEASON_GAMES
+    assert got["overview"]["season"]["next"]["game"] == t.SEASON_GAMES + 1
+    paid = ledger_sum(db, pid)
+    assert paid > 0
+    assert sim(client, who, 1).status_code == 409  # a double click
+    assert ledger_sum(db, pid) == paid
+    rest = ok(sim(client, who, t.SEASON_GAMES + 1))
+    assert rest["played"] == 4 and rest["overview"]["history"][0]["champion"]
+
+
+def test_R684_the_champion_path_pays_once_and_xp_at_the_cap_pays_zero(
+    client, db, ready, monkeypatch
+) -> None:
+    who, pid, _ = ready
+    always(monkeypatch, True)
+    monkeypatch.setitem(t.REWARD_CAPS, "season", (0, 1000, 1))
+    for n in (1, t.SEASON_GAMES + 1):
+        ok(sim(client, who, n))
+    state = db.get_one(PlayerProgress, pid).state
+    assert state["xp"] == 0 and "champion" in state["achievements"]
+    paid = ledger_sum(db, pid)
+    last = {"season": 1, "game": 21}
+    again = ok(client.post("/season/play", headers=who, json=last))
+    assert again["result"]["rewards"]["xp"] == 0 and ledger_sum(db, pid) == paid
+    assert sim(client, who, 22).status_code == 409

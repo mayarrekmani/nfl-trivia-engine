@@ -22,7 +22,7 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 
 ## v1.4.0: season mode and card battles
 
-- **Season mode.** Your Ultimate squad plays a 17-game season and, with a winning record, the playoffs. The server simulates every game from card ratings; correct trivia answers boost a player, but a stronger squad clearly wins. Championships go to the Hall of Fame.
+- **Season mode.** Your Ultimate squad plays a 17-game season and, with a winning record, the playoffs. The server simulates every game from card ratings; a right answer at a clutch moment tilts a close game, but a stronger squad clearly wins. Championships go to the Hall of Fame.
 - **Card battles.** A 30-stage ladder with a boss every ten: eight position matchups revealed one at a time, five wins the battle, one to three stars by margin.
 - Rewards are only coins, XP, training points and unopened packs, within daily caps shown on screen. No money, and a loss costs nothing. Rules: [docs/game-design.md](docs/game-design.md). Both are behind the flags `season` and `battles`.
 

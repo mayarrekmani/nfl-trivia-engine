@@ -182,9 +182,10 @@ export type Caps = Record<"xp" | "training" | "packs", { cap: number; left: numb
 export interface Paid { coins: number; xp: number; training: number; packs: string[]; capped?: boolean; notes?: string[]; gifts?: Gift[] }
 export interface Pairing { slot: string; ours: number; theirs: number; boost: number; name: string | null; their_name: string | null; rating: number; their_rating: number }
 export interface Play { quarter: number; ours: boolean; kind: string; text: string; score: [number, number] }
-export interface GameResult { won: boolean; score: [number, number]; chance: number; power: number; their_power: number; breakdown: Pairing[]; recap: Play[]; rewards: Paid }
-export interface NextGame { game: number; round: string; playoff: boolean; opponent: Foe; home: boolean; lineup: MatchLineup; power: number; started: boolean; trivia: TriviaState | null }
+export interface GameResult { won: boolean; score: [number, number]; chance: number; power: number; their_power: number; breakdown: Pairing[]; clutch?: { moments: string[]; bonus: number }; recap: Play[]; rewards: Paid }
+export interface NextGame { game: number; round: string; playoff: boolean; opponent: Foe; home: boolean; lineup: MatchLineup; power: number; started: boolean; clutch: Clutch | null }
 export interface Standing { name: string; you: boolean; wins: number; losses: number; rank: number }
+export interface Clutch { moments: string[]; asked: boolean; earned: boolean; open: Challenge | null }
 export interface SeasonView {
   season: null | { number: number; difficulty: Level; wins: number; losses: number; playoff_wins_needed: number; next: NextGame; standings: Standing[];
     games: { game: number; round: string; opponent: string; home: boolean; won: boolean; score: [number, number] }[] };
@@ -322,7 +323,8 @@ export const api = {
   seasonStart: () => mine<SeasonView>("/season/start", {}),
   seasonGame: () => mine<SeasonView>("/season/game", {}),
   seasonQuestion: () => mine<Challenge>("/season/question", {}),
-  seasonPlay: (season: number, game: number, boosts: string[]) => mine<Played>("/season/play", { season, game, boosts }),
+  seasonPlay: (season: number, game: number) => mine<Played>("/season/play", { season, game }),
+  seasonSim: (season: number, game: number) => mine<{ played: number; overview: SeasonView }>("/season/sim", { season, game }),
   seasonAbandon: () => mine<SeasonView>("/season/abandon", {}),
   battles: () => mine<BattleView>("/battles"),
   battleStart: (stage: number) => mine<BattleView>("/battles/start", { stage }),

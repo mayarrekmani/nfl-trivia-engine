@@ -120,10 +120,10 @@ def kickoff(db: Session, row: PlayerProgress, season: Season) -> SeasonGame:
 
 
 def finish(
-    db: Session, row: PlayerProgress, season: Season, game: SeasonGame, boosts: list[str], day: date
+    db: Session, row: PlayerProgress, season: Season, game: SeasonGame, clutch: bool, day: date
 ) -> None:
     """Play the game and pay it, once. The caller checked that it has no result yet."""
-    result = matchup.play(game.seed, game.snapshot, game.opponent["slots"], boosts)
+    result = matchup.play(game.seed, game.snapshot, game.opponent["slots"], clutch)
     game.result = result
     db.flush()
     won, number = result["won"], game.game

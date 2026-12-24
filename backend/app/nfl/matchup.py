@@ -29,6 +29,7 @@ def _entry(c: Any, level: int = 0) -> dict[str, Any]:
         "card_id": c.card_id, "player_id": c.player_id, "name": c.display_name,
         "position": c.position, "rarity": c.rarity, "level": level,
         "rating": shown(c.overall_rating, level),
+        "stats": (getattr(c, "inputs", None) or {}).get("stats"),
     }  # fmt: skip
 
 
@@ -38,6 +39,41 @@ def ratings(lineup: Lineup) -> dict[str, float]:
 
 def power(lineup: Lineup) -> float:
     return round(match.power(ratings(lineup), t.SQUAD_WEIGHTS), 1)
+
+
+def strength(card: dict[str, Any]) -> float:
+    """What a card brings to a season matchup: its rating, leaned by the five stats that matter at
+    its position. A card from before the stats (no reload yet) is its rating."""
+    group = positions.group(card["position"]) or ""
+    stats, mix = card.get("stats"), t.STAT_MIX.get("DEF" if group in SLOTS["DEF"] else group)
+    if not stats or not mix:
+        return float(card["rating"])
+    leaned = sum(w * stats[k] for k, w in mix.items())
+    return float((1 - t.STAT_SHARE) * card["rating"] + t.STAT_SHARE * leaned)
+
+
+def odds(mine: Lineup, theirs: Lineup) -> float:
+    a, b = ({s: strength(c) for s, c in side.items()} for side in (mine, theirs))
+    return match.chance(
+        match.power(a, t.SQUAD_WEIGHTS), match.power(b, t.SQUAD_WEIGHTS), t.GAME_CURVE
+    )
+
+
+CLUTCH = (
+    "Fourth and goal with the game on the line",
+    "A long field goal to take the lead",
+    "Third and long on the final drive",
+    "A two-point try to settle it",
+    "One stop needed to get the ball back",
+)
+
+
+def moments(seed: str, mine: Lineup, theirs: Lineup) -> list[str]:
+    """The key moments of a close game, known before it is played. It never says who wins."""
+    gap = abs(odds(mine, theirs) - 0.5)
+    if gap > t.CLUTCH_CLOSE:
+        return []
+    return random.Random(f"{seed}:clutch").sample(CLUTCH, 2 if gap <= t.CLUTCH_TIGHT else 1)
 
 
 def _owned(db: Session, pid: Any) -> list[tuple[Card, int]]:
@@ -172,18 +208,14 @@ def _recap(
     return out
 
 
-def play(seed: str, mine: Lineup, theirs: Lineup, boosts: list[str]) -> dict[str, Any]:
-    """One whole game. Raises ValueError for a boost the rules do not allow."""
+def play(seed: str, mine: Lineup, theirs: Lineup, clutch: bool = False) -> dict[str, Any]:
+    """One whole game. `clutch` (a right answer at a key moment) only raises the line the same
+    roll has to stay under, so it can turn a loss into a win and never the other way."""
     rng = random.Random(seed)
-    base = ratings(mine)
-    up = match.boost(base, t.SQUAD_WEIGHTS, boosts, t.SEASON_BOOST)
     them = match.power(ratings(theirs), t.SQUAD_WEIGHTS)
-    p = match.boosted_chance(
-        match.power(base, t.SQUAD_WEIGHTS),
-        match.power(up, t.SQUAD_WEIGHTS),
-        them,
-        t.GAME_CURVE,
-    )
+    keys = moments(seed, mine, theirs)
+    bonus = t.CLUTCH_BONUS if clutch and keys else 0.0
+    p = odds(mine, theirs) + bonus
     won = rng.random() < p
     loser = rng.choice(POINTS[:15])
     edge = p if won else 1 - p  # a favourite who wins, wins by more
@@ -194,11 +226,11 @@ def play(seed: str, mine: Lineup, theirs: Lineup, boosts: list[str]) -> dict[str
     for slot in ORDER:
         w = t.SQUAD_WEIGHTS[slot]
         card, other = mine.get(slot), theirs.get(slot)
-        ours = round(w * up.get(slot, 0), 1)
-        foe = round(w * (other["rating"] if other else 0), 1)
+        ours = round(w * strength(card), 1) if card else 0.0
+        foe = round(w * strength(other), 1) if other else 0.0
         breakdown.append({
             "slot": slot, "ours": ours, "theirs": foe,
-            "boost": round(w * (up.get(slot, 0) - base.get(slot, 0)), 1),
+            "boost": 0,
             "name": card["name"] if card else None,
             "their_name": other["name"] if other else None,
             "rating": card["rating"] if card else 0,
@@ -208,9 +240,10 @@ def play(seed: str, mine: Lineup, theirs: Lineup, boosts: list[str]) -> dict[str
         "won": won,
         "score": score,
         "chance": round(p, 3),
-        "power": round(match.power(up, t.SQUAD_WEIGHTS), 1),
+        "power": power(mine),
         "their_power": round(them, 1),
         "breakdown": breakdown,
+        "clutch": {"moments": keys, "bonus": bonus},
         "recap": _recap(rng, score, (mine, theirs)),
     }
 

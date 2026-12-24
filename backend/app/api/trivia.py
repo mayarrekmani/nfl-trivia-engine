@@ -1,6 +1,7 @@
 """The trivia boost: ordinary photo rounds tied to one game. They are answered through /game and
 claimed like any round; this only creates them and counts the correct ones."""
 
+import random
 import uuid
 from typing import Any, cast
 
@@ -11,10 +12,14 @@ from sqlalchemy.orm import Session
 from app.accounts import service as accounts
 from app.api import schemas as s_
 from app.api.game import _challenge, _resolve
+from app.config import settings
 from app.db.models import Account, Question, UserAnswer
 from app.engine import rounds
 from app.engine import tuning as t
-from app.nfl import generation
+from app.nfl import daily, detective, generation
+from app.nfl.data import info
+
+CLUTCH_KINDS = ("player_identification", "statistical_roulette", "career_detective")
 
 
 def _open(db: Session, held: dict[str, Any]) -> Question | None:
@@ -41,6 +46,30 @@ def ask(
     except generation.NoValidCombination:
         raise HTTPException(409, "no_valid_combination") from None
     return held | {"questions": [*ids, str(q.id)]}, _challenge(db, q)
+
+
+def clutch(
+    db: Session, user: Account | None, held: dict[str, Any], difficulty: str, seed: str
+) -> tuple[dict[str, Any], s_.Challenge]:
+    """The one mixed question of a season game: which kind is drawn from the game's seed."""
+    if q := _open(db, held):
+        return held, _challenge(db, q)
+    if held.get("questions"):
+        raise HTTPException(409, "the clutch question for this game is used")
+    kinds = [k for k in CLUTCH_KINDS if k != "career_detective" or settings.enabled("detective")]
+    mode = random.Random(f"{seed}:kind").choice(kinds)
+    st = daily.settings_for(info(db).cutoff, mode) | {"difficulty": difficulty}
+    sess = rounds.create_session(db, mode, st)
+    accounts.own(db, sess.id, user)
+    try:
+        q = (
+            detective.start(db, sess, st)
+            if mode == "career_detective"
+            else generation.generate(db, sess, st, {}, {})
+        )
+    except generation.NoValidCombination:
+        raise HTTPException(409, "no_valid_combination") from None
+    return held | {"questions": [str(q.id)]}, _challenge(db, q)
 
 
 def correct(db: Session, held: dict[str, Any]) -> int:
