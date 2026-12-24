@@ -197,3 +197,4 @@ for today's draft): each spin also returns `slot` and `slot_wheel`, and `/dreamt
 
 Grid (v1.5.0): each header carries `value`, `color` and `color2` (team and college crests are drawn by the browser);
 a filled cell carries `picture`, `credit` and `credit_url`.
+Collection (v1.5.0): each owned card also carries `picture`, `credit` and `credit_url`.

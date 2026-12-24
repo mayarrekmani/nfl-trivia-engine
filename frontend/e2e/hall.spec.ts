@@ -20,3 +20,15 @@ test("R120 R307 the Hall of Fame shows records, the same cards as Collection and
   expect(await page.evaluate(async () => (await (window as unknown as { axe: typeof axeCore }).axe.run()).violations.map((v) => `${v.id}: ${v.nodes[0].html}`))).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+test("R673 History is a tab of the Hall of Fame and its old address still works", async ({ page }) => {
+  await page.goto("/history");
+  await expect(page).toHaveURL(/\/hall\?tab=history$/);
+  const history = page.getByRole("tab", { name: "History" });
+  await expect(history).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("heading", { name: "Leaderboard" })).toBeVisible();
+  await history.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("tab", { name: "Records" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Your records" })).toBeVisible();
+});

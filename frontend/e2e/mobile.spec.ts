@@ -2,7 +2,7 @@ import { expect, test } from "./helpers";
 
 test.use({ viewport: { width: 360, height: 740 } });
 
-for (const path of ["/", "/who", "/collection", "/packs", "/squad", "/ultimate", "/dreamteam"]) {
+for (const path of ["/", "/who", "/collection", "/packs", "/squad", "/hall", "/dreamteam"]) {
   test(`R251 ${path} does not scroll sideways at 360 px`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");

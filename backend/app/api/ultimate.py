@@ -13,6 +13,7 @@ from app.engine import clock
 from app.engine import daily as calendar
 from app.engine import tuning as t
 from app.nfl import album, cardview, inventory, packs, upgrades
+from app.nfl.pictures import pictures
 
 router = APIRouter(prefix="/ultimate", dependencies=[Depends(require("ultimate"))])
 
@@ -55,6 +56,9 @@ def collection(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
     row = _row(db, user, x_player)
     rewards = None
     cards = inventory.open_book(db, row)
+    faces = pictures(db, [c["player_id"] for c in cards])
+    for c in cards:
+        c.update({k: faces[c["player_id"]][k] for k in ("picture", "credit", "credit_url")})
     if settings.enabled("packs"):
         rewards = upgrades.settle(db, row, calendar.puzzle_date(clock.now()))
     out = {

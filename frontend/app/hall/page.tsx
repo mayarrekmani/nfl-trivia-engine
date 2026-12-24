@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Boards from "@/components/Boards";
+import History from "@/components/History";
 import Trophies from "@/components/match/Trophies";
 import Skeleton from "@/components/Skeleton";
 import TableWrap from "@/components/TableWrap";
@@ -17,7 +18,7 @@ const MODES: Record<string, string> = {
 // the catalogue rarities, the same ones the reward screen and Collection use
 const RARITY_ORDER = ["Iconic", "Elite", "Rare", "Uncommon", "Common"];
 
-export default function Hall() {
+function Records() {
   const { progress: p } = useArcade();
   const features = useMeta()?.features;
   const has = (f: string) => !!features?.includes(f);
@@ -33,16 +34,13 @@ export default function Hall() {
   const season = arcade && has("season");
   useEffect(() => { if (season) api.season().then((v) => setSeasons(v.history), () => {}); }, [season]);
 
-  if (features && !arcade) return <><h1>Hall of Fame</h1><p>The Hall of Fame is not switched on yet.</p></>;
-  if (!p) return <><h1>Hall of Fame</h1><Skeleton lines={5} /></>;
+  if (!p) return <Skeleton lines={5} />;
   const modes = Object.entries(p.modes);
   const rarest = [...owned].sort((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) || b.rating - a.rating).slice(0, 4);
   // the rarest earned first; unknown rarity sorts last
   const top = trophies.filter((t) => t.earned).sort((a, b) => (a.rarity ?? 101) - (b.rarity ?? 101)).slice(0, 6);
 
   return (
-    <>
-      <h1>Hall of Fame</h1>
       <div className="stack">
         <section>
           <h2>Your records</h2>
@@ -80,6 +78,33 @@ export default function Hall() {
         )}
         {has("accounts") && <section aria-labelledby="board-h"><h2 id="board-h">Leaderboards</h2><Boards /></section>}
       </div>
+  );
+}
+
+const TABS = [["records", "Records"], ["history", "History"]] as const;
+
+/** Records and History on one page. Without the arcade there are no records, only History. */
+export default function Hall() {
+  const features = useMeta()?.features;
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>("records");
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("tab") === "history") setTab("history"); }, []); // eslint-disable-line react-hooks/set-state-in-effect
+  if (!features) return <Skeleton lines={5} />;
+  if (!features.includes("arcade")) return <><h1>History</h1><History /></>;
+  const move = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const next = tab === "records" ? "history" : "records";
+    setTab(next);
+    e.currentTarget.querySelector<HTMLElement>(`#tab-${next}`)?.focus();
+  };
+  return (
+    <>
+      <h1>Hall of Fame</h1>
+      <div className="tabs" role="tablist" aria-label="Hall of Fame" onKeyDown={move}>
+        {TABS.map(([key, title]) => (
+          <button key={key} id={`tab-${key}`} type="button" role="tab" aria-selected={tab === key} aria-controls="hall-panel" tabIndex={tab === key ? 0 : -1} onClick={() => setTab(key)}>{title}</button>
+        ))}
+      </div>
+      <div id="hall-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>{tab === "records" ? <Records /> : <History />}</div>
     </>
   );
 }

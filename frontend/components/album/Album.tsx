@@ -2,6 +2,18 @@
 import { useRef, useState } from "react";
 import type { AlbumPage, AlbumSlot, OwnedCard } from "@/lib/api";
 
+/** The face on a sticker: lazy, over a drawn placeholder that stays if the link is dead. */
+function Art({ url }: { url: string | null }) {
+  const [broken, setBroken] = useState<string | null>(null);
+  return (
+    <span className="slot-art" aria-hidden="true">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="36" r="19" /><path d="M14 100c0-27 16-41 36-41s36 14 36 41z" /></svg>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {url && broken !== url && <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(url)} />}
+    </span>
+  );
+}
+
 /** One numbered place in the album: the card as a sticker, or an empty outline with its name. */
 export function Slot({ slot, card, fresh, order, onZoom }: { slot: AlbumSlot; card?: OwnedCard; fresh: boolean; order: number; onZoom: (id: string) => void }) {
   if (!card) return (
@@ -15,6 +27,7 @@ export function Slot({ slot, card, fresh, order, onZoom }: { slot: AlbumSlot; ca
   return (
     <div className={`slot sticker ${card.rarity.toLowerCase()}${fresh ? " fresh" : ""}`}
       style={{ "--team": card.colors?.[0] ?? "#334155", "--team2": card.colors?.[1] ?? "#94A3B8", "--i": order } as React.CSSProperties}>
+      <Art url={card.picture} />
       <span className="slot-no">{slot.no}</span>
       {card.quantity > 1 && <span className="slot-dup">x{card.quantity}</span>}
       <b className="slot-rating">{card.shown}</b>

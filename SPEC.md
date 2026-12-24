@@ -321,9 +321,9 @@ Design in docs/game-design.md (Phase 7); choices in docs/phase7-decisions.md.
 - [x] R662 College and team headers are original crest badges with accessible names and 'Played at X' tooltips; undrafted stays text. Test: `grid.spec.ts`.
 
 ## Packs, collection, cleanup (L7)
-- [ ] R670 Packs page: distinct pack designs, odds before buying, coins shown, a satisfying buy. Test: `packs.spec.ts`.
-- [ ] R671 Opening takes the full screen: charge, shake by rarity, burst, cards one by one with picture, skip, sound, haptics, reduced motion; the server opening is unchanged. Test: `packs.spec.ts, test_packs.py`.
-- [ ] R672 Collection shows faces as soon as it loads, lazily, with placeholders. Test: `album.spec.ts`.
+- [x] R670 Packs page: distinct pack designs, odds before buying, coins shown, a satisfying buy. Test: `packs.spec.ts`.
+- [x] R671 Opening takes the full screen: charge, shake by rarity, burst, cards one by one with picture, skip, sound, haptics, reduced motion; the server opening is unchanged. Test: `packs.spec.ts, test_packs.py`.
+- [x] R672 Collection shows faces as soon as it loads, lazily, with placeholders. Test: `album.spec.ts`.
 - [ ] R673 Ultimate and Squad pages are removed (redirects); History and Hall of Fame are one page with tabs. Test: `hall.spec.ts`.
 
 ## Season mode rebuild (L8)

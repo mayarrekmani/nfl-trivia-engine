@@ -17,9 +17,8 @@ export default function SiteHeader() {
   const accounts = features.includes("accounts");
   const links = [
     ...useModes(),
-    { href: "/history", title: "History" },
-    ...(features.includes("arcade") ? [{ href: "/hall", title: "Hall of Fame" }] : []),
-    ...(features.includes("ultimate") ? [{ href: "/ultimate", title: "Ultimate" }, { href: "/collection", title: "Collection" }] : []),
+    { href: "/hall", title: features.includes("arcade") ? "Hall of Fame" : "History" },
+    ...(features.includes("ultimate") ? [{ href: "/collection", title: "Collection" }] : []),
     ...(features.includes("packs") ? [{ href: "/packs", title: "Packs" }] : []),
     ...(features.includes("squad") ? [{ href: "/squad", title: "Squad" }] : []),
     ...(features.includes("season") ? [{ href: "/season", title: "Season" }] : []),

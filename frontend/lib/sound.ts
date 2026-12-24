@@ -1,5 +1,5 @@
 /** Short synthesized effects (Web Audio, no files) and phone vibration. Muted choice is remembered. */
-export type Cue = "correct" | "wrong" | "streak" | "tick" | "reveal" | "end" | "levelup" | "warning" | "surprise";
+export type Cue = "correct" | "wrong" | "streak" | "tick" | "reveal" | "end" | "levelup" | "warning" | "surprise" | "buy" | "charge" | "burst";
 
 const KEY = "nfl-trivia-muted";
 export const isMuted = () => { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } };
@@ -16,9 +16,12 @@ const NOTES: Record<Cue, [number, number, number][]> = {
   end: [[523, 0, 0.1], [392, 0.1, 0.1], [262, 0.2, 0.22]],
   levelup: [[523, 0, 0.09], [659, 0.09, 0.09], [784, 0.18, 0.09], [1047, 0.27, 0.3]],
   warning: [[880, 0, 0.08], [880, 0.16, 0.08]],
+  buy: [[988, 0, 0.06], [1319, 0.06, 0.18]],
+  charge: [[131, 0, 0.3], [165, 0.3, 0.3], [208, 0.6, 0.3], [262, 0.9, 0.3], [330, 1.2, 0.25], [415, 1.45, 0.3]],
+  burst: [[1047, 0, 0.05], [1568, 0.04, 0.08], [2093, 0.1, 0.35]],
   surprise: [[784, 0, 0.07], [1175, 0.07, 0.07], [784, 0.14, 0.07], [1175, 0.21, 0.14]],
 };
-const BUZZ: Partial<Record<Cue, number | number[]>> = { correct: 30, streak: [30, 40, 30], wrong: [60, 40, 60], reveal: 20, levelup: [40, 40, 80] };
+const BUZZ: Partial<Record<Cue, number | number[]>> = { correct: 30, streak: [30, 40, 30], wrong: [60, 40, 60], reveal: 20, levelup: [40, 40, 80], buy: 20, charge: [20, 250, 30, 200, 45, 150, 60, 100, 80], burst: 120 };
 const HAPTICS = "nfl-trivia-haptics-off";
 /** Until the vibrate switch is used (it only exists with the arcade on), muting also stops vibration. */
 export const hapticsOff = () => { try { const v = localStorage.getItem(HAPTICS); return v === null ? isMuted() : v === "1"; } catch { return false; } };
@@ -45,4 +48,11 @@ export function cue(name: Cue): void {
       osc.stop(t + len);
     }
   } catch { /* no audio on this device: the game is fine without it */ }
+}
+
+/** Cuts off what is still playing or buzzing, for a Skip. */
+export function hush(): void {
+  void ctx?.close();
+  ctx = null;
+  navigator.vibrate?.(0);
 }

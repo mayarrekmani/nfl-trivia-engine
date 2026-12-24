@@ -1,8 +1,8 @@
-import { expect, test } from "./helpers";
+import { expect, openCard, openStarter, test } from "./helpers";
 
 const open = async (page: import("@playwright/test").Page) => {
-  await page.goto("/ultimate");
-  await page.locator(".utile").first().click();
+  await openStarter(page);
+  await openCard(page);
 };
 
 test("R643 the card face shows the five stats", async ({ page }) => {
