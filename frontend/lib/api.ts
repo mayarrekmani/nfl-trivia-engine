@@ -42,7 +42,7 @@ export interface Challenge {
 }
 export interface Clue { kind: string; title: string; lines: string[]; image: string | null }
 export type SlotName = "QB" | "WR1" | "WR2" | "RB1" | "RB2" | "FLEX" | "TE" | "DEF";
-export interface Pick { player_id: string; name: string; position: string | null }
+export interface Pick { player_id: string; name: string; position: string | null; picture?: string | null; credit?: string | null; credit_url?: string | null; card_id?: string | null }
 export interface Lineup {
   challenge_id: string; session_id: string; constraint: { type: string; value: string; label: string; cutoff: number };
   slots: { slot: SlotName; positions: string[] }[]; picks: Partial<Record<SlotName, Pick>>; ends_at: string | null; server_now: string;
@@ -53,6 +53,7 @@ export interface Spin {
   challenge_id: string; session_id: string; pack: string; daily: boolean; constraint: Lineup["constraint"] | null;
   wheel: { wedges: Wedge[]; landed: number } | null;
   slots: Lineup["slots"]; picks: Lineup["picks"]; respins: number;
+  double: boolean; slot: SlotName | null; slot_wheel: { wedges: Wedge[]; landed: number } | null;
 }
 export interface SpinPick extends Spin { ok: boolean; reason: string | null; value: number | null; share: number | null }
 export interface LineupResult { grade: string | null; percent: number; points: number; lineup: LineupRow[]; optimal: LineupRow[] }
@@ -285,7 +286,7 @@ export const api = {
   dreamPick: (challenge_id: string, slot: SlotName, a: { answer?: string; player_id?: string }) =>
     heard(post<{ ok: boolean; reason: string | null; picks: Lineup["picks"] }>("/dreamteam/pick", { challenge_id, slot, ...a }), (r) => (r.ok ? "correct" : "wrong")),
   dreamFinish: (challenge_id: string) => heard(post<LineupResult>("/dreamteam/finish", { challenge_id }), () => "end").then((r) => paid(challenge_id, r)),
-  spinStart: async (b: { pack: string; daily: boolean }) => post<Spin>("/dreamteam/spin/start", { ...b, difficulty: b.daily ? undefined : await chosen() }),
+  spinStart: async (b: { pack: string; daily: boolean; double?: boolean }) => post<Spin>("/dreamteam/spin/start", { ...b, difficulty: b.daily ? undefined : await chosen() }),
   respin: (challenge_id: string) => post<Spin>("/dreamteam/spin/respin", { challenge_id }),
   spinPick: (challenge_id: string, slot: SlotName, a: { answer?: string; player_id?: string }) =>
     heard(post<SpinPick>("/dreamteam/spin/pick", { challenge_id, slot, ...a }), (r) => (r.ok ? "correct" : "wrong")),

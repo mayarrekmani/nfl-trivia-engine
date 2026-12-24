@@ -311,9 +311,9 @@ Design in docs/game-design.md (Phase 7); choices in docs/phase7-decisions.md.
 - [x] R643 Card faces show the five stats. Test: `flip.spec.ts`.
 
 ## Dream Team upgrades (L5)
-- [ ] R650 Picked players show their picture on the team cards. Test: `dreamteam.spec.ts`.
-- [ ] R651 An empty field circle selects its slot; a filled one shows the card. Test: `dreamteam.spec.ts`.
-- [ ] R652 Double spin needs a rule wheel and a position wheel per pick, server-checked; the best team respects both, and says so if best-effort. Test: `test_dreamteam.py, dreamspin.spec.ts`.
+- [x] R650 Picked players show their picture on the team cards. Test: `dreamspin.spec.ts`.
+- [x] R651 An empty field circle selects its slot; a filled one shows the card. Test: `dreamspin.spec.ts`.
+- [x] R652 Double spin needs a rule wheel and a position wheel per pick, server-checked; the best team respects both, and says so if best-effort. Test: `test_dreamspin.py, dreamspin.spec.ts`.
 
 ## Grid upgrades (L6)
 - [ ] R660 The Grid fills the available space with readable cells on phone and desktop. Test: `grid.spec.ts, mobile.spec.ts`.

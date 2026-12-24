@@ -68,7 +68,7 @@ export default function Arcade() {
     };
     // one keypress to play on: Enter anywhere that is not itself a control
     const enter = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" || e.repeat || (e.target as HTMLElement).closest("a,button,input,select,summary,textarea")) return;
+      if (e.key !== "Enter" || e.repeat || (e.target as HTMLElement).closest("a,button,input,select,summary,textarea") || document.querySelector("dialog[open]")) return;
       document.querySelector<HTMLButtonElement>("[data-next]:not(:disabled)")?.click();
     };
     window.addEventListener("cue", heard);

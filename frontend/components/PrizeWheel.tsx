@@ -13,7 +13,7 @@ const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 /** A round prize wheel. The server has already chosen `landed`; spinning only shows it.
  *  Give it a new `key` for every new spin. `auto` starts without waiting for the button. */
-export default function PrizeWheel({ wedges, landed, auto, onLanded }: { wedges: Wedge[]; landed: number; auto?: boolean; onLanded?: () => void }) {
+export default function PrizeWheel({ wedges, landed, auto, onLanded, label = "Spin the wheel" }: { wedges: Wedge[]; landed: number; auto?: boolean; onLanded?: () => void; label?: string }) {
   const [state, setState] = useState<"ready" | "spinning" | "landed">("ready");
   const [sweep, setSweep] = useState<number | null>(null);
   const [rot, setRot] = useState(0);
@@ -85,7 +85,7 @@ export default function PrizeWheel({ wedges, landed, auto, onLanded }: { wedges:
         <path d={`M${C - 17} 0H${C + 17}L${C} 40Z`} className="pointer" />
       </svg>
       <div className="side">
-        {state === "ready" && !auto && <button ref={button} type="button" className="btn spin-btn" onClick={spin}>Spin the wheel</button>}
+        {state === "ready" && !auto && <button ref={button} type="button" className="btn spin-btn" onClick={spin}>{label}</button>}
         <p role="status" className="winner">{win && <><span className={`chip-tag g-${win.group}`}>{win.tag}</span> <strong>{win.label}</strong><span className="sr-only">. The wheel landed on: {win.full}</span></>}</p>
         <ul className="legend" aria-label="Wheel categories">
           {groups.map((g) => <li key={g}><span className={`swatch g-${g}`} />{GROUPS[g] ?? g}</li>)}

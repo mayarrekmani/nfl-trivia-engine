@@ -220,6 +220,15 @@ class PlayerRef(BaseModel):
     position: str | None
 
 
+class PickRef(PlayerRef):
+    """A player the caller has put in a lineup, with the picture to show."""
+
+    picture: str | None = None
+    credit: str | None = None
+    credit_url: str | None = None
+    card_id: str | None = None
+
+
 class TeamSeason(BaseModel):
     season: int
     season_type: str
