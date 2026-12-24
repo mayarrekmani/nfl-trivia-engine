@@ -69,3 +69,5 @@ L8: board names broke mid-word on phones (last name only there); the card list s
 L9: the round prompt sat left of the stage on desktop; the finale word widened the page while landing; a white button was unreadable on the result panel in the dark theme; "Tennyson takes the round" did not say whose.
 
 L10: a one-guess step said how many guesses were left twice.
+
+L11: the footer jumped when Packs loaded (CLS 0.23, now 0); the README pictures were retaken with the test league. Videos were not recorded; screens were reviewed from screenshots at both widths.

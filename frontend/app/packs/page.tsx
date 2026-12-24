@@ -21,7 +21,7 @@ export default function Packs() {
   useEffect(load, []);
 
   if (features && !features.includes("packs")) return <><h1>Packs</h1><p>Packs are not switched on yet.</p></>;
-  if (!shop) return <><h1>Packs</h1>{error ? <ErrorPanel error={error} onRetry={load} /> : <Skeleton lines={4} />}</>;
+  if (!shop) return <div className="stack loading-page"><h1>Packs</h1>{error ? <ErrorPanel error={error} onRetry={load} /> : <Skeleton lines={4} />}</div>;
 
   const open = async (request: () => Promise<Opened>, refused?: () => void) => {
     setBusy(true);
