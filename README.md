@@ -16,21 +16,23 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 - **Grid.** Nine squares, nine guesses: name a player who meets both the row and the column. Rarer picks score more.
 - **Daily Challenge.** An Ultimate Run (hard, three lives, no end) and one grid, the same for everyone each New York day, with a leaderboard, a prize pack for the top three, a streak and a spoiler-free result you can share.
 
-- **Endless.** Three lives, mixed questions, rising difficulty and a ranked best run.
+- **Endless.** Practice: three lives, mixed questions and rising difficulty.
 - **Connections.** Four players, four possible links, one of them true for all four.
 - **Dream Team spin draft.** A wheel sets the rule for each of the eight picks.
 
-## v1.4.0: season mode and card battles
+## v1.5.0: card battles, a squad builder and the Ultimate Run
 
-- **Season mode.** Your Ultimate squad plays a 17-game season and, with a winning record, the playoffs. The server simulates every game from card ratings; a right answer at a clutch moment tilts a close game, but a stronger squad clearly wins. Championships go to the Hall of Fame.
-- **Card battles.** A 30-stage ladder with a boss every ten: eight position matchups revealed one at a time, five wins the battle, one to three stars by margin.
-- Rewards are only coins, XP, training points and unopened packs, within daily caps shown on screen. No money, and a loss costs nothing. Rules: [docs/game-design.md](docs/game-design.md). Both are behind the flags `season` and `battles`.
+- **Card battles.** Five cards a side, five rounds. A stat is called, both sides lock a card in secret, and the higher number takes the round. A 30-stage campaign, and online battles against other players' saved hands with a trophy ladder.
+- **Season mode.** Build your squad by dragging cards onto the field, then play or sim a 17-game season and the playoffs. The server decides every game from card stats; close games offer one question that can tilt them.
+- **Ultimate Run.** The daily: Hard questions, three lives, no end, the same for everyone. The day's top three win an Ultimate pack.
+- **Cards** now carry five stats (strength, speed, skill, defense, clutch) computed from real statistics.
+- Rewards are only coins, XP, training points, trophies and unopened packs, decided by the server. No money, and a loss costs nothing. Rules: [docs/game-design.md](docs/game-design.md). The flags are `season`, `battles` and `pvp`.
 
 | Season mode | Card battles |
 |---|---|
 | ![Season mode](docs/screenshots/season-mobile.png) | ![Card battles](docs/screenshots/battles-mobile.png) |
 
-The v1.4.0 pictures were taken with a made-up test league.
+These pictures were taken with a made-up test league.
 
 ## v1.3.1: fixes from playing the live site
 
@@ -39,7 +41,7 @@ Pack buying works, giving up pays nothing for unfinished work, cards come only f
 ## Difficulty and Ultimate Team (v1.3.0)
 
 - **Difficulty.** Easy, Medium, Hard. Easy only uses well-known players (a documented fame score from our own stats and Wikimedia page views, [docs/fame-tiers.md](docs/fame-tiers.md)) and gives four name choices in Who's that player? Medium and Hard add the less famous.
-- **Ultimate Team.** Collectible cards rated 0 to 99 by one published formula from real stats (custom rating v3, [docs/game-design.md](docs/game-design.md)). Each card has a back with a history written from our own data, and the photo credit where a free photo exists. Cards come only from packs: a free Starter pack of five waits for you, finished rounds pay coins, pack odds are shown first, naming a player whose card you own pays bonus XP, turn extra copies into training points for three capped upgrades, and fill an eight-slot squad (QB, 2 WR, 2 RB, TE, FLEX, DEF) with a weighted overall and a share image drawn in code. Your collection is a sticker album with numbered slots and a coin reward for each finished page.
+- **Ultimate Team.** Collectible cards rated 0 to 99 by one published formula from real stats (custom rating v3, [docs/game-design.md](docs/game-design.md)). Each card has a back with a history written from our own data, and the photo credit where a free photo exists. Cards come only from packs: a free Starter pack of five waits for you, finished rounds pay coins, pack odds are shown first, naming a player whose card you own pays bonus XP, turn extra copies into training points for three capped upgrades, and fill an eight-slot squad (QB, 2 WR, 2 RB, TE, FLEX, DEF) on the Season page, with a weighted overall and a share image drawn in code. Your collection is a sticker album with numbered slots and a coin reward for each finished page.
 - No real money, no trading, no auctions. No EA, Madden or league art or ratings: ratings are our own and the card art is drawn in code. Photos are linked from Wikimedia Commons, never stored here.
 
 The new parts are behind the flags `difficulty`, `ultimate`, `packs` and `squad`.
@@ -80,11 +82,11 @@ Player photos are left out of these pictures on purpose. The game shows them fro
 |---|---|---|
 | ![Spin draft](docs/screenshots/spindraft-mobile.png) | ![Endless](docs/screenshots/endless-mobile.png) | ![Connections](docs/screenshots/connections-mobile.png) |
 
-| Collection | Packs | Squad |
+| Collection | Packs | |
 |---|---|---|
-| ![Collection](docs/screenshots/collection-mobile.png) | ![Packs](docs/screenshots/packs-mobile.png) | ![Squad](docs/screenshots/squad-mobile.png) |
+| ![Collection](docs/screenshots/collection-mobile.png) | ![Packs](docs/screenshots/packs-mobile.png) | |
 
-The v1.2.0 pictures use a made-up test league. The v1.3.0 pictures show real player names from the local data as text; no photos.
+The pictures use a made-up test league, or show real player names as text. None contains a photo.
 
 ## Prerequisites
 
@@ -174,7 +176,7 @@ Headshots are linked from the URLs in the nflverse data. They are never download
 - Leaderboards cannot stop players from looking answers up, or from using a second account.
 - Totals can differ slightly from published records: up to 11 career yards and half a sack.
 - The data source has real photos for few players whose last season was 2016 or earlier, so Who's that player? mostly covers recent players.
-- Only 34 of the 338 cards have a free action photo; the others use the linked headshot or a silhouette. K, P and OL have no cards because the data holds no stats for them.
+- Only 34 of the 538 cards have a free action photo; the others use the linked headshot or a silhouette. K, P and OL have no cards because the data holds no stats for them.
 - Ratings are our own formula, not any video game's, so they will not match them.
 - Nicknames the source does not hold, such as Hollywood Brown, are not accepted.
 

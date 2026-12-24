@@ -153,6 +153,8 @@ To undo any of it, remove the name from `FEATURES` and redeploy (section E). Pro
 
 ## H. Turn on v1.3.0 (difficulty, Ultimate Team, packs, squad)
 
+The project now includes v1.5.0, so wherever this section says `alembic upgrade head`, the answer is `0017 (head)`, which is correct.
+
 Do this after section G is done and the site is on the v1.2.0 flags. The new code is already on `main`. The profile fix (favorite team, jersey number) needs no step: it is live once Vercel and Render have deployed `main`. Everything else stays off until its name is in `FEATURES`. Plan about 30 minutes.
 
 You need the same things as at the top of this page.
@@ -208,6 +210,8 @@ To undo any of it, remove the name from `FEATURES` and redeploy (section E). Car
 
 ## I. Update to v1.3.1 (fixes from the live QA)
 
+The project now includes v1.5.0, so wherever this section says `alembic upgrade head`, the answer is `0017 (head)`, which is correct.
+
 Vercel and Render deploy `main` by themselves, so the new code is probably live already. What is left is one data reload (new card ratings and the missing players) and a smoke test. **No database migration and no new flags.** Plan about 15 minutes.
 
 ### I1. Check the deploy
@@ -237,7 +241,7 @@ Nothing to add. If `FEATURES` on Render lists `progressive`, you may delete that
 
 Reload the page first; the first load can take a minute.
 
-- [ ] **Packs:** finish rounds until you have 100 coins, buy a **Standard** pack. It opens, the coins drop by 100 once, and a reload buys nothing. Today's remaining coins are shown.
+- [ ] **Packs:** finish rounds until you have 100 coins, buy a **Standard** pack. It opens, the coins drop by 100 once, and a reload buys nothing.
 - [ ] **Starter:** in a private window the home page says **Open your first pack!**.
 - [ ] **Cards only from packs:** answer a round in the private window before opening the Starter. Collection stays empty.
 - [ ] **Giving up:** start a Dream Team, press **Give up**. No streak, no cards.
@@ -253,6 +257,8 @@ Reload the page first; the first load can take a minute.
 To undo: use **Instant Rollback** on Vercel and **Rollback** on Render (section E). The reloaded ratings stay, which is harmless.
 
 ## J. Turn on v1.4.0 (season mode and card battles)
+
+The project now includes v1.5.0, so wherever this section says `alembic upgrade head`, the answer is `0017 (head)`, which is correct.
 
 Do this after sections H and I. Vercel and Render deploy `main` by themselves, so the new code is probably live already, with both new modes off. What is left: two database migrations, the table lock, and two flags. Plan about 20 minutes. You need the same things as at the top of this page.
 
@@ -305,6 +311,8 @@ Do this after section J. Vercel and Render deploy `main` by themselves, so the n
 
 ### K1. Upgrade the database and reload the data
 
+Back up the database first: the `pg_dump` command in section F.
+
 1. Do steps 1 and 2 of section A. First run `git pull` in the project folder.
 2. Upgrade, then check. The last command must print `0017 (head)` (four new tables: `session_players`, `battle_hands`, `battle_results`, `daily_prizes`):
 
@@ -348,4 +356,49 @@ No flag to add: it replaces the three daily rounds (`daily`, `endless` and `dete
 
 Smoke test: **Daily Challenge** shows **Ultimate Run**. Start it, answer or pass until the three lives are gone: the
 leaderboard opens. Back on the Daily page the run shows its score and **Copy result**. The day after a logged-in account
-scored, its Daily page offers **Claim your Ultimate pack**.
+finished in the top three, their Daily page offers **Claim your Ultimate pack** (answers given in under 2 seconds do not count).
+
+### K5. Check the other changes
+
+Do these on a phone or a narrow window. Nothing should scroll sideways.
+
+| Page | What to see |
+|---|---|
+| Home | The name **Huddle Up**, three groups of buttons. In a private window the walkthrough opens once. |
+| Packs | The pack shelf with odds. Open the free Starter in the private window: the cards turn up one by one. |
+| Collection | Faces in the sticker slots; **Show only owned** works; a card flips. |
+| Season | Drag a card onto the field, or **Generate my best team**. In a private window, or if no season is running: **Start season 1**, **Sim to end of season**. |
+| Grid | Larger squares with pictures and drawn crests. |
+| Dream Team | Player pictures; a filled field circle opens the card. |
+| Hall of Fame | A **History** tab. |
+| Leaderboard | **Ultimate Run (daily)** with Daily and All-time. |
+| `<API address>/meta` | `features` includes `season`, `battles` and `pvp`. |
+
+### K6. Undo
+
+- **A single feature:** remove its name (`pvp`, `battles` or `season`) from `FEATURES` on Render and redeploy (section E).
+- **The whole release:** try the flags first. To go back to the v1.4.0 code, undo it with a pull request. The free plans
+  keep too few old deploys to rely on **Rollback**. In PowerShell in the project folder:
+
+  1. On Render, remove `battles` and `pvp` from `FEATURES`. v1.4.0 gets an error on Card battles for anyone who
+     battled on v1.5.0.
+  2. Make the undo branch. The two `checkout` lines keep the database files, which must stay because the live database
+     already has the new tables:
+
+     ```powershell
+     git checkout main
+     git pull
+     git checkout -b undo-v1.5.0
+     git revert --no-commit v1.4.0..v1.5.0
+     git checkout v1.5.0 -- backend/migrations backend/app/db
+     git commit -m "revert: go back to v1.4.0"
+     git push -u origin undo-v1.5.0
+     gh pr create --fill
+     ```
+
+  3. Wait for the checks on the pull request, then merge it with the command in `CLAUDE.md` (never the plain
+     button). Vercel and Render deploy it by themselves. History is not rewritten.
+
+  One limit: an account that battled online or won a prize may not be deletable until v1.5.0 is back.
+- **The database:** leave it. Do not run `alembic downgrade`. The data reload is not undone either; v1.4.0 ignores
+  the extra stats.

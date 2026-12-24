@@ -348,5 +348,5 @@ Design in docs/game-design.md (Phase 7); choices in docs/phase7-decisions.md.
 - [x] R703 The Ultimate pack has documented odds clearly better than Standard and is not sold. Test: `test_packs.py`.
 
 ## Checks and release (L11)
-- [ ] R710 Local Playwright playthroughs of every changed mode, reduced motion on and off, phone and keyboard; accessibility and bundle review. Test: `npm run check`.
-- [ ] R711 README, screenshots, DEPLOY-STEPS section K, release v1.5.0. Test: `docs/DEPLOY-STEPS.md`.
+- [x] R710 Local Playwright playthroughs of every changed mode, reduced motion on and off, phone and keyboard; accessibility and bundle review. Test: `npm run check`.
+- [x] R711 README, screenshots, DEPLOY-STEPS section K, release v1.5.0. Test: `docs/DEPLOY-STEPS.md`.
