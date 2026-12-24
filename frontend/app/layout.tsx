@@ -7,13 +7,15 @@ import "./globals.css";
 // all here: a route-level stylesheet is preloaded by every link to it and then reported as unused
 import "@/components/prize-wheel.css";
 import "@/components/roulette/roulette.css";
+import HowTo from "@/components/HowTo";
+import { APP_NAME } from "@/lib/brand";
 
 const display = Big_Shoulders({ subsets: ["latin"], display: "swap", variable: "--font-display", fallback: ["Impact", "sans-serif"] });
 const text = Public_Sans({ subsets: ["latin"], display: "swap", variable: "--font-text", fallback: ["system-ui"] });
 
 export const metadata: Metadata = {
-  title: "NFL Trivia Engine",
-  description: "A trivia game that asks NFL questions generated from real nflverse data.",
+  title: APP_NAME,
+  description: "Football trivia and card battles, built from real nflverse data.",
 };
 
 // Runs before first paint so the stored theme never flashes.
@@ -27,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip" href="#game">Skip to the game</a>
         <SiteHeader />
         <Arcade />
+        <HowTo />
         <main id="game" tabIndex={-1}><div className="wrap">{children}</div></main>
         <SiteFooter />
       </body>

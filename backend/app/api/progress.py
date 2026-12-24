@@ -83,6 +83,7 @@ class Snapshot(BaseModel):
     difficulty: Literal["easy", "medium", "hard", "expert"] = "easy"  # the remembered choice
     quests: list[Quest] = []
     next_gift: Gift | None = None
+    howto: bool = False  # the first-visit walkthrough was seen on this account
 
 
 class CardBonus(BaseModel):
@@ -156,6 +157,18 @@ def choose_difficulty(body: DifficultyIn, db: Db, user: User, x_player: Anon = N
     """Remember the level this player plays at; each round still starts from the server."""
     row = _row(db, user, x_player)
     row.state = row.state | {"difficulty": body.difficulty}
+    out = snapshot(row.state)
+    db.commit()
+    return out
+
+
+@router.post("/howto", response_model=Snapshot)
+def howto_seen(
+    user: Annotated[tuple[Account, AccountSession], Depends(require_user)], db: Db
+) -> Snapshot:
+    """Anonymous browsers remember this themselves."""
+    row = _row(db, user[0], None)
+    row.state = row.state | {"howto": True}
     out = snapshot(row.state)
     db.commit()
     return out

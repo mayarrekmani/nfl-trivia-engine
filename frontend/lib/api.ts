@@ -139,7 +139,7 @@ const post = <T>(path: string, json: unknown) => call<T>(path, { method: "POST",
 
 export interface Gift { level: number; coins: number; pack: string | null }
 export interface Progress {
-  next_gift?: Gift | null;
+  next_gift?: Gift | null; howto?: boolean;
   xp: number; level: number; title: string; level_xp: number; level_need: number; streak: number; multiplier: number;
   best_streak: number; day_streak: number; freezes: number; rounds: number; correct: number;
   modes: Record<string, { rounds: number; correct: number; best_xp: number; best_streak: number }>; imported: boolean;
@@ -299,6 +299,7 @@ export const api = {
     heard(post<Grid & { result: "correct" | "incorrect" | "rejected"; message: string }>("/grid/guess", { challenge_id, row, col, ...a }), (r) => (r.over ? "end" : r.result === "correct" ? "correct" : "wrong")).then((r) => (r.over ? paid(challenge_id, r) : r)),
   gridFinish: (challenge_id: string) => heard(post<Grid>("/grid/finish", { challenge_id }), () => "end").then((r) => paid(challenge_id, r)),
   progress: () => mine<Progress>("/progress"),
+  howtoSeen: () => mine<Progress>("/progress/howto", {}),
   avatar: () => mine<AvatarState>("/avatar"),
   trophies: () => mine<Trophy[]>("/quests/trophies"),
   lineups: () => mine<Lineup[]>("/progress/lineups"),

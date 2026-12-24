@@ -88,7 +88,7 @@ DAILY: list[tuple[str, str, str, tuple[int, int, int], str | None]] = [
     ("stat", "Win {n} statistical rounds", "mode:statistical_roulette", (2, 3, 4), None),
     # the id is kept so a quest saved before NFL Roulette was retired keeps its progress
     ("wheels", "Win {n} Connections rounds", "mode:connections", (1, 2, 3), "connections"),
-    ("detective", "Solve {n} careers", "mode:career_detective", (1, 2, 3), "detective"),
+    ("detective", "Solve careers: {n}", "mode:career_detective", (1, 2, 3), "detective"),
     ("grid", "Fill {n} grid squares", "squares", (3, 5, 7), "grid"),
     ("draft", "Finish a lineup at {n}% or better", "percent", (50, 65, 80), "dreamteam"),
     ("endless", "Reach question {n} in Endless", "step", (4, 7, 10), "endless"),

@@ -6,7 +6,8 @@
 
 ## Phase 7 (v1.5.0, in progress; PHASE7_PROMPT.md)
 - L1 done (#116): round ownership (migration 0015), no coin cap, level gifts, streak packs, leaderboard filter fix, QA6 fixes
-- Next: L2 (#117), then L3..L11. Card stats (L4) should avoid new columns on `cards` (main deploys before migrations)
+- L2 done (#117): renamed Huddle Up, home buttons in three groups, first-visit walkthrough
+- Next: L3..L11. Card stats (L4) should avoid new columns on `cards` (main deploys before migrations)
 
 ## Owner to do
 - docs/DEPLOY-STEPS.md section I (data reload, v1.3.1), then section J (migrations, lock-down, flags)
