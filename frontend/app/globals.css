@@ -23,7 +23,7 @@
   }
 }
 @media (min-width: 768px) { :root { --gutter: 32px; } }
-@media (prefers-reduced-motion: reduce) { :root { --dur: .01ms; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; animation-delay: 0s !important; } }
+@media (prefers-reduced-motion: reduce) { :root { --dur: .01ms; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; } *:not(.ucard-side), *::before, *::after { transition: none !important; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 var(--font-text); min-height: 100dvh; display: flex; flex-direction: column; }
@@ -314,6 +314,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ucard.flipped .front { transform: rotateY(-180deg); }
 .ucard.flipped .back { transform: rotateY(0); }
 .ucard-flip { position: absolute; inset: 0; z-index: 3; background: none; border: 0; cursor: pointer; border-radius: 5cqw; }
+.ucard-flip span { position: absolute; right: 4cqw; top: 13cqw; min-width: 44px; min-height: 28px; display: grid; place-items: center; font: 700 .8rem/1 var(--font-text); color: #F7F8F4; background: var(--ink-card, #0F1B2D); border: 1px solid rgb(255 255 255 / .6); border-radius: 99px; }
+.ucard.flipped .ucard-flip span { inset: 8px 8px auto auto; }
 .ucard-flip:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .ucard.flipped .ucard-flip { inset: 0 0 auto auto; width: 44px; height: 44px; }
 .ucard-photo { position: absolute; inset: 6cqw 0 40cqw 0; display: grid; place-items: end center; }
@@ -338,6 +340,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ucard-stats div { display: flex; flex-direction: column-reverse; justify-content: center; align-items: center; text-align: center; padding: 0 .8cqw; }
 .ucard-stats div + div { border-left: 1px solid #C6C2B4; }
 .ucard-stats dt { font-size: 3.5cqw; line-height: 1.15; }
+.ucard-stats abbr { text-decoration: none; }
 .ucard-stats dd { margin: 0; font: 800 8.4cqw/1 var(--font-display); font-variant-numeric: tabular-nums; }
 .ucard-back { overflow: auto; background: #F4F2EA; color: var(--ink-card); padding: 0 4cqw 3cqw; display: flex; flex-direction: column; gap: 3cqw; font-size: max(.8rem, 4.4cqw); line-height: 1.45; }
 .ucard-back > * { flex: none; margin: 0; }

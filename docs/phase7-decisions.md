@@ -18,6 +18,11 @@
 | L3b | Endless is not prepared ahead: its step count and lives come from the rounds made. It keeps its keyed card and skeletons | Preparing would change run accounting |
 | L3c | One roulette round in four (`MILESTONE_CHANCE`) is a single-season milestone, only with one answer, regular season and the full season range; it counts for Roulette quests and boards | A chosen setup must be honoured |
 | L3d | Card flipping (R630) is built in L4 with the stats it shows on the back | Cards have no back worth showing before then |
+| L4a | The five stats live in the card's stored `inputs`, so there is no migration; the card shows its old stat line until the data reload | Production deploys before the owner reloads |
+| L4b | Clutch is moved onto the rating's 55-99 scale before weighing 15% (rating v3) | A plain average would have lowered almost every card |
+| L4c | Jerry Rice, Deion Sanders and Jaylen Waddle are added to the catalogue (538 cards, all 535 old ids kept). Trent Williams has none: the data cannot rate linemen | The brief names them as anchors |
+| L4d | Strength, speed, defense proxies and postseason-based clutch: docs/game-design.md | nflverse season totals hold no 40-yard time or fourth-quarter split |
+| L4e | A career card now shows the team the player played most games for (58 cards corrected) | The old choice depended on row order |
 
 ## UX review
 
@@ -26,3 +31,5 @@ L1: the level-up gift is a full dialog with confetti; the header shows the next 
 L2: stats card pushed every mode below the fold (moved under the tiles); the header mark was unreadable in the dark theme (now takes the text colour). The desktop header still wraps to two rows of links; L7 removes pages.
 
 L3: the column beside the spinning wheel was blank (now a skeleton the size of the card); a second Connections card stayed on screen after Next (two siblings had one key).
+
+L4: the card front leads with the five stats in one row and a Flip pill; the season's numbers moved to the back.

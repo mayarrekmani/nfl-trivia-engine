@@ -302,13 +302,13 @@ Design in docs/game-design.md (Phase 7); choices in docs/phase7-decisions.md.
 ## Smoother transitions (L3)
 - [x] R620 Who's That Player, Roulette, Detective, Connections and Endless prefetch the next round, keep a stable layout with skeletons, and continue on Enter; no scoring change. Test: `test_prepared.py, transitions.spec.ts`.
 - [x] R621 Milestones is a round type inside Statistical Roulette; its old routes redirect there. Test: `test_milestones.py, milestones.spec.ts`.
-- [ ] R630 Every shown card flips by click, F or a Flip button, with a reduced-motion cross-fade, without any server call or selection change. Test: `flip.spec.ts`.
+- [x] R630 Every shown card flips by click, F or a Flip button, with a reduced-motion cross-fade, without any server call or selection change. Test: `flip.spec.ts`.
 
 ## Card stats and rating (L4)
-- [ ] R640 Each card has STR, SPD, SKL, DEF and CLT from 0 to 100, derived deterministically by the catalogue builder with a model version. Test: `test_stats.py`.
-- [ ] R641 Famous players land in sensible ranges per stat. Test: `test_stats.py`.
-- [ ] R642 Additive migration; card ids are unchanged and owned cards stay owned; clutch weighs in the overall rating. Test: `test_migrations.py, test_ratings.py`.
-- [ ] R643 Card faces show the five stats. Test: `cards.spec.ts`.
+- [x] R640 Each card has STR, SPD, SKL, DEF and CLT from 0 to 100, derived deterministically by the catalogue builder with a model version. Test: `test_stats.py`.
+- [x] R641 Famous players land in sensible ranges per stat. Test: `test_stats.py`.
+- [x] R642 No migration (stats live in the card inputs); card ids are unchanged and owned cards stay owned; clutch weighs in the overall rating. Test: `test_stats.py, test_catalogue.py`.
+- [x] R643 Card faces show the five stats. Test: `flip.spec.ts`.
 
 ## Dream Team upgrades (L5)
 - [ ] R650 Picked players show their picture on the team cards. Test: `dreamteam.spec.ts`.
