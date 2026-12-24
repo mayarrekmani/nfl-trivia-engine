@@ -298,3 +298,31 @@ Last checks:
 - [ ] **Account:** a throwaway account that played a game and a battle can be deleted.
 
 To undo, remove `season` and `battles` from `FEATURES` and redeploy (section E). Seasons, stars and rewards stay in the database. Do not run `alembic downgrade`.
+
+## K. Turn on v1.5.0
+
+Do this after section J. Vercel and Render deploy `main` by themselves, so the new code is probably live already. Until the steps below are done, cards show their old numbers.
+
+### K1. Upgrade the database and reload the data
+
+1. Do steps 1 and 2 of section A. First run `git pull` in the project folder.
+2. Upgrade, then check. The last command must print `0015 (head)` (one new table, `session_players`):
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m alembic upgrade head
+   .\.venv\Scripts\python.exe -m alembic current
+   ```
+
+3. Reload the data, so cards get their five stats and new ratings. Cards players already own stay theirs. It ends with a line that starts with `loaded`:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m ingest
+   ```
+
+4. Run `Remove-Item Env:DATABASE_URL`, then close the window.
+
+### K2. Lock the new table
+
+1. In Supabase open **SQL Editor**, paste the block from step 6 of section A and click **Run**.
+2. Run the query from step 7 of section A. It must return `0`.

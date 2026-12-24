@@ -11,9 +11,20 @@ from sqlalchemy.engine import Connection
 from app.engine import tuning as t
 from app.nfl.data import FIRST_SEASON
 
-from . import rating
+from . import rating, stats
 
 SERIES_SLUG = {"Base": "base", "Peak Season": "peak", "Legend": "legend", "Special": "special"}
+
+
+# Marquee names the fame quota misses: Jerry Rice, Deion Sanders, Jaylen Waddle
+NAMED = ("00-0013639", "00-0014324", "00-0036613")
+
+
+def career_team(seasons: pd.DataFrame) -> pd.Series:
+    """Each player's team by games played for it; a tie goes to the first team code."""
+    games = seasons.groupby(["player_id", "team"], as_index=False)["games"].sum()
+    games = games.sort_values(["games", "team"], ascending=[False, True], kind="stable")
+    return games.drop_duplicates("player_id").set_index("player_id")["team"]
 
 
 def _frames(conn: Connection) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
@@ -21,7 +32,7 @@ def _frames(conn: Connection) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]
     seasons = pd.read_sql(
         text(
             f"SELECT p.player_id, p.position_group AS grp, s.season, {cols}, "
-            "(ARRAY_AGG(s.team_id ORDER BY s.games DESC))[1] AS team "
+            "(ARRAY_AGG(s.team_id ORDER BY s.games DESC, s.team_id))[1] AS team "
             "FROM players p JOIN player_season_stats s USING (player_id) "
             "WHERE s.season_type = 'REG' AND p.position_group = ANY(:g) "
             "GROUP BY p.player_id, p.position_group, s.season"
@@ -33,7 +44,7 @@ def _frames(conn: Connection) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]
         text(
             "SELECT p.player_id, p.display_name, p.position, p.position_group AS grp, "
             "p.last_season, p.headshot_url IS NOT NULL AS photo, f.fame_score, f.tier, "
-            "b.rookie_season "
+            "b.rookie_season, b.weight, b.height "
             "FROM players p LEFT JOIN player_fame f USING (player_id) "
             "LEFT JOIN player_bio b USING (player_id) "
             "WHERE p.position_group = ANY(:g)"
@@ -45,14 +56,19 @@ def _frames(conn: Connection) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]
     # same-name players stay apart: every join is on player_id
     seasons = rating.metrics(seasons)
     career = rating.metrics(seasons.groupby("player_id")[rating.SUMS].sum().reset_index())
-    career["team"] = (
-        seasons.sort_values("games")
-        .groupby("player_id")["team"]
-        .last()
-        .reindex(career["player_id"])
-        .to_numpy()
-    )
+    career["team"] = career_team(seasons).reindex(career["player_id"]).to_numpy()
     career["grp"] = career["player_id"].map(players.set_index("player_id")["grp"])
+    body = players.set_index("player_id")[["weight", "height"]].astype(float)
+    seasons = seasons.join(body, on="player_id")
+    career = career.join(body, on="player_id")
+    post = pd.read_sql(
+        text(
+            f"SELECT s.player_id, {cols} FROM player_season_stats s "
+            "WHERE s.season_type = 'POST' GROUP BY s.player_id"
+        ),
+        conn,
+    ).set_index("player_id")
+    career["post"] = stats.postseason(post).reindex(career["player_id"]).fillna(0).to_numpy()
     return players, seasons, career
 
 
@@ -63,10 +79,11 @@ def _card(
     pcts: pd.Series,
     career: pd.Series,
     year: int | None,
+    five: dict[str, int],
     card_id: str | None = None,
 ) -> dict[str, Any]:
     fame = 0.0 if pd.isna(p.fame_score) else float(p.fame_score)
-    overall = rating.overall(pcts, career, fame, p.grp)
+    overall = rating.with_clutch(rating.overall(pcts, career, fame, p.grp), five["clt"])
     if p.tier == "hard" or pd.isna(p.tier):
         overall = min(overall, t.HARD_TIER_CAP)
     # an existing card keeps its ID; a Legend that no longer rates as one becomes a Peak Season
@@ -74,6 +91,8 @@ def _card(
         series = "Peak Season"
     inputs = {c: round(float(row[c]), 2) for _, c, _ in rating.ATTRS[p.grp]}
     inputs["games"] = int(row["games"])
+    inputs["stats"] = five
+    inputs["stats_model"] = t.STATS_VERSION
     where = "career" if year is None else f"{year} REG"
     return {
         "card_id": card_id or f"{p.player_id}:{SERIES_SLUG[series]}:{year or 'career'}",
@@ -115,7 +134,7 @@ def build(conn: Connection, previous: list[dict[str, Any]] | None = None) -> lis
         top = top.sort_values(["fame_score", "player_id"], ascending=[False, True])
         famous = set(top[top["fame_score"].notna()].head(quota)["player_id"])
         star = (top["tier"] == "easy") | ((top["tier"] == "medium") & ~top["photo"])
-        wanted = top[top["player_id"].isin(famous | set(old)) | star]
+        wanted = top[top["player_id"].isin(famous | set(old) | set(NAMED)) | star]
         for n, p in enumerate(wanted.itertuples()):
             crow = c[c["player_id"] == p.player_id].iloc[0]
             ci = crow.name
@@ -125,16 +144,31 @@ def build(conn: Connection, previous: list[dict[str, Any]] | None = None) -> lis
             all_years = s[s["player_id"] == p.player_id]
             mine = all_years[all_years["games"] >= t.CARD_MIN_GAMES]
             mine = all_years if mine.empty else mine
+            fame = 0.0 if pd.isna(p.fame_score) else float(p.fame_score)
+
+            def five(row: pd.Series, ref: pd.DataFrame) -> dict[str, int]:
+                post = crow["post"]
+                if p.rookie_season < FIRST_SEASON:  # his early playoffs are not in the data
+                    famous_run = float(cpool["post"].max()) * (fame / 100) ** 6
+                    post = max(post, famous_run)
+                return stats.stats(grp, row, ref, post, cpool["post"], fame)
+
             score = {
-                i: rating.overall(sp.loc[i], career_volume, p.fame_score, grp) for i in mine.index
+                i: rating.with_clutch(
+                    rating.overall(sp.loc[i], career_volume, p.fame_score, grp),
+                    five(s.loc[i], pool)["clt"],
+                )
+                for i in mine.index
             }
 
             def season(series: str, i: Any, card_id: str | None = None) -> dict[str, Any]:
                 year = int(s.loc[i, "season"])
-                return _card(p, series, s.loc[i], sp.loc[i], career_volume, year, card_id)
+                five_ = five(s.loc[i], pool)
+                return _card(p, series, s.loc[i], sp.loc[i], career_volume, year, five_, card_id)
 
             def whole(card_id: str | None = None) -> dict[str, Any]:
-                return _card(p, "Legend", crow, cp.loc[ci], career_volume, None, card_id)
+                five_ = five(crow, cpool)
+                return _card(p, "Legend", crow, cp.loc[ci], career_volume, None, five_, card_id)
 
             if p.player_id in old:  # re-rate what exists; add nothing that would change an ID
                 for prior in old[p.player_id]:

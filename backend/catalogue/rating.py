@@ -49,6 +49,8 @@ def metrics(df: pd.DataFrame) -> pd.DataFrame:
     g = d["games"].clip(lower=1)
     d["pass_ypg"] = d["passing_yards"] / g
     d["rec_ypg"] = d["receiving_yards"] / g
+    d["rush_ypg"] = d["rushing_yards"] / g
+    d["total_yards"] = d["rushing_yards"] + d["receiving_yards"]
     d["td_int"] = d["passing_tds"] / (d["passing_interceptions"] + 1)
     d["ypc"] = d["receiving_yards"] / d["receptions"].clip(lower=1)
     d["total_tds"] = d["rushing_tds"] + d["receiving_tds"]
@@ -93,6 +95,13 @@ def attributes(pcts: pd.Series, group: str) -> list[dict[str, int | str]]:
     return [
         {"label": lab, "value": max(1, min(99, round(100 * pcts[c])))} for lab, c, _ in ATTRS[group]
     ]
+
+
+def with_clutch(base: int, clutch: int) -> int:
+    """R642: clutch weighs in the overall rating, put on the rating's own scale first (CLT 40 is
+    the lowest rating, 100 the highest) so that it moves players apart without lowering everyone."""
+    scaled = t.RATING_BASE + t.RATING_SPAN * max(0, clutch - 40) / 60
+    return min(99, round((1 - t.CLUTCH_WEIGHT) * base + t.CLUTCH_WEIGHT * scaled))
 
 
 def rarity(rating: int) -> str:

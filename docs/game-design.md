@@ -201,16 +201,24 @@ Daily caps for battle rewards: 1,000 XP, 200 training points. First-clear packs 
 Numbers go to `backend/app/engine/tuning.py`; change both together.
 
 ## Card stats (model s1)
-Each stat is 0 to 100: `40 + 60 x percentile` of the card's season (Base, Peak Season) or career (Legend) input within its position group, with a fame nudge of up to 5 for CLT. A group's natural stats use stored data; the others are position proxies with a lower ceiling.
+Each stat is 0 to 100: `40 + 60 x weighted percentile` of the card's season (Base, Peak Season) or career (Legend)
+inside its position group. Columns come from `player_season_stats` and `player_bio`. "light" is 1 - weight percentile.
 
 | Group | STR | SPD | SKL | DEF | CLT |
 |---|---|---|---|---|---|
-| QB | weight and height | rushing yards per game | pass yards, TD, TD-to-INT | proxy 10-30 | late-game production |
-| RB | weight, rush yards per game | yards per carry | total yards, TD | proxy 10-35 | late-game production |
-| WR, TE | weight and height | yards per catch | receptions, yards, TD | proxy 10-35 | late-game production |
-| DL, LB, DB | weight, forced fumbles | position base (DB over LB over DL) | takeaways | tackles, sacks, interceptions | postseason takeaways and sacks |
+| QB | weight, height | rushing yards per game | pass yards x2, pass TD x2, TD to INT, pass yards per game | proxy 10-30 | postseason |
+| RB | weight, rush yards per game | rush yards per game, light, yards per catch x0.5 | rush + receiving yards x2, TD x1.5 | proxy 10-35 | postseason |
+| WR, TE | weight, height | yards per catch, light, receiving yards per game | receptions, receiving yards x2, TD x1.5 | proxy 10-35 | postseason |
+| DL | weight, forced fumbles, sacks | 35-75, lighter is faster | takeaways, sacks | tackles, sacks x2, interceptions x0.5 | postseason |
+| LB | weight, forced fumbles, tackles | 45-82, lighter is faster | takeaways, sacks x0.5 | tackles x2, sacks x1.5, interceptions | postseason |
+| DB | weight, forced fumbles, tackles | 60-96, lighter is faster | takeaways, interceptions | interceptions x2, tackles x1.5, takeaways | postseason |
 
-Late-game production is fourth-quarter and postseason output where the data has it, else postseason games and yards. Overall = 0.85 x the v2 rating + 0.15 x CLT, rounded, at most 99. L4 records the exact columns.
+Proxy ranges are placed by body weight. The data has no 40-yard time, strength test or fourth-quarter split.
+CLT is `40 + 55 x cube root(min(1, p / Max))`, where p is career postseason production (3 per game, passing yards/100, 2 per pass TD,
+rushing and receiving yards/25, 4 per other TD, 3 per sack and forced fumble, 5 per interception) and Max is the
+greatest of the group's careers, plus up to 5 for fame. Playoffs before 1999 are not in the data, so a
+player who started earlier counts at least `Max x (fame/100)^6`. Offensive linemen, kickers and punters have no cards.
+Overall = 0.85 x the v2 rating + 0.15 x CLT moved onto the rating's 55-99 scale (rating v3), rounded, at most 99.
 
 ## Card battles (SuperCard style)
 - Hand of 5 cards from the saved battle squad; 5 rounds, one announced stat each (every stat once, order from the server seed).

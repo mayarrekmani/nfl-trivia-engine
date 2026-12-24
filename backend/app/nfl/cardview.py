@@ -68,7 +68,8 @@ def _seasons(db: Session, pid: str) -> list[dict[str, Any]]:
     cols = ", ".join(f"SUM(s.{c}) AS {c}" for c in COLUMNS)
     rows = db.execute(
         text(
-            f"SELECT s.season, (ARRAY_AGG(s.team_id ORDER BY s.games DESC))[1] AS team, {cols} "
+            f"SELECT s.season, {cols}, "
+            "(ARRAY_AGG(s.team_id ORDER BY s.games DESC, s.team_id))[1] AS team "
             "FROM player_season_stats s WHERE s.player_id = :p AND s.season_type = 'REG' "
             "GROUP BY s.season ORDER BY s.season"
         ),
@@ -135,6 +136,7 @@ def summary(c: Card) -> dict[str, Any]:
         "position": c.position, "group": positions.group(c.position), "team": c.team_at_edition,
         "series": c.card_series,
         "season_year": c.season_year, "rating": c.overall_rating, "rarity": c.rarity,
+        "stats": c.inputs.get("stats"),  # null until the v1.5.0 data reload
     }  # fmt: skip
 
 

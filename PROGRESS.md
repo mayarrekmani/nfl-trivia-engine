@@ -8,7 +8,8 @@
 - L1 done (#116): round ownership (migration 0015), no coin cap, level gifts, streak packs, leaderboard filter fix, QA6 fixes
 - L2 done (#117): renamed Huddle Up, home buttons in three groups, first-visit walkthrough
 - L3 done (#118): next round prepared ahead, card swap, Milestones merged into Roulette
-- Next: L4..L11 (R630 flip with L4). Card stats (L4) should avoid new columns on `cards` (main deploys before migrations)
+- L4 done (#119): five card stats (model s1, rating v3, 538 cards), Flip control; no migration, needs a data reload
+- Next: L5..L11. Card stats (L4) should avoid new columns on `cards` (main deploys before migrations)
 
 ## Owner to do
 - docs/DEPLOY-STEPS.md section I (data reload, v1.3.1), then section J (migrations, lock-down, flags)

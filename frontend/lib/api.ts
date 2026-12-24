@@ -155,6 +155,7 @@ export interface Card {
 export interface UCardSummary {
   card_id: string; player_id: string; display_name: string; position: string; group: string | null; team: string | null;
   series: string; season_year: number | null; rating: number; rarity: string;
+  stats?: Record<"str" | "spd" | "skl" | "def" | "clt", number> | null; // null until the v1.5.0 data reload
 }
 export interface OwnedCard extends UCardSummary { quantity: number; level: number; shown: number; used: number; source: string; acquired_at: string; colors?: [string | null, string | null] | null }
 export interface AlbumSlot { no: number; card_id: string; display_name: string; position: string }

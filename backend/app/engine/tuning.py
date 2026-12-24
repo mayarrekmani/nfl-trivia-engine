@@ -71,7 +71,9 @@ EASY_CHOICES = 4  # Who's That Player on easy: one right name among this many
 EASY_MIN_SECONDS = 60  # a timed easy photo round gets at least this long
 
 # cards (H4): docs/game-design.md
-RATING_VERSION = "v2"
+RATING_VERSION = "v3"
+STATS_VERSION = "s1"  # the five card stats (catalogue/stats.py)
+CLUTCH_WEIGHT = 0.15  # share of the overall rating that CLT decides
 RATING_BASE, RATING_SPAN = 55, 44  # overall = 55 + round(44 x weighted mean percentile)
 RARITIES = ("Common", "Uncommon", "Rare", "Elite", "Iconic")
 # v2: overall = base + span x (season or career percentile, career volume, fame squared)

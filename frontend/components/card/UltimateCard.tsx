@@ -5,6 +5,7 @@ import type { UCard } from "@/lib/api";
 // Rarity is shown by shape (pips), a written label and its own finish, never by colour alone.
 const RARITIES = ["Common", "Uncommon", "Rare", "Elite", "Iconic"];
 const FOIL = new Set(["Elite", "Iconic"]);
+const FIVE = [["str", "STR", "Strength"], ["spd", "SPD", "Speed"], ["skl", "SKL", "Skill"], ["def", "DEF", "Defense"], ["clt", "CLT", "Clutch"]] as const;
 
 /** Our own drawing: a helmeted player from the chest up, in the team's colours. */
 function Silhouette() {
@@ -24,7 +25,7 @@ function Face({ c }: { c: UCard }) {
   const pips = RARITIES.indexOf(c.rarity) + 1;
   const url = c.photo?.url ?? c.headshot;
   const [broken, setBroken] = useState<string | null>(null); // a dead image link falls back to the drawing
-  const stats = (c.season_line.length ? c.season_line : c.career_line).slice(0, 4);
+  const line = (c.season_line.length ? c.season_line : c.career_line).slice(0, 4);
   return (
     <div className="ucard-front">
       <div className="ucard-photo">
@@ -40,7 +41,9 @@ function Face({ c }: { c: UCard }) {
         <p className="ucard-team">{c.team_name ?? c.team ?? "NFL"}</p>
         <p className="ucard-rarity"><span aria-hidden="true">{"◆".repeat(pips)}{"◇".repeat(5 - pips)}</span> {c.rarity}</p>
       </div>
-      <dl className="ucard-stats">{stats.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{s.value.toLocaleString()}</dd></div>)}</dl>
+      <dl className="ucard-stats">{c.stats
+        ? FIVE.map(([k, short, long]) => <div key={k}><dt><abbr title={long}>{short}</abbr></dt><dd>{c.stats![k]}</dd></div>)
+        : line.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{s.value.toLocaleString()}</dd></div>)}</dl>
     </div>
   );
 }
@@ -49,9 +52,10 @@ function Back({ c, used }: { c: UCard; used?: number }) {
   return (
     <div className="ucard-back">
       <h2>{c.display_name}</h2>
-      <ul className="ucard-attrs">{c.attributes.map((a) => (
+      <ul className="ucard-attrs">{(c.stats ? FIVE.map(([k, , long]) => ({ label: long, value: c.stats![k] })) : c.attributes).map((a) => (
         <li key={a.label}><span>{a.label}</span> <b>{a.value}</b><i aria-hidden="true" style={{ "--v": `${a.value}%` } as React.CSSProperties} /></li>
       ))}</ul>
+      {c.season_line.length > 0 && <p><b>{c.season_year}:</b> {c.season_line.map((s) => `${s.label} ${s.value.toLocaleString()}`).join(", ")}</p>}
       <p>{c.history}</p>
       {c.career_line.length > 0 && <p><b>Career:</b> {c.career_line.map((s) => `${s.label} ${s.value.toLocaleString()}`).join(", ")}</p>}
       <div className="ucard-table" role="region" aria-label={`${c.display_name} seasons`} tabIndex={0}>
@@ -106,10 +110,10 @@ export default function UltimateCard({ card: c, used }: { card: UCard; used?: nu
         type="button"
         className="ucard-flip"
         aria-pressed={flipped}
-        aria-label={`${c.display_name}, ${c.rarity} ${c.series} card, rated ${c.rating}. ${flipped ? "Show front" : "Show back"} (F)`}
+        aria-label={`Flip ${c.display_name}, ${c.rarity} ${c.series} card, rated ${c.rating}. ${flipped ? "Show front" : "Show back"} (F)`}
         onClick={() => setFlipped(!flipped)}
         onKeyDown={(e) => { if (e.key === "f" || e.key === "F") setFlipped(!flipped); }}
-      />
+      ><span aria-hidden="true">Flip</span></button>
       <div className="ucard-side front" aria-hidden={flipped}><Face c={c} /></div>
       <div className="ucard-side back" aria-hidden={!flipped}><Back c={c} used={used} /></div>
     </div>
