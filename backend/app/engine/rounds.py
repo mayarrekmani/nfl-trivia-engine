@@ -74,6 +74,27 @@ def new_question(
     return q
 
 
+def open_round(db: Session, session_id: uuid.UUID) -> Question | None:
+    """The session's unrevealed round, with the session locked as new_question locks it."""
+    db.execute(select(GameSession.id).where(GameSession.id == session_id).with_for_update())
+    return db.scalars(
+        select(Question)
+        .where(Question.session_id == session_id, Question.revealed_at.is_(None))
+        .with_for_update()
+    ).first()
+
+
+def show_prepared(q: Question) -> None:
+    """A round made ahead is first shown now, so its clock starts now."""
+    shift = clock.now() - q.created_at
+    q.payload = {k: v for k, v in q.payload.items() if k != "ahead"}
+    if q.started_at is not None:
+        q.started_at += shift
+    if q.ends_at is not None:
+        q.ends_at += shift
+    q.created_at += shift  # claims are refused for rounds created long ago
+
+
 def lock_question(db: Session, question_id: uuid.UUID) -> Question | None:
     sid = db.scalar(select(Question.session_id).where(Question.id == question_id))
     if sid is not None:  # session first, as new_question does
@@ -108,14 +129,14 @@ def attempts_left(db: Session, q: Question) -> int | None:
 
 
 def end_round(db: Session, q: Question) -> None:
-    """Idempotent. A round that ends without a correct answer resets the streak."""
+    """Idempotent. A shown round that ends without a correct answer resets the streak."""
     if q.revealed_at is not None:
         return
     q.revealed_at = clock.now()
     got = db.scalar(
         select(func.count()).where(UserAnswer.question_id == q.id, UserAnswer.result == "correct")
     )
-    if not got and q.session_id:
+    if not got and q.session_id and "ahead" not in q.payload:  # nobody saw it
         stats_of(db, q.session_id, lock=True).streak = 0
 
 
@@ -195,6 +216,8 @@ def history(db: Session, session_id: uuid.UUID) -> list[dict[str, Any]]:
     for q in db.scalars(
         select(Question).where(Question.session_id == session_id).order_by(Question.created_at)
     ):
+        if "ahead" in q.payload:
+            continue
         done = is_over(q)
         ans = db.execute(  # a picked answer is stored as an id: history shows the name (R316)
             select(UserAnswer, Player.display_name)

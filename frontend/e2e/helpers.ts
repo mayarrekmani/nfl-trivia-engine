@@ -229,7 +229,7 @@ export async function submitWithEnter(page: Page): Promise<void> {
 /** Next round from the reveal; resolves the response of whichever call starts it (/game/next or /game/generate). */
 export async function nextRoundResponse(page: Page): Promise<Response> {
   const next = page.waitForResponse(
-    (r) => r.request().method() === "POST" && /\/game\/(next|generate)$/.test(r.url()),
+    (r) => r.request().method() === "POST" && /\/game\/(next|generate)$/.test(r.url()) && r.status() === 201, // 204 is the round prepared ahead
   );
   await page.getByRole("button", { name: "Next round" }).click();
   return next;

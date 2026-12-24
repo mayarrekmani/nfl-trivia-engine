@@ -1,7 +1,9 @@
+import random
 import uuid
+from collections.abc import Callable
 from typing import Annotated, Any, get_args
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response
 from sqlalchemy.orm import Session
 
 from app.accounts import service as accounts
@@ -11,7 +13,7 @@ from app.config import settings
 from app.db.models import Account, GameSession, Player, Question
 from app.engine import clock, rounds, surprise
 from app.engine.scoring import BASE, MULTIPLIER, endless_multiplier
-from app.nfl import categories, detective, generation, validation
+from app.nfl import categories, detective, generation, milestones, validation
 from app.nfl.data import FIRST_SEASON, info
 
 router = APIRouter(prefix="/game")
@@ -85,25 +87,69 @@ def _playable(db: Session, session_id: uuid.UUID, user: Account | None) -> GameS
     return sess
 
 
+def _round(
+    db: Session, sess: GameSession, key: Any, ahead: bool, make: Callable[[], Question]
+) -> s.Challenge | Response:
+    """Hands out a new round, or with `ahead` prepares it and sends nothing about it (R620)."""
+    q = rounds.open_round(db, sess.id)
+    waiting = q is not None and q.payload.get("ahead") == key
+    try:
+        if ahead:  # never ends a round the player is still looking at
+            if not waiting and (q is None or "ahead" in q.payload or rounds.is_over(q)):
+                q = make()
+                q.payload = q.payload | {"ahead": key}
+            db.commit()
+            return Response(status_code=204)
+        if waiting:
+            assert q is not None
+            rounds.show_prepared(q)
+        else:
+            q = make()
+    except generation.NoValidCombination:
+        db.rollback()
+        raise HTTPException(409, "no_valid_combination") from None
+    db.commit()
+    return _challenge(db, q)
+
+
+def _roulette_mix(db: Session, st: dict[str, Any]) -> bool:
+    """Whether this roulette round may be a single-season milestone instead (R621)."""
+    return (
+        st["mode"] == "statistical_roulette"
+        and settings.enabled("challenges2")
+        and st["round_type"] == "single"
+        and not st["include_postseason"]
+        and st["season_range"] == [FIRST_SEASON, info(db).cutoff]
+        and random.random() < settings.milestone_chance
+    )
+
+
 def _generate(
     db: Session,
     sess: GameSession,
     over: s.SettingsIn,
     keep: dict[str, Any],
     avoid: dict[str, Any],
-) -> s.Challenge:
+    ahead: bool = False,
+) -> s.Challenge | Response:
     if sess.mode not in get_args(s.Mode):
         raise HTTPException(422, "this session belongs to another mode")
     st = _resolve(db, sess.settings, over)
-    try:
-        q = generation.generate(db, sess, st, keep, avoid)
-    except generation.NoValidCombination:
-        db.rollback()
-        raise HTTPException(409, "no_valid_combination") from None
-    if settings.enabled("arcade"):
-        surprise.maybe(db, q)
-    db.commit()
-    return _challenge(db, q)
+
+    def make() -> Question:
+        kinds = None
+        if not keep and not avoid and _roulette_mix(db, st):
+            level = st["difficulty"]
+            level = random.choice(milestones.TIERS) if level == "random" else level
+            q = milestones.new_round(db, sess, level)
+            kinds = ("double",)  # it has no timer
+        else:
+            q = generation.generate(db, sess, st, keep, avoid)
+        if settings.enabled("arcade"):
+            surprise.maybe(db, q, kinds)
+        return q
+
+    return _round(db, sess, {"st": st, "keep": keep, "avoid": avoid}, ahead, make)
 
 
 @router.post("/session", response_model=s.SessionOut, status_code=201)
@@ -134,7 +180,7 @@ def get_session_detail(session_id: uuid.UUID, db: Db, user: User) -> s.SessionDe
 
 
 @router.post("/generate", response_model=s.Challenge, status_code=201)
-def generate(body: s.GenerateIn, db: Db, user: User) -> s.Challenge:
+def generate(body: s.GenerateIn, db: Db, user: User) -> s.Challenge | Response:
     over = s.SettingsIn.model_validate(body.model_dump(include=set(s.SettingsIn.model_fields)))
     if body.session_id:
         sess = _playable(db, body.session_id, user)
@@ -151,11 +197,12 @@ def generate(body: s.GenerateIn, db: Db, user: User) -> s.Challenge:
         over,
         body.keep.model_dump(exclude_none=True),
         body.avoid.model_dump(exclude_none=True),
+        body.ahead,
     )
 
 
 @router.post("/next", response_model=s.Challenge, status_code=201)
-def next_challenge(body: s.NextIn, db: Db, user: User) -> s.Challenge:
+def next_challenge(body: s.NextIn, db: Db, user: User) -> s.Challenge | Response:
     return _generate(db, _playable(db, body.session_id, user), s.SettingsIn(), {}, {})
 
 

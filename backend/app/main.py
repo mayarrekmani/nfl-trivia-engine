@@ -14,7 +14,6 @@ from app.api import (
     avatar,
     battles,
     cards,
-    challenges,
     connections,
     daily,
     detective,
@@ -66,7 +65,6 @@ app.include_router(season.router)
 app.include_router(battles.router)
 app.include_router(upgrades.router)
 app.include_router(connections.router)
-app.include_router(challenges.router)
 
 
 @app.exception_handler(RequestValidationError)

@@ -74,6 +74,7 @@ class GenerateIn(SettingsIn):
     session_id: uuid.UUID | None = None
     keep: Keep = Field(default_factory=Keep)
     avoid: Keep = Field(default_factory=Keep)  # same keys; the new challenge must not use them
+    ahead: bool = False  # prepare the next round now, send nothing about it
 
     @model_validator(mode="after")
     def _disjoint(self) -> GenerateIn:

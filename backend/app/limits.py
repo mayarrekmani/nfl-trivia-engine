@@ -17,7 +17,6 @@ NEW_ROUND_PATHS = {
     "/game/generate",
     "/game/next",
     "/detective/start",
-    "/challenges/start",
     "/connections/start",
     "/endless/next",
     "/dreamteam/start",

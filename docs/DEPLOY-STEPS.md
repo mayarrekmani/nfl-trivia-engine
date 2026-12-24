@@ -139,7 +139,7 @@ For each row, in this order: on Render open **Environment**, add the name to the
 | 19 | `quests` | `arcade` | Answer one question correctly, see the **First down** message, open the trophy case on your profile. |
 | 20 | `cards` | `arcade` | Name one player correctly, see the new card on the reward screen, open **Cards**. |
 | 21 | `connections` | `grid` | **Connections**, **Start round**, pick a choice, see **The connection**. |
-| 22 | `challenges2` | | **Milestones**, **Start round**, **Give up**, see the list of players. |
+| 22 | `challenges2` | | **Statistical Roulette**; about one round in four asks for a single-season mark (Milestones, merged in v1.5.0). |
 
 Last checks:
 

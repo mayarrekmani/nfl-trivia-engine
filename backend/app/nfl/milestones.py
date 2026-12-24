@@ -17,7 +17,7 @@ from app.nfl import eligibility as el
 from app.nfl import tiers
 from app.nfl.categories import CATEGORIES, available
 from app.nfl.data import info
-from app.nfl.generation import NoValidCombination, provenance
+from app.nfl.generation import NoValidCombination, provenance, recent
 
 # category -> the season total asked for, easy to expert
 MILESTONES = {
@@ -43,21 +43,20 @@ def new_round(db: Session, session: GameSession, difficulty: str) -> Question:
     need = tune.FAMOUS_MIN.get(difficulty, 0)
     cats = [c for c in MILESTONES if c in available()]
     random.shuffle(cats)
-    # the asked tier first, then easier lines: a thin season range must still give a question
-    for tier in range(wanted, -1, -1):
-        for cat in cats:
-            threshold = MILESTONES[cat][tier]
-            rules: el.Rules = {
-                "category": cat, "scope": "any_season", "season": None,
-                "season_range": st["season_range"], "types": ["REG"], "team": None,
-                "positions": list(CATEGORIES[cat].positions), "threshold": threshold,
-                "exclude_player_id": None,
-            }  # fmt: skip
-            if (n := el.count(db, rules)) and el.famous(db, rules, famous) >= need:
-                break
-        else:
-            continue
-        break
+    asked = recent(db, session)[0]  # their answers have been revealed (R23)
+    # the asked tier first, then easier lines; a repeat only when there is nothing else
+    lines = [(tier, cat) for tier in range(wanted, -1, -1) for cat in cats]
+    lines.sort(key=lambda x: ("milestone", x[1], MILESTONES[x[1]][x[0]]) in asked)
+    for tier, cat in lines:
+        threshold = MILESTONES[cat][tier]
+        rules: el.Rules = {
+            "category": cat, "scope": "any_season", "season": None,
+            "season_range": st["season_range"], "types": ["REG"], "team": None,
+            "positions": list(CATEGORIES[cat].positions), "threshold": threshold,
+            "exclude_player_id": None,
+        }  # fmt: skip
+        if (n := el.count(db, rules)) and el.famous(db, rules, famous) >= need:
+            break
     else:
         raise NoValidCombination
     log.info("milestone %s %s %s: %d answers", TIERS[tier], cat, threshold, n)
@@ -80,6 +79,7 @@ def new_round(db: Session, session: GameSession, difficulty: str) -> Question:
     payload = {
         "public": public,
         "rules": rules,
+        "signature": ["milestone", cat, threshold],
         "round": {"round_type": "single", "max_attempts": 3, "ends_on_correct": True},
     }
     return rounds.new_question(db, session, "milestone", payload, prov, "single", 0)

@@ -45,11 +45,12 @@ export default function Roulette() {
       {g.phase === "loading" && !g.error && <ChallengeCard challenge={null} />}
       {(playing || ended) && (
         <div className="play r">
-          <div className="a-challenge">
-            {ready ? <RouletteCard c={c} cats={cats} over={!!ended} offsetMs={g.offsetMs} onExpire={g.expire} /> : <ChallengeCard challenge={null} />}
+          {/* laid out but hidden while the wheel turns, so nothing moves when it lands */}
+          <div className={`a-challenge ${ready ? "" : "waiting"}`}>
+            <RouletteCard key={c.challenge_id} c={c} cats={cats} over={!!ended} offsetMs={g.offsetMs} onExpire={g.expire} />
           </div>
-          {playing && ready && (
-            <div className="a-input stack" ref={input}>
+          {playing && (
+            <div className={`a-input stack ${ready ? "" : "waiting"}`} ref={input}>
               <AnswerInput onSubmit={g.submit} busy={g.busy} flash={flash} />
               <StatusMessage tone={g.last?.result === "correct" ? "ok" : g.last ? "bad" : undefined}>{last}</StatusMessage>
               <div><button type="button" className="btn ghost" onClick={g.giveUp} disabled={g.busy}>{c.round_type === "unlimited" ? "End round" : "Give up"}</button></div>

@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     client_ip_header: str = ""
     # Shared with the website's server, which forwards signed-in requests and the visitor address.
     proxy_secret: str = ""
+    milestone_chance: float = 0.25  # roulette rounds that ask a single-season milestone
     surprise_chance: float = 0.08  # Phase 3 bonus rounds; 0 in tests
     features: str = ""  # names from FEATURES, "all" (v1.1.0) or "everything"
 

@@ -9,7 +9,7 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 ## The modes
 
 - **Who's that player?** You see a headshot and name the player. Three attempts. Difficulty changes how well known the players are.
-- **Statistical Roulette.** You get a statistic, a threshold and often a team, for example "Name a player with 4,000+ career passing yards who played for the Steelers." Any player who fits is a correct answer. A repeated player does not score twice.
+- **Statistical Roulette.** You get a statistic, a threshold and often a team, for example "Name a player with 4,000+ career passing yards who played for the Steelers." Any player who fits is a correct answer. A repeated player does not score twice. Some rounds ask for a single-season mark instead.
 
 - **Career Detective.** Clues about one career arrive one at a time; fewer clues score more. The photo comes last.
 - **Dream Team Builder.** Fill an eight-slot lineup under one rule (a random team, a season, a name theme) and compare it with the best possible one.
@@ -18,7 +18,6 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 
 - **Endless.** Three lives, mixed questions, rising difficulty and a ranked best run.
 - **Connections.** Four players, four possible links, one of them true for all four.
-- **Milestones.** Name a player who reached a single-season mark.
 - **Dream Team spin draft.** A wheel sets the rule for each of the eight picks.
 
 ## v1.4.0: season mode and card battles

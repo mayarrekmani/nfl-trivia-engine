@@ -1,15 +1,16 @@
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 
 from app.accounts import service as accounts
 from app.api import schemas as s
 from app.api.deps import Db, User, require
-from app.api.game import _challenge, _locked, _playable, _resolve
+from app.api.game import _locked, _playable, _resolve, _round
 from app.config import settings
+from app.db.models import Question
 from app.engine import rounds, surprise
-from app.nfl import detective, generation
+from app.nfl import detective
 
 router = APIRouter(prefix="/detective", dependencies=[Depends(require("detective"))])
 
@@ -19,6 +20,7 @@ MODE = "career_detective"
 class StartIn(BaseModel):
     difficulty: s.Difficulty | None = None
     session_id: uuid.UUID | None = None
+    ahead: bool = False
 
 
 class ClueOut(BaseModel):
@@ -27,7 +29,7 @@ class ClueOut(BaseModel):
 
 
 @router.post("/start", response_model=s.Challenge, status_code=201)
-def start(body: StartIn, db: Db, user: User) -> s.Challenge:
+def start(body: StartIn, db: Db, user: User) -> s.Challenge | Response:
     over = s.SettingsIn(difficulty=body.difficulty)
     if body.session_id:
         sess = _playable(db, body.session_id, user)
@@ -39,15 +41,14 @@ def start(body: StartIn, db: Db, user: User) -> s.Challenge:
         sess = rounds.create_session(db, MODE, st)
         accounts.own(db, sess.id, user)
     sess.settings = st  # the next round keeps the chosen difficulty
-    try:
+
+    def make() -> Question:
         q = detective.start(db, sess, st)
-    except generation.NoValidCombination:
-        db.rollback()
-        raise HTTPException(409, "no_valid_combination") from None
-    if settings.enabled("arcade"):
-        surprise.maybe(db, q, ("double",))  # no timer on these screens
-    db.commit()
-    return _challenge(db, q)
+        if settings.enabled("arcade"):
+            surprise.maybe(db, q, ("double",))  # no timer on these screens
+        return q
+
+    return _round(db, sess, st, body.ahead, make)
 
 
 @router.post("/clue", response_model=ClueOut)

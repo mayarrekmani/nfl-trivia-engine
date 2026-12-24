@@ -150,7 +150,7 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [x] R118 Four players, four options, exactly one true for all four; others false for at least one; tiers. Tests: `test_connections.py`.
 
 ## New challenge types (G9, flag `challenges2`)
-- [x] R119 Single-season and, where data allows, single-game milestones; never an empty answer set. Tests: `test_challenges2.py`.
+- [x] R119 Single-season and, where data allows, single-game milestones; never an empty answer set. Tests: `test_milestones.py`.
 
 ## Hall of Fame (G10)
 - [x] R120 Records, best lineups, rarest cards, top achievements and leaderboard tabs; accessibility and release. Tests: `hall.spec.ts`.
@@ -300,8 +300,8 @@ Design in docs/game-design.md (Phase 7); choices in docs/phase7-decisions.md.
 - [x] R612 A first visit shows a skippable, keyboard-accessible 5 to 7 card walkthrough, reopened by How to play; seen state per account, or local when anonymous. Test: `howto.spec.ts, test_howto.py`.
 
 ## Smoother transitions (L3)
-- [ ] R620 Who's That Player, Roulette, Detective, Connections and Endless prefetch the next round, keep a stable layout with skeletons, and continue on Enter; no scoring change. Test: `transitions.spec.ts`.
-- [ ] R621 Milestones is a round type inside Statistical Roulette; its old routes redirect there. Test: `test_milestones.py, milestones.spec.ts`.
+- [x] R620 Who's That Player, Roulette, Detective, Connections and Endless prefetch the next round, keep a stable layout with skeletons, and continue on Enter; no scoring change. Test: `test_prepared.py, transitions.spec.ts`.
+- [x] R621 Milestones is a round type inside Statistical Roulette; its old routes redirect there. Test: `test_milestones.py, milestones.spec.ts`.
 - [ ] R630 Every shown card flips by click, F or a Flip button, with a reduced-motion cross-fade, without any server call or selection change. Test: `flip.spec.ts`.
 
 ## Card stats and rating (L4)

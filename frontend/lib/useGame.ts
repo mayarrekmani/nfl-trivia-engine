@@ -31,6 +31,7 @@ export function useGame(mode: Mode) {
   const statsRef = useRef<Stats | null>(null);
   const lastOver = useRef<Partial<Settings>>({}); // the setup the player chose; /game/next would ignore it
   const prevPhase = useRef<Phase>("idle");
+  const ahead = useRef<Promise<unknown>>(Promise.resolve()); // the next round being prepared
 
   const go = (p: Phase) => { phaseRef.current = p; setPhase(p); };
   const putStats = (x: Stats) => { statsRef.current = x; setStats(x); };
@@ -84,13 +85,23 @@ export function useGame(mode: Mode) {
     return () => window.removeEventListener(LEVEL_EVENT, hear);
   }, []);
 
+  const request = (id: string | null, over: Partial<Settings>, keep?: Keep, avoid?: Keep): GenerateBody =>
+    ({ ...over, mode, ...(id ? { session_id: id } : {}), ...(keep ? { keep } : {}), ...(avoid ? { avoid } : {}) });
+  const chosenOver = (over: Partial<Settings>) => (picked.current ? { ...over, difficulty: picked.current } : over);
+
+  // While the result is read, the server prepares the next round (R620). It sends nothing, so failing costs nothing.
+  useEffect(() => {
+    if (reveal && sid.current) ahead.current = api.generate({ ...request(sid.current, chosenOver(lastOver.current)), ahead: true }).catch(() => {});
+  }, [reveal]); // eslint-disable-line react-hooks/exhaustive-deps
+
   /** Resolves to the error, or null on success. Only shows "loading" from idle, so a failed reroll leaves the open round playable. */
   const generate = useCallback((over: Partial<Settings> = {}, keep?: Keep, avoid?: Keep) => run(async (live) => {
     const fromIdle = phaseRef.current === "idle";
     if (fromIdle) go("loading");
-    if (picked.current) over = { ...over, difficulty: picked.current };
+    over = chosenOver(over);
     if (Object.keys(over).length) lastOver.current = over;
-    const body = (id: string | null): GenerateBody => ({ ...over, mode, ...(id ? { session_id: id } : {}), ...(keep ? { keep } : {}), ...(avoid ? { avoid } : {}) });
+    const body = (id: string | null) => request(id, over, keep, avoid);
+    await ahead.current;
     let c: Challenge;
     try { c = await api.generate(body(sid.current)); } catch (e) {
       if (!(e instanceof ApiError && e.status === 404 && sid.current)) { if (fromIdle && live()) go("idle"); throw e; }
