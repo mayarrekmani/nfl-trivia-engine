@@ -14,7 +14,7 @@ from app.api.game import _locked, _playable, _stats
 from app.config import settings
 from app.db.models import Account, Player, Question, UserAnswer
 from app.engine import clock, rounds
-from app.nfl import daily, players
+from app.nfl import daily, pictures, players
 from app.nfl import grid as g
 from app.nfl.data import FIRST_SEASON, info
 
@@ -33,6 +33,9 @@ class StartIn(BaseModel):
 class Label(BaseModel):
     kind: str
     label: str
+    value: str
+    color: str | None = None  # of the crest drawn for a team or college
+    color2: str | None = None
 
 
 class Cell(BaseModel):
@@ -43,6 +46,9 @@ class Cell(BaseModel):
     points: int = 0
     eligible: int | None = None  # shown once the cell is filled or the round is over
     examples: list[str] | None = None  # after the round, for empty cells
+    picture: str | None = None
+    credit: str | None = None
+    credit_url: str | None = None
 
 
 class GridOut(BaseModel):
@@ -74,19 +80,28 @@ def _view(db: Session, q: Question) -> dict[str, Any]:
     assert q.session_id is not None
     grid, filled = q.payload["grid"], q.payload["cells"]
     over = rounds.is_over(q)
+    seen = pictures.pictures(db, [c["player_id"] for c in filled.values()])
+
+    def header(c: dict[str, Any]) -> dict[str, Any]:
+        first, second = g.crest_colors(db, c["kind"], c["value"])
+        return c | {"color": first, "color2": second}
+
     cells = []
     for r in range(3):
         for c in range(3):
             got = filled.get(f"{r},{c}")
             cell: dict[str, Any] = {"row": r, "col": c} | (got or {})
+            if got:
+                cell |= seen[got["player_id"]]
             if got or over:
                 cell["eligible"] = grid["counts"][r][c]
             if over and not got:
                 cell["examples"] = q.payload["examples"][f"{r},{c}"]
             cells.append(cell)
     return {
-        "challenge_id": q.id, "session_id": q.session_id, "rows": grid["rows"],
-        "cols": grid["cols"], "cutoff": grid["cutoff"], "cells": cells,
+        "challenge_id": q.id, "session_id": q.session_id,
+        "rows": [header(c) for c in grid["rows"]],
+        "cols": [header(c) for c in grid["cols"]], "cutoff": grid["cutoff"], "cells": cells,
         "guesses_left": g.GUESSES - q.payload["used"], "over": over,
         "stats": _stats(db, q.session_id),
     }  # fmt: skip

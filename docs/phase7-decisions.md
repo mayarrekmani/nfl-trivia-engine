@@ -26,6 +26,8 @@
 | L5a | Double spin is exact, not best-effort: the best lineup gives each spin its own slot and never uses a player twice, so no on-screen caveat | A small search solves it |
 | L5b | Today's draft has no double spin | It must be the same for everyone, and its order is fixed by team |
 | L5c | A filled field circle opens the player's best catalogue card (it flips); without one, the picture and name | A lineup pick is a player, not an owned card |
+| L6a | Crests are a shield drawn in code: team colours from the data, college colours in `nfl/grid.py`, initials, never a logo | L0a |
+| L6b | "Went to X" now reads "Played at X" on the Grid; milestone, draft and position headers stay words | R662 |
 
 ## UX review
 
@@ -38,3 +40,5 @@ L3: the column beside the spinning wheel was blank (now a skeleton the size of t
 L4: the card front leads with the five stats in one row and a Flip pill; the season's numbers moved to the back.
 
 L5: the lineup list had turned into tall empty cards (album styles leaking); the highlighted slot gave away the position wheel before it stopped.
+
+L6: the data-table padding squeezed the squares; hidden tooltips still widened the page.

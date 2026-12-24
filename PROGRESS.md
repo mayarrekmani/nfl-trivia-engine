@@ -10,7 +10,8 @@
 - L3 done (#118): next round prepared ahead, card swap, Milestones merged into Roulette
 - L4 done (#119): five card stats (model s1, rating v3, 538 cards), Flip control; no migration, needs a data reload
 - L5 done (#120): pictures in Dream Team, clickable field, double spin
-- Next: L6..L11. Card stats (L4) should avoid new columns on `cards` (main deploys before migrations)
+- L6 done (#121): larger Grid, pictures in squares, drawn crests with tooltips
+- Next: L7..L11. Card stats (L4) should avoid new columns on `cards` (main deploys before migrations)
 
 ## Owner to do
 - docs/DEPLOY-STEPS.md section I (data reload, v1.3.1), then section J (migrations, lock-down, flags)

@@ -316,9 +316,9 @@ Design in docs/game-design.md (Phase 7); choices in docs/phase7-decisions.md.
 - [x] R652 Double spin needs a rule wheel and a position wheel per pick, server-checked; the best team respects both, and says so if best-effort. Test: `test_dreamspin.py, dreamspin.spec.ts`.
 
 ## Grid upgrades (L6)
-- [ ] R660 The Grid fills the available space with readable cells on phone and desktop. Test: `grid.spec.ts, mobile.spec.ts`.
-- [ ] R661 A filled cell shows the player's picture. Test: `grid.spec.ts`.
-- [ ] R662 College and team headers are original crest badges with accessible names and 'Played at X' tooltips; undrafted stays text. Test: `grid.spec.ts`.
+- [x] R660 The Grid fills the available space with readable cells on phone and desktop. Test: `grid.spec.ts` (desktop and mobile projects).
+- [x] R661 A filled cell shows the player's picture. Test: `grid.spec.ts`.
+- [x] R662 College and team headers are original crest badges with accessible names and 'Played at X' tooltips; undrafted stays text. Test: `grid.spec.ts`.
 
 ## Packs, collection, cleanup (L7)
 - [ ] R670 Packs page: distinct pack designs, odds before buying, coins shown, a satisfying buy. Test: `packs.spec.ts`.
