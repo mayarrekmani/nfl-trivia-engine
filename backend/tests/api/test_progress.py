@@ -128,7 +128,7 @@ def test_R318_surprises_come_at_the_documented_rate() -> None:
     assert surprise.chance(0) == 0
 
 
-@pytest.mark.parametrize("path", ["/detective/start", "/challenges/start"])
+@pytest.mark.parametrize("path", ["/detective/start"])
 def test_R318_every_guessing_mode_can_be_a_surprise(client, monkeypatch, path) -> None:
     monkeypatch.setattr(settings, "surprise_chance", 1.0)
     assert client.post(path, json={}).json()["surprise"] == "double"

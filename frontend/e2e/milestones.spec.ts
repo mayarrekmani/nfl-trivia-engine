@@ -1,13 +1,27 @@
 import axeCore from "axe-core";
 import { expect, roundOver, test } from "./helpers";
 
-test("R119 a milestone round: give up, see who did it, Enter for the next", async ({ page }) => {
+test("R621 old Milestones links open Roulette, and Home no longer lists Milestones", async ({ page }) => {
   await page.goto("/milestones");
+  await expect(page).toHaveURL(/\/roulette$/);
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /Statistical Roulette/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Milestones/ })).toHaveCount(0);
+});
+
+test("R621 a milestone round in Roulette reads as one, and Enter goes on", async ({ page }) => {
+  // the e2e server never rolls one (backend tests cover the mix), so the first answer is relabelled
+  await page.route("**/game/generate", async (route) => {
+    const res = await route.fetch();
+    const body = await res.json();
+    await route.fulfill({ response: res, json: { ...body, mode: "milestone", scope: "season", season: null, season_range: null, team: null } });
+    await page.unroute("**/game/generate");
+  });
+  await page.goto("/roulette");
   await page.getByRole("button", { name: "Start round" }).click();
-  await expect(page.getByRole("heading", { name: /in a single season/ })).toBeVisible();
+  await expect(page.getByText("Single season, any one season")).toBeVisible();
   await page.getByRole("button", { name: "Give up" }).click();
   await expect(roundOver(page)).toBeFocused();
-  await expect(page.getByRole("table").first()).toBeVisible();
   await page.evaluate(axeCore.source);
   await page.waitForTimeout(400); // entry animations fade in
   expect(await page.evaluate(async () => (await (window as unknown as { axe: typeof axeCore }).axe.run()).violations.map((v) => `${v.id}: ${v.nodes[0].html}`))).toEqual([]);

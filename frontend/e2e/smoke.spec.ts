@@ -15,7 +15,7 @@ test("all modes appear without a reload when the server is still waking up", asy
   await page.goto("/");
   await expect(page.getByText("Waking up the game server", { exact: false })).toBeVisible();
   await expect(page.locator(".go-play ul.tiles > li")).toHaveCount(2);
-  await expect(page.locator(".go-play ul.tiles > li")).toHaveCount(8, { timeout: 15_000 });
+  await expect(page.locator(".go-play ul.tiles > li")).toHaveCount(7, { timeout: 15_000 });
   await expect(page.getByText("Waking up the game server", { exact: false })).toHaveCount(0);
 });
 

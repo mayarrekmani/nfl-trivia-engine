@@ -98,7 +98,7 @@ export interface Meta {
 }
 export interface Category { key: string; label: string; unit: string; position_groups: string[] }
 export type Keep = Partial<{ team: string; position: string; season: number; category: string; difficulty: string; player: string }>;
-export type GenerateBody = Partial<Settings> & { mode: Mode; session_id?: string; keep?: Keep; avoid?: Keep };
+export type GenerateBody = Partial<Settings> & { mode: Mode; session_id?: string; keep?: Keep; avoid?: Keep; ahead?: boolean };
 
 export class ApiError extends Error {
   constructor(public status: number, public detail: string) {
@@ -263,10 +263,8 @@ export const api = {
   setDifficulty: (difficulty: Level) => { level = Promise.resolve(difficulty); return mine<Progress>("/progress/difficulty", { difficulty }); },
   generate: async (b: GenerateBody) => {
     const d = b.difficulty ?? (b.session_id ? undefined : await chosen()); // a running session keeps its own
-    return b.mode === "milestone"
-      ? post<Challenge>("/challenges/start", { difficulty: d, session_id: b.session_id })
-      : b.mode === "career_detective"
-      ? post<Challenge>("/detective/start", { difficulty: d, session_id: b.session_id })
+    return b.mode === "career_detective"
+      ? post<Challenge>("/detective/start", { difficulty: d, session_id: b.session_id, ahead: b.ahead })
       : post<Challenge>("/game/generate", { ...b, difficulty: d });
   },
   clue: (challenge_id: string) => post<{ clues: Clue[]; total: number }>("/detective/clue", { challenge_id }),
@@ -278,7 +276,7 @@ export const api = {
   reveal: (challenge_id: string) => heard(post<Reveal>("/game/reveal", { challenge_id }), () => "reveal").then((r) => paid(challenge_id, r)),
   endlessNext: async (session_id?: string) => post<Run>("/endless/next", { session_id, ...(session_id ? {} : { difficulty: await chosen() }) }),
   endlessState: (session_id: string) => post<Run>("/endless/state", { session_id }),
-  connections: async (b: { session_id?: string; difficulty?: string; daily?: boolean }) => post<Challenge>("/connections/start", { ...b, difficulty: b.daily ? undefined : b.difficulty ?? await chosen() }),
+  connections: async (b: { session_id?: string; difficulty?: string; daily?: boolean; ahead?: boolean }) => post<Challenge>("/connections/start", { ...b, difficulty: b.daily ? undefined : b.difficulty ?? await chosen() }),
   dreamOptions: () => call<{ themes: string[] }>("/dreamteam/options"),
   dreamStart: async (b: { constraint: string; theme?: string; timed: boolean; session_id?: string }) => post<Lineup>("/dreamteam/start", { ...b, difficulty: await chosen() }),
   dreamSearch: (challenge_id: string, slot: SlotName, q: string, signal?: AbortSignal) =>

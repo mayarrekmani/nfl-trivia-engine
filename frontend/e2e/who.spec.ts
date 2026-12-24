@@ -110,6 +110,7 @@ test("R6 a broken image shows the fallback and the round stays playable", async 
 test("R6 a missing headshot shows the fallback", async ({ page }) => {
   let original = "";
   await page.route("**/game/generate", async (route) => {
+    if (route.request().postDataJSON().ahead) return route.continue(); // the round prepared ahead has no body
     const res = await route.fetch();
     const body = await res.json();
     original = body.headshot_url;

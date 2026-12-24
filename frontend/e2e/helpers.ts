@@ -178,7 +178,7 @@ export async function startRound(page: Page, s: Setup): Promise<Target> {
   if (s.players) await page.getByLabel("Players").selectOption({ label: s.players });
   if (s.round) await page.getByRole("radio", { name: s.round }).check();
   if (s.limit) await page.getByLabel("Time limit in seconds").fill(String(s.limit));
-  const generated = page.waitForResponse((r) => r.url().endsWith("/game/generate") && r.request().method() === "POST");
+  const generated = page.waitForResponse((r) => r.url().endsWith("/game/generate") && r.request().method() === "POST" && r.status() !== 204); // 204 is the round prepared ahead
   await page.getByRole("button", { name: "Start round" }).click();
   return targetOf(await generated);
 }
@@ -229,7 +229,7 @@ export async function submitWithEnter(page: Page): Promise<void> {
 /** Next round from the reveal; resolves the response of whichever call starts it (/game/next or /game/generate). */
 export async function nextRoundResponse(page: Page): Promise<Response> {
   const next = page.waitForResponse(
-    (r) => r.request().method() === "POST" && /\/game\/(next|generate)$/.test(r.url()),
+    (r) => r.request().method() === "POST" && /\/game\/(next|generate)$/.test(r.url()) && r.status() === 201, // 204 is the round prepared ahead
   );
   await page.getByRole("button", { name: "Next round" }).click();
   return next;
@@ -354,7 +354,7 @@ export async function startStatRound(page: Page, s: StatSetup, button = "Start r
   if (s.to) await page.getByLabel("To season").selectOption(String(s.to));
   if (s.postseason !== undefined) await page.getByRole("checkbox", { name: "Include postseason" }).setChecked(s.postseason);
   if (s.team !== undefined) await page.getByRole("checkbox", { name: "Add a team constraint" }).setChecked(s.team);
-  const generated = page.waitForResponse((r) => r.url().endsWith("/game/generate") && r.request().method() === "POST");
+  const generated = page.waitForResponse((r) => r.url().endsWith("/game/generate") && r.request().method() === "POST" && r.status() !== 204); // 204 is the round prepared ahead
   await page.getByRole("button", { name: button }).click();
   return (await (await generated).json()) as StatChallenge;
 }

@@ -164,8 +164,13 @@ completion by position group and team. Only already named players are ever liste
 `/game/validate`, sending the option text as `answer`; one guess. The reveal carries `connection`.
 
 ## Milestones (feature `challenges2`)
-`POST /challenges/start {session_id?, difficulty?}` asks for a player who reached a season total in any one season.
-Answer and reveal with the `/game` endpoints. A line nobody reached is never asked.
+There is no endpoint of their own: about one Statistical Roulette round in four (`MILESTONE_CHANCE`) from
+`/game/generate` or `/game/next` asks for a player who reached a season total in any one season (`mode: "milestone"`).
+Only with one answer, regular season and the full season range. A line nobody reached is never asked.
+
+## Preparing the next round
+`/game/generate`, `/detective/start` and `/connections/start` accept `ahead: true`: the server makes the next round
+and answers 204 with nothing about it. The same request without `ahead` hands it out and starts its clock then.
 
 ## Sticker album (v1.3.1)
 `POST /ultimate/collection` also returns `pages: [{key, title, series, slots: [{no, card_id, display_name, position}]}]` (every catalogue card) and `rewards.pages`, the titles of pages finished and paid on this call (5 coins a slot, once).

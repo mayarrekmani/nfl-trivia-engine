@@ -56,7 +56,7 @@ export default function Detective() {
       {g.phase === "loading" && !g.error && <ChallengeCard challenge={null} />}
       {(playing || ended) && (
         <div className="play">
-          <div className="a-challenge"><ChallengeCard challenge={c} over={!!ended} /></div>
+          <div className="a-challenge"><ChallengeCard key={c.challenge_id} challenge={c} over={!!ended} /></div>
           {playing && (
             <div className="a-input stack">
               <AnswerInput onSubmit={g.submit} busy={g.busy} flash={flash} />

@@ -12,7 +12,7 @@ interface Tile { href: string; title: string; text: string; icon: IconName; mode
 
 const ICONS: Record<string, IconName> = {
   "/who": "user", "/roulette": "reroll", "/detective": "search", "/dreamteam": "star", "/grid": "grid",
-  "/endless": "flame", "/connections": "link", "/milestones": "flag",
+  "/endless": "flame", "/connections": "link",
 };
 
 /** Every place to go, as large buttons in three groups. */

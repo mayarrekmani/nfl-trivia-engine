@@ -33,7 +33,7 @@ export default function Who() {
       {g.phase === "loading" && !g.error && <ChallengeCard challenge={null} />}
       {(playing || ended) && (
         <div className="play">
-          <div className="a-challenge"><ChallengeCard challenge={c} over={!!ended} offsetMs={g.offsetMs} onExpire={g.expire} /></div>
+          <div className="a-challenge"><ChallengeCard key={c.challenge_id} challenge={c} over={!!ended} offsetMs={g.offsetMs} onExpire={g.expire} /></div>
           {playing && (
             <div className="a-input stack">
               {c.choices?.length

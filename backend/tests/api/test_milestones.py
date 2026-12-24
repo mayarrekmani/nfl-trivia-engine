@@ -7,11 +7,15 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.db.models import Question
 from app.nfl import eligibility as el
-from app.nfl import milestones
+
+
+@pytest.fixture(autouse=True)
+def every_roulette_round_is_a_milestone(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "milestone_chance", 1.0)
 
 
 def start(client: TestClient, **body: object) -> dict:
-    r = client.post("/challenges/start", json=body)
+    r = client.post("/game/generate", json={"mode": "statistical_roulette", **body})
     assert r.status_code == 201, r.text
     return r.json()
 
@@ -56,11 +60,42 @@ def test_R119_one_season_counts_not_the_career(client: TestClient, db: Session) 
     assert out["result"] == "correct" and out["round_over"] and out["value"] == value
 
 
-def test_R119_thresholds_nobody_reached_are_never_asked(client, monkeypatch) -> None:
-    monkeypatch.setattr(milestones, "MILESTONES", {"rushing_yards": (10**6,) * 4})
-    assert client.post("/challenges/start", json={}).status_code == 409
+def test_R621_milestones_are_roulette_rounds(client: TestClient) -> None:
+    ch = start(client)
+    assert ch["mode"] == "milestone" and ch["threshold"]
+    detail = client.get(f"/game/session/{ch['session_id']}").json()
+    assert detail["settings"]["mode"] == "statistical_roulette"
 
 
-def test_R119_off_by_flag(client, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    "body",
+    [{"round_type": "timed"}, {"include_postseason": True}, {"season_range": [2015, 2020]}],
+)
+def test_R621_a_chosen_setup_stays_a_plain_roulette_round(client: TestClient, body: dict) -> None:
+    assert start(client, **body)["mode"] == "statistical_roulette"
+
+
+def test_R621_off_by_flag(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "features", "")
+    assert start(client)["mode"] == "statistical_roulette"
+
+
+def test_R621_the_old_endpoint_is_gone(client: TestClient) -> None:
     assert client.post("/challenges/start", json={}).status_code == 404
+
+
+def test_R621_a_surprise_milestone_never_gets_a_timer(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "surprise_chance", 1.0)
+    ch = start(client)
+    assert ch["surprise"] == "double" and ch["ends_at"] is None
+
+
+def test_R23_a_session_is_not_asked_the_same_milestone_twice(client: TestClient) -> None:
+    ch = start(client)
+    seen = [(ch["stat_category"], ch["threshold"])]
+    for _ in range(8):
+        ch = start(client, session_id=ch["session_id"])
+        seen.append((ch["stat_category"], ch["threshold"]))
+    assert len(set(seen)) == len(seen)

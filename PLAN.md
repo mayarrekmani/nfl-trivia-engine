@@ -116,7 +116,7 @@ One branch `phase7/lN-name` and one PR per milestone; loop in PHASE7_PROMPT sect
 |---|---|---|
 | L1 | Bug fixes, QA leftovers, economy | R600, R601, R602, R603, R604, R605, R606, R607 |
 | L2 | Name, home page, how-to | R610, R611, R612 |
-| L3 | Smoother transitions | R620, R621, R630 |
+| L3 | Smoother transitions | R620, R621 (R630 moved to L4) |
 | L4 | Card stats and rating | R640, R641, R642, R643 |
 | L5 | Dream Team upgrades | R650, R651, R652 |
 | L6 | Grid upgrades | R660, R661, R662 |

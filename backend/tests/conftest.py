@@ -18,6 +18,7 @@ from app.main import app
 settings.rate_limit = False  # every test shares one address; test_limits.py turns it on
 settings.features = "everything"
 settings.surprise_chance = 0
+settings.milestone_chance = 0
 t.STREAK_PACK_CHANCE = 0
 
 

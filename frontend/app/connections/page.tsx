@@ -18,6 +18,7 @@ export default function Connections() {
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const working = useRef(false);
+  const ahead = useRef<Promise<unknown>>(Promise.resolve()); // the next round being prepared
 
   const act = async (fn: () => Promise<void>) => {
     if (working.current) return;
@@ -26,6 +27,7 @@ export default function Connections() {
     finally { working.current = false; setBusy(false); }
   };
   const start = (daily = false) => act(async () => {
+    await ahead.current;
     const stored = daily ? localStorage.getItem(DAILY) ?? undefined : c?.session_id;
     const b = { difficulty, daily };
     const next = await api.connections({ ...b, session_id: stored }).catch((e) => {
@@ -39,7 +41,10 @@ export default function Connections() {
   const pick = (option: string) => void act(async () => {
     if (!c) return;
     const r = await api.validate(c.challenge_id, { answer: option });
-    if (r.reveal) setOver({ reveal: r.reveal, summary: r.result === "correct" ? "Correct." : "Wrong." });
+    if (!r.reveal) return;
+    setOver({ reveal: r.reveal, summary: r.result === "correct" ? "Correct." : "Wrong." });
+    // prepare the next round while the result is read (R620)
+    ahead.current = api.connections({ difficulty, session_id: c.session_id, ahead: true }).catch(() => {});
   });
 
   return (
@@ -62,7 +67,7 @@ export default function Connections() {
       )}
       {c && (
         <div className="stack dream">
-          <ChallengeCard key={c.challenge_id} challenge={c} />
+          <ChallengeCard key={`card-${c.challenge_id}`} challenge={c} />
           <ConnectionsRound challenge={c} busy={busy} onPick={over ? undefined : pick} />
           {over && <Reveal key={c.challenge_id} challengeId={c.challenge_id} reveal={over.reveal} summary={over.summary} nextBusy={busy} onNext={() => void start()} />}
         </div>
