@@ -77,7 +77,12 @@ def _make(
 
 
 def start(
-    db: Session, session: GameSession, st: dict[str, Any], step: int, last: str | None
+    db: Session,
+    session: GameSession,
+    st: dict[str, Any],
+    step: int,
+    last: str | None,
+    level: str | None = None,
 ) -> Question:
     """A random kind, never the same one twice running; the first is a photo, the quickest win."""
     ceiling = st.get("ceiling", "expert") if settings.enabled("difficulty") else "expert"
@@ -87,7 +92,7 @@ def start(
         kinds = ["player_identification"]
     for kind in kinds:
         try:
-            q = _make(db, session, st, kind, tier(step, ceiling))
+            q = _make(db, session, st, kind, level or tier(step, ceiling))
             break
         except generation.NoValidCombination:
             if kind == kinds[-1]:

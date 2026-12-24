@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import Countdown from "@/components/Countdown";
 import DailyRound from "@/components/DailyRound";
@@ -8,7 +9,7 @@ import GridBoard, { type Guess } from "@/components/GridBoard";
 import ShareResult from "@/components/ShareResult";
 import Skeleton from "@/components/Skeleton";
 import { signedIn } from "@/lib/account";
-import { api, ApiError, type Challenge, type DailyState, type Grid } from "@/lib/api";
+import { api, ApiError, type Challenge, type DailyRun, type DailyState, type Grid } from "@/lib/api";
 import { useMeta } from "@/lib/useMeta";
 import { recordDay, streakOn } from "@/lib/streak";
 import { APP_NAME } from "@/lib/brand";
@@ -32,6 +33,8 @@ export default function Daily() {
   const connections = useMeta()?.features?.includes("connections");
   const [state, setState] = useState<DailyState | null>(null);
   const [round, setRound] = useState<Challenge | null>(null);
+  const [run, setRun] = useState<DailyRun | null>(null);
+  const router = useRouter();
   const [grid, setGrid] = useState<Grid | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [streak, setStreak] = useState(0);
@@ -42,8 +45,8 @@ export default function Daily() {
   const load = useCallback(async () => {
     try {
       const s = await withSession(SESSION, api.dailyState);
-      setState(s); setRound(null); setError(null); setSid(stored(SESSION));
-      const local = s.rounds.every((r) => r.done && !r.gave_up) ? recordDay(s.date) : streakOn(s.date);
+      setState(s); setRun(s.run); setRound(null); setError(null); setSid(stored(SESSION));
+      const local = s.run?.counts ? recordDay(s.date) : streakOn(s.date);
       setStreak(s.streak ?? local); // signed in: the server counts every device
     } catch (e) { setError(asError(e)); }
   }, []);
@@ -53,11 +56,14 @@ export default function Daily() {
     setBusy(true); setError(null);
     try { await fn(); } catch (e) { setError(asError(e)); } finally { setBusy(false); }
   };
-  const next = state ? state.rounds.findIndex((r) => !r.done) : -1;
+  /** The step on the table or the next one; a finished run goes to the leaderboard. */
   const play = () => act(async () => {
-    const c = await withSession(SESSION, (id) => api.dailyStart(next, id));
-    localStorage.setItem(SESSION, c.session_id);
-    setRound(c);
+    const r = await withSession(SESSION, api.dailyRun);
+    localStorage.setItem(SESSION, r.session_id);
+    setSid(r.session_id); setRun(r);
+    if (state && r.counts) setStreak(recordDay(state.date));
+    if (r.challenge) return setRound(r.challenge);
+    router.push("/leaderboard");
   });
   const showGrid = (g: Grid) => {
     setGrid(g);
@@ -77,7 +83,7 @@ export default function Daily() {
   });
   const giveUpGrid = () => void act(async () => { if (grid) showGrid(await api.gridFinish(grid.challenge_id)); });
 
-  const marks = state?.rounds.map((r) => (r.solved ? "🟩" : "🟥")).join("") ?? "";
+  const marks = run?.marks.map((won) => (won ? "🟩" : "🟥")).join("") ?? "";
   const gridMarks = grid ? [0, 1, 2].map((r) => [0, 1, 2].map((c) => (grid.cells[r * 3 + c].player_id ? "🟩" : "⬜")).join("")).join("\n") : "";
 
   return (
@@ -85,21 +91,39 @@ export default function Daily() {
       <h1>Daily Challenge</h1>
       {error && <ErrorPanel error={error} onRetry={load} />}
       {!state && !error && <Skeleton lines={4} />}
-      {state && (
+      {/* the new site can be live a few minutes before the new server */}
+      {state && !state.prizes && <p>The Daily is being updated. Try again in a few minutes.</p>}
+      {state?.prizes && (
         <div className="stack dream">
           <p>{state.date}. Streak: <strong className="num">{streak}</strong> {streak === 1 ? "day" : "days"}.</p>
-          {next >= 0 && !round && (
+          {state.prizes.map((z) => (
+            <section key={z.id} className="card prize" aria-label="Your prize">
+              <h2>You finished #{z.rank} on {z.day}</h2>
+              <p>Your Ultimate pack is waiting: five cards, the first Elite or better.</p>
+              <div><Link href="/packs" className="btn">Claim your Ultimate pack</Link></div>
+            </section>
+          ))}
+          <h2>Ultimate Run</h2>
+          {run && !run.over && (
+            <p className="row num" role="status">
+              <span className="chip">Lives {run.lives} of 3</span>
+              <span>Question {run.step}</span>
+              <span>Score {run.score.toLocaleString("en-US")}</span>
+            </p>
+          )}
+          {!round && !run?.over && (
             <section className="card">
-              <h2>Round {next + 1} of {state.rounds.length}</h2>
-              <p>Everyone gets the same rounds today, and each can be played once.</p>
-              <div><button type="button" className="btn" data-next onClick={play} disabled={busy}>Play round {next + 1}</button></div>
+              <p>Hard questions, three lives, one guess each, and no end. Everyone gets the same run today. It pays the most XP and coins, and the top three win an Ultimate pack.</p>
+              <div><button type="button" className="btn" data-next onClick={play} disabled={busy}>{run ? "Carry on" : "Start the run"}</button></div>
             </section>
           )}
-          {round && <DailyRound key={round.challenge_id} challenge={round} onDone={load} />}
-          {next < 0 && sid && (
-            <section className="card" aria-labelledby="done-h">
-              <h2 id="done-h">Today: {state.rounds.filter((r) => r.solved).length} of {state.rounds.length}</h2>
+          {round && <DailyRound key={round.challenge_id} challenge={round} lives={run?.lives ?? 3} onDone={() => { setRound(null); void play(); }} />}
+          {run?.over && sid && (
+            <section className="card stack" aria-labelledby="done-h">
+              <h3 id="done-h">Today&apos;s run: {run.score.toLocaleString("en-US")} points</h3>
+              <p>{run.correct} correct of {run.step}.</p>
               <ShareResult sessionId={sid} kind="daily" title={`${APP_NAME} Daily`} marks={marks} />
+              <p><Link href="/leaderboard">See the leaderboard</Link></p>
             </section>
           )}
           <Countdown key={state.date} seconds={state.seconds_to_next} />

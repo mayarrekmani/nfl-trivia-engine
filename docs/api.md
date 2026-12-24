@@ -120,10 +120,13 @@ Exact keys, from the Pydantic models in `backend/app/api/schemas.py`. `?` means 
 - `POST /grid/finish {challenge_id}`: ends the round; empty squares list up to three players who fit.
 
 ## Daily and sharing (feature `daily`; the rounds also need `detective`, the grid `grid`)
-- `POST /daily/state {session_id?}`: `{date, seconds_to_next, rounds: [{done, solved}], stats}`.
-- `POST /daily/start {index: 0-2, session_id?}`: the round's challenge; the same one while open, 409 once over.
+- `POST /daily/state {session_id?}`: `{date, seconds_to_next, run, stats, streak, prizes: [{id, day, rank}]}`. `run` is
+  null before the first step. (`rounds` is always empty, for pages from before v1.5.0.)
+- `POST /daily/run {session_id?}`: the Ultimate Run's open step, or the next one:
+  `{session_id, step, lives, score, correct, marks, over, counts, challenge}`. `challenge` is null when the lives are gone.
+- A prize is opened with `POST /packs/open/{id}`.
 - `POST /grid/start {daily: true, session_id?}`: today's shared grid.
-- `POST /daily/share {session_id, kind: daily|grid}`: `{id, mode, day, score, total}`, computed from stored rounds; 409 until finished.
+- `POST /daily/share {session_id, kind: daily|grid}`: `{id, mode, day, score, total}`, computed from stored rounds; 409 until the run or grid is over.
 - `GET /share/{id}`: the same five fields.
 
 ## Retired

@@ -27,7 +27,7 @@ export default function HomeMenu() {
   useEffect(() => {
     const say = (href: string) => (text: string) => setStatus((s) => ({ ...s, [href]: text }));
     if (daily) api.dailyState(localStorage.getItem("nfl-trivia-daily") ?? undefined)
-      .then((d) => say("/daily")(`${d.rounds.filter((r) => r.done).length} of 3 rounds done today.`), () => {});
+      .then(({ run }) => say("/daily")(!run ? "Today's run is waiting." : run.over ? `Today: ${run.score} points.` : `Run in progress: ${run.lives} of 3 lives.`), () => {});
     if (season) api.season().then((v) => say("/season")(v.season ? seasonLine(v.season) : "Start a season against the whole league."), () => {});
     if (battles) api.battles().then((v) => say("/battles")(`Stage ${v.next} of ${v.stages}`), () => {});
   }, [daily, season, battles]);

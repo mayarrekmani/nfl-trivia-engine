@@ -342,10 +342,10 @@ Design in docs/game-design.md (Phase 7); choices in docs/phase7-decisions.md.
 - [x] R695 A card-show battle screen: stat spotlight, filling bars, face-off, winner shockwave, finale, sound, haptics, reduced motion, keyboard, 360 px. Test: `battles.spec.ts`.
 
 ## Daily Ultimate Run (L10)
-- [ ] R700 The Daily is an endless Hard run with 3 lives and one seed for everyone, the best source of XP and coins. Test: `test_daily.py, daily.spec.ts`.
-- [ ] R701 A finished run goes to the daily leaderboard with the player's rank highlighted; daily and all-time tabs. Test: `daily.spec.ts`.
-- [ ] R702 The top 3 of a day get one Ultimate pack each, settled lazily and exactly once, claimed on the next visit. Test: `test_settlement.py`.
-- [ ] R703 The Ultimate pack has documented odds clearly better than Standard and is not sold. Test: `test_packs.py`.
+- [x] R700 The Daily is an endless Hard run with 3 lives and one seed for everyone, the best source of XP and coins. Test: `test_daily.py, daily.spec.ts`.
+- [x] R701 A finished run goes to the daily leaderboard with the player's rank highlighted; daily and all-time tabs. Test: `daily.spec.ts`.
+- [x] R702 The top 3 of a day get one Ultimate pack each, settled lazily and exactly once, claimed on the next visit. Test: `test_settlement.py`.
+- [x] R703 The Ultimate pack has documented odds clearly better than Standard and is not sold. Test: `test_packs.py`.
 
 ## Checks and release (L11)
 - [ ] R710 Local Playwright playthroughs of every changed mode, reduced motion on and off, phone and keyboard; accessibility and bundle review. Test: `npm run check`.

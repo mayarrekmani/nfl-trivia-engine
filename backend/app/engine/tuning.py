@@ -97,6 +97,10 @@ CARD_BONUS_ROUND_CAP, CARD_BONUS_DAILY_CAP = 60, 300
 # coins and packs (H6): docs/game-design.md. Coins are 20% of the XP the server paid, so the same
 # difficulty and streak scaling apply. Coins have no daily cap (R601).
 COIN_RATE = 0.2
+# the daily Ultimate Run (L10): Hard throughout, the game's best source of XP and coins
+RUN_LEVEL, RUN_XP, RUN_COIN_RATE = "hard", 2, 0.4
+PRIZE_PLACES, PRIZE_LOOKBACK_DAYS, PRIZE_PACK = 3, 7, "ultimate"
+PRIZE_GRACE_MINUTES = 5  # a day settles this long after it ends
 # name -> price, cards, the rarity the first card is at least, odds per rarity (t.RARITIES order,
 # percent), and the series the cards come from (None = all). Starter is the H5 grant, not for sale.
 PACKS: dict[str, dict[str, Any]] = {
@@ -106,6 +110,9 @@ PACKS: dict[str, dict[str, Any]] = {
                 "odds": (35, 35, 22, 6.5, 1.5), "series": None},
     "legend": {"title": "Legend Series", "price": 500, "size": 3, "min": "Elite",
                "odds": (0, 20, 45, 28, 7), "series": "Legend"},
+    # not sold: the prize for the top of a day's Ultimate Run (R703)
+    "ultimate": {"title": "Ultimate", "price": None, "size": 5, "min": "Elite",
+                 "odds": (0, 15, 40, 33, 12), "series": None},
 }  # fmt: skip
 
 # level-up gifts (R602): coins every level, an unopened pack at these levels

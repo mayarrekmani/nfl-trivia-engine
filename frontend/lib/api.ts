@@ -67,7 +67,8 @@ export interface Grid {
   challenge_id: string; session_id: string; rows: GridLabel[]; cols: GridLabel[];
   cutoff: number; cells: GridCell[]; guesses_left: number; over: boolean; stats: Stats;
 }
-export interface DailyState { date: string; seconds_to_next: number; rounds: { done: boolean; solved: boolean; gave_up: boolean }[]; stats: Stats | null; streak: number | null }
+export interface DailyRun { session_id: string; step: number; lives: number; score: number; correct: number; marks: boolean[]; over: boolean; counts: boolean; challenge: Challenge | null }
+export interface DailyState { date: string; seconds_to_next: number; run: DailyRun | null; stats: Stats | null; streak: number | null; prizes: { id: string; day: string; rank: number }[] }
 export interface Profile extends Me { streak: number; standings: { mode: string; rank: number; score: number }[] }
 export interface BoardRow { rank: number; username: string; score: number; avatar?: Look | null }
 export interface Board { entries: BoardRow[]; you: BoardRow | null }
@@ -300,7 +301,7 @@ export const api = {
     heard(post<SpinPick>("/dreamteam/spin/pick", { challenge_id, slot, ...a }), (r) => (r.ok ? "correct" : "wrong")),
   gridStart: async (session_id?: string, daily?: boolean) => post<Grid>("/grid/start", { session_id, daily, difficulty: daily ? undefined : await chosen() }),
   dailyState: (session_id?: string) => post<DailyState>("/daily/state", { session_id }),
-  dailyStart: (index: number, session_id?: string) => post<Challenge>("/daily/start", { index, session_id }),
+  dailyRun: (session_id?: string) => post<DailyRun>("/daily/run", { session_id }),
   share: (session_id: string, kind: Share["mode"]) => post<Share>("/daily/share", { session_id, kind }),
   readShare: (id: string) => call<Share>(`/share/${encodeURIComponent(id)}`),
   gridGuess: (challenge_id: string, row: number, col: number, a: { answer?: string; player_id?: string }) =>

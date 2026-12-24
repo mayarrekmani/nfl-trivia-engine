@@ -49,7 +49,7 @@ test.describe("R320", () => {
 test("R320 the Daily answer box is above the fold at 1280x800", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/daily");
-  await page.getByRole("button", { name: /Start|Play/ }).first().click();
+  await page.getByRole("button", { name: "Start the run" }).click();
   const box = page.getByRole("combobox", { name: "Your answer" });
   await box.waitFor();
   await page.locator(".headshot img").waitFor();

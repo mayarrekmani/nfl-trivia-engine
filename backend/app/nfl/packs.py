@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Card, PackOpening, PlayerProgress, WalletEntry
 from app.engine import tuning as t
-from app.nfl import inventory
+from app.nfl import inventory, prizes
 
 
 class PackError(Exception):
@@ -24,12 +24,21 @@ def balance(db: Session, pid: uuid.UUID) -> int:
         WalletEntry.progress_id == pid)) or 0  # fmt: skip
 
 
-def earn(db: Session, pid: uuid.UUID, xp: int, ref: str, day: date) -> int:
+def earn(
+    db: Session, pid: uuid.UUID, xp: int, ref: str, day: date, rate: float = t.COIN_RATE
+) -> int:
     """Coins for a paid round: a share of its XP. Paid once per round."""
-    coins = round(xp * t.COIN_RATE)
+    coins = round(xp * rate)
     if coins > 0:
         db.add(WalletEntry(progress_id=pid, amount=coins, reason="round", ref=ref, day=day))
     return max(coins, 0)
+
+
+def unearn(db: Session, pid: uuid.UUID, ref: str) -> None:
+    """Takes back a round's coins before they join an account that already had them."""
+    db.execute(delete(WalletEntry).where(
+        WalletEntry.progress_id == pid, WalletEntry.reason == "round",
+        WalletEntry.ref == ref))  # fmt: skip
 
 
 # keys the server uses for free packs; a purchase may not take them
@@ -50,6 +59,9 @@ def waiting(db: Session, row: PlayerProgress) -> list[dict[str, Any]]:
         if db.get(PackOpening, (row.id, key)) is None:
             p = t.PACKS[_kind(key)]
             out.append({"id": key, "title": p["title"], "size": p["size"]})
+    won = t.PACKS[t.PRIZE_PACK]
+    for prize in prizes.waiting(db, row.id):
+        out.append({"id": prize["id"], "title": won["title"], "size": won["size"]})
     return out
 
 
@@ -74,7 +86,7 @@ def open_waiting(
         if series:
             pool = [c for c in pool if c.card_series == series]
         ids = draw(pack, pool, rng or random.SystemRandom())
-        row.state = row.state | {"waiting": [k for k in row.state["waiting"] if k != key]}
+        row.state = row.state | {"waiting": [k for k in row.state.get("waiting", []) if k != key]}
     db.add(PackOpening(progress_id=row.id, idem_key=key, pack=pack, card_ids=ids))
     db.flush()
     inventory.grant(db, row.id, ids, "starter" if key == "starter" else "goal")
@@ -86,6 +98,8 @@ def shop() -> list[dict[str, Any]]:
     """What the pack page shows before anyone buys: price, size, guarantee and both odds rows."""
     out = []
     for key, p in t.PACKS.items():
+        if p["price"] is None:
+            continue
         floor = t.RARITIES.index(p["min"])
         first = [o if i >= floor else 0 for i, o in enumerate(p["odds"])]
         out.append({
@@ -119,7 +133,7 @@ def buy(
 ) -> dict[str, Any]:
     """One transaction: the caller holds the player's row lock and commits. A repeated key returns
     the first result; nothing is charged or granted twice."""
-    if pack not in t.PACKS:
+    if pack not in t.PACKS or t.PACKS[pack]["price"] is None:
         raise PackError(404, "no such pack")
     if key.startswith(RESERVED):
         raise PackError(422, "that key was used for another pack")

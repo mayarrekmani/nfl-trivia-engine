@@ -124,14 +124,14 @@ def test_R65_one_daily_result_per_account_on_every_device(
     client: TestClient, db: Session, later
 ) -> None:
     ann = player(client, "Ann_A")
-    first = ann.post("/daily/start", json={"index": 0}).json()
+    first = ann.post("/daily/run", json={}).json()["challenge"]
     other = TestClient(app, base_url="https://testserver")
     head = {"x-requested-with": "nfl-trivia"}
     body = {"username": "Ann_A", "password": PASSWORD}
     other.headers["x-csrf-token"] = other.post("/account/login", json=body, headers=head).json()[
         "csrf"
     ]
-    again = other.post("/daily/start", json={"index": 0}).json()
+    again = other.post("/daily/run", json={}).json()["challenge"]
     assert again["challenge_id"] == first["challenge_id"]
     later()
     answer = {
@@ -139,10 +139,10 @@ def test_R65_one_daily_result_per_account_on_every_device(
         "player_id": target(db, first["challenge_id"]),
     }
     points = ann.post("/game/validate", json=answer).json()["points"]
-    assert other.post("/daily/start", json={"index": 0}).status_code == 409
+    assert other.post("/daily/run", json={}).json()["step"] == 2  # not dealt again
     state = other.post("/daily/state", json={}).json()
-    assert state["rounds"][0] == {"done": True, "solved": True, "gave_up": False}
-    assert state["streak"] == 0
+    assert state["run"]["correct"] == 1 and state["run"]["score"] == points
+    assert state["streak"] == 1
     assert board(ann, "daily", "daily")["entries"] == [
         {"rank": 1, "username": "Ann_A", "score": points}
     ]
@@ -179,7 +179,7 @@ def test_R65_an_account_session_takes_no_rounds_without_its_token(
     del ann.headers["x-csrf-token"]  # as a forger or cheat would send it: now anonymous
     for path, body in (
         ("/grid/start", {"daily": True, "session_id": free["session_id"]}),
-        ("/daily/start", {"index": 0, "session_id": round_["session_id"]}),
+        ("/daily/run", {"session_id": round_["session_id"]}),
         ("/game/generate", {"session_id": round_["session_id"]}),
         ("/game/next", {"session_id": round_["session_id"]}),
     ):

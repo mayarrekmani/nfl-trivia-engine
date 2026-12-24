@@ -22,7 +22,7 @@ NEW_ROUND_PATHS = {
     "/season/sim",  # up to a whole season in one call
     "/dreamteam/start",
     "/grid/start",
-    "/daily/start",
+    "/daily/run",
     "/daily/share",
 }
 # password hashing: slow to guess and costly to serve

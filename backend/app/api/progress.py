@@ -31,6 +31,7 @@ from app.nfl import (
     battles,
     cardbonus,
     completion,
+    daily,
     dreamspin,
     gifts,
     inventory,
@@ -259,6 +260,40 @@ def _event(
     }
 
 
+def _step_paid(db: Session, row: PlayerProgress, q: Question) -> bool:
+    """Has this player been paid for this step of this day's run?"""
+    tag, mine = q.payload["daily"], Question.payload["daily"]
+    found = (
+        select(XpAward.question_id)
+        .join(Question, Question.id == XpAward.question_id)
+        .where(
+            XpAward.progress_id == row.id,
+            mine["day"].astext == tag["day"],
+            mine["slot"].astext == str(tag["slot"]),
+        )
+        .limit(1)
+    )
+    return db.scalar(found) is not None
+
+
+def _drop_paid_steps(db: Session, mine: PlayerProgress, other: PlayerProgress) -> None:
+    """Importing a guest's copy never pays a run step the account was already paid for."""
+    q = select(XpAward, Question.payload["daily"]).join(
+        Question, Question.id == XpAward.question_id
+    )
+    paid = {
+        (tag["day"], tag["slot"])
+        for _, tag in db.execute(q.where(XpAward.progress_id == mine.id))
+        if tag and tag.get("run")
+    }
+    for award, tag in db.execute(q.where(XpAward.progress_id == other.id)).all():
+        if tag and tag.get("run") and (tag["day"], tag["slot"]) in paid:
+            other.state = other.state | {"xp": max(0, other.state["xp"] - award.xp)}
+            packs.unearn(db, other.id, str(award.question_id))
+            db.delete(award)
+    db.flush()
+
+
 @router.post("/claim", response_model=Reward)
 def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward:
     q = _locked(db, body.challenge_id, user)
@@ -274,10 +309,15 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
     row = _row(db, user, x_player)
     before = progress.level(row.state["xp"])[0]
     mode = sess.mode
+    run = mode == "daily" and daily.step_of(q) is not None
+    if run and _step_paid(db, row, q):  # the same step, replayed from a fresh session
+        return Reward(xp=0, correct=0, level_up=False, progress=read(db, user, x_player))
     done = completion.completed(db, q)
     xp, correct = _worth(db, q, mode, row.state["streak"], done)
     if correct and q.payload["public"].get("surprise"):
         xp *= t.SURPRISE_XP
+    if run and correct:
+        xp *= t.RUN_XP
     if not correct:
         xp = min(xp, max(0, t.TRIED_DAILY_CAP - _spent(db, row, XpAward.correct == 0)))
     xp = min(xp, max(0, t.MODE_DAILY_CAP - _spent(db, row, XpAward.mode == mode)))
@@ -313,7 +353,8 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
     got: list[gifts.Gift] = []
     surprise = None
     if settings.enabled("packs"):
-        coins = packs.earn(db, row.id, xp, str(q.id), today)
+        rate = t.RUN_COIN_RATE if run and correct else t.COIN_RATE
+        coins = packs.earn(db, row.id, xp, str(q.id), today, rate)
         got = gifts.settle(db, row, before, today)
         if correct and xp:  # nothing once the mode's daily XP is used up
             surprise = gifts.streak_pack(row, q.id.hex)
@@ -391,6 +432,7 @@ def import_local(
         raise HTTPException(409, "there is nothing to import")
     if mine.state.get("imported"):
         raise HTTPException(409, "this account has already imported progress")
+    _drop_paid_steps(db, mine, other)
     # the paid rounds move too, so cards come along
     db.execute(update(XpAward).where(XpAward.progress_id == other.id).values(progress_id=mine.id))
     inventory.move(db, other.id, mine.id)

@@ -13,7 +13,8 @@
 - L6, L7 done (#121, #122): larger Grid with crests; pack shelf, full-screen opening, faces in Collection, History tab; Ultimate page gone
 - L8 done (#123): squad builder with drag and drop, sim game or season, clutch questions, five-stat matchups
 - L9 done (#124): five-card battles with a called stat, online opponents and trophy ladder (flag `pvp`, migration 0016)
-- Next: L10, L11. Card stats (L4) should avoid new columns on `cards` (main deploys before migrations)
+- L10 done (#125): the Daily is an Ultimate Run (hard, 3 lives), Ultimate pack prize for the top 3 (migration 0017); Endless is practice
+- Next: L11. Card stats (L4) should avoid new columns on `cards` (main deploys before migrations)
 
 ## Owner to do
 - docs/DEPLOY-STEPS.md section I (data reload, v1.3.1), then section J (migrations, lock-down, flags)
@@ -24,12 +25,11 @@
 ## Known issues
 - nflverse differs from published records by up to 11 career yards and half a sack (docs/data-rules.md); nicknames missing from it, such as Hollywood Brown, are refused
 - `/cards` (cards earned before packs) reads "Cards: 0" for newer players; deferred QA items are in docs/phase5-decisions.md
-- Season page layout shifts when the header loads late (local Lighthouse performance 79, CLS 0.17; battles 91)
+- Local Lighthouse: accessibility and best practices 100; performance 40-64 on older pages, Season 79 (CLS 0.17), battles 91
 - `wheel.spec.ts` R327 (reduced motion) failed once in CI and passed on rerun
-- Lighthouse (local): accessibility and best practices 100; older pages scored 40-64 on performance, recheck live
 - Test notes: FEATURES=everything and SURPRISE_CHANCE=0 in tests; minor: toasts can cover the card
 - Almost no player whose last season was 2016 or earlier has a real headshot, so Mode 1 leaves them out
 - GitHub turns off the weekly data refresh after 60 days without a commit (docs/deployment.md)
-- Leaderboards cannot stop outside lookups or second accounts; no password reset
+- Leaderboards cannot stop outside lookups or second accounts (the daily run can be learned as a guest first, L10f); no password reset
 - Accepted exception (D31): squash commits of #23-#33 show the owner's personal email; merge only as in CLAUDE.md (D32)
 - Not built: single-game, franchise and Super Bowl milestones (A17, A18)
