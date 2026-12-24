@@ -6,7 +6,7 @@ from helpers import dump
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import Question
+from app.db.models import Player, Question
 from app.nfl import grid as g
 
 
@@ -90,3 +90,19 @@ def test_R55_shared_endpoints_refuse_a_grid(client: TestClient, path: str) -> No
     ch = start(client)
     r = client.post(path, json={"challenge_id": ch["challenge_id"], "answer": "x"})
     assert r.status_code == 422
+
+
+def test_R662_headers_say_their_crest_and_R661_a_filled_cell_has_a_picture(
+    client: TestClient, db: Session
+) -> None:
+    body = client.post("/grid/start", json={}).json()
+    for h in body["rows"] + body["cols"]:
+        assert h["value"] and (bool(h["color"]) == (h["kind"] == "college") or h["kind"] == "team")
+    assert all(c["picture"] is None for c in body["cells"])
+    grid = db.get_one(Question, body["challenge_id"]).payload["grid"]
+    want = g.keys_of(grid, 0, 0)
+    pid = next(p for p, keys in g.memberships(db, grid["cutoff"]).items() if want <= keys)
+    guess = {"challenge_id": body["challenge_id"], "row": 0, "col": 0, "player_id": pid}
+    cell = client.post("/grid/guess", json=guess).json()["cells"][0]
+    head = db.get_one(Player, pid).headshot_url
+    assert cell["player_id"] == pid and (cell["picture"] == head or cell["credit"])

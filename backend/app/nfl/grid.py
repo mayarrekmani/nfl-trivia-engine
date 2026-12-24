@@ -34,9 +34,27 @@ MILESTONES = {
     "def_tackles": (500, "tackles"),
     "def_fumbles_forced": (15, "forced fumbles"),
 }
-# fixed list of colleges with many players in the data
-COLLEGES = ["Alabama", "Ohio State", "LSU", "Georgia", "Florida", "Michigan", "Miami", "USC",
-            "Notre Dame", "Texas", "Oklahoma", "Penn State"]  # fmt: skip
+# fixed list of colleges with many players in the data, with the two colours of the crest we draw
+COLLEGE_COLORS = {
+    "Alabama": ("#9E1B32", "#FFFFFF"), "Ohio State": ("#BB0000", "#A7B1B7"),
+    "LSU": ("#461D7C", "#FDD023"), "Georgia": ("#BA0C2F", "#000000"),
+    "Florida": ("#0021A5", "#FA4616"), "Michigan": ("#00274C", "#FFCB05"),
+    "Miami": ("#005030", "#F47321"), "USC": ("#990000", "#FFC72C"),
+    "Notre Dame": ("#0C2340", "#C99700"), "Texas": ("#BF5700", "#FFFFFF"),
+    "Oklahoma": ("#841617", "#FDF9D8"), "Penn State": ("#041E42", "#FFFFFF"),
+}  # fmt: skip
+COLLEGES = list(COLLEGE_COLORS)
+
+
+def crest_colors(db: Session, kind: str, value: str) -> tuple[str | None, str | None]:
+    """The two colours of a team's or college's crest; (None, None) for other criteria."""
+    if kind == "college":
+        return COLLEGE_COLORS.get(value, (None, None))
+    if kind == "team":
+        q = text("SELECT color, color2 FROM teams WHERE team_id = :t")
+        if row := db.execute(q, {"t": value}).first():
+            return row.color, row.color2
+    return None, None
 
 
 class NoValidGrid(Exception):
@@ -99,7 +117,7 @@ def criteria(db: Session) -> list[Criterion]:
         *(Criterion("milestone", k, f"{n:,}+ {unit}") for k, (n, unit) in MILESTONES.items()),
         Criterion("draft", "round1", "Drafted in round 1"),
         Criterion("draft", "undrafted", "Undrafted"),
-        *(Criterion("college", c, f"Went to {c}") for c in COLLEGES),
+        *(Criterion("college", c, f"Played at {c}") for c in COLLEGES),
         *(Criterion("position", k, v) for k, v in POSITIONS.items()),
     ]
 

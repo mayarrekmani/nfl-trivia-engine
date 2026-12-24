@@ -194,3 +194,6 @@ already decided returns it unchanged. Snapshots and seeds never leave the server
 Every pick in a Dream Team lineup carries `picture` (a Commons photo with `credit` and `credit_url`, else the headshot)
 and `card_id` (the player's best catalogue card, or null). `POST /dreamteam/spin/start` accepts `double: true` (ignored
 for today's draft): each spin also returns `slot` and `slot_wheel`, and `/dreamteam/spin/pick` answers 409 for any other slot.
+
+Grid (v1.5.0): each header carries `value`, `color` and `color2` (team and college crests are drawn by the browser);
+a filled cell carries `picture`, `credit` and `credit_url`.

@@ -46,7 +46,7 @@ export default function GridPage() {
     <>
       <h1>Grid</h1>
       {error && <ErrorPanel error={error} />}
-      <div className="stack dream">
+      <div className="stack grid-page">
         {!grid && (
           <div className="card">
             <p>Nine squares, nine guesses. Each square needs a player who meets its row and its column. The fewer players fit a square, the more it is worth.</p>

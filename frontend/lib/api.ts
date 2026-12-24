@@ -61,9 +61,10 @@ export interface Run {
   session_id: string; challenge?: Challenge | null; step: number; lives: number; score: number; correct: number;
   streak: number; best_streak: number; multiplier: number;
 }
-export interface GridCell { row: number; col: number; player_id: string | null; name: string | null; points: number; eligible: number | null; examples: string[] | null }
+export interface GridCell { row: number; col: number; player_id: string | null; name: string | null; points: number; eligible: number | null; examples: string[] | null; picture?: string | null; credit?: string | null; credit_url?: string | null }
+export interface GridLabel { kind: string; label: string; value: string; color?: string | null; color2?: string | null }
 export interface Grid {
-  challenge_id: string; session_id: string; rows: { kind: string; label: string }[]; cols: { kind: string; label: string }[];
+  challenge_id: string; session_id: string; rows: GridLabel[]; cols: GridLabel[];
   cutoff: number; cells: GridCell[]; guesses_left: number; over: boolean; stats: Stats;
 }
 export interface DailyState { date: string; seconds_to_next: number; rounds: { done: boolean; solved: boolean; gave_up: boolean }[]; stats: Stats | null; streak: number | null }
