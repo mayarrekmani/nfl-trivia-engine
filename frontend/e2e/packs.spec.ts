@@ -38,7 +38,7 @@ test("R304 R305 R306 a pack bought through the site proxy charges once and lands
   await page.getByRole("button", { name: "Buy for 100 coins" }).dblclick();
   await expect(page.getByRole("heading", { name: "Your pack" })).toBeVisible();
   await page.getByRole("button", { name: "Skip" }).click();
-  await expect(page.getByText("Face down")).toHaveCount(0);
+  await expect(page.locator(".pack-card")).toHaveCount(3);
   const names = await page.locator(".pack-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-name")!));
   expect(names).toHaveLength(3);
   expect(names.every(Boolean)).toBe(true);

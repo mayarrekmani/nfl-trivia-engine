@@ -28,6 +28,9 @@
 | L5c | A filled field circle opens the player's best catalogue card (it flips); without one, the picture and name | A lineup pick is a player, not an owned card |
 | L6a | Crests are a shield drawn in code: team colours from the data, college colours in `nfl/grid.py`, initials, never a logo | L0a |
 | L6b | "Went to X" now reads "Played at X" on the Grid; milestone, draft and position headers stay words | R662 |
+| L7a | The Squad page stays until L8 ships its replacement: removing it now would leave live Season and Battles with no squad editor | R673 |
+| L7b | `/ultimate` and `/history` redirect (temporary) to Collection and to the History tab of the Hall of Fame | R673 |
+| L7c | The pack opening loads each card from the existing card endpoint while the pack charges; the buy endpoint is unchanged | R671 |
 
 ## UX review
 
@@ -42,3 +45,5 @@ L4: the card front leads with the five stats in one row and a Flip pill; the sea
 L5: the lineup list had turned into tall empty cards (album styles leaking); the highlighted slot gave away the position wheel before it stopped.
 
 L6: the data-table padding squeezed the squares; hidden tooltips still widened the page.
+
+L7: odds tables cut off Elite and Iconic (now one row per rarity); sticker names were painted under the fade; filtered stickers were oversized.

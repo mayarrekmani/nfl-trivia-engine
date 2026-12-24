@@ -159,7 +159,7 @@ export interface UCardSummary {
   series: string; season_year: number | null; rating: number; rarity: string;
   stats?: Record<"str" | "spd" | "skl" | "def" | "clt", number> | null; // null until the v1.5.0 data reload
 }
-export interface OwnedCard extends UCardSummary { quantity: number; level: number; shown: number; used: number; source: string; acquired_at: string; colors?: [string | null, string | null] | null }
+export interface OwnedCard extends UCardSummary { quantity: number; level: number; shown: number; used: number; source: string; acquired_at: string; colors?: [string | null, string | null] | null; picture: string | null; credit: string | null; credit_url: string | null }
 export interface AlbumSlot { no: number; card_id: string; display_name: string; position: string }
 export interface AlbumPage { key: string; title: string; series: string; slots: AlbumSlot[] }
 export interface Rewards { coins: number; packs: string[]; pages: string[] }

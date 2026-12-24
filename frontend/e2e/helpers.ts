@@ -193,7 +193,17 @@ export async function openStarter(page: Page): Promise<void> {
   await page.goto("/packs");
   await page.getByRole("button", { name: "Open your Starter pack" }).click();
   await expect(page.getByRole("heading", { name: "Your pack" })).toBeVisible();
-  await page.getByRole("button", { name: "Skip" }).click();
+  const skip = page.getByRole("button", { name: "Skip" }); // reduced motion has none: every card is already up
+  await expect(skip.or(page.getByRole("button", { name: "Done" }))).not.toHaveCount(0);
+  if (await skip.isVisible()) await skip.click();
+}
+
+/** Opens the Collection and zooms in on one of the owned cards. */
+export async function openCard(page: Page, n = 0): Promise<void> {
+  await page.goto("/collection");
+  await page.getByLabel("Show only owned").check();
+  await page.locator(".sticker").nth(n).click();
+  await page.locator("dialog.zoom .ucard").waitFor();
 }
 
 export const answerBox = (page: Page): Locator => page.getByRole("combobox", { name: "Your answer" });

@@ -1,6 +1,6 @@
 import axeCore from "axe-core";
 import type { Page } from "@playwright/test";
-import { answer, answerBox, expect, isUnique, league, noHorizontalOverflow, roundOver, test } from "./helpers";
+import { answer, answerBox, expect, isUnique, league, noHorizontalOverflow, test } from "./helpers";
 
 async function give(page: Page, n: number) {
   await page.getByRole("button", { name: `Play round ${n}` }).click();
@@ -14,9 +14,10 @@ async function guessOut(page: Page, n: number) {
   await page.getByRole("button", { name: `Play round ${n}` }).click();
   await expect(answerBox(page)).toBeVisible();
   for (const p of league().players.filter((x) => isUnique(x.display_name))) {
+    // the reply says whether the round ended; a fixed wait raced a slow server
+    const reply = page.waitForResponse((r) => r.url().endsWith("/game/validate"));
     await answer(page, p.display_name);
-    const over = await roundOver(page).waitFor({ timeout: 500 }).then(() => true, () => false);
-    if (over) break;
+    if (((await (await reply).json()) as { round_over: boolean }).round_over) break;
   }
   await page.getByRole("button", { name: "Next", exact: true }).click();
 }

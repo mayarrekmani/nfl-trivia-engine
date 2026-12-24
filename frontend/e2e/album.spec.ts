@@ -46,3 +46,12 @@ test("R330 the album fits a phone and passes axe", async ({ page }) => {
   expect(await page.evaluate(async () => (await (window as unknown as { axe: typeof axeCore }).axe.run()).violations.map((v) => `${v.id}: ${v.nodes[0].html}`))).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+test("R672 the faces are on the stickers as soon as the Collection loads", async ({ page }) => {
+  await openStarter(page);
+  await page.goto("/collection");
+  await page.getByLabel("Show only owned").check();
+  const faces = page.locator(".sticker .slot-art img");
+  await expect(faces).toHaveCount(5); // no click needed
+  await expect(faces.first()).toHaveAttribute("loading", "lazy");
+});

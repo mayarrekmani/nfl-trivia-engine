@@ -193,8 +193,8 @@ For each row, in this order: on Render open **Environment**, add the name to the
 | # | Add | Needs | Smoke test |
 |---|---|---|---|
 | 23 | `difficulty` | H1 done | On the home page pick **Easy** and play **Who's That Player**: four name choices, and the player is one you know. Switch to **Hard**: you type the name. |
-| 24 | `ultimate` | H1 done | Open **Ultimate**: a list of cards. Open one, press **F** or click it: the back shows a history and the photo credit. Open **Collection**: you start with five cards. |
-| 25 | `packs` | `ultimate` | Answer five questions correctly. **Packs** shows your coins. Buy a **Standard** pack: the odds were visible first, the cards turn over one by one, **Skip** shows the rest. The coins drop by 100. |
+| 24 | `ultimate` | H1 done | Open **Collection**: you start with five cards, faces showing. Open one, press **F** or click it: the back shows a history and the photo credit. |
+| 25 | `packs` | `ultimate` | Answer five questions correctly. **Packs** shows your coins. Buy a **Standard** pack: the odds were visible first, the pack opens full screen, cards come one by one, **Skip** shows the rest. The coins drop by 100. |
 | 26 | `squad` | `ultimate` | **Squad**: pick cards for the slots, **Save squad**, reload, they are still there. **Download squad image** saves a PNG. |
 
 Last checks:

@@ -1,11 +1,10 @@
 import axeCore from "axe-core";
 import type { Route } from "@playwright/test";
-import { expect, openStarter, test } from "./helpers";
+import { expect, openCard, openStarter, test } from "./helpers";
 
 test("R222 a card turns over with F and shows its history, source and credit line", async ({ page }) => {
-  await page.goto("/ultimate");
-  await expect(page.getByRole("heading", { name: /^Ultimate Team: \d+ cards$/ })).toBeVisible();
-  await page.locator(".utile").first().click();
+  await openStarter(page);
+  await openCard(page);
   const card = page.getByRole("button", { name: /card, rated \d+\. Show back \(F\)$/ });
   await expect(card).toBeVisible();
   await expect(page.locator(".ucard-rarity")).toContainText(/Common|Uncommon|Rare|Elite|Iconic/);
@@ -21,8 +20,8 @@ test("R222 a card turns over with F and shows its history, source and credit lin
 test("R222 the card is readable at 360 px and passes axe, also with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto("/ultimate");
-  await page.locator(".utile").first().click();
+  await openStarter(page);
+  await openCard(page);
   await page.getByRole("button", { name: /Show back/ }).click();
   await expect(page.locator(".ucard-back")).toBeVisible();
   await expect(page.locator(".ucard-side.front")).toHaveCSS("opacity", "0");
@@ -31,16 +30,10 @@ test("R222 the card is readable at 360 px and passes axe, also with reduced moti
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-test("R222 every position and rarity in the catalogue renders a front", async ({ page }) => {
+test("R673 the old Ultimate address lands on the Collection", async ({ page }) => {
   await page.goto("/ultimate");
-  await page.locator(".utile").first().waitFor();
-  const n = await page.locator(".utile").count();
-  expect(n).toBeGreaterThan(5);
-  for (const i of [0, Math.floor(n / 2), n - 1]) {
-    await page.locator(".utile").nth(i).click();
-    await expect(page.locator(".ucard-front h2")).toBeVisible();
-    await expect(page.locator(".ucard-rating span")).toHaveText(/^\d+$/);
-  }
+  await expect(page).toHaveURL(/\/collection$/);
+  await expect(page.getByRole("link", { name: "Ultimate", exact: true })).toHaveCount(0);
 });
 
 test("R225 a new player gets a starter, filters narrow it, and it is still there after a reload", async ({ page }) => {
@@ -81,12 +74,23 @@ test("R231 the pack page shows price, guarantee and odds first, and the reveal c
   await expect(page.getByText("100 coins", { exact: false }).first()).toBeVisible();
   await expect(page.getByText("The first card is Uncommon or better")).toBeVisible();
   await expect(page.getByRole("cell", { name: "28%" })).toBeVisible();
+  // every rarity and both odds columns fit without sideways scrolling
+  expect(await page.getByRole("table").evaluate((t) => t.scrollWidth - t.parentElement!.clientWidth)).toBeLessThanOrEqual(0);
   await page.getByRole("button", { name: "Buy for 100 coins" }).click();
-  await expect(page.getByText("Face down")).toHaveCount(3);
-  await page.getByRole("button", { name: "Turn over next card" }).click();
-  await expect(page.getByText("Test Player 1")).toBeVisible();
-  await page.getByRole("button", { name: "Skip" }).click();
-  await expect(page.getByText("Test Player 3")).toBeVisible();
+  const opening = page.getByRole("dialog", { name: "Your pack" });
+  await expect(opening.locator(".foil-pack")).toBeVisible(); // the charge, before any card
+  await expect(opening.getByText("Test Player 1")).toHaveCount(0);
+  await expect(opening.getByRole("status")).toHaveText("Card 1 of 3: Test Player 1, Rare");
+  await page.keyboard.press("Enter"); // the next button has the focus
+  await opening.getByRole("button", { name: "Skip" }).focus();
+  await page.waitForTimeout(300); // a late card load must not steal it back
+  await expect(opening.getByRole("button", { name: "Skip" })).toBeFocused();
+  await expect(opening.getByRole("status")).toHaveText("Card 2 of 3: Test Player 2, Rare");
+  await opening.getByRole("button", { name: "Skip" }).click();
+  await expect(opening.locator(".pack-card")).toHaveCount(3);
+  await opening.getByRole("button", { name: "Done" }).click();
+  await expect(opening).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "Packs" })).toBeFocused();
   await expect(page.getByText(/Coins: 400/)).toBeVisible();
   expect(bought).toBe(1);
 });
@@ -100,6 +104,6 @@ test("R231 a player without enough coins cannot buy, and reduced motion shows ev
   await page.route("**/packs/standard/buy", api({ coins: 400, replay: false, cards: CARDS }));
   await page.reload();
   await page.getByRole("button", { name: "Buy for 100 coins" }).click();
-  await expect(page.getByText("Test Player 3")).toBeVisible();
-  await expect(page.getByText("Face down")).toHaveCount(0);
+  await expect(page.locator(".pack-card")).toHaveCount(3);
+  await expect(page.locator(".foil-pack.charge")).toHaveCount(0);
 });

@@ -109,6 +109,11 @@ export default function CollectionPage() {
           ))}</ul>
         </section>
       ) : <Album pages={book.pages} owned={owned} fresh={fresh} onZoom={view} />}
+      {book.cards.some((c) => c.credit) && (
+        <details className="small"><summary>Photo credits</summary>
+          <ul>{book.cards.filter((c) => c.credit).map((c) => <li key={c.card_id}>{c.display_name}: <a href={c.credit_url ?? undefined} target="_blank" rel="noreferrer">{c.credit}</a></li>)}</ul>
+        </details>
+      )}
     </>
   );
 }

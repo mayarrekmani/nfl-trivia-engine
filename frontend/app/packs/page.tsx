@@ -5,6 +5,7 @@ import Skeleton from "@/components/Skeleton";
 import TableWrap from "@/components/TableWrap";
 import { api, ApiError, type Opened, type Pack, type Shop } from "@/lib/api";
 import { cue } from "@/lib/sound";
+import Opening from "@/components/packs/Opening";
 import { useMeta } from "@/lib/useMeta";
 import { forgetOwned } from "@/lib/useOwned";
 
@@ -12,10 +13,10 @@ export default function Packs() {
   const features = useMeta()?.features;
   const [shop, setShop] = useState<Shop | null>(null);
   const [opened, setOpened] = useState<Opened | null>(null);
-  const [shown, setShown] = useState(0); // cards turned face up so far
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const key = useRef<string | null>(null); // kept until the purchase answers, so a retry cannot pay twice
+  const title = useRef<HTMLHeadingElement>(null); // the focus comes back here from the opening
   const load = () => { void api.shop().then((s) => { setShop(s); setError(null); }, (e: ApiError) => setError(e)); };
   useEffect(load, []);
 
@@ -28,9 +29,6 @@ export default function Packs() {
       const got = await request();
       forgetOwned();
       setOpened(got);
-      // with setOpened: set after the refresh below, it would turn a skipped pack face down again
-      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      setShown(calm ? got.cards.length : 0);
       const fresh = await api.shop();
       setShop({ ...fresh, coins: got.coins });
       setError(null);
@@ -42,15 +40,13 @@ export default function Packs() {
   };
   const buy = (p: Pack) => {
     key.current ??= crypto.randomUUID();
-    return open(async () => { const got = await api.buyPack(p.pack, key.current!); key.current = null; return got; }, () => { key.current = null; });
+    return open(async () => { const got = await api.buyPack(p.pack, key.current!); key.current = null; cue("buy"); return got; }, () => { key.current = null; });
   };
-  const next = () => { cue("reveal"); setShown((n) => n + 1); };
-  const left = opened ? opened.cards.length - shown : 0;
-
   return (
     <>
-      <h1>Packs</h1>
-      <p role="status">Coins: <b>{shop.coins}</b>. Earn them by finishing rounds. Cards are never for sale for real money.</p>
+      <h1 ref={title} tabIndex={-1}>Packs</h1>
+      <p role="status" className="coin-chip">Coins: <b>{shop.coins}</b></p>
+      <p className="muted">Earn them by finishing rounds. Cards are never for sale for real money.</p>
       {error && <ErrorPanel error={error} onRetry={() => setError(null)} />}
       {(shop.waiting?.length ?? 0) > 0 && (
         <section aria-label="Free packs" className="stack">
@@ -63,32 +59,17 @@ export default function Packs() {
           ))}
         </section>
       )}
-      {opened && (
-        <section aria-label="Pack opened">
-          <h2>Your pack</h2>
-          <ul className="utiles pack-row">
-            {opened.cards.map((c, i) => (
-              <li key={i} data-name={i < shown ? c.display_name : undefined} className={i < shown ? `utile pack-card up ${c.rarity.toLowerCase()}` : "utile pack-card down"}>
-                {i < shown ? <><b>{c.rating}</b> {c.display_name} <span className="small">{c.position}, {c.rarity}, {c.series}</span></> : <span className="small">Face down</span>}
-              </li>
-            ))}
-          </ul>
-          {left > 0 && <p><button type="button" className="btn" onClick={next}>Turn over next card</button> <button type="button" className="btn" onClick={() => setShown(opened.cards.length)}>Skip</button></p>}
-          {left === 0 && <p>All cards are yours. <a href="/collection">Stick them in your album</a>.</p>}
-        </section>
-      )}
-      <ul className="utiles">
+      {opened && <Opening cards={opened.cards} onDone={() => { setOpened(null); title.current?.focus(); }} />}
+      <ul className="shelf">
         {shop.packs.map((p) => (
-          <li key={p.pack} className="utile">
+          <li key={p.pack} className={`offer tier-${p.pack}`}>
+            <div className="foil-pack" aria-hidden="true"><b>{p.title}</b><span>{p.size} cards</span></div>
             <h2>{p.title}</h2>
             <p><b>{p.price} coins</b>, {p.size} cards. {p.guarantee}. {p.series}.</p>
             <TableWrap label={`${p.title} pack odds`}><table>
               <caption className="small">Odds per card</caption>
-              <thead><tr><td />{p.rarities.map((r) => <th scope="col" key={r}>{r}</th>)}</tr></thead>
-              <tbody>
-                <tr><th scope="row">First card</th>{p.first_card_odds.map((o, i) => <td key={i}>{o}%</td>)}</tr>
-                <tr><th scope="row">Other cards</th>{p.odds.map((o, i) => <td key={i}>{o}%</td>)}</tr>
-              </tbody>
+              <thead><tr><th scope="col">Rarity</th><th scope="col" className="n">First card</th><th scope="col" className="n">Other cards</th></tr></thead>
+              <tbody>{p.rarities.map((r, i) => <tr key={r}><th scope="row">{r}</th><td className="n">{p.first_card_odds[i]}%</td><td className="n">{p.odds[i]}%</td></tr>)}</tbody>
             </table></TableWrap>
             <button type="button" className="btn" disabled={busy || shop.coins < p.price} onClick={() => void buy(p)}>
               {shop.coins < p.price ? `Need ${p.price - shop.coins} more coins` : `Buy for ${p.price} coins`}

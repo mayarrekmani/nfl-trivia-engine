@@ -22,13 +22,12 @@ export default function History() {
   }, []);
   useEffect(() => { load(); }, [load]); // eslint-disable-line react-hooks/set-state-in-effect
 
-  if (error) return <><h1>History</h1><ErrorPanel error={error} onRetry={load} /></>;
-  if (!data) return <><h1>History</h1><div aria-busy="true"><Skeleton lines={5} /></div></>;
+  if (error) return <ErrorPanel error={error} onRetry={load} />;
+  if (!data) return <div aria-busy="true"><Skeleton lines={5} /></div>;
   const rounds = data.sessions.flatMap((s) => s.history).sort((a, b) => b.created_at.localeCompare(a.created_at));
   const total = data.sessions.reduce((a, s) => ({ score: a.score + s.stats.score, best: Math.max(a.best, s.stats.best_streak), correct: a.correct + s.stats.correct, attempts: a.attempts + s.stats.attempts }), { score: 0, best: 0, correct: 0, attempts: 0 });
   return (
     <>
-      <h1>History</h1>
       <section className="stack" aria-labelledby="h-session">
         <h2 id="h-session">This session</h2>
         {rounds.length === 0 ? <p className="empty">No rounds yet. Play a mode and your rounds show up here.</p> : (
