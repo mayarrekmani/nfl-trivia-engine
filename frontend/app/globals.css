@@ -571,3 +571,26 @@ dialog.opening .btn.ghost { color: #F7F8F4; border-color: #F7F8F4; }
 .pack-card { width: clamp(140px, 42vw, 200px); }
 .pack-card .ucard { width: 100%; }
 .pack-plain { aspect-ratio: 5/7; display: flex; flex-direction: column; justify-content: center; align-items: center; margin: 0; border: 3px solid currentColor; border-radius: 10px; padding: var(--s-2); }
+
+/* Season squad builder: a lineup board over the cards that can go on it */
+.team-overall { margin: 0; font-weight: 700; text-transform: uppercase; }
+.team-overall b { display: block; font: 800 clamp(3.5rem, 16vw, 6rem)/1 var(--font-display); }
+.lineup-board { list-style: none; margin: 0; padding: var(--s-2); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); grid-template-areas: "wr1 te flex wr2" "rb1 qb rb2 def"; border: 3px solid #fff; border-radius: 12px; background: repeating-linear-gradient(0deg, #14532D 0 44px, #166534 44px 88px); }
+.lineup-board [data-pos="QB"] { grid-area: qb; } .lineup-board [data-pos="WR1"] { grid-area: wr1; } .lineup-board [data-pos="WR2"] { grid-area: wr2; } .lineup-board [data-pos="RB1"] { grid-area: rb1; }
+.lineup-board [data-pos="RB2"] { grid-area: rb2; } .lineup-board [data-pos="TE"] { grid-area: te; } .lineup-board [data-pos="FLEX"] { grid-area: flex; } .lineup-board [data-pos="DEF"] { grid-area: def; }
+.lineup-slot, .tray-card { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; height: 100%; min-width: 0; padding: var(--s-1); font: .75rem/1.2 var(--font-text); text-align: center; color: #F7F8F4; background: #0F1B2D; border: 2px solid #C9D4DE; border-radius: 8px; cursor: pointer; overflow-wrap: anywhere; }
+.lineup-slot .face, .tray-card .face { width: clamp(44px, 14vw, 88px); height: clamp(44px, 14vw, 88px); }
+.lineup-slot .name, .tray-card .name { font-weight: 700; }
+@media (max-width: 479px) {
+  .lineup-slot .first { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lineup-slot { position: relative; font-size: .6875rem; padding-inline: 0; letter-spacing: -0.01em; }
+  .lineup-board { gap: 4px; padding: 3px; }
+}
+.builder { width: 100%; max-width: 760px; margin-inline: auto; }
+.lineup-slot.on { border-color: #FFD24A; border-width: 4px; }
+.lineup-slot.target { border-color: #4ADE80; border-style: dashed; border-width: 4px; }
+.tray { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--s-2); }
+.tray-card { touch-action: manipulation; user-select: none; }
+.tray-card .face { touch-action: none; } /* the face is the drag handle on touch; the rest scrolls */
+.tray-card img { -webkit-user-drag: none; pointer-events: auto; }
+.drag-ghost { position: fixed; z-index: 30; translate: -50% -120%; padding: 6px 12px; border-radius: 8px; background: var(--chyron); color: var(--on-chyron); font-weight: 700; pointer-events: none; box-shadow: 0 6px 18px rgb(0 0 0 / .4); }

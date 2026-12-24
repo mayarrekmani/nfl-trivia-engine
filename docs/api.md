@@ -178,8 +178,8 @@ and answers 204 with nothing about it. The same request without `ahead` hands it
 ## Season mode (feature `season`, needs `ultimate` and `packs`)
 `GET /season` returns the current season, its schedule, the squad's power and the daily caps, and creates nothing.
 `POST /season/start`, `/season/game` (kick off the next game: the opponent and lineups are fixed here),
-`/season/question` (a trivia boost question, answered with `/game/validate`), `/season/play {season, game, boosts}`
-and `/season/abandon`. `play` is safe to repeat: it returns the stored result and pays nothing again.
+`/season/question` (the one clutch question of a close game, answered like any round), `/season/play {season, game}`,
+`/season/sim {season, game}` (from that game to the end, stopping once before the playoffs) and `/season/abandon`. `play` is safe to repeat: it returns the stored result and pays nothing again.
 The client never sends a result, score, seed or card power.
 
 ## Card battles (feature `battles`, needs `ultimate` and `packs`)

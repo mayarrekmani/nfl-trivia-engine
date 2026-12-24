@@ -324,14 +324,14 @@ Design in docs/game-design.md (Phase 7); choices in docs/phase7-decisions.md.
 - [x] R670 Packs page: distinct pack designs, odds before buying, coins shown, a satisfying buy. Test: `packs.spec.ts`.
 - [x] R671 Opening takes the full screen: charge, shake by rarity, burst, cards one by one with picture, skip, sound, haptics, reduced motion; the server opening is unchanged. Test: `packs.spec.ts, test_packs.py`.
 - [x] R672 Collection shows faces as soon as it loads, lazily, with placeholders. Test: `album.spec.ts`.
-- [ ] R673 Ultimate and Squad pages are removed (redirects); History and Hall of Fame are one page with tabs. Test: `hall.spec.ts`.
+- [x] R673 Ultimate and Squad pages are removed (redirects); History and Hall of Fame are one page with tabs. Test: `hall.spec.ts`.
 
 ## Season mode rebuild (L8)
-- [ ] R680 A squad-builder board with 8 slots, drag and drop by pointer and touch, a keyboard way, and the team number before Start season. Test: `season.spec.ts`.
-- [ ] R681 Generate my best team fills the best owned cards. Test: `season.spec.ts, test_power.py`.
-- [ ] R682 Sim game and Sim to end of season (stopping at the playoffs): seeded, server-side, deterministic, using the five stats; no pregame trivia boost. Test: `test_season.py, test_match.py`.
-- [ ] R683 Close games have 1 or 2 clutch moments with one mixed trivia question; a right answer improves that moment by a capped amount, computed on the server. Test: `test_clutch.py`.
-- [ ] R684 The champion path pays once on a strong local squad; XP at the cap pays zero. Test: `test_season.py`.
+- [x] R680 A squad-builder board with 8 slots, drag and drop by pointer and touch, a keyboard way, and the team number before Start season. Test: `squad.spec.ts`.
+- [x] R681 Generate my best team fills the best owned cards. Test: `squad.spec.ts, test_squad.py`.
+- [x] R682 Sim game and Sim to end of season (stopping at the playoffs): seeded, server-side, deterministic, using the five stats; no pregame trivia boost. Test: `test_season.py, test_clutch.py`.
+- [x] R683 Close games have 1 or 2 clutch moments with one mixed trivia question; a right answer improves that moment by a capped amount, computed on the server. Test: `test_clutch.py`.
+- [x] R684 The champion path pays once on a strong local squad; XP at the cap pays zero. Test: `test_season.py`.
 
 ## Card battles, SuperCard style (L9)
 - [ ] R690 Five-card hands; each round announces a stat, both lock a card, higher value wins, used cards leave; documented bonuses and tie rule. Test: `test_battles.py`.

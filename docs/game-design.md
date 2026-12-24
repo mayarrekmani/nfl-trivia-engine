@@ -158,9 +158,8 @@ Seeded, server only. The gap is `d = (a - b) / ((a + b) / 2)` of the two powers.
 A matchup with an empty slot is lost. A battle needs 5 of 8 matchups (4-4 is not a win). With the same card
 advantage everywhere that is about 36% for equal squads, 71% at +10% and at most 89%.
 
-## Trivia boost
-Up to 3 photo questions per game at the player's chosen difficulty; a correct answer is one boost.
-Season: +2.5% of team power, on one card or the whole squad (at most +7.5%).
+## Trivia boost (battles)
+Up to 3 photo questions per battle at the player's chosen difficulty; a correct answer is one boost.
 Battle: +8% to one card, at most one boost per card, placed before that matchup is revealed.
 If the unboosted chance is already at the floor, a boost does not change it. Wrong answers cost nothing.
 
@@ -170,6 +169,18 @@ moves with the difficulty chosen when the season or battle starts: easy -4, medi
 kept between 73 and 96 (the catalogue runs from 68 to 99).
 Season game g of 17: 74 + 0.9 x (g - 1) (74 to 88.4). Wild Card 89, Divisional 90, Conference 92, Super Bowl 93.
 Ladder stage s of 30: 74 + 0.65 x (s - 1) (74 to 92.9); bosses at 10, 20 and 30 add 2.
+
+## Season matchups use the five stats (v1.5.0)
+A card's season strength is 70% its shown rating and 30% a mix of its five stats by position (`STAT_MIX`):
+QB skill 50, clutch 30, strength 10, speed 10; RB speed 40, strength 35, skill 15, clutch 10; WR speed 45, skill 35,
+strength 10, clutch 10; TE strength 35, skill 35, speed 20, clutch 10; DEF defense 70, strength, speed, clutch 10 each.
+A card without stats is its rating. Team power shown on screen stays the rating average; the win chance uses strength.
+
+## Clutch moments (v1.5.0, replaces the pregame boost)
+A game whose win chance is within 15 points of even has one key moment, within 7 points two. The player may answer
+one question for that game, a photo, stat or career-clue round at the season's difficulty. A right answer adds 8
+points to the win chance: the same seeded roll, a higher line, so it can only turn a loss into a win. Skipping or
+missing costs nothing. "Sim to end of season" plays without asking and stops once before the playoffs.
 
 ## Season
 17 games, home and away alternating from a random start, against 17 different franchises. 9 wins make the

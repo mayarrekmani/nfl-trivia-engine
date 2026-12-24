@@ -2,6 +2,7 @@
 import { useState } from "react";
 import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import ChallengeCard from "@/components/ChallengeCard";
+import Choices from "@/components/Choices";
 import ClueList from "@/components/ClueList";
 import ErrorPanel from "@/components/ErrorPanel";
 import PlayerCard from "@/components/PlayerCard";
@@ -43,7 +44,7 @@ export default function DailyRound({ challenge, onDone }: { challenge: Challenge
         <div className="stack">
           {c.clues && <ClueList clues={c.clues} />}
           {error && <ErrorPanel error={error} />}
-          <AnswerInput onSubmit={submit} busy={busy} />
+          {c.choices?.length ? <Choices names={c.choices} busy={busy} onPick={submit} /> : <AnswerInput onSubmit={submit} busy={busy} />}
           <p role="status" className={note ? "bad" : "muted"}>{note || (c.attempts_left != null ? `${c.attempts_left} guesses left` : "")}</p>
           <div className="row">
             {c.clues && <button type="button" className="btn" onClick={clue} aria-disabled={busy || c.clues.at(-1)?.kind === "photo"}>Next clue</button>}

@@ -61,7 +61,7 @@ export default function Battles() {
         )}
         <div className="row">
           <button type="button" className="btn ghost" onClick={autoFill} disabled={busy}>Auto-fill my best squad</button>
-          <Link href="/squad">Edit squad</Link> <Link href="/collection">Collection</Link>
+          <Link href="/season">Edit squad</Link> <Link href="/collection">Collection</Link>
           <span className="num">Team power {view.squad.power.toFixed(1)}</span>
         </div>
         {note && <p role="status">{note}</p>}

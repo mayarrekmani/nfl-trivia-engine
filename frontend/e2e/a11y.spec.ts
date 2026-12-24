@@ -55,14 +55,16 @@ for (const colorScheme of ["light", "dark"] as const) {
         await openStarter(page);
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.goto(path);
-        await page.getByRole("button", { name: "Auto-fill my best squad" }).click();
+        await page.getByRole("button", { name: path === "/season" ? "Generate my best team" : "Auto-fill my best squad" }).click();
         await expect(page.getByText("Your best cards are in.")).toBeVisible();
         await clean(page, "start");
         await page.getByRole("button", { name: go }).click();
         if (path === "/season") {
-          await page.getByRole("button", { name: "Start game" }).click();
           await clean(page, "pregame");
-          await page.getByRole("button", { name: "Kick off" }).click();
+          await page.getByRole("button", { name: "Sim game" }).click();
+          const finish = page.getByRole("button", { name: "Finish the game" });
+          await expect(finish.or(page.getByRole("button", { name: "Next game" }))).toBeVisible();
+          if (await finish.isVisible()) await finish.click();
           await expect(page.getByRole("button", { name: "Next game" })).toBeVisible();
         } else {
           await clean(page, "before a matchup");

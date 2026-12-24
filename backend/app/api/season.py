@@ -1,4 +1,4 @@
-"""Season mode (flag `season`). The client names a game and where to put its boosts, no more."""
+"""Season mode (flag `season`). The client names a game, no more."""
 
 from typing import Annotated, Any
 
@@ -11,7 +11,7 @@ from app.api import schemas as s
 from app.api import trivia
 from app.api.deps import Db, User, require
 from app.api.progress import Anon, _row
-from app.db.models import PlayerProgress, Season
+from app.db.models import PlayerProgress, Season, SeasonGame
 from app.engine import clock, progress
 from app.engine import daily as calendar
 from app.engine import tuning as t
@@ -34,6 +34,16 @@ def _day() -> Any:
 def _round(number: int) -> str:
     over = number - t.SEASON_GAMES
     return t.PLAYOFF_NAMES[over - 1] if over > 0 else f"Game {number}"
+
+
+def _clutch(db: Session, game: SeasonGame) -> dict[str, Any]:
+    open_ = trivia.status(db, game.trivia)
+    return {
+        "moments": matchup.moments(game.seed, game.snapshot, game.opponent["slots"]),
+        "asked": bool(game.trivia.get("questions")),
+        "earned": open_["earned"] > 0,
+        "open": open_["open"],
+    }
 
 
 def _overview(db: Session, row: PlayerProgress) -> dict[str, Any]:
@@ -88,7 +98,9 @@ def _overview(db: Session, row: PlayerProgress) -> dict[str, Any]:
             "lineup": lineup,
             "power": matchup.power(lineup),
             "started": pending is not None,
-            "trivia": trivia.status(db, pending.trivia) if pending else None,
+            "clutch": _clutch(db, pending) if pending else None,
+            # shortcut: a tab from before v1.5.0 needs this to offer "Kick off"; remove after v1.5.0
+            "trivia": {"asked": 0, "most": 0, "earned": 0, "open": None} if pending else None,
         },
     }  # fmt: skip
     return out
@@ -141,7 +153,10 @@ def question(db: Db, user: User, x_player: Anon = None) -> s.Challenge:
     games = season.played(db, current)
     if not games or games[-1].result is not None:
         raise HTTPException(409, "start the game first")
-    games[-1].trivia, challenge = trivia.ask(db, user, games[-1].trivia, current.difficulty)
+    game = games[-1]
+    if not matchup.moments(game.seed, game.snapshot, game.opponent["slots"]):
+        raise HTTPException(409, "this game has no clutch moment")
+    game.trivia, challenge = trivia.clutch(db, user, game.trivia, current.difficulty, game.seed)
     db.commit()
     return challenge
 
@@ -149,7 +164,6 @@ def question(db: Db, user: User, x_player: Anon = None) -> s.Challenge:
 class PlayIn(BaseModel):
     season: Annotated[int, Field(ge=1, le=1_000_000)]
     game: Annotated[int, Field(ge=1, le=99)]
-    boosts: Annotated[list[str], Field(max_length=t.BOOSTS_PER_GAME)] = []
 
 
 @router.post("/play")
@@ -166,13 +180,7 @@ def play(body: PlayIn, db: Db, user: User, x_player: Anon = None) -> dict[str, A
     if game.result is None:
         if chosen.status != "active":
             raise HTTPException(409, "that season is over")
-        if len(body.boosts) > trivia.correct(db, game.trivia):
-            raise HTTPException(422, "more boosts than correct answers")
-        try:
-            season.finish(db, row, chosen, game, body.boosts, _day())
-        except ValueError as e:
-            db.rollback()
-            raise HTTPException(422, str(e)) from None
+        season.finish(db, row, chosen, game, trivia.correct(db, game.trivia) > 0, _day())
     out = {
         "game": body.game,
         "round": _round(body.game),
@@ -183,6 +191,32 @@ def play(body: PlayIn, db: Db, user: User, x_player: Anon = None) -> dict[str, A
         "season_over": chosen.status != "active",
         "overview": _overview(db, row),
     }
+    db.commit()
+    return out
+
+
+@router.post("/sim")
+def sim(body: PlayIn, db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
+    """Play on from game `body.game` to the end, stopping once at the door of the playoffs. A
+    repeat names a game already played and is refused, so it cannot run past that stop."""
+    row = _row(db, user, x_player)
+    current = _current(db, row)
+    games = season.played(db, current)
+    number = len(games) + (0 if games and games[-1].result is None else 1)
+    if (body.season, body.game) != (current.number, number):
+        raise HTTPException(409, "the season has moved on")
+    count = 0
+    while current.status == "active":
+        if body.game <= t.SEASON_GAMES < body.game + count:
+            break
+        try:
+            game = season.kickoff(db, row, current)
+        except PackError as e:
+            db.rollback()
+            raise HTTPException(e.status, e.message) from None
+        season.finish(db, row, current, game, trivia.correct(db, game.trivia) > 0, _day())
+        count += 1
+    out = {"played": count, "overview": _overview(db, row)}
     db.commit()
     return out
 

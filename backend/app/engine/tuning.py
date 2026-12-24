@@ -132,7 +132,18 @@ GAME_CURVE = (2.0, 0.10, 0.90)  # slope, floor, cap of the win chance for a whol
 MATCHUP_CURVE = (1.5, 0.25, 0.75)  # and for one position matchup in a battle
 BATTLE_WINS = 5  # matchups of 8 that win a battle
 BOOSTS_PER_GAME = 3  # one per correct trivia answer
-SEASON_BOOST = 0.025  # of team power
+# a season matchup: this share of a card's strength comes from its five stats, by position
+STAT_SHARE = 0.3
+STAT_MIX = {
+    "QB": {"skl": 0.5, "clt": 0.3, "str": 0.1, "spd": 0.1},
+    "RB": {"spd": 0.4, "str": 0.35, "skl": 0.15, "clt": 0.1},
+    "WR": {"spd": 0.45, "skl": 0.35, "str": 0.1, "clt": 0.1},
+    "TE": {"str": 0.35, "skl": 0.35, "spd": 0.2, "clt": 0.1},
+    "DEF": {"def": 0.7, "str": 0.1, "spd": 0.1, "clt": 0.1},
+}
+# clutch moments: a game within CLUTCH_CLOSE of a coin flip has one, within CLUTCH_TIGHT two.
+# One right answer adds CLUTCH_BONUS to the win chance of that game.
+CLUTCH_CLOSE, CLUTCH_TIGHT, CLUTCH_BONUS = 0.15, 0.07, 0.08
 BATTLE_BOOST = 0.08  # of one card's rating
 OPPONENT_OFFSET = {"easy": -4, "medium": 0, "hard": 3, "expert": 3}
 TARGET_RANGE = (73, 96)

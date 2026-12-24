@@ -31,6 +31,10 @@
 | L7a | The Squad page stays until L8 ships its replacement: removing it now would leave live Season and Battles with no squad editor | R673 |
 | L7b | `/ultimate` and `/history` redirect (temporary) to Collection and to the History tab of the Hall of Fame | R673 |
 | L7c | The pack opening loads each card from the existing card endpoint while the pack charges; the buy endpoint is unchanged | R671 |
+| L8a | A season matchup is 70% rating, 30% the five stats by position; on-screen power stays the rating average | R682 |
+| L8b | Clutch question at the season's chosen difficulty, photo, stat or clue round; one per game, +8 points | R683 |
+| L8c | Sim to end stops once before the playoffs, then plays through them; it asks no questions | R682 |
+| L8d | Unanswered clutch rounds of all three kinds follow a guest into a new account | R600 |
 
 ## UX review
 
@@ -47,3 +51,5 @@ L5: the lineup list had turned into tall empty cards (album styles leaking); the
 L6: the data-table padding squeezed the squares; hidden tooltips still widened the page.
 
 L7: odds tables cut off Elite and Iconic (now one row per rarity); sticker names were painted under the fade; filtered stickers were oversized.
+
+L8: board names broke mid-word on phones (last name only there); the card list sat below the preview; the board stretched on desktop.
