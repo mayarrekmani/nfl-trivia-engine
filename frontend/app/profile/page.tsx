@@ -74,7 +74,7 @@ export default function Profile() {
             {teams.map((t) => <option key={t.team_id} value={t.team_id}>{t.name}</option>)}
           </select></div>
         <div className="field"><label htmlFor="num">Jersey number</label>
-          <input id="num" type="text" inputMode="numeric" autoComplete="off" maxLength={2} required pattern="00|[1-9]?[0-9]" title="00, or 0 to 99" value={String(look.number)} onChange={(e) => setLook({ ...look, number: e.target.value })} /></div>
+          <input id="num" type="text" inputMode="numeric" autoComplete="off" maxLength={3} required pattern="00|[1-9]?[0-9]" title="00, or 0 to 99" value={String(look.number)} onChange={(e) => setLook({ ...look, number: e.target.value })} /></div>
         {PARTS.map(([key, title]) => (
           <fieldset key={key}>
             <legend>{title}</legend>

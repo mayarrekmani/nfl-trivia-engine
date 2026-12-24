@@ -8,7 +8,6 @@ import TableWrap from "@/components/TableWrap";
 import { signedIn } from "@/lib/account";
 import { api, ApiError, type Board } from "@/lib/api";
 import { boardModes } from "@/lib/boards";
-import { useLevel } from "@/lib/useLevel";
 import { useMeta } from "@/lib/useMeta";
 
 export default function Boards() {
@@ -20,18 +19,18 @@ export default function Boards() {
   const latest = useRef(0);
   const features = useMeta()?.features;
   const endless = features?.includes("endless");
-  const [level, setLevel] = useLevel<string>("");
+  const [level, setLevel] = useState(""); // a filter, never the difficulty the player plays at
 
   const load = useCallback(async () => {
     const mine = ++latest.current;
     setBoard(null); setError(null); setAnonymous(!signedIn());
     try {
-      const b = await api.board(mode, period, features?.includes("difficulty") && mode !== "daily" ? level || undefined : undefined);
+      const b = await api.board(mode, period, mode !== "daily" ? level || undefined : undefined);
       if (mine === latest.current) setBoard(b);
     } catch (e) {
       if (mine === latest.current) setError(e instanceof ApiError ? e : new ApiError(0, "Something went wrong. Retry."));
     }
-  }, [mode, period, level, features]);
+  }, [mode, period, level]);
   useEffect(() => { void load(); }, [load]); // eslint-disable-line react-hooks/set-state-in-effect
 
   const you = board?.you;
@@ -42,7 +41,7 @@ export default function Boards() {
           <select id="mode" value={mode} onChange={(e) => setMode(e.target.value)}>
             {Object.entries(boardModes).filter(([k]) => k !== "endless" || endless).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select></div>
-        {features?.includes("difficulty") && (
+        {features?.includes("difficulty") && mode !== "daily" && (
           <div className="field"><label htmlFor="level">Difficulty</label>
             <select id="level" value={level} onChange={(e) => setLevel(e.target.value)}>
               <option value="">All</option>
@@ -60,7 +59,8 @@ export default function Boards() {
       </div>
       {error && <ErrorPanel error={error} onRetry={load} />}
       {!board && !error && <Skeleton lines={5} />}
-      {board && board.entries.length === 0 && <p className="empty">No scores {period === "daily" ? "today" : "yet"}. The first one takes the top spot.</p>}
+      {board && board.entries.length === 0 && <p className="empty">No scores {period === "daily" ? "today" : "yet"}. The first one takes the top spot.
+        {period === "daily" && <> <button type="button" className="btn ghost" onClick={() => setPeriod("all")}>See all-time</button></>}</p>}
       {board && board.entries.length > 0 && (
         <TableWrap label="Leaderboard">
           <table>

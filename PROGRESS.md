@@ -4,6 +4,10 @@
 - v1.0.0, v1.1.0 (Phase 2, #23-#33), v1.2.0, v1.3.0 (Phases 3 and 4) and v1.3.1 (Phase 5, R301-R330 except R322) released
 - Phase 6, v1.4.0 (K1-K6, R500-R531, #104-#109): season mode and card battles behind the flags `season` and `battles`, migrations 0013 and 0014, server-decided results, capped rewards, full-season and 12-stage playthroughs
 
+## Phase 7 (v1.5.0, in progress; PHASE7_PROMPT.md)
+- L1 done (#116): round ownership (migration 0015), no coin cap, level gifts, streak packs, leaderboard filter fix, QA6 fixes
+- Next: L2 (#117), then L3..L11. Card stats (L4) should avoid new columns on `cards` (main deploys before migrations)
+
 ## Owner to do
 - docs/DEPLOY-STEPS.md section I (data reload, v1.3.1), then section J (migrations, lock-down, flags)
 

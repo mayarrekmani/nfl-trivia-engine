@@ -31,6 +31,10 @@ test("R62 R63 R65 sign up, score, see the board, change the password and delete"
   await expect(row).toBeVisible();
   await page.getByLabel("All-time").check();
   await expect(row).toBeVisible();
+  // R604: no level is preselected, so scores made at any level show, and the Daily has none to pick
+  await expect(page.getByLabel("Difficulty")).toHaveValue("");
+  await page.getByLabel("Mode", { exact: true }).selectOption("daily");
+  await expect(page.getByLabel("Difficulty")).toHaveCount(0);
   await noHorizontalOverflow(page);
 
   await page.goto("/account");

@@ -22,6 +22,9 @@ export default function SeasonPage() {
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const working = useRef(false);
+  const land = useRef(false); // set by an action that swaps the screen: focus follows it
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (land.current && heading.current) { land.current = false; heading.current.focus(); } });
 
   const act = async (fn: () => Promise<void>) => {
     if (working.current) return;
@@ -45,7 +48,7 @@ export default function SeasonPage() {
   const squad = (
     <div className="stack">
       {view.squad.empty > 0 && (
-        <p><strong>Warning:</strong> {view.squad.empty} of 8 squad slots are empty and count as 0 power. Open <Link href="/packs">Packs</Link> to fill them.</p>
+        <p><strong>Warning:</strong> {view.squad.empty} of 8 squad {view.squad.empty === 1 ? "slot is empty and counts" : "slots are empty and count"} as 0 power. Open <Link href="/packs">Packs</Link> to fill them.</p>
       )}
       <div className="row">
         <button type="button" className="btn ghost" onClick={autoFill} disabled={busy}>Auto-fill my best squad</button>
@@ -75,7 +78,7 @@ export default function SeasonPage() {
           <p>17 games against generated teams, then the playoffs with 9 wins. Trivia answers before each game boost your squad.</p>
           {squad}
           <div className="row">
-            <button type="button" className="btn" data-next disabled={busy} onClick={() => void act(async () => { show(await api.seasonStart()); setNote(""); })}>
+            <button type="button" className="btn" data-next disabled={busy} onClick={() => void act(async () => { land.current = true; show(await api.seasonStart()); setNote(""); })}>
               Start season {(last?.number ?? 0) + 1}
             </button>
           </div>
@@ -96,13 +99,13 @@ export default function SeasonPage() {
       <h1>{seasonLine(s)}</h1>
       {error && <ErrorPanel error={error} />}
       <section className="card stack" aria-labelledby="next-h">
-        <h2 id="next-h">{next.round}: {next.home ? "home against" : "away at"} {next.opponent.name}</h2>
+        <h2 id="next-h" ref={heading} tabIndex={-1}>{next.round}: {next.home ? "home against" : "away at"} {next.opponent.name}</h2>
         <p>{next.opponent.flavor}</p>
         <p className="num">Your team power <strong>{next.power.toFixed(1)}</strong>, theirs <strong>{next.opponent.power.toFixed(1)}</strong>.</p>
         {!next.started && squad}
         {!next.started && (
           <div className="row">
-            <button type="button" className="btn" data-next disabled={busy || next.power === 0} onClick={() => void act(async () => show(await api.seasonGame()))}>Start game</button>
+            <button type="button" className="btn" data-next disabled={busy || next.power === 0} onClick={() => void act(async () => { land.current = true; show(await api.seasonGame()); })}>Start game</button>
           </div>
         )}
         {next.started && trivia && !question && (

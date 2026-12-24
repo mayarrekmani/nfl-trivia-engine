@@ -4,6 +4,9 @@ import Arcade from "@/components/arcade/Arcade";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import "./globals.css";
+// all here: a route-level stylesheet is preloaded by every link to it and then reported as unused
+import "@/components/prize-wheel.css";
+import "@/components/roulette/roulette.css";
 
 const display = Big_Shoulders({ subsets: ["latin"], display: "swap", variable: "--font-display", fallback: ["Impact", "sans-serif"] });
 const text = Public_Sans({ subsets: ["latin"], display: "swap", variable: "--font-text", fallback: ["system-ui"] });

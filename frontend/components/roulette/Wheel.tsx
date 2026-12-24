@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cue } from "@/lib/sound";
 import { loadCategories, loadTeams } from "./data";
-import "./roulette.css";
 
 interface Face { id: string; label: string; name: string }
 const SIZE = 400, C = SIZE / 2, R = C - 6, SPIN_MS = 2200;

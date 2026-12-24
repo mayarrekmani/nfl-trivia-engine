@@ -310,3 +310,12 @@ def test_R530_winning_with_an_upgraded_card_and_a_season_earn_achievements(
         play(client, who)
     have = db.get_one(PlayerProgress, pid).state["achievements"]
     assert {"champion", "upgraded_win"} <= set(have)
+
+
+def test_R600_an_open_question_follows_the_sign_up(client, db, ready) -> None:
+    who, pid, _ = ready
+    ok(client.post("/season/game", headers=who))
+    cid = ok(client.post("/season/question", headers=who))["challenge_id"]
+    web = player(client, "midgame")
+    ok(web.post("/progress/import", json={"player": str(pid)}))
+    ok(web.post("/game/validate", json={"challenge_id": cid, "player_id": target(db, cid)}))

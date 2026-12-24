@@ -51,7 +51,8 @@ export default function Arcade() {
   const [banner, setBanner] = useState<{ text: string; n: number } | null>(null);
   const [noBuzz, setNoBuzz] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const hasAvatar = useMeta()?.features?.includes("avatar");
+  const features = useMeta()?.features;
+  const hasAvatar = features?.includes("avatar");
   useEffect(() => { setNoBuzz(hapticsOff()); }, []); // eslint-disable-line react-hooks/set-state-in-effect
 
   useEffect(() => {
@@ -77,6 +78,7 @@ export default function Arcade() {
 
   return (
     <>
+      {!(on && p) && (!features || features.includes("arcade")) && <div className="hud hud-wait" aria-hidden="true"><div className="wrap" /></div>}
       {on && p && (
         <section className="hud" aria-label="Your progress">
           <div className="wrap">

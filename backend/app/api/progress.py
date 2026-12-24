@@ -10,6 +10,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.accounts import service as accounts
 from app.api import schemas as s
 from app.api.deps import Db, User, require, require_user
 from app.api.game import _locked, _session
@@ -299,7 +300,7 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
     if settings.enabled("packs"):
         coins = packs.earn(db, row.id, xp, str(q.id), today)
         got = gifts.settle(db, row, before, today)
-        if correct:
+        if correct and xp:  # nothing once the mode's daily XP is used up
             surprise = gifts.streak_pack(row, q.id.hex)
         db.flush()
         total = packs.balance(db, row.id)
@@ -381,6 +382,7 @@ def import_local(
     packs.move(db, other.id, mine.id)
     season.move(db, other.id, mine.id)
     battles.move(db, other.id, mine.id)
+    accounts.adopt_open(db, other.id, user[0].id)
     starter = bool(mine.state.get("starter") or other.state.get("starter"))
     waiting = sorted({*mine.state.get("waiting", []), *other.state.get("waiting", [])})
     used = mine.state.get("used", {})

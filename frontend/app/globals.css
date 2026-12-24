@@ -23,7 +23,7 @@
   }
 }
 @media (min-width: 768px) { :root { --gutter: 32px; } }
-@media (prefers-reduced-motion: reduce) { :root { --dur: .01ms; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+@media (prefers-reduced-motion: reduce) { :root { --dur: .01ms; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; animation-delay: 0s !important; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 var(--font-text); min-height: 100dvh; display: flex; flex-direction: column; }
@@ -459,7 +459,7 @@ dialog.zoom::backdrop { background: rgb(0 0 0 / .7); }
 /* Phase 7: level-up gifts */
 .hud-gift { display: inline-flex; align-items: center; min-height: 28px; padding-inline: var(--s-2); border: 2px dashed var(--accent); border-radius: 999px; font-weight: 800; font-size: var(--t-small); white-space: nowrap; }
 .hud-gift.big { border-style: solid; background: var(--yard); border-color: var(--yard); color: #0B1220; }
-.gift { width: min(92vw, 420px); border: 4px solid var(--yard); border-radius: 20px; padding: var(--s-5) var(--s-4); text-align: center; color: var(--on-chyron); background: radial-gradient(120% 80% at 50% 0, #2b4d7a, #0B1220 70%); color: #EEF2F7; box-shadow: 0 0 60px rgb(255 194 26 / .45); }
+.gift { width: min(92vw, 420px); border: 4px solid var(--yard); border-radius: 20px; padding: var(--s-5) var(--s-4); text-align: center; background: radial-gradient(120% 80% at 50% 0, #2b4d7a, #0B1220 70%); color: #EEF2F7; box-shadow: 0 0 60px rgb(255 194 26 / .45); }
 .gift[open] { animation: gift-in 420ms var(--ease) both; }
 .gift::backdrop { background: rgb(5 10 20 / .78); }
 .gift h2 { margin: 0; font-size: var(--t-h1); text-transform: uppercase; }

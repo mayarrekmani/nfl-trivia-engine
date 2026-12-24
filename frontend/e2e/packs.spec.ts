@@ -32,7 +32,8 @@ test("R304 R305 R306 a pack bought through the site proxy charges once and lands
   const headers = await signUp(page, `packs_${info.project.name}_${info.retry}`);
   await earn(page, headers, 100);
   await page.goto("/packs");
-  await expect(page.getByText(/left today/)).toBeVisible();
+  await expect(page.getByText(/Earn them by finishing rounds/)).toBeVisible();
+  await expect(page.getByText(/coins a day/)).toHaveCount(0); // R601
   const before = await balance(page);
   await page.getByRole("button", { name: "Buy for 100 coins" }).dblclick();
   await expect(page.getByRole("heading", { name: "Your pack" })).toBeVisible();

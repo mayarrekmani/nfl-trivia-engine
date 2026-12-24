@@ -285,14 +285,14 @@ Numbers are in docs/game-design.md; choices in docs/phase6-decisions.md.
 Design in docs/game-design.md (Phase 7); choices in docs/phase7-decisions.md.
 
 ## Bug fixes, QA leftovers, economy (L1)
-- [ ] R600 Every round endpoint (validate, reveal, give up, hints) answers 404 to anyone but the account or anonymous identity that made the round. Test: `test_ownership.py`.
-- [ ] R601 No coin cap anywhere (rounds, season, battles); XP, training and pack caps stay; no screen mentions a coin cap. Test: `test_coins.py`.
-- [ ] R602 Every level grants a gift once (coins; an unopened pack at 5, 10, 15, then every 10), shown on a celebration screen; the progress strip names the next gift. Test: `test_gifts.py, gifts.spec.ts`.
-- [ ] R603 A correct-answer streak of 5, 10, 15... rolls a free pack server-side at 25%, once per streak step. Test: `test_gifts.py`.
-- [ ] R604 The leaderboard page loads and shows scores. Test: `test_leaderboard.py, accounts.spec.ts`.
-- [ ] R605 Jersey number 100 is refused, never saved as 10. Test: `profile.spec.ts`.
-- [ ] R606 Capped rewards are marked as lost; focus follows Start game and screen changes; reduced motion shows results at once; counts use correct plurals; no unused-preload warnings. Test: `season.spec.ts, battles.spec.ts, a11y.spec.ts`.
-- [ ] R607 Issue #67: a bounded pass on phone performance, measured before and after. Test: `docs/phase7-decisions.md`.
+- [x] R600 Every round endpoint (validate, reveal, give up, hints) answers 404 to anyone but the account or anonymous identity that made the round. Test: `test_ownership.py`.
+- [x] R601 No coin cap anywhere (rounds, season, battles); XP, training and pack caps stay; no screen mentions a coin cap. Test: `test_packs.py, test_season.py, test_battles.py`.
+- [x] R602 Every level grants a gift once (coins; an unopened pack at 5, 10, 15, then every 10), shown on a celebration screen; the progress strip names the next gift. Test: `test_gifts.py, gifts.spec.ts`.
+- [x] R603 A correct-answer streak of 5, 10, 15... rolls a free pack server-side at 25%, once per streak step. Test: `test_gifts.py`.
+- [x] R604 The leaderboard page loads and shows scores. Test: `test_leaderboard.py, accounts.spec.ts`.
+- [x] R605 Jersey number 100 is refused, never saved as 10. Test: `profile.spec.ts`.
+- [x] R606 Capped rewards are marked as lost; focus follows Start game and screen changes; reduced motion shows results at once; counts use correct plurals; no unused-preload warnings. Test: `season.spec.ts, battles.spec.ts, a11y.spec.ts`.
+- [x] R607 Issue #67: a bounded pass on phone performance, measured before and after. Test: `docs/phase7-decisions.md`.
 
 ## Name, home page, how-to (L2)
 - [ ] R610 The app is called Huddle Up from one constant (title, header, metadata, share cards, how-to); the README says the same. Test: `smoke.spec.ts`.

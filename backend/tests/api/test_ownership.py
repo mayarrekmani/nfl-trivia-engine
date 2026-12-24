@@ -2,8 +2,11 @@
 
 import uuid
 
+import pytest
 from fastapi.testclient import TestClient
 from test_leaderboard import player
+
+from app.accounts import service
 
 PHOTO = {"mode": "player_identification"}
 
@@ -55,3 +58,12 @@ def test_R600_dream_team_and_grid_rounds_are_owned(client: TestClient) -> None:
     q = {"challenge_id": team["challenge_id"], "slot": "QB", "q": "abc"}
     assert client.get("/dreamteam/search", params=q, headers=browser()).status_code == 404
     assert client.get("/dreamteam/search", params=q, headers=mine).status_code == 200
+
+
+def test_R600_before_the_migration_anonymous_play_still_works(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(service, "_players", lambda db: False)
+    round_ = start(client, headers=browser())
+    ids = {"challenge_id": round_["challenge_id"]}
+    assert client.post("/game/reveal", json=ids, headers=browser()).status_code == 200
