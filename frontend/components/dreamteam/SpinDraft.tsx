@@ -6,34 +6,12 @@ import ErrorPanel from "@/components/ErrorPanel";
 import TableWrap from "@/components/TableWrap";
 import RewardSlot from "@/components/arcade/RewardSlot";
 import PrizeWheel from "@/components/PrizeWheel";
+import Face from "@/components/Face";
+import Field from "./Field";
 import { api, ApiError, type LineupResult, type LineupRow, type SlotName, type Spin, type SpinPick } from "@/lib/api";
 import { APP_NAME } from "@/lib/brand";
 
 const PACKS = [["team", "Teams"], ["college", "Colleges"], ["letter", "Letters"], ["decade", "Decades"], ["theme", "Names"], ["mixed", "Mixed"]];
-const SPOTS: Record<SlotName, [number, number]> = { // where each slot lines up on the field
-  WR1: [30, 92], TE: [95, 92], QB: [160, 122], WR2: [290, 92], RB1: [120, 150], RB2: [200, 150], FLEX: [240, 118], DEF: [160, 38],
-};
-
-function Field({ picks, on }: { picks: Spin["picks"]; on?: SlotName }) {
-  return (
-    <svg className="field-art" viewBox="0 0 320 172" role="img" aria-label={`Lineup board: ${Object.keys(picks).length} of 8 filled`}>
-      <rect width="320" height="172" rx="4" className="turf" />
-      {[20, 56, 110, 145].map((y) => <line key={y} x1="8" x2="312" y1={y} y2={y} className="yardline" />)}
-      <line x1="8" x2="312" y1="70" y2="70" className="scrimmage" />
-      {(Object.keys(SPOTS) as SlotName[]).map((slot) => {
-        const [x, y] = SPOTS[slot], p = picks[slot];
-        return (
-          <g key={slot} className={`spot ${p ? "full" : ""} ${on === slot ? "on" : ""}`}>
-            <circle cx={x} cy={y} r="13" />
-            <text x={x} y={y + 3}>{slot.replace(/\d/, "")}</text>
-            {p && <text x={x} y={y + 22} className="who">{p.name.split(" ").slice(1).join(" ") || p.name}</text>}
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
 export default function SpinDraft() {
   const [pack, setPack] = useState("team");
   const [game, setGame] = useState<Spin | null>(null);
@@ -45,6 +23,8 @@ export default function SpinDraft() {
   const [copied, setCopied] = useState(false);
   const [shown, setShown] = useState(""); // the spin the wheel has finished showing
   const [auto, setAuto] = useState(false); // a re-spin turns by itself
+  const [double, setDouble] = useState(false);
+  const [slotShown, setSlotShown] = useState(""); // the same for the position wheel
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (result) head.current?.focus(); }, [result]);
 
@@ -54,9 +34,10 @@ export default function SpinDraft() {
     finally { setBusy(false); }
   };
   const start = (daily: boolean) => act(async () => {
-    setShown(""); setAuto(false);
-    setGame(await api.spinStart({ pack, daily }));
-    setSlot("QB"); setNote(null); setResult(null); setCopied(false);
+    setShown(""); setSlotShown(""); setAuto(false);
+    const next = await api.spinStart({ pack, daily, double });
+    setGame(next);
+    setSlot(next.slot ?? "QB"); setNote(null); setResult(null); setCopied(false);
   });
   const finish = () => game && act(async () => setResult(await api.dreamFinish(game.challenge_id)));
   const pick = (a: Answer) => game && act(async () => {
@@ -64,10 +45,10 @@ export default function SpinDraft() {
     if (r.ok) setAuto(false);
     setGame(r);
     setNote({ ok: r.ok, text: r.ok ? `${r.picks[slot]?.name} at ${slot}: ${r.value?.toLocaleString()} points, ${r.share}% of the best there.` : (r.reason ?? "Not allowed.") });
-    const open = r.slots.find((s) => !r.picks[s.slot]);
-    if (r.ok && open) setSlot(open.slot);
+    const open = r.slot ?? r.slots.find((s) => !r.picks[s.slot])?.slot;
+    if (r.ok && open) setSlot(open);
   });
-  const respin = () => game && act(async () => { const next = await api.respin(game.challenge_id); setAuto(true); setGame(next); setNote(null); });
+  const respin = () => game && act(async () => { const next = await api.respin(game.challenge_id); setAuto(true); setGame(next); setSlot(next.slot ?? slot); setNote(null); });
   const search = useCallback(
     (q: string, signal?: AbortSignal) => api.dreamSearch(game?.challenge_id ?? "", slot, q, signal),
     [game?.challenge_id, slot],
@@ -75,7 +56,7 @@ export default function SpinDraft() {
 
   const filled = game ? Object.keys(game.picks).length : 0;
   const spinId = game ? `${game.challenge_id}:${filled}:${game.respins}` : "";
-  const open = !!game?.constraint && shown === spinId;
+  const open = !!game?.constraint && shown === spinId && (!game.slot_wheel || slotShown === spinId);
   const rows = (title: string, list: LineupRow[]) => (
     <TableWrap label={title}><table>
       <caption>{title}</caption>
@@ -98,6 +79,7 @@ export default function SpinDraft() {
           <label className="stack">Wheel pack
             <select value={pack} onChange={(e) => setPack(e.target.value)}>{PACKS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
           </label>
+          <label className="check"><input type="checkbox" checked={double} onChange={(e) => setDouble(e.target.checked)} />Double spin: a second wheel picks the position (not in today&apos;s draft)</label>
           <DifficultyPicker />
           <div className="row">
             <button type="submit" className="btn" disabled={busy}>Start the draft</button>
@@ -109,22 +91,27 @@ export default function SpinDraft() {
         <>
           {game.constraint ? (
             <section className="card spin-card" aria-labelledby="spin-h">
-              <h2 id="spin-h" key={open ? game.constraint.label : "spin"}>Pick {filled + 1}: {open ? game.constraint.label : "spin the wheel"}</h2>
-              {game.wheel && <PrizeWheel key={spinId} wedges={game.wheel.wedges} landed={game.wheel.landed} auto={auto} onLanded={() => setShown(spinId)} />}
+              <h2 id="spin-h" key={open ? game.constraint.label : "spin"}>Pick {filled + 1}: {open ? `${game.slot ? `${game.slot}, ` : ""}${game.constraint.label}` : game.slot_wheel ? "spin both wheels" : "spin the wheel"}</h2>
+              <div className={game.slot_wheel ? "wheels" : undefined}>
+                {game.slot_wheel && <PrizeWheel key={`slot-${spinId}`} wedges={game.slot_wheel.wedges} landed={game.slot_wheel.landed} auto={auto} label="Spin for the position" onLanded={() => setSlotShown(spinId)} />}
+                {game.wheel && <PrizeWheel key={spinId} wedges={game.wheel.wedges} landed={game.wheel.landed} auto={auto} onLanded={() => setShown(spinId)} />}
+              </div>
               <div className="row">
                 <button type="button" className="btn ghost" onClick={respin} disabled={busy || !open || !game.respins}>Re-spin ({game.respins} left)</button>
               </div>
             </section>
           ) : <p>All eight slots are filled.</p>}
-          <Field picks={game.picks} on={game.constraint ? slot : undefined} />
+          <Field picks={game.picks} on={game.constraint && (!game.slot || open) ? slot : undefined}
+            onSlot={game.constraint && !game.double ? (s) => { setSlot(s); setNote(null); setTimeout(() => document.querySelector<HTMLInputElement>(".combo input")?.focus(), 0); } : undefined} />
           {game.constraint && (
             <>
               <fieldset className="slots">
                 <legend>Lineup, {filled} of 8</legend>
                 {game.slots.map((s) => (
-                  <label key={s.slot} className={`slot ${slot === s.slot ? "on" : ""}`}>
-                    <input type="radio" name="slot" checked={slot === s.slot} disabled={!!game.picks[s.slot]} onChange={() => { setSlot(s.slot); setNote(null); }} />
+                  <label key={s.slot} className={`slot ${slot === s.slot && (!game.double || open) ? "on" : ""}`}>
+                    <input type="radio" name="slot" checked={slot === s.slot && (!game.double || open)} disabled={!!game.picks[s.slot] || (game.double && (!open || s.slot !== game.slot))} onChange={() => { setSlot(s.slot); setNote(null); }} />
                     <strong>{s.slot}</strong>
+                    {game.picks[s.slot] && <Face url={game.picks[s.slot]!.picture} />}
                     <span>{game.picks[s.slot]?.name ?? "Empty"}</span>
                   </label>
                 ))}
@@ -142,7 +129,7 @@ export default function SpinDraft() {
       {game && result && (
         <section className="card over stack" aria-labelledby="res-h">
           <h2 id="res-h" ref={head} tabIndex={-1}>Grade {result.grade}: {result.percent}% of the best lineup</h2>
-          <p className="muted small">The best lineup takes one player from each of your spins, in the slots that add up highest.</p>
+          <p className="muted small">The best lineup takes one player from each of your spins, {game.double ? "each in the slot its spin was for" : "in the slots that add up highest"}.</p>
           <RewardSlot id={game.challenge_id} />
           <DifficultyPicker />
           <div className="row">

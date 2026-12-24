@@ -23,6 +23,9 @@
 | L4c | Jerry Rice, Deion Sanders and Jaylen Waddle are added to the catalogue (538 cards, all 535 old ids kept). Trent Williams has none: the data cannot rate linemen | The brief names them as anchors |
 | L4d | Strength, speed, defense proxies and postseason-based clutch: docs/game-design.md | nflverse season totals hold no 40-yard time or fourth-quarter split |
 | L4e | A career card now shows the team the player played most games for (58 cards corrected) | The old choice depended on row order |
+| L5a | Double spin is exact, not best-effort: the best lineup gives each spin its own slot and never uses a player twice, so no on-screen caveat | A small search solves it |
+| L5b | Today's draft has no double spin | It must be the same for everyone, and its order is fixed by team |
+| L5c | A filled field circle opens the player's best catalogue card (it flips); without one, the picture and name | A lineup pick is a player, not an owned card |
 
 ## UX review
 
@@ -33,3 +36,5 @@ L2: stats card pushed every mode below the fold (moved under the tiles); the hea
 L3: the column beside the spinning wheel was blank (now a skeleton the size of the card); a second Connections card stayed on screen after Next (two siblings had one key).
 
 L4: the card front leads with the five stats in one row and a Flip pill; the season's numbers moved to the back.
+
+L5: the lineup list had turned into tall empty cards (album styles leaking); the highlighted slot gave away the position wheel before it stopped.

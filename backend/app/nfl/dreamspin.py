@@ -53,6 +53,14 @@ def team_wheel(db: Session, team: str) -> dict[str, Any]:
     return _face(db, ("team", team), others)
 
 
+def slot_wheel(slot: str) -> dict[str, Any]:
+    """The position wheel of a double spin: every slot, landing on the one the server chose."""
+    wedges = [
+        {"tag": "POS", "group": "position", "label": s, "full": f"The {s} slot"} for s in dt.SLOTS
+    ]
+    return {"wedges": wedges, "landed": list(dt.SLOTS).index(slot)}
+
+
 def spin(
     db: Session,
     pack: str,
@@ -177,4 +185,41 @@ def best(pools: list[dict[str, dt.Candidate]]) -> Lineup:
             return chosen
         holders = [i for i, k in enumerate(keys) if twice in k and (i, twice) not in banned]
         for keep in holders:  # only one of these groups may still offer them
+            push(banned | {(i, twice) for i in holders if i != keep})
+
+
+def best_fixed(spins: list[tuple[str, dict[str, dt.Candidate]]]) -> Lineup:
+    """Double spin: each (slot, rule pool) takes its own slot, no player twice. Exact: give every
+    spin its best player, and where one was taken twice, try again with them barred from all but
+    one of those spins, best total first."""
+    ranked = [
+        sorted(
+            (c for c in pool.values() if c.group in dt.SLOTS[slot]),
+            key=lambda c: (-c.value, c.player_id),
+        )
+        for slot, pool in spins
+    ]
+    order = itertools.count()
+    seen: set[frozenset[tuple[int, str]]] = set()
+    queue: list[tuple[float, int, frozenset[tuple[int, str]], list[dt.Candidate | None]]] = []
+
+    def push(banned: frozenset[tuple[int, str]]) -> None:
+        if banned not in seen:
+            seen.add(banned)
+            got = [
+                next((c for c in r if (i, c.player_id) not in banned), None)
+                for i, r in enumerate(ranked)
+            ]
+            total = sum(c.value for c in got if c)
+            heapq.heappush(queue, (-total, next(order), banned, got))
+
+    push(frozenset())
+    while True:
+        _, _, banned, got = heapq.heappop(queue)
+        ids = [c.player_id for c in got if c]
+        twice = next((p for p in ids if ids.count(p) > 1), None)
+        if twice is None:
+            return [(slot, c) for (slot, _), c in zip(spins, got, strict=True) if c]
+        holders = [i for i, c in enumerate(got) if c and c.player_id == twice]
+        for keep in holders:
             push(banned | {(i, twice) for i in holders if i != keep})

@@ -5,6 +5,8 @@ import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import ErrorPanel from "@/components/ErrorPanel";
 import TableWrap from "@/components/TableWrap";
 import SpinDraft from "@/components/dreamteam/SpinDraft";
+import Face from "@/components/Face";
+import Field from "@/components/dreamteam/Field";
 import { useMeta } from "@/lib/useMeta";
 import RewardSlot from "@/components/arcade/RewardSlot";
 import Timer from "@/components/Timer";
@@ -123,6 +125,8 @@ function Classic() {
             <p className="muted small">Value is the career regular-season total through {game.constraint.cutoff}: PPR fantasy points for offense; for defense, tackle 1, sack 4, interception 5, forced fumble 3.</p>
             {game.ends_at && !result && <Timer startsAt={game.server_now} endsAt={game.ends_at} offsetMs={offset} onExpire={finish} />}
           </section>
+          <Field picks={game.picks} on={result ? undefined : slot}
+            onSlot={result ? undefined : (s) => { setSlot(s); setNote(null); setTimeout(() => document.querySelector<HTMLInputElement>(".combo input")?.focus(), 0); }} />
           {!result && (
             <>
               <fieldset className="slots">
@@ -131,6 +135,7 @@ function Classic() {
                   <label key={s.slot} className={`slot ${slot === s.slot ? "on" : ""}`}>
                     <input type="radio" name="slot" checked={slot === s.slot} onChange={() => { setSlot(s.slot); setNote(null); }} />
                     <strong>{s.slot}</strong>
+                    {game.picks[s.slot] && <Face url={game.picks[s.slot]!.picture} />}
                     <span>{game.picks[s.slot]?.name ?? "Empty"}</span>
                   </label>
                 ))}

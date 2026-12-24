@@ -171,3 +171,71 @@ def test_R326_every_wedge_has_a_short_label_and_a_full_one(db: Session) -> None:
         for value in wheel.values(db, kind, rows):
             w = wheel.wedge(db, kind, value)
             assert 0 < len(w["label"]) <= 12 and w["full"] and w["tag"], (kind, value, w)
+
+
+def test_R652_double_spin_fixes_the_slot_and_both_rules_hold(
+    client: TestClient, db: Session
+) -> None:
+    ch = start(client, pack="team", double=True)
+    spun = []
+    while ch["constraint"]:
+        slot, c = ch["slot"], ch["constraint"]
+        assert slot not in ch["picks"]
+        assert ch["slot_wheel"]["wedges"][ch["slot_wheel"]["landed"]]["label"] == slot
+        eligible = dt.pool(db, c, c["cutoff"])
+        used = {p["player_id"] for p in ch["picks"].values()}
+        mine = next(
+            p for p in eligible.values() if p.group in dt.SLOTS[slot] and p.player_id not in used
+        )
+        body = {"challenge_id": ch["challenge_id"], "player_id": mine.player_id}
+        other = next(s for s in dt.SLOTS if s != slot)
+        refused = client.post("/dreamteam/spin/pick", json=body | {"slot": other})
+        assert refused.status_code == 409
+        spun.append(slot)
+        ch = client.post("/dreamteam/spin/pick", json=body | {"slot": slot}).json()
+        assert ch["ok"], ch
+    assert sorted(spun) == sorted(dt.SLOTS)
+    r = client.post("/dreamteam/finish", json={"challenge_id": ch["challenge_id"]}).json()
+    assert 0 < r["percent"] <= 100
+    history = db.get_one(Question, ch["challenge_id"]).payload["spin"]["history"]
+    fits = {h["slot"]: h["constraint"] for h in history}
+    for row in r["optimal"]:
+        c = fits[row["slot"]]
+        assert row["name"] in {
+            p.name for p in dt.pool(db, c, c["cutoff"]).values() if p.group in dt.SLOTS[row["slot"]]
+        }
+
+
+def test_R652_respinning_turns_both_wheels_and_todays_draft_has_one(client: TestClient) -> None:
+    ch = start(client, double=True)
+    again = client.post("/dreamteam/spin/respin", json={"challenge_id": ch["challenge_id"]}).json()
+    assert again["double"] and again["slot"] and again["slot_wheel"]
+    today = start(client, daily=True, double=True)
+    assert not today["double"] and today["slot"] is None
+
+
+def test_R652_the_fixed_slot_best_is_the_true_maximum() -> None:
+    rng = random.Random(7)
+    for _ in range(30):
+        people = [dt.Candidate(f"p{i}", f"P{i}", "WR", rng.randint(1, 99), 2020) for i in range(6)]
+        spins = [
+            (slot, {p.player_id: p for p in rng.sample(people, 4)})
+            for slot in ("WR1", "WR2", "FLEX")
+        ]
+        brute = max(
+            a.value + b.value + c.value
+            for a, b, c in itertools.product(*(pool.values() for _, pool in spins))
+            if len({a.player_id, b.player_id, c.player_id}) == 3
+        )
+        got = dreamspin.best_fixed(spins)
+        assert sum(c.value for _, c in got) == brute
+        assert [s for s, _ in got] == ["WR1", "WR2", "FLEX"]
+
+
+def test_R650_picks_carry_a_picture_and_the_players_card(client: TestClient, db: Session) -> None:
+    ch = start(client)
+    ch = pick(client, db, ch)
+    (got,) = ch["picks"].values()
+    head = db.get_one(Player, got["player_id"]).headshot_url
+    assert got["picture"] == head or got["credit"]
+    assert set(got) >= {"picture", "credit", "credit_url", "card_id"}
