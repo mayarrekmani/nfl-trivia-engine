@@ -1,18 +1,117 @@
-"""Card battles: a ladder of generated squads, decided matchup by matchup. Server only."""
+"""Card battles (v1.5.0): five cards a side, one announced stat a round. Server only.
 
+The opponent's picks come from the battle's seed and their own cards, never from the player's
+choice, so they are as good as locked before the player locks. docs/game-design.md.
+"""
+
+import random
 import secrets
 import uuid
-from datetime import date
+from datetime import date, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import inspect, select
+from sqlalchemy import case, func, inspect, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.db.models import BattleProgress, Card, PlayerProgress
-from app.engine import quests
+from app.db.models import (
+    Account,
+    BattleHand,
+    BattleProgress,
+    BattleResult,
+    Card,
+    PlayerProgress,
+)
+from app.engine import clock, quests
 from app.engine import tuning as t
-from app.nfl import matchup, rewards, season
+from app.nfl import matchup, positions, rewards, season
 from app.nfl.packs import PackError
+
+Entry = dict[str, Any]
+
+
+def value(card: Entry, stat: str) -> int:
+    """A card's number for a round: the stat, plus its upgrade level, plus the position bonus.
+    A card from before the stats (no reload yet) stands on its rating."""
+    stats = card.get("stats")
+    base = stats[stat] + card["level"] if stats else card["rating"]
+    bonus = t.BATTLE_BONUS if positions.group(card["position"]) in t.BATTLE_BONUS_FOR[stat] else 0
+    return int(base) + bonus
+
+
+def stat_order(seed: str) -> list[str]:
+    return random.Random(f"{seed}:stats").sample(t.BATTLE_STATS, t.HAND)
+
+
+def pick(seed: str, n: int, stat: str, left: list[Entry]) -> Entry:
+    """The opponent's card for round `n`: usually their best for the stat, sometimes any."""
+    rng = random.Random(f"{seed}:{n}")
+    ranked = sorted(left, key=lambda c: (-value(c, stat), c["card_id"]))
+    return ranked[0] if rng.random() < t.FOE_SHARPNESS else rng.choice(ranked)
+
+
+def judge(stat: str, mine: Entry, theirs: Entry) -> str:
+    """Higher number; level on numbers goes to the higher rating; level on both is nobody's."""
+    a, b = (value(mine, stat), mine["rating"]), (value(theirs, stat), theirs["rating"])
+    return "you" if a > b else "them" if b > a else "draw"
+
+
+def score(now: dict[str, Any]) -> tuple[int, int]:
+    won = [r["winner"] for r in now["rounds"]]
+    return won.count("you"), won.count("them")
+
+
+def _online(db: Session) -> bool:
+    return inspect(db.connection()).has_table(BattleHand.__tablename__)  # migrated yet?
+
+
+# ---- the hand ----
+
+
+def hand(db: Session, row: PlayerProgress) -> list[Entry]:
+    """The saved five, or the best five owned (squad cards first), one card per player."""
+    mine = {c.card_id: matchup._entry(c, lv) for c, lv in matchup._owned(db, row.id)}
+    saved = [mine[i] for i in row.state.get("hand", []) if i in mine]
+    if len(saved) == t.HAND:
+        return saved
+    squad = {c["card_id"] for c in matchup.lineup(db, row).values()}
+    out: list[Entry] = []
+    for c in sorted(
+        mine.values(), key=lambda c: (c["card_id"] not in squad, -c["rating"], c["card_id"])
+    ):
+        if len(out) < t.HAND and c["player_id"] not in {x["player_id"] for x in out}:
+            out.append(c)
+    return out
+
+
+def power(cards: list[Entry]) -> float:
+    return round(sum(c["rating"] for c in cards) / t.HAND, 1)
+
+
+def save_hand(db: Session, row: PlayerProgress, ids: list[str]) -> None:
+    owned = {c.card_id: c.player_id for c, _ in matchup._owned(db, row.id)}
+    if len(ids) != t.HAND or any(i not in owned for i in ids):
+        raise PackError(422, "choose five cards you own")
+    if len({owned[i] for i in ids}) != t.HAND:
+        raise PackError(422, "one card per player")
+    row.state = row.state | {"hand": ids}
+    db.flush()
+    publish(db, row, hand(db, row))
+
+
+def publish(db: Session, row: PlayerProgress, cards: list[Entry]) -> None:
+    """An account's hand, as others may meet it. Guests have no name to show, so none for them."""
+    if row.account_id is None or not _online(db) or len(cards) != t.HAND:
+        return
+    values = {"power": power(cards), "cards": cards}
+    db.execute(
+        insert(BattleHand)
+        .values(progress_id=row.id, **values)
+        .on_conflict_do_update(index_elements=["progress_id"], set_=values)
+    )
+
+
+# ---- battles ----
 
 
 def ladder(db: Session, pid: uuid.UUID | None) -> BattleProgress:
@@ -21,91 +120,233 @@ def ladder(db: Session, pid: uuid.UUID | None) -> BattleProgress:
     return row or BattleProgress(progress_id=pid, stars={}, current=None)
 
 
+def current(mine: BattleProgress) -> dict[str, Any] | None:
+    """The battle on the table. One from before v1.5.0 has no hand and is let go."""
+    return mine.current if mine.current and "hand" in mine.current else None
+
+
 def next_stage(stars: dict[str, int]) -> int:
     return min(t.LADDER_STAGES, max((int(s) for s in stars), default=0) + 1)
 
 
-def opponent(db: Session, stage: int, difficulty: str, exclude: list[str]) -> dict[str, Any]:
-    """The same squad for a stage every time, apart from the player's own lineup cards."""
-    teams = season.teams_of(db)
-    name = t.BOSS_NAMES.get(stage) or teams[stage % len(teams)]
+def computer_hand(db: Session, seed: str, target: float, exclude: list[str]) -> list[Entry]:
     pool = list(db.scalars(select(Card)))
-    target = matchup.stage_target(stage, difficulty)
-    return matchup.opponent(pool, f"stage:{stage}:{difficulty}", target, name, exclude)
+    eight = matchup.opponent(pool, seed, target, "", exclude)["slots"]
+    return random.Random(f"{seed}:five").sample(list(eight.values()), min(t.HAND, len(eight)))
 
 
-def start(db: Session, row: PlayerProgress, stage: int) -> BattleProgress:
-    """Begin a battle. Asking for the open one returns it; another stage replaces it."""
+def _open(
+    db: Session, row: PlayerProgress, make: dict[str, Any], cards: list[Entry]
+) -> BattleProgress:
     mine = ladder(db, row.id)
-    now = mine.current
-    if now and not now["done"] and now["stage"] == stage:
-        return mine
-    if not 1 <= stage <= next_stage(mine.stars):
-        raise PackError(409, "clear the stage before this one first")
-    lineup = matchup.lineup(db, row)
-    if not lineup:
-        raise PackError(409, "put at least one card in your squad first")
-    difficulty = row.state.get("difficulty", "easy")
-    mine.current = {
+    mine.current = make | {
         "id": uuid.uuid4().hex,
-        "stage": stage,
-        "difficulty": difficulty,
-        "seed": secrets.token_hex(16),
-        "lineup": lineup,
-        "opponent": opponent(db, stage, difficulty, [c["card_id"] for c in lineup.values()]),
-        "trivia": {},
-        "matchups": [],
+        "hand": cards,
+        "rounds": [],
         "done": False,
+        "touched": clock.now().isoformat(),
     }
     db.add(mine)
     db.flush()
     return mine
 
 
-def stars_for(won: int) -> int:
-    return sum(won >= need for need in t.STAR_WINS)
+def _ready(db: Session, row: PlayerProgress) -> list[Entry]:
+    cards = hand(db, row)
+    if len(cards) < t.HAND:
+        raise PackError(409, "you need five cards to battle")
+    return cards
 
 
-def reveal(db: Session, row: PlayerProgress, mine: BattleProgress, boost: bool, day: date) -> None:
-    """Decide the next matchup; the last one finishes and pays the battle, once."""
+def start(db: Session, row: PlayerProgress, stage: int) -> BattleProgress:
+    """A campaign stage. An unfinished battle has to be finished or given up first."""
+    mine = ladder(db, row.id)
+    if (now := current(mine)) and not now["done"]:
+        if now.get("stage") == stage:
+            return mine
+        raise PackError(409, "finish or give up your open battle first")
+    if not 1 <= stage <= next_stage(mine.stars):
+        raise PackError(409, "clear the stage before this one first")
+    cards = _ready(db, row)
+    difficulty = row.state.get("difficulty", "easy")
+    teams = season.teams_of(db)
+    seed = f"stage:{stage}:{difficulty}"
+    ids = [c["card_id"] for c in cards]
+    make = {
+        "kind": "campaign",
+        "stage": stage,
+        "name": t.BOSS_NAMES.get(stage) or teams[stage % len(teams)],
+        "seed": secrets.token_hex(16),
+        "foe": computer_hand(db, seed, matchup.stage_target(stage, difficulty), ids),
+        "foe_id": None,
+    }
+    return _open(db, row, make, cards)
+
+
+def _rivals(db: Session, row: PlayerProgress, mine: float) -> list[tuple[BattleHand, str]]:
+    """Other accounts' hands of similar power, leaving out anyone met in the cooldown."""
+    since = clock.now() - timedelta(hours=t.COOLDOWN_HOURS)
+    met = select(BattleResult.opponent_id).where(
+        BattleResult.progress_id == row.id, BattleResult.created_at > since
+    )
+    q = (
+        select(BattleHand, Account.username)
+        .join(PlayerProgress, PlayerProgress.id == BattleHand.progress_id)
+        .join(Account, Account.id == PlayerProgress.account_id)
+        .where(
+            BattleHand.progress_id != row.id,
+            BattleHand.progress_id.not_in(met),
+            BattleHand.power.between(mine - t.MATCH_BAND, mine + t.MATCH_BAND),
+        )
+        .order_by(func.abs(BattleHand.power - mine))
+        .limit(20)
+    )
+    return [(h, name) for h, name in db.execute(q)]
+
+
+def match(db: Session, row: PlayerProgress, pvp: bool) -> BattleProgress:
+    """Another account's saved hand when one is near enough, else a practice opponent."""
+    mine = ladder(db, row.id)
+    if (now := current(mine)) and not now["done"]:
+        return mine
+    cards = _ready(db, row)
+    seed = secrets.token_hex(16)
+    found: list[tuple[BattleHand, str]] = []
+    if pvp and row.account_id is not None and _online(db):
+        publish(db, row, cards)
+        found = _rivals(db, row, power(cards))
+    make: dict[str, Any]
+    if found:
+        other, name = secrets.choice(found)
+        make = {"kind": "online", "name": name, "foe": other.cards,
+                "foe_id": str(other.progress_id)}  # fmt: skip
+    else:
+        ids = [c["card_id"] for c in cards]
+        make = {"kind": "practice", "name": "Practice opponent", "foe_id": None,
+                "foe": computer_hand(db, seed, power(cards), ids)}  # fmt: skip
+    return _open(db, row, make | {"stage": None, "seed": seed}, cards)
+
+
+def lock(db: Session, row: PlayerProgress, mine: BattleProgress, card_id: str, day: date) -> None:
+    """Play one round; the last one finishes and pays the battle, once."""
     now = dict(mine.current or {})
-    slot = matchup.ORDER[len(now["matchups"])]
-    a, b = now["lineup"].get(slot), now["opponent"]["slots"].get(slot)
-    if boost and a is None:
-        raise PackError(422, "no card to boost there")
-    won = matchup.duel(now["seed"], slot, a, b, boost)
-    now["matchups"] = [*now["matchups"], {"slot": slot, "won": won, "boosted": boost}]
-    if len(now["matchups"]) == len(matchup.ORDER):
-        now |= {"done": True} | _finish(db, row, mine, now, day)
+    n = len(now["rounds"])
+    stat = stat_order(now["seed"])[n]
+    used = {r["mine"] for r in now["rounds"]}
+    own = next((c for c in now["hand"] if c["card_id"] == card_id and card_id not in used), None)
+    if own is None:
+        raise PackError(422, "that card is not in your hand any more")
+    gone = {r["theirs"]["card_id"] for r in now["rounds"]}
+    foe = pick(now["seed"], n, stat, [c for c in now["foe"] if c["card_id"] not in gone])
+    now["rounds"] = [*now["rounds"], {
+        "stat": stat, "mine": card_id, "theirs": foe, "mine_value": value(own, stat),
+        "theirs_value": value(foe, stat), "winner": judge(stat, own, foe),
+    }]  # fmt: skip
+    now["touched"] = clock.now().isoformat()
+    if len(now["rounds"]) == t.HAND:
+        up, down = score(now)
+        now |= _finish(
+            db, row, mine, now, "won" if up > down else "lost" if down > up else "draw", day
+        )
     mine.current = now
     db.flush()
 
 
+def give_up(db: Session, row: PlayerProgress, mine: BattleProgress, day: date) -> None:
+    now = dict(mine.current or {})
+    mine.current = now | _finish(db, row, mine, now, "lost", day) | {"forfeit": True}
+    db.flush()
+
+
+def expire(db: Session, row: PlayerProgress, mine: BattleProgress, day: date) -> bool:
+    """A battle left alone for too long is a loss."""
+    now = current(mine)
+    if not now or now["done"]:
+        return False
+    idle = clock.now() - datetime.fromisoformat(now["touched"])
+    if idle < timedelta(hours=t.BATTLE_TIMEOUT_HOURS):
+        return False
+    give_up(db, row, mine, day)
+    return True
+
+
 def _finish(
-    db: Session, row: PlayerProgress, mine: BattleProgress, now: dict[str, Any], day: date
+    db: Session,
+    row: PlayerProgress,
+    mine: BattleProgress,
+    now: dict[str, Any],
+    result: str,
+    day: date,
 ) -> dict[str, Any]:
-    stage, key = now["stage"], str(now["stage"])
-    up = sum(m["won"] for m in now["matchups"])
-    stars = stars_for(up)
-    out: dict[str, Any] = {"won": up >= t.BATTLE_WINS, "stars": stars, "score": [up, 8 - up]}
-    coins = training = 0
+    out: dict[str, Any] = {"done": True, "result": result}
+    coins = xp = training = 0
     pack = None
-    first = stars > 0 and key not in mine.stars
-    if first:
-        coins = t.FIRST_CLEAR_COINS[0] + t.FIRST_CLEAR_COINS[1] * stage
-        training = t.FIRST_CLEAR_TRAINING[0] + t.FIRST_CLEAR_TRAINING[1] * stage
-        pack = t.STAGE_PACKS.get(stage)
-    elif stars:
-        coins = t.REPLAY_COINS
-    if out["won"]:
+    stage = int(now["stage"] or 0)  # 0 outside the campaign
+    if now["kind"] == "campaign":
+        key = str(stage)
+        up, down = score(now)
+        stars = min(3, up - down) if result == "won" else 0
+        first = stars > 0 and key not in mine.stars
+        out |= {"stars": stars, "first": first}
+        if first:
+            coins = t.FIRST_CLEAR_COINS[0] + t.FIRST_CLEAR_COINS[1] * stage
+            training = t.FIRST_CLEAR_TRAINING[0] + t.FIRST_CLEAR_TRAINING[1] * stage
+            pack = t.STAGE_PACKS.get(stage)
+        elif stars:
+            coins = t.REPLAY_COINS
+        if stars:
+            mine.stars = mine.stars | {key: max(stars, mine.stars.get(key, 0))}
+    elif now["kind"] == "practice":
+        if result == "won":
+            coins, xp, training = t.PRACTICE_WIN
+    else:
+        coins, xp, training = t.ONLINE_PAY[result]
+        out["trophies"] = t.TROPHIES[result]
+        db.add(BattleResult(
+            id=uuid.UUID(now["id"]), progress_id=row.id, opponent_id=uuid.UUID(now["foe_id"]),
+            result=result, trophies=t.TROPHIES[result], created_at=clock.now(),
+        ))  # fmt: skip
+        db.flush()
+        if result == "won" and wins(db, row.id) % t.WINS_PER_PACK == 0:
+            pack = t.ONLINE_PACK
+    if result == "won":
         earned = [f"stage_{stage}"] if stage in (10, 30) else []
-        if any(c["level"] for c in now["lineup"].values()):
+        if any(c["level"] for c in now["hand"]):
             earned.append("upgraded_win")
         row.state = quests.unlock(row.state, earned, day)
-    if stars:
-        mine.stars = mine.stars | {key: max(stars, mine.stars.get(key, 0))}
-    paid = rewards.pay(db, row, "battle", now["id"], day, (coins, 0, training), pack)
-    return out | {"first": first, "rewards": paid}
+    paid = rewards.pay(db, row, "battle", now["id"], day, (coins, xp, training), pack)
+    return out | {"rewards": paid}
+
+
+def wins(db: Session, pid: uuid.UUID) -> int:
+    q = select(func.count()).select_from(BattleResult)
+    return db.scalar(q.where(BattleResult.progress_id == pid, BattleResult.result == "won")) or 0
+
+
+def boards(db: Session, pid: uuid.UUID | None, since: datetime) -> dict[str, Any]:
+    """Weekly and all-time trophies: display names and numbers, nothing else."""
+    if not _online(db):
+        return {"trophies": 0, "week": [], "all": []}
+    total = func.sum(BattleResult.trophies)
+    out: dict[str, Any] = {}
+    for key, start_ in (("week", since), ("all", None)):
+        q = (
+            select(Account.username, total, func.max(case((PlayerProgress.id == pid, 1), else_=0)))
+            .join(PlayerProgress, PlayerProgress.id == BattleResult.progress_id)
+            .join(Account, Account.id == PlayerProgress.account_id)
+            .group_by(Account.id)
+            .having(total > 0)
+            .order_by(total.desc(), Account.username)
+            .limit(10)
+        )
+        if start_:
+            q = q.where(BattleResult.created_at >= start_)
+        out[key] = [
+            {"rank": i, "name": name, "trophies": int(n), "you": bool(you)}
+            for i, (name, n, you) in enumerate(db.execute(q), 1)
+        ]
+    mine = select(func.coalesce(total, 0)).where(BattleResult.progress_id == pid)
+    return out | {"trophies": int(db.scalar(mine) or 0) if pid else 0}
 
 
 def move(db: Session, src: uuid.UUID, dst: uuid.UUID) -> None:

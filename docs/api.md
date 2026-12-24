@@ -182,10 +182,19 @@ and answers 204 with nothing about it. The same request without `ahead` hands it
 `/season/sim {season, game}` (from that game to the end, stopping once before the playoffs) and `/season/abandon`. `play` is safe to repeat: it returns the stored result and pays nothing again.
 The client never sends a result, score, seed or card power.
 
-## Card battles (feature `battles`, needs `ultimate` and `packs`)
-`GET /battles` returns the ladder, stars, any open battle and the daily caps. `POST /battles/start {stage}`,
-`/battles/question`, and `/battles/reveal {battle, matchup, boost}`: matchups are decided in order, and asking for one
-already decided returns it unchanged. Snapshots and seeds never leave the server.
+## Card battles (feature `battles`, needs `ultimate`, `packs` and `squad`)
+`GET /battles` returns the campaign (`stages`, `cleared` stars, `next`, `bosses`), the open or last `battle`, the
+five-card `hand`, the daily caps, and `online` (null without the `pvp` flag): `signed_in`, `trophies`, `week`, `all`.
+Every POST answers with the same shape:
+
+- `/battles/hand {cards}`: save five owned cards, one per player (422 otherwise).
+- `/battles/start {stage}`: a campaign stage. 409 while another battle is open.
+- `/battles/match`: an online or practice opponent.
+- `/battles/lock {battle, round, card}`: play one round. Repeating a played round changes nothing.
+- `/battles/forfeit {battle}`: give up.
+
+A battle shows the player's hand, the announced `stat`, the score and the played `rounds`. An opponent card appears only
+in its round, after the player's lock. Seeds never leave the server.
 
 ## Squad auto-fill (feature `squad`)
 `POST /squad/auto` saves the strongest lineup the player's cards allow.

@@ -438,3 +438,27 @@ class BattleProgress(Base):
     )
     stars: Mapped[dict[str, int]] = mapped_column(JSONB)
     current: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+
+
+class BattleHand(Base):
+    """The five cards an account brings, as another player may meet them."""
+
+    __tablename__ = "battle_hands"
+    progress_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("player_progress.id"), primary_key=True
+    )
+    power: Mapped[float] = mapped_column(index=True)
+    cards: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+
+
+class BattleResult(Base):
+    """One finished battle against another account: the trophy ladder and the cooldown."""
+
+    __tablename__ = "battle_results"
+    __table_args__ = (Index("ix_battle_results_progress", "progress_id", "created_at"),)
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    progress_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("player_progress.id"))
+    opponent_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))  # they may delete theirs
+    result: Mapped[str] = mapped_column(String(4))
+    trophies: Mapped[int]
+    created_at: Mapped[datetime] = _now()

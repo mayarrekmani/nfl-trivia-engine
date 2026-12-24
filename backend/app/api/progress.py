@@ -142,7 +142,9 @@ def _row(db: Session, user: Account | None, anon: uuid.UUID | None) -> PlayerPro
     db.execute(
         insert(PlayerProgress).values(**values, state=progress.new_state()).on_conflict_do_nothing()
     )
-    row = db.scalars(select(PlayerProgress).where(key).with_for_update()).one()
+    # populate_existing: a row read before the lock was taken may be out of date
+    locked = select(PlayerProgress).where(key).with_for_update()
+    row = db.scalars(locked.execution_options(populate_existing=True)).one()
     if user is None and row.account_id is not None:
         raise HTTPException(404, "not found")
     return row
@@ -405,8 +407,9 @@ def import_local(
         "training": mine.state.get("training", 0) + other.state.get("training", 0),
         "paid": rewards.merge_paid(mine.state.get("paid", {}), other.state.get("paid", {})),
     }
-    if squad := mine.state.get("squad") or other.state.get("squad"):
-        kept["squad"] = squad
+    for key in ("squad", "hand"):
+        if chosen := mine.state.get(key) or other.state.get(key):
+            kept[key] = chosen
     mine.state = (
         progress.merge(mine.state, other.state)
         | kept

@@ -334,12 +334,12 @@ Design in docs/game-design.md (Phase 7); choices in docs/phase7-decisions.md.
 - [x] R684 The champion path pays once on a strong local squad; XP at the cap pays zero. Test: `test_season.py`.
 
 ## Card battles, SuperCard style (L9)
-- [ ] R690 Five-card hands; each round announces a stat, both lock a card, higher value wins, used cards leave; documented bonuses and tie rule. Test: `test_battles.py`.
-- [ ] R691 The opponent's cards and lock are not in any response before the player's own lock for that round. Test: `test_battles.py, battles.spec.ts`.
-- [ ] R692 With flag pvp, opponents are other players' saved squad snapshots of similar power, else a labelled practice opponent; a trophy count and a ladder show display names only. Test: `test_pvp.py`.
-- [ ] R693 Rewards are server-decided and idempotent, with a per-opponent cooldown and a timeout for abandoned battles. Test: `test_pvp.py`.
-- [ ] R694 The 30-stage Campaign uses the new rules; earned stars are kept by an additive migration. Test: `test_battles.py, test_migrations.py`.
-- [ ] R695 A card-show battle screen: stat spotlight, filling bars, face-off, winner shockwave, finale, sound, haptics, reduced motion, keyboard, 360 px. Test: `battles.spec.ts`.
+- [x] R690 Five-card hands; each round announces a stat, both lock a card, higher value wins, used cards leave; documented bonuses and tie rule. Test: `test_battles.py`.
+- [x] R691 The opponent's cards and lock are not in any response before the player's own lock for that round. Test: `test_battles.py, battles.spec.ts`.
+- [x] R692 With flag pvp, opponents are other players' saved squad snapshots of similar power, else a labelled practice opponent; a trophy count and a ladder show display names only. Test: `test_pvp.py`.
+- [x] R693 Rewards are server-decided and idempotent, with a per-opponent cooldown and a timeout for abandoned battles. Test: `test_pvp.py`.
+- [x] R694 The 30-stage Campaign uses the new rules; earned stars are kept by an additive migration. Test: `test_battles.py, test_migrations.py`.
+- [x] R695 A card-show battle screen: stat spotlight, filling bars, face-off, winner shockwave, finale, sound, haptics, reduced motion, keyboard, 360 px. Test: `battles.spec.ts`.
 
 ## Daily Ultimate Run (L10)
 - [ ] R700 The Daily is an endless Hard run with 3 lives and one seed for everyone, the best source of XP and coins. Test: `test_daily.py, daily.spec.ts`.

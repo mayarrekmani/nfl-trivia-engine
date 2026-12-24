@@ -3,164 +3,186 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ErrorPanel from "@/components/ErrorPanel";
 import Skeleton from "@/components/Skeleton";
-import { confetti } from "@/components/arcade/Arcade";
-import Pair from "@/components/match/Pair";
-import Trivia from "@/components/match/Trivia";
-import { api, ApiError, type Battle, type BattleView, type Challenge } from "@/lib/api";
-import { cue } from "@/lib/sound";
+import Arena, { STATS, stars } from "@/components/battle/Arena";
+import { api, ApiError, type Battle, type BattleView, type OwnedCard, type Ranked } from "@/lib/api";
 import { useMeta } from "@/lib/useMeta";
 
-const stars = (n: number) => "★".repeat(n) + "☆".repeat(3 - n);
+function Trophies({ title, rows }: { title: string; rows: Ranked[] }) {
+  return (
+    <section className="stack">
+      <h3>{title}</h3>
+      {rows.length === 0 ? <p className="muted">No trophies yet. Win an online battle to open the ladder.</p> : (
+        <table className="ranks">
+          <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col" className="n">Trophies</th></tr></thead>
+          <tbody>{rows.map((r) => <tr key={r.name} className={r.you ? "you" : undefined}><td className="num">{r.rank}</td><th scope="row">{r.name}{r.you && " (you)"}</th><td className="n num">{r.trophies}</td></tr>)}</tbody>
+        </table>
+      )}
+    </section>
+  );
+}
+
+/** Five of the player's own cards. */
+function Picker({ size, chosen, busy, onSave }: { size: number; chosen: string[]; busy: boolean; onSave: (ids: string[]) => void }) {
+  const [cards, setCards] = useState<OwnedCard[] | null>(null);
+  const [picked, setPicked] = useState(chosen);
+  const [error, setError] = useState<ApiError | null>(null);
+  useEffect(() => { api.collection().then((c) => setCards([...c.cards].sort((a, b) => b.rating - a.rating)), setError); }, []);
+  if (error) return <ErrorPanel error={error} />;
+  if (!cards) return <Skeleton lines={3} />;
+  const players = new Set(cards.filter((c) => picked.includes(c.card_id)).map((c) => c.player_id));
+  return (
+    <div className="stack">
+      <p role="status">{picked.length} of {size} chosen.</p>
+      <ul className="picker">
+        {cards.map((c) => {
+          const on = picked.includes(c.card_id);
+          return (
+            <li key={c.card_id}>
+              <label>
+                <input type="checkbox" checked={on} disabled={!on && (picked.length >= size || players.has(c.player_id))}
+                  onChange={() => setPicked(on ? picked.filter((i) => i !== c.card_id) : [...picked, c.card_id])} />
+                <span><b>{c.display_name}</b> {c.position} {c.rating}
+                  <small className="num">{c.stats ? Object.entries(STATS).map(([k, [short]]) => `${short} ${c.stats![k as keyof typeof STATS]}`).join("  ") : c.series}</small></span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      <div><button type="button" className="btn" disabled={busy || picked.length !== size} onClick={() => onSave(picked)}>Save these five</button></div>
+    </div>
+  );
+}
 
 export default function Battles() {
   const features = useMeta()?.features;
   const [view, setView] = useState<BattleView | null>(null);
-  const [fight, setFight] = useState(false); // on the battle screen rather than the ladder
-  const [question, setQuestion] = useState<Challenge | null>(null);
-  const [boost, setBoost] = useState(false);
-  const [note, setNote] = useState("");
+  const [fight, setFight] = useState(false); // on the battle screen rather than the lobby
+  const [picking, setPicking] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const working = useRef(false);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const land = useRef(false); // a battle was just started: focus follows the new screen
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (land.current && heading.current) { land.current = false; heading.current.focus(); } });
 
-  const act = async (fn: () => Promise<void>) => {
-    if (working.current) return;
+  /** One request at a time; a failed one shows its reason and changes nothing. */
+  const act = async (fn: () => Promise<BattleView>) => {
+    if (working.current) return null;
     working.current = true; setBusy(true); setError(null);
-    try { await fn(); } catch (e) { setError(e as ApiError); }
+    try { const v = await fn(); setView(v); return v; }
+    catch (e) { setError(e as ApiError); return null; }
     finally { working.current = false; setBusy(false); }
   };
-  const show = (v: BattleView) => { setView(v); setQuestion(v.battle?.trivia.open ?? null); };
-  const arrive = (v: BattleView) => { show(v); setFight(!!v.battle && !v.battle.done); };
-  useEffect(() => { void api.battles().then(arrive, (e: ApiError) => setError(e)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { void api.battles().then((v) => { setView(v); setFight(!!v.battle && !v.battle.done); }, setError); }, []);
 
   if (features && !features.includes("battles")) return <><h1>Card battles</h1><p>Card battles are not switched on yet.</p></>;
   if (!view) return <div className="stack loading-page"><h1>Card battles</h1>{error ? <ErrorPanel error={error} onRetry={() => location.reload()} /> : <Skeleton lines={5} />}</div>;
+  // the new site can be live a few minutes before the new server
+  if (!Array.isArray(view.hand)) return <><h1>Card battles</h1><p>Card battles are being updated. Try again in a few minutes.</p></>;
 
-  const b = fight ? view.battle : null;
-  const start = (stage: number) => void act(async () => { land.current = true; show(await api.battleStart(stage)); setFight(true); setBoost(false); setNote(""); window.scrollTo(0, 0); });
-  const autoFill = () => void act(async () => { await api.autoSquad(); show(await api.battles()); setNote("Your best cards are in."); });
-  const caps = (
-    <p className="small muted">
-      Battle rewards left today: {view.caps.training.left} of {view.caps.training.cap} training points.
-      Coins have no limit; training points above what is left are not paid later.
-    </p>
-  );
+  const enter = (fn: () => Promise<BattleView>) => void act(fn).then((v) => { if (v) setFight(true); });
+  const again = (stage: number | null) => enter(() => (stage ? api.battleStart(stage) : api.battleMatch()));
+  const open = view.battle && !view.battle.done ? view.battle : null;
+  const ready = view.hand.length === view.size;
+  const lock = async (card: string) => {
+    const b = view.battle as Battle;
+    const v = await act(() => api.battleLock(b.id, b.rounds.length, card));
+    // refused: the battle may have timed out or moved on elsewhere, so show how it really stands
+    if (!v) await api.battles().then(setView, () => {});
+    return v?.battle ?? null;
+  };
 
-  if (!b) {
+  if (fight && view.battle) {
+    const id = view.battle.id;
     return (
       <>
-        <h1>Card battles: stage {view.next} of {view.stages}</h1>
         {error && <ErrorPanel error={error} />}
-        <p>Eight position matchups decide each stage: win five. Trivia answers give boosts. Losing costs nothing.</p>
-        {view.squad.empty > 0 && (
-          <p><strong>Warning:</strong> {view.squad.empty} of 8 squad {view.squad.empty === 1 ? "slot is empty and loses its" : "slots are empty and lose their"} matchup. Open <Link href="/packs">Packs</Link> to fill them.</p>
-        )}
-        <div className="row">
-          <button type="button" className="btn ghost" onClick={autoFill} disabled={busy}>Auto-fill my best squad</button>
-          <Link href="/season">Edit squad</Link> <Link href="/collection">Collection</Link>
-          <span className="num">Team power {view.squad.power.toFixed(1)}</span>
+        <Arena key={id} battle={view.battle} stages={view.stages} busy={busy} onLock={lock} onAgain={again}
+          onForfeit={() => void act(() => api.battleForfeit(id))} onBack={() => { setFight(false); window.scrollTo(0, 0); }} />
+      </>
+    );
+  }
+
+  const online = view.online;
+  return (
+    <div className="stack">
+      <h1>Card battles</h1>
+      {error && <ErrorPanel error={error} />}
+      <p>Five cards each, five rounds. A stat is called, you both lock a card in secret, and the higher number takes the round.</p>
+
+      {open && (
+        <div className="card row">
+          <p><strong>A battle is waiting:</strong> {open.name}, you {open.score[0]}, them {open.score[1]}.</p>
+          <button type="button" className="btn" data-next onClick={() => setFight(true)}>Resume battle</button>
         </div>
-        {note && <p role="status">{note}</p>}
-        <div>
-          <button type="button" className="btn" data-next disabled={busy || view.squad.power === 0} onClick={() => start(view.next)}>Fight stage {view.next}</button>
-        </div>
-        {caps}
+      )}
+
+      <div className="modes">
+        <section className="mode">
+          <h2>Campaign</h2>
+          <p>Stage {view.next} of {view.stages}{view.bosses[view.next] ? `, boss: ${view.bosses[view.next]}` : ""}.</p>
+          <button type="button" className="btn" data-next={open ? undefined : true} disabled={busy || !ready || !!open} onClick={() => again(view.next)}>Fight stage {view.next}</button>
+        </section>
+        <section className="mode">
+          <h2>{online ? "Online" : "Practice"}</h2>
+          <p>{!online ? "A computer squad about as strong as yours."
+            : online.signed_in ? `Another player's saved five. You have ${online.trophies} ${online.trophies === 1 ? "trophy" : "trophies"}.`
+              : "Sign in to meet other players and win trophies. Until then you face a practice opponent."}</p>
+          <button type="button" className="btn" disabled={busy || !ready || !!open} onClick={() => again(null)}>{online?.signed_in ? "Find an opponent" : "Play a practice match"}</button>
+          {online && !online.signed_in && <p><Link href="/account">Sign in</Link></p>}
+        </section>
+      </div>
+
+      <section className="stack" aria-label="Your five">
+        <h2>Your five</h2>
+        {!ready && <p><strong>You need {view.size} cards to battle.</strong> <Link href="/packs">Open packs</Link> to get more.</p>}
+        <ul className="five">
+          {view.hand.map((c) => (
+            <li key={c.card_id}>
+              {c.picture
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img src={c.picture} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                : <span className="blank" aria-hidden="true" />}
+              <b>{c.name}</b> <span className="num">{c.position} {c.rating}</span>
+              {c.credit && c.credit_url && <a className="small" href={c.credit_url} target="_blank" rel="noreferrer">{c.credit}</a>}
+            </li>
+          ))}
+        </ul>
+        {ready && <div className="row">
+          <button type="button" className="btn ghost" aria-expanded={picking} onClick={() => setPicking(!picking)}>{picking ? "Keep these" : "Change your five"}</button>
+          <Link href="/collection">Collection</Link>
+        </div>}
+        {picking && <Picker size={view.size} chosen={view.hand.map((c) => c.card_id)} busy={busy}
+          onSave={(ids) => void act(() => api.battleHand(ids)).then((v) => { if (v) setPicking(false); })} />}
+      </section>
+
+      <section className="stack" aria-label="Campaign stages">
+        <h2>Campaign stages</h2>
         <ol className="ladder">
           {Array.from({ length: view.stages }, (_, i) => i + 1).map((n) => {
-            const got = view.cleared[n] ?? 0, open = n <= view.next, boss = view.bosses[n];
+            const got = view.cleared[n] ?? 0, unlocked = n <= view.next, boss = view.bosses[n];
             return (
               <li key={n}>
-                <button type="button" className={`square${got ? " done" : ""}`} disabled={!open || busy || view.squad.power === 0} onClick={() => start(n)}>
+                <button type="button" className={`square${got ? " done" : ""}`} disabled={!unlocked || busy || !ready || !!open} onClick={() => again(n)}>
                   <b><span className="sr-only">Stage </span>{n}</b>{" "}
                   {boss && <span>Boss<span className="sr-only">: {boss}</span></span>}{" "}
                   {got
                     ? <span><span aria-hidden="true">{stars(got)}</span><span className="sr-only">{got} of 3 stars</span></span>
-                    : <span>{open ? "Open" : "Locked"}</span>}
+                    : <span>{unlocked ? "Open" : "Locked"}</span>}
                 </button>
               </li>
             );
           })}
         </ol>
-      </>
-    );
-  }
+      </section>
 
-  const shown = b.matchups.length;
-  const slot = b.slots[shown];
-  const free = b.trivia.earned - b.spent;
-  const canBoost = free > 0 && !!b.lineup[slot];
-  const up = b.matchups.filter((m) => m.won).length;
-  const reveal = () => void act(async () => {
-    const v = await api.battleReveal(b.id, shown, boost && canBoost);
-    const now = v.battle as Battle;
-    show(v);
-    setBoost(false);
-    setNote("");
-    cue(now.done ? (now.won ? "reveal" : "end") : "tick");
-    if (now.done && now.won && canvas.current && (now.stars === 3 || now.boss)) confetti(canvas.current);
-  });
-  return (
-    <>
-      <h1 ref={heading} tabIndex={-1}>Stage {b.stage}: {b.opponent.name}</h1>
-      <canvas ref={canvas} className="confetti" aria-hidden="true" />
-      {error && <ErrorPanel error={error} />}
-      <p>{b.boss && <strong>Boss battle. </strong>}{b.opponent.flavor}</p>
-      <div className="ticker num" role="status">
-        <span>You <b>{up}</b></span><span>{b.done ? "Final" : `${shown} of 8`}</span><span><b>{shown - up}</b> Them</span>
-      </div>
-      {b.done && b.rewards && (
-        <div className="card stack">
-          <p className={`result-banner${b.won ? " won" : ""}`}>{b.won ? (b.boss ? "Boss beaten!" : "Victory!") : "Defeat"}</p>
-          {b.won && <p><span aria-hidden="true">{stars(b.stars ?? 0)} </span>{b.stars} of 3 stars.</p>}
-          <p>
-            {b.won
-              ? `Earned: ${b.rewards.coins} coins, ${b.rewards.training} training points${b.rewards.packs.length ? ", and a pack waiting on the Packs page" : ""}.`
-              : "Nothing lost. Upgrade your squad or earn more boosts and try again."}
-          </p>
-          {b.rewards.capped && <p className="small">Today&apos;s limit was reached: some of this reward was not paid.</p>}
-          <div className="row">
-            {b.won && b.stage < view.stages
-              ? <button type="button" className="btn" data-next disabled={busy} onClick={() => start(b.stage + 1)}>Next stage</button>
-              : <button type="button" className="btn" data-next disabled={busy} onClick={() => start(b.stage)}>Fight again</button>}
-            <button type="button" className="btn ghost" onClick={() => { setFight(false); window.scrollTo(0, 0); }}>Back to the ladder</button>
-          </div>
-        </div>
+      {online && (
+        <section className="stack" aria-label="Trophy ladder">
+          <h2>Trophy ladder</h2>
+          <div className="modes"><Trophies title="This week" rows={online.week} /><Trophies title="All time" rows={online.all} /></div>
+        </section>
       )}
-      {!b.done && !question && (
-        <div className="card stack">
-          <p>Boosts: {free} ready, {b.spent} used. Each adds 8% to one card for its matchup.</p>
-          {canBoost && (
-            <label className="row"><input type="checkbox" checked={boost} onChange={(e) => setBoost(e.target.checked)} />Boost {b.lineup[slot]!.name} ({slot})</label>
-          )}
-          <div className="row">
-            <button type="button" className="btn" data-next disabled={busy} onClick={reveal}>Reveal {slot}</button>
-            {b.trivia.asked < b.trivia.most && (
-              <button type="button" className="btn ghost" disabled={busy} onClick={() => void act(async () => setQuestion(await api.battleQuestion()))}>Answer a question for a boost</button>
-            )}
-            <button type="button" className="btn ghost" onClick={() => setFight(false)}>Back to the ladder</button>
-          </div>
-          {note && <p role="status">{note}</p>}
-        </div>
-      )}
-      {question && (
-        <Trivia key={question.challenge_id} challenge={question}
-          onOver={(right) => { setNote(right ? "Correct: boost earned." : "No boost this time."); void act(async () => show(await api.battles())); }} />
-      )}
-      <ul className="pairs" aria-label="Matchups">
-        {b.slots.map((s, i) => {
-          const a = b.lineup[s], o = b.opponent.slots[s], m = b.matchups[i];
-          return (
-            <Pair key={s} max={99} winner={m ? (m.won ? "ours" : "theirs") : undefined}
-              verdict={m ? `${m.won ? "You win" : "They win"}${m.boosted ? ", boosted" : ""}` : undefined}
-              p={{ slot: s, name: a?.name ?? null, rating: a?.rating ?? 0, their_name: o?.name ?? null, their_rating: o?.rating ?? 0 }} />
-          );
-        })}
-      </ul>
-      {caps}
-    </>
+      <p className="small muted">
+        Battle rewards left today: {view.caps.training.left} of {view.caps.training.cap} training points.
+        Coins have no limit; training points above what is left are not paid later.
+      </p>
+    </div>
   );
 }

@@ -115,7 +115,7 @@ export default function UltimateCard({ card: c, used }: { card: UCard; used?: nu
         onKeyDown={(e) => { if (e.key === "f" || e.key === "F") setFlipped(!flipped); }}
       ><span aria-hidden="true">Flip</span></button>
       <div className="ucard-side front" aria-hidden={flipped}><Face c={c} /></div>
-      <div className="ucard-side back" aria-hidden={!flipped}><Back c={c} used={used} /></div>
+      <div className="ucard-side back" aria-hidden={!flipped} inert={!flipped}><Back c={c} used={used} /></div>
     </div>
   );
 }

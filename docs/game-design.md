@@ -153,18 +153,9 @@ Seeded, server only. The gap is `d = (a - b) / ((a + b) / 2)` of the two powers.
 | Level | Win chance | Equal | +10% | Cap |
 |---|---|---|---|---|
 | Game (season) | 0.5 + 2 x d, kept in 10% to 90% | 50% | 70% | 90% |
-| Matchup (battle) | 0.5 + 1.5 x d, kept in 25% to 75% | 50% | 65% | 75% |
-
-A matchup with an empty slot is lost. A battle needs 5 of 8 matchups (4-4 is not a win). With the same card
-advantage everywhere that is about 36% for equal squads, 71% at +10% and at most 89%.
-
-## Trivia boost (battles)
-Up to 3 photo questions per battle at the player's chosen difficulty; a correct answer is one boost.
-Battle: +8% to one card, at most one boost per card, placed before that matchup is revealed.
-If the unboosted chance is already at the floor, a boost does not change it. Wrong answers cost nothing.
 
 ## Opponents
-A franchise name, 8 catalogue cards (never one in the player's lineup) picked near a target rating. The target
+A franchise name, 8 catalogue cards in a season and 5 of them in a battle (never one of the player's) picked near a target rating. The target
 moves with the difficulty chosen when the season or battle starts: easy -4, medium 0, hard and expert +3, and is
 kept between 73 and 96 (the catalogue runs from 68 to 99).
 Season game g of 17: 74 + 0.9 x (g - 1) (74 to 88.4). Wild Card 89, Divisional 90, Conference 92, Super Bowl 93.
@@ -197,16 +188,6 @@ records are simulated from the season's seed.
 
 Daily caps for season rewards: 1,000 XP, 200 training points, 1 Champion pack.
 
-## Card battles
-30 stages, the next opens when the one before is cleared. Stars: 5 wins 1, 6 wins 2, 7 or 8 wins 3.
-
-| Battle reward | Coins | Training points | Pack |
-|---|---|---|---|
-| First clear of stage s | 30 + 2 x s | 10 + s | 10 Standard, 20 Premium, 30 Legend |
-| Replay win | 5 | 0 | |
-
-Daily caps for battle rewards: 1,000 XP, 200 training points. First-clear packs happen once ever.
-
 # Phase 7
 
 Numbers go to `backend/app/engine/tuning.py`; change both together.
@@ -232,12 +213,29 @@ player who started earlier counts at least `Max x (fame/100)^6`. Offensive linem
 Overall = 0.85 x the v2 rating + 0.15 x CLT moved onto the rating's 55-99 scale (rating v3), rounded, at most 99.
 
 ## Card battles (SuperCard style)
-- Hand of 5 cards from the saved battle squad; 5 rounds, one announced stat each (every stat once, order from the server seed).
-- Both sides lock secretly; the server reveals both. Higher value wins; a tie goes to the higher overall, then nobody.
-- Bonuses, added to the announced stat: position (QB SKL +3, RB STR +3, WR SPD +3, TE SKL +2, DL STR +3, LB DEF +3, DB SPD +2) and rarity (Elite +1, Iconic +2 on every stat). Upgrade level adds 1 per level.
-- Most rounds wins; level rounds is a draw with no first-clear.
-- PvP: the opponent is a saved squad of another `pvp` account within 5 power, else a practice opponent. Only the display name is shown. Rewards from one opponent once per 24 h. A battle untouched for 24 h is closed as abandoned, with no reward and no loss. Win +10 trophies, loss -5, never below 0.
-- Campaign: the 30 stages of Phase 6 with these rules; old stars are kept.
+- Five cards a side, five rounds. Every stat is called once, in an order drawn from the battle's seed.
+- The hand is the five the player saved, else their best five owned (squad cards first), one card per player.
+- Both sides lock secretly; the server reveals both and the two cards leave their hands. A card's number is the called
+  stat plus its upgrade level, plus 5 for its position: STR for RB, TE, DL; SPD for WR, DB; DEF for DL, LB, DB; SKL and
+  CLT for QB. A card without stats (before the reload) is its rating. Higher wins; level goes to the higher rating, then
+  to nobody. The opponent takes their best card for the stat 6 times in 10, else any, from the seed alone.
+- Most rounds wins; level is a draw.
+- **Campaign:** the 30 stages, bosses at 10, 20 and 30. Stars are rounds won minus rounds lost, at most 3. Stars earned
+  before v1.5.0 are kept.
+- **Online** (flag `pvp`, signed-in accounts): the saved hand of another account within 5 mean rating, not met in the
+  last 24 hours. Nobody near, or a guest: a computer "Practice opponent" of the player's strength. Only display names are
+  shown. Weekly (from Monday) and all-time trophy ladders.
+- A battle untouched for 24 hours is closed as a loss. A loss never costs anything.
+
+| Battle reward | Coins | XP | Training points | Trophies | Pack |
+|---|---|---|---|---|---|
+| Campaign, first clear of stage s | 30 + 2 x s | 0 | 10 + s | | 10 Standard, 20 Premium, 30 Legend |
+| Campaign, replay win | 5 | 0 | 0 | | |
+| Practice win | 5 | 10 | 0 | | |
+| Online win | 40 | 80 | 0 | 3 | every 5th win: Standard |
+| Online draw | 15 | 20 | 0 | 1 | |
+
+Daily caps for battle rewards: 1,000 XP, 200 training points, 3 packs. First-clear packs happen once ever.
 
 ## Ultimate Run (daily)
 Endless rules (3 lives, one guess per step), Hard for every step, one seed per New York day, one ranked run per account per day (more runs are practice). Daily and all-time boards rank the best run score.

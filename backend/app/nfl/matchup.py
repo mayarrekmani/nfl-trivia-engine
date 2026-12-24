@@ -246,18 +246,3 @@ def play(seed: str, mine: Lineup, theirs: Lineup, clutch: bool = False) -> dict[
         "clutch": {"moments": keys, "bonus": bonus},
         "recap": _recap(rng, score, (mine, theirs)),
     }
-
-
-def duel(
-    seed: str, slot: str, mine: dict[str, Any] | None, theirs: dict[str, Any] | None, boosted: bool
-) -> bool:
-    """One position matchup of a battle. An empty slot of yours always loses."""
-    if mine is None:
-        return False
-    if theirs is None:
-        return True
-    base = mine["rating"]
-    up = base * (1 + t.BATTLE_BOOST) if boosted else base
-    return match.wins(
-        f"{seed}:{slot}", match.boosted_chance(base, up, theirs["rating"], t.MATCHUP_CURVE)
-    )
