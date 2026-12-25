@@ -141,3 +141,17 @@ One branch `phase8/mN-name` and one PR per milestone; loop in PHASE8_PROMPT sect
 | M6 | Card strategy and outcomes are understandable | HU-07 | R850-R852 |
 | M7 | A guided first session, measured in aggregate | | R860-R862 |
 | M8 | Release v1.6.0 | | R870 |
+
+# Phase 9: Roadmap iterations (v1.7.0)
+
+One branch `phase9/nN-name` and one PR per milestone; loop in PHASE9_PROMPT section 4. Sprint files are docs/sprints/ITERATION-N.md, traceability is docs/phase9-audit.md, decisions are docs/phase9-decisions.md and docs/product-decisions.md. No new game modes.
+
+| Milestone | Goal | Requirements |
+|---|---|---|
+| N0 | Iteration 1: Discovery and current-state audit | R901, R902, R903, R904, R905, R906, R907 |
+| N1 | Iteration 2: Game Foundation | R910, R911, R912, R913, R914, R915, R916, R917 |
+| N2 | Iteration 3: Core Gameplay | R921, R922, R923, R924, R925, R926, R927, R928 |
+| N3 | Iteration 4: Rewards and Collection | R931, R932, R933, R934, R935, R936, R937 |
+| N4 | Iteration 5: Progression and Retention | R941, R942, R943, R944, R945, R946, R947 |
+| N5 | Iteration 6: Competitive Experience | R951, R952, R953, R954, R955, R956, R957, R958 |
+| N6 | Release and handoff (v1.7.0) | R960, R961, R962 |

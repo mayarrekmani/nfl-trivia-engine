@@ -35,3 +35,4 @@ logs/
 DONE-PHASE2
 run-overnight.ps1
 ultimate-team-plan.pdf
+docs/audit/*.png

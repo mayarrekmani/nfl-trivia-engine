@@ -390,3 +390,70 @@ Plan in PLAN.md; choices in docs/product-decisions.md and docs/phase8-decisions.
 
 ## Release (M8)
 - [x] R870 Playthroughs pass locally, before and after results are in docs/phase8-results.md, DEPLOY-STEPS section L is complete and v1.6.0 is released. Test: `npm run check`.
+
+# Phase 9: Roadmap iterations (R900+)
+Plan in PLAN.md. PHASE9_PROMPT.md asks for R800+, which Phase 8 already uses (P6 in docs/product-decisions.md). Boxes are ticked with the evidence in docs/phase9-audit.md.
+
+## Owner request: the Play button
+- [ ] R910 Play always starts an Endless run with 3 lives at the remembered difficulty (Easy for a new player), with no setup screen, and a reload resumes it. Test: `hub.spec.ts, newplayer.spec.ts`.
+
+## Iteration 1: Discovery and current-state audit (N0)
+- [x] R901 HU-101 Inventory every route and mode: Every route and mode is listed with what it does and marked Working, Partial, Broken or Missing, with desktop and 360 px screenshots. Test: `docs/audit/current-state.md`.
+- [x] R902 HU-102 New-player journey to the first pack: The path from first visit to the first opened pack is recorded with each confusing or blocking point and a screenshot. Test: `docs/audit/journey.md`.
+- [x] R903 HU-103 UX and visual consistency review: Colour, type, buttons, cards and navigation findings each have a severity and a recommendation, desktop and mobile. Test: `docs/audit/ux-review.md`.
+- [x] R904 HU-104 Technical assessment: Architecture and data-model diagrams, where scores, coins, XP and cards are calculated, every browser-forgeable value with a test attempting it, test coverage and the deployment process. Test: `docs/audit/technical.md, test_forgery.py`.
+- [x] R905 HU-105 Bug and edge-case sweep: Refresh, back, slow network, double-click and offline are tried on every mode, each bug has repro steps and severity, and the 24 live checks run with one throwaway account that is deleted. Test: `docs/audit/bugs.md`.
+- [x] R906 HU-106 Baseline for success metrics: Each success metric has a baseline or is marked not yet tracked with a proposal; layout shift, page weight, phone height and Lighthouse are medians of several runs. Test: `docs/audit/baseline.md`.
+- [x] R907 HU-107 Prioritised backlog and Sprint 1 objectives: The backlog is ordered against the audit, finished tasks are closed with evidence and the next sprint objectives are written. Test: `docs/audit/backlog.md`.
+
+## Iteration 2: Game Foundation (N1)
+- [ ] R911 HU-201 Visual design system: Colour, type, spacing, elevation and motion tokens; text meets WCAG AA checked by axe; the identity is original. Test: `a11y.spec.ts, design.spec.ts`.
+- [ ] R912 HU-202 Reusable components: Buttons, panels, menus, cards, modals and progress bars are built from tokens with hover, focus, disabled and loading states, documented with examples. Test: `design.spec.ts`.
+- [ ] R913 HU-203 Game hub with one Play action: The primary Play action is visible without scrolling and goes straight to Endless, every mode is reachable, level, XP, coins and daily status show, and a new player sees a designed empty state. Test: `hub.spec.ts`.
+- [ ] R914 HU-204 Consistent navigation: The same navigation is on every screen, the current location is highlighted, Back is predictable and it works by keyboard. Test: `nav.spec.ts`.
+- [ ] R915 HU-205 Responsive layouts: No horizontal scroll from 360 px to desktop and touch targets are at least 44 px, checked in Chromium, Firefox and WebKit. Test: `responsive.spec.ts`.
+- [ ] R916 HU-206 Progression display: The XP bar to the next level and the next reward preview use server values. Test: `hub.spec.ts`.
+- [ ] R917 HU-207 Screen transitions: Transitions never block input and respect reduced motion. Test: `a11y.spec.ts`.
+
+## Iteration 3: Core Gameplay (N2)
+- [ ] R921 HU-301 Mode and difficulty selection: Each mode has a one-line description, difficulty is explained before starting, Easy draws on well-known players and the last choice is remembered. Test: `setup.spec.ts`.
+- [ ] R922 HU-302 Unified question screen: Identification, statistics, career history, grid, connections and Endless challenges share one layout and work by touch, mouse and keyboard. Test: `frame.spec.ts`.
+- [ ] R923 HU-303 Answer feedback: Correct and incorrect differ by more than colour, the answer is shown after a miss, sound can be muted, reduced motion holds and feedback is short and skippable. Test: `summary.spec.ts`.
+- [ ] R924 HU-304 Server-side checking and scoring: No answer is sent before submission, the server calculates score and timer and repeats are ignored, proven by attacks on every mode. Test: `test_forgery.py`.
+- [ ] R925 HU-305 Round progression: Question count and streak show, the next question takes at most one click and a refresh resumes or ends the round cleanly. Test: `endless.spec.ts, resume.spec.ts`.
+- [ ] R926 HU-306 End-of-round summary: Score, accuracy, streak, XP, coins and reviewable misses with one-tap Play Again; the numbers equal the server ledger. Test: `test_summary.py, summary.spec.ts`.
+- [ ] R927 HU-307 Errors and edge cases: A network failure offers retry, an expired timer is handled once, missing images have a fallback and every HU-105 bug has a regression test. Test: `edges.spec.ts`.
+- [ ] R928 HU-308 Question quality controls: A question can be reported with a listed reason, once per player, rate limited; an owner command lists reports; no repeats in a round; every correct answer is accepted; each family records its data source and date. Test: `test_reports.py`.
+
+## Iteration 4: Rewards and Collection (N3)
+- [ ] R931 HU-401 Reliable currency ledger: Every earn and spend is recorded, purchases are atomic and safe to retry, the balance is never negative under parallel requests and ledger totals reconcile for all accounts. Test: `test_ledger.py`.
+- [ ] R932 HU-402 Pack shop: Price, card count and odds show, an unaffordable pack shows the coins still needed, and prices and odds live in one module. Test: `test_packs.py, packs.spec.ts`.
+- [ ] R933 HU-403 Pack purchase flow: The server picks cards, a double click buys one pack and a paid pack that was never shown can be fetched and opened. Test: `test_packs.py`.
+- [ ] R934 HU-404 Pack opening and reveal: Cards reveal one at a time with rarity effects, can be skipped and mark duplicates and new cards. Test: `packs.spec.ts`.
+- [ ] R935 HU-405 Card design and detail view: Rarity, rating, five stats, career history and player details, a photo fallback and a front/back flip. Test: `cards.spec.ts`.
+- [ ] R936 HU-406 Collection: Owned and missing slots differ, filtering and sorting by team, position and rarity works and completion progress shows. Test: `collection.spec.ts`.
+- [ ] R937 HU-407 Card stat rules: Each of the five stats has a documented formula and an automated check that no card is best at everything without a rarity reason. Test: `test_card_stats.py`.
+
+## Iteration 5: Progression and Retention (N4)
+- [ ] R941 HU-501 XP and level curve: The curve is in one config module and documented, early levels come quickly and no XP is lost or doubled. Test: `test_progress.py`.
+- [ ] R942 HU-502 Level-up rewards and claiming: The reward shows on level-up, is claimable exactly once and stays until claimed. Test: `test_level_rewards.py`.
+- [ ] R943 HU-503 Daily Ultimate Run: Hard, three lives, one reset at 00:00 America/Toronto with a countdown, tie-break by score then fewer questions then earlier finish, top three get one Ultimate pack once, tested with a simulated clock. Test: `test_daily_reset.py`.
+- [ ] R944 HU-504 Daily objectives: Objectives change at the daily reset, progress comes from server events and rewards claim once. Test: `test_objectives.py`.
+- [ ] R945 HU-505 Streaks and records: Best score, longest streak and days played are tracked with plain rules; a missed day removes nothing and no urgency wording. Test: `test_progress.py`.
+- [ ] R946 HU-506 Leaderboard presentation: Top players and my own rank, daily and all-time, with no private data. Test: `test_leaderboard.py`.
+- [ ] R947 HU-507 Progression dashboard: Level, XP, objectives, streak, records and collection completion in one view. Test: `dashboard.spec.ts`.
+
+## Iteration 6: Competitive Experience (N5)
+- [ ] R951 HU-601 Battle setup and hidden opponent: The player picks a card and a stat under written rules, the opponent card is not sent before commitment and strength is matched. Test: `test_pvp.py`.
+- [ ] R952 HU-602 Reveal and comparison: Both cards flip, the stat is compared, ties have a shown rule and the reveal can be skipped. Test: `battles.spec.ts`.
+- [ ] R953 HU-603 Battle results and history: A recap with cards, stat, result and reward, and recent battles listed. Test: `recap.spec.ts`.
+- [ ] R954 HU-604 Eight-slot squad: QB, 2 WR, 2 RB, TE, FLEX and 1 defence, owned cards only, no duplicates, enforced by the server. Test: `test_squad.py`.
+- [ ] R955 HU-605 Drag and drop squad: Drag works by mouse and touch with tap-to-place and keyboard alternatives, and invalid drops are explained. Test: `squad.spec.ts`.
+- [ ] R956 HU-606 Season simulation: Stronger squads win more often but not always, results are saved on the server and a season resumes. Test: `test_season.py`.
+- [ ] R957 HU-607 Clutch questions: A written close-score rule triggers it, the answer changes the outcome and a refresh cannot reroll it. Test: `test_season.py`.
+- [ ] R958 HU-608 Fairness and balance review: Simulated matches report win rates by rarity and stat, rewards are capped and the matched win rate is 45 to 60 percent. Test: `test_balance.py`.
+
+## Release and handoff (v1.7.0) (N6)
+- [ ] R960 Full gate and playthroughs pass in chromium, firefox, webkit and a 360 px touch viewport. Test: `npm run check`.
+- [ ] R961 docs/phase9-results.md, the playtest, final retrospective and DEPLOY-STEPS section M are complete. Test: `docs/phase9-results.md`.
+- [ ] R962 v1.7.0 is released. Test: `gh release view v1.7.0`.
