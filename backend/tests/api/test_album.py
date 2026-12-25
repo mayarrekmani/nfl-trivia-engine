@@ -26,7 +26,7 @@ def test_R330_every_card_has_one_numbered_slot_on_a_page_of_its_own_kind(
         assert 1 <= len(p["slots"]) <= t.ALBUM_PAGE
         assert {by_id[s["card_id"]].card_series for s in p["slots"]} == {p["series"]}
     # a missing card's rating and rarity are not part of its slot
-    assert set(slots[0]) == {"no", "card_id", "display_name", "position"}
+    assert set(slots[0]) == {"no", "card_id", "display_name", "position", "team"}
 
 
 def test_R330_a_finished_page_pays_coins_once_and_never_a_card(client, db, catalogue) -> None:

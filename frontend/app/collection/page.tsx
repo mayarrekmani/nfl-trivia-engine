@@ -22,7 +22,7 @@ export default function CollectionPage() {
   const [open, setOpen] = useState<UCard | null>(null);
   const [note, setNote] = useState("");
   const [error, setError] = useState<ApiError | null>(null);
-  const [f, setF] = useState({ pos: "", rarity: "", series: "", name: "", min: "", show: "" });
+  const [f, setF] = useState({ pos: "", rarity: "", series: "", name: "", min: "", show: "", team: "", sort: "" });
   const [viewed, setViewed] = useState<string[] | null>(null);
   const [cheer, setCheer] = useState<string[]>([]); // pages finished on this visit
   const zoom = useRef<HTMLDialogElement>(null);
@@ -39,13 +39,22 @@ export default function CollectionPage() {
   const fresh = new Set(book.cards.filter((c) => !viewed.includes(c.card_id)).map((c) => c.card_id));
   const slots = book.pages.flatMap((p) => p.slots.map((slot) => ({ slot, series: p.series })));
   const positions = [...new Set(slots.map((x) => x.slot.position))].sort();
+  const teams = [...new Set(slots.flatMap((x) => x.slot.team ?? []))].sort();
   const filtering = Object.values(f).some(Boolean);
   // rarity and rating describe owned cards only, so those two filters never reveal a missing one
   const shown = slots.filter(({ slot, series }) => {
     const c = owned.get(slot.card_id);
-    return (f.show !== "owned" || c) && (f.show !== "missing" || !c) && (!f.pos || slot.position === f.pos) && (!f.series || series === f.series) &&
+    return (f.show !== "owned" || c) && (f.show !== "missing" || !c) && (!f.pos || slot.position === f.pos) && (!f.team || slot.team === f.team) && (!f.series || series === f.series) &&
       (!f.name || slot.display_name.toLowerCase().includes(f.name.toLowerCase())) && (!f.rarity || c?.rarity === f.rarity) && (!f.min || (c?.shown ?? 0) >= Number(f.min));
-  }).sort((x, y) => (owned.get(y.slot.card_id)?.shown ?? 0) - (owned.get(x.slot.card_id)?.shown ?? 0));
+  }).sort((x, y) => {
+    const a = owned.get(x.slot.card_id), b = owned.get(y.slot.card_id);
+    const best = (b?.shown ?? 0) - (a?.shown ?? 0);
+    if (f.sort === "name") return x.slot.display_name.localeCompare(y.slot.display_name);
+    if (f.sort === "team") return (x.slot.team ?? "~").localeCompare(y.slot.team ?? "~") || best;
+    if (f.sort === "position") return x.slot.position.localeCompare(y.slot.position) || best;
+    if (f.sort === "rarity") return (b ? RARITIES.indexOf(b.rarity) : -1) - (a ? RARITIES.indexOf(a.rarity) : -1) || best;
+    return best;
+  });
   const view = (id: string) => {
     const next = [...new Set([...viewed, id])];
     setViewed(next);
@@ -93,6 +102,8 @@ export default function CollectionPage() {
       <div className="filters">
         <label>Name <input type="text" value={f.name} onChange={set("name")} /></label>
         <label>Position <select value={f.pos} onChange={set("pos")}><option value="">All</option>{positions.map((p) => <option key={p}>{p}</option>)}</select></label>
+        <label>Team <select aria-label="Team" value={f.team} onChange={set("team")}><option value="">All</option>{teams.map((p) => <option key={p}>{p}</option>)}</select></label>
+        <label>Sort by <select aria-label="Sort by" value={f.sort} onChange={set("sort")}><option value="">Default</option>{["rating", "name", "team", "position", "rarity"].map((p) => <option key={p} value={p}>{p[0].toUpperCase() + p.slice(1)}</option>)}</select></label>
         <label>Rarity <select value={f.rarity} onChange={set("rarity")}><option value="">All</option>{RARITIES.map((p) => <option key={p}>{p}</option>)}</select></label>
         <label>Series <select value={f.series} onChange={set("series")}><option value="">All</option>{SERIES.map((p) => <option key={p}>{p}</option>)}</select></label>
         <label>Rating at least <input type="number" min={0} max={99} value={f.min} onChange={set("min")} /></label>

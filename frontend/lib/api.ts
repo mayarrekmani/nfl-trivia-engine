@@ -163,7 +163,7 @@ export interface UCardSummary {
   stats?: Record<"str" | "spd" | "skl" | "def" | "clt", number> | null; // null until the v1.5.0 data reload
 }
 export interface OwnedCard extends UCardSummary { quantity: number; level: number; shown: number; used: number; source: string; acquired_at: string; colors?: [string | null, string | null] | null; picture: string | null; credit: string | null; credit_url: string | null }
-export interface AlbumSlot { no: number; card_id: string; display_name: string; position: string }
+export interface AlbumSlot { no: number; card_id: string; display_name: string; position: string; team: string | null }
 export interface AlbumPage { key: string; title: string; series: string; slots: AlbumSlot[] }
 export interface Rewards { coins: number; packs: string[]; pages: string[] }
 export interface WaitingPack { id: string; title: string; size: number }
@@ -174,7 +174,9 @@ export interface Pack {
   rarities: string[]; odds: number[]; first_card_odds: number[];
 }
 export interface Shop { coins: number; waiting?: WaitingPack[]; packs: Pack[] }
-export interface Opened { coins: number; replay: boolean; owned?: number; total?: number; cards: (UCardSummary & { new?: boolean; points?: number })[] }
+export interface Opened {
+  paid?: boolean; // set by the page: bought, so seeing it clears the recovery key
+  coins: number; replay: boolean; owned?: number; total?: number; cards: (UCardSummary & { new?: boolean; points?: number })[] }
 export interface SquadSlot { slot: string; accepts: string[]; card: (UCardSummary & { shown: number; level: number }) | null; power: number }
 export interface Squad { slots: SquadSlot[]; overall: number; weights: Record<string, number> }
 export interface MatchCard { card_id: string; name: string; position: string; rating: number; level: number; rarity: string }
@@ -335,6 +337,7 @@ export const api = {
   /** `key` makes a retry safe: the same key never charges or grants twice. */
   buyPack: (pack: string, key: string) =>
     spent(call<Opened>(`/packs/${encodeURIComponent(pack)}/buy`, { headers: { "x-player": playerId(), "idempotency-key": key }, method: "POST", json: {} })),
+  paidPack: (key: string) => mine<Opened>(`/packs/opening/${encodeURIComponent(key)}`),
   openFree: (id: string) => spent(mine<Opened>(`/packs/open/${encodeURIComponent(id)}`, {})),
   owned: () => mine<string[]>("/ultimate/owned"),
   convertCard: (id: string) => mine<{ gained: number; training: number }>(`/ultimate/cards/${encodeURIComponent(id)}/convert`, {}),

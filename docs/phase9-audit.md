@@ -26,13 +26,13 @@ Status: Done, Partial, Missing, Broken or Blocked. Filled from the N0 audit and 
 | HU-306 | #175 | End-of-round summary | P0 | 3 | Done | test_R926, Endless run summary | Built in N2 |
 | HU-307 | #176 | Errors and edge cases | P0 | 5 | Done | edges R927, useAct retry | Built in N2 |
 | HU-308 | #177 | Question quality controls | P1 | 5 | Done | test_reports, question_reports, 0019 | Built in N2 |
-| HU-401 | #178 | Reliable currency ledger | P0 | 5 | Partial | wallet_ledger unique ref, test_packs.py | Parallel and reconciliation tests |
-| HU-402 | #179 | Pack shop | P0 | 3 | Partial | packs page, t.PACKS | Verify shortfall text and odds |
-| HU-403 | #180 | Pack purchase flow | P0 | 3 | Partial | PackOpening idempotency key | Recover an unshown paid pack |
-| HU-404 | #181 | Pack opening and reveal | P0 | 3 | Partial | Opening.tsx, packs.spec.ts | Verify rarity effects and duplicate marks |
-| HU-405 | #182 | Card design and detail view | P0 | 3 | Partial | PlayingCard, flip.spec.ts | Verify detail fields |
-| HU-406 | #183 | Collection | P0 | 3 | Partial | Album.tsx | Team filter and sort |
-| HU-407 | #184 | Card stat rules | P1 | 3 | Partial | catalogue/stats.py, game-design.md | Distribution check in balance.md |
+| HU-401 | #178 | Reliable currency ledger | P0 | 5 | Done | test_ledger.py | Tests added |
+| HU-402 | #179 | Pack shop | P0 | 3 | Done | test_packs R231, packs.spec.ts | Already built |
+| HU-403 | #180 | Pack purchase flow | P0 | 3 | Done | GET /packs/opening, packs.spec R933 | Built in N3 |
+| HU-404 | #181 | Pack opening and reveal | P0 | 3 | Done | packs.spec R830 R831 | Already built |
+| HU-405 | #182 | Card design and detail view | P0 | 3 | Done | flip.spec, ultimate.spec | Already built |
+| HU-406 | #183 | Collection | P0 | 3 | Done | Team filter and sort, album.spec R936 | Built in N3 |
+| HU-407 | #184 | Card stat rules | P1 | 3 | Done | test_card_balance, balance.md | Added in N3 |
 | HU-501 | #185 | XP and level curve | P0 | 3 | Partial | engine/tuning.py, game-design.md | Verify and test the curve |
 | HU-502 | #186 | Level-up rewards and claiming | P0 | 5 | Missing | gifts.settle pays automatically | Claim flow |
 | HU-503 | #187 | Daily Ultimate Run | P0 | 8 | Partial | daily.spec.ts; New York reset, shared ties | Toronto reset, tie-break, simulated clock |

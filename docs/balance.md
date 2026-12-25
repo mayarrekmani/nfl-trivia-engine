@@ -55,3 +55,17 @@ Simulated with the real engine functions (win chance, season and stage targets, 
 - Hard and expert have the same opponent strength (offset +3); they differ only in the questions.
   Listed in docs/backlog.md.
 - Limits: the simulation ignores clutch questions (a small bonus) and upgrades gained during a season.
+
+## Card stats by rarity (R937)
+Mean STR, SPD, SKL, DEF, CLT over the 538 catalogue cards (model s1). `test_card_balance.py` holds the rule.
+
+| Rarity | Cards | STR | SPD | SKL | DEF | CLT |
+|---|---|---|---|---|---|---|
+| Common | 73 | 73.1 | 71.5 | 71.8 | 32.6 | 63.8 |
+| Uncommon | 144 | 76.7 | 72.5 | 87.0 | 47.4 | 71.6 |
+| Rare | 152 | 79.4 | 71.5 | 92.8 | 50.9 | 80.0 |
+| Elite | 119 | 82.4 | 71.9 | 96.1 | 53.9 | 85.7 |
+| Iconic | 50 | 81.9 | 76.3 | 99.1 | 39.9 | 93.3 |
+
+Single stats reach 98 to 100 in most rarities, so a cheap card can win one battle round. No card has all five at 90 or
+more. Six have all five at 80 or more, all Rare or better; one (Champ Bailey, Elite) has all five at 85 or more.

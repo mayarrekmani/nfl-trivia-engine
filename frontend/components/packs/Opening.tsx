@@ -15,7 +15,7 @@ const focus = (el: HTMLElement | null) => el?.focus({ preventScroll: true });
 
 /** The full-screen opening. The server already decided and saved every card; this only shows them.
  *  The shake and glow follow the best rarity in the pack. */
-export default function Opening({ opened, onDone }: { opened: Opened; onDone: () => void }) {
+export default function Opening({ opened, onSeen, onDone }: { opened: Opened; onSeen?: () => void; onDone: () => void }) {
   const cards = opened.cards;
   const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [phase, setPhase] = useState<"charge" | "burst" | "one" | "all">(() => (calm() ? "all" : "charge"));
@@ -25,6 +25,7 @@ export default function Opening({ opened, onDone }: { opened: Opened; onDone: ()
   const best = Math.max(0, ...cards.map(rank));
 
   useEffect(() => { if (!box.current?.open) box.current?.showModal(); }, []);
+  useEffect(() => { if (phase === "all") onSeen?.(); }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // the card faces load while the pack charges
     for (const c of cards) api.ultimateCard(c.card_id).then((f) => setFull((m) => ({ ...m, [c.card_id]: f })), () => {});
   }, [cards]);

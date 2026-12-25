@@ -426,13 +426,13 @@ Plan in PLAN.md. PHASE9_PROMPT.md asks for R800+, which Phase 8 already uses (P6
 - [x] R928 HU-308 Question quality controls: A question can be reported with a listed reason, once per player, rate limited; an owner command lists reports; no repeats in a round; every correct answer is accepted; each family records its data source and date. Test: `test_reports.py`, `edges.spec.ts`.
 
 ## Iteration 4: Rewards and Collection (N3)
-- [ ] R931 HU-401 Reliable currency ledger: Every earn and spend is recorded, purchases are atomic and safe to retry, the balance is never negative under parallel requests and ledger totals reconcile for all accounts. Test: `test_ledger.py`.
-- [ ] R932 HU-402 Pack shop: Price, card count and odds show, an unaffordable pack shows the coins still needed, and prices and odds live in one module. Test: `test_packs.py, packs.spec.ts`.
-- [ ] R933 HU-403 Pack purchase flow: The server picks cards, a double click buys one pack and a paid pack that was never shown can be fetched and opened. Test: `test_packs.py`.
-- [ ] R934 HU-404 Pack opening and reveal: Cards reveal one at a time with rarity effects, can be skipped and mark duplicates and new cards. Test: `packs.spec.ts`.
-- [ ] R935 HU-405 Card design and detail view: Rarity, rating, five stats, career history and player details, a photo fallback and a front/back flip. Test: `cards.spec.ts`.
-- [ ] R936 HU-406 Collection: Owned and missing slots differ, filtering and sorting by team, position and rarity works and completion progress shows. Test: `collection.spec.ts`.
-- [ ] R937 HU-407 Card stat rules: Each of the five stats has a documented formula and an automated check that no card is best at everything without a rarity reason. Test: `test_card_stats.py`.
+- [x] R931 HU-401 Reliable currency ledger: Every earn and spend is recorded, purchases are atomic and safe to retry, the balance is never negative under parallel requests and ledger totals reconcile for all accounts. Test: `test_ledger.py`, `test_packs.py`.
+- [x] R932 HU-402 Pack shop: Price, card count and odds show, an unaffordable pack shows the coins still needed, and prices and odds live in one module. Test: `test_packs.py`, `packs.spec.ts`.
+- [x] R933 HU-403 Pack purchase flow: The server picks cards, a double click buys one pack and a paid pack that was never shown can be fetched and opened. Test: `test_ledger.py`, `packs.spec.ts`.
+- [x] R934 HU-404 Pack opening and reveal: Cards reveal one at a time with rarity effects, can be skipped and mark duplicates and new cards. Test: `packs.spec.ts`, `test_packs.py`.
+- [x] R935 HU-405 Card design and detail view: Rarity, rating, five stats, career history and player details, a photo fallback and a front/back flip. Test: `flip.spec.ts`, `ultimate.spec.ts`.
+- [x] R936 HU-406 Collection: Owned and missing slots differ, filtering and sorting by team, position and rarity works and completion progress shows. Test: `album.spec.ts`, `ultimate.spec.ts`.
+- [x] R937 HU-407 Card stat rules: Each of the five stats has a documented formula and an automated check that no card is best at everything without a rarity reason. Test: `test_card_balance.py`, docs/balance.md.
 
 ## Iteration 5: Progression and Retention (N4)
 - [ ] R941 HU-501 XP and level curve: The curve is in one config module and documented, early levels come quickly and no XP is lost or doubled. Test: `test_progress.py`.
