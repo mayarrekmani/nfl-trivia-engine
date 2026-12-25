@@ -119,6 +119,7 @@ export default function Battles() {
           <h2>Campaign</h2>
           <p>Stage {view.next} of {view.stages}{view.bosses[view.next] ? `, boss: ${view.bosses[view.next]}` : ""}.</p>
           <button type="button" className="btn" data-next={open ? undefined : true} disabled={busy || !ready || !!open} onClick={() => again(view.next)}>Fight stage {view.next}</button>
+          {!ready && <p className="small">Needs {view.size} cards. Open packs below.</p>}
         </section>
         <section className="mode">
           <h2>{online ? "Online" : "Practice"}</h2>
@@ -147,7 +148,7 @@ export default function Battles() {
         </ul>
         {ready && <div className="row">
           <button type="button" className="btn ghost" aria-expanded={picking} onClick={() => setPicking(!picking)}>{picking ? "Keep these" : "Change your five"}</button>
-          <Link href="/collection">Collection</Link>
+          <Link className="btn ghost" href="/collection">Collection</Link>
         </div>}
         {picking && <Picker size={view.size} chosen={view.hand.map((c) => c.card_id)} busy={busy}
           onSave={(ids) => void act(() => api.battleHand(ids)).then((v) => { if (v) setPicking(false); })} />}

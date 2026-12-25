@@ -172,14 +172,6 @@ export function useGame(mode: Mode) {
     prevPhase.current = phase;
   }, [phase]);
 
-  // PLAY RANDOM on the home page arrives with ?play=1: start at once, easy for a new player
-  useEffect(() => {
-    const level = new URLSearchParams(window.location.search).get("play");
-    if (!level) return;
-    window.history.replaceState(null, "", window.location.pathname);
-    void api.level().then((d) => generate({ difficulty: d ?? (level === "new" ? "easy" : "medium") }));
-  }, [generate]);
-
   const reset = useCallback(() => { token.current++; setExpired(false); challengeRef.current = null; setChallenge(null); setTries([]); setLast(null); setReveal(null); setError(null); setBusy(false); go("idle"); }, []);
   const retry = useCallback(() => retryFn.current?.(), []);
 

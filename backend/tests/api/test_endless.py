@@ -127,3 +127,12 @@ def test_R302_only_an_easy_step_sends_choices(
     monkeypatch.setattr(endless, "tier", lambda *_: step_tier)
     ch = step(client)["challenge"]  # the first step is always a photo
     assert ch["difficulty"] == step_tier and len(ch.get("choices") or []) == names
+
+
+def test_R910_state_hands_back_the_open_question_and_costs_no_life(client: TestClient) -> None:
+    run = step(client)
+    again = state(client, run)
+    assert again["challenge"]["challenge_id"] == run["challenge"]["challenge_id"]
+    assert (again["lives"], again["step"]) == (3, 1)
+    client.post("/game/reveal", json={"challenge_id": run["challenge"]["challenge_id"]})
+    assert state(client, run)["challenge"] is None

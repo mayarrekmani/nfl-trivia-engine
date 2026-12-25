@@ -395,7 +395,7 @@ Plan in PLAN.md; choices in docs/product-decisions.md and docs/phase8-decisions.
 Plan in PLAN.md. PHASE9_PROMPT.md asks for R800+, which Phase 8 already uses (P6 in docs/product-decisions.md). Boxes are ticked with the evidence in docs/phase9-audit.md.
 
 ## Owner request: the Play button
-- [ ] R910 Play always starts an Endless run with 3 lives at the remembered difficulty (Easy for a new player), with no setup screen, and a reload resumes it. Test: `hub.spec.ts, newplayer.spec.ts`.
+- [x] R910 Play always starts an Endless run with 3 lives at the remembered difficulty (Easy for a new player), with no setup screen, and a reload resumes it. Test: `hub.spec.ts, newplayer.spec.ts`.
 
 ## Iteration 1: Discovery and current-state audit (N0)
 - [x] R901 HU-101 Inventory every route and mode: Every route and mode is listed with what it does and marked Working, Partial, Broken or Missing, with desktop and 360 px screenshots. Test: `docs/audit/current-state.md`.
@@ -407,13 +407,13 @@ Plan in PLAN.md. PHASE9_PROMPT.md asks for R800+, which Phase 8 already uses (P6
 - [x] R907 HU-107 Prioritised backlog and Sprint 1 objectives: The backlog is ordered against the audit, finished tasks are closed with evidence and the next sprint objectives are written. Test: `docs/audit/backlog.md`.
 
 ## Iteration 2: Game Foundation (N1)
-- [ ] R911 HU-201 Visual design system: Colour, type, spacing, elevation and motion tokens; text meets WCAG AA checked by axe; the identity is original. Test: `a11y.spec.ts, design.spec.ts`.
-- [ ] R912 HU-202 Reusable components: Buttons, panels, menus, cards, modals and progress bars are built from tokens with hover, focus, disabled and loading states, documented with examples. Test: `design.spec.ts`.
-- [ ] R913 HU-203 Game hub with one Play action: The primary Play action is visible without scrolling and goes straight to Endless, every mode is reachable, level, XP, coins and daily status show, and a new player sees a designed empty state. Test: `hub.spec.ts`.
-- [ ] R914 HU-204 Consistent navigation: The same navigation is on every screen, the current location is highlighted, Back is predictable and it works by keyboard. Test: `nav.spec.ts`.
-- [ ] R915 HU-205 Responsive layouts: No horizontal scroll from 360 px to desktop and touch targets are at least 44 px, checked in Chromium, Firefox and WebKit. Test: `responsive.spec.ts`.
-- [ ] R916 HU-206 Progression display: The XP bar to the next level and the next reward preview use server values. Test: `hub.spec.ts`.
-- [ ] R917 HU-207 Screen transitions: Transitions never block input and respect reduced motion. Test: `a11y.spec.ts`.
+- [x] R911 HU-201 Visual design system: Colour, type, spacing, elevation and motion tokens; text meets WCAG AA checked by axe; the identity is original. Test: `a11y.spec.ts, design.spec.ts`.
+- [x] R912 HU-202 Reusable components: Buttons, panels, menus, cards, modals and progress bars are built from tokens with hover, focus, disabled and loading states, documented with examples. Test: `design.spec.ts`.
+- [x] R913 HU-203 Game hub with one Play action: The primary Play action is visible without scrolling and goes straight to Endless, every mode is reachable, level, XP, coins and daily status show, and a new player sees a designed empty state. Test: `hub.spec.ts`.
+- [x] R914 HU-204 Consistent navigation: The same navigation is on every screen, the current location is highlighted, Back is predictable and it works by keyboard. Test: `nav.spec.ts`.
+- [x] R915 HU-205 Responsive layouts: No horizontal scroll from 360 px to desktop and touch targets are at least 44 px, checked in Chromium, Firefox and WebKit. Test: `responsive.spec.ts`.
+- [x] R916 HU-206 Progression display: The XP bar to the next level and the next reward preview use server values. Test: `hub.spec.ts`.
+- [x] R917 HU-207 Screen transitions: Transitions never block input and respect reduced motion. Test: `a11y.spec.ts`.
 
 ## Iteration 3: Core Gameplay (N2)
 - [ ] R921 HU-301 Mode and difficulty selection: Each mode has a one-line description, difficulty is explained before starting, Easy draws on well-known players and the last choice is remembered. Test: `setup.spec.ts`.

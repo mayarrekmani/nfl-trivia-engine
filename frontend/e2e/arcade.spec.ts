@@ -1,19 +1,19 @@
 import { expect, test } from "@playwright/test";
 
-test("R106 R107 R109 a new player: play random, first reward, then Enter for the next round", async ({ page }) => {
+test("R106 R107 R109 a new player: Play, first reward, then Enter for the next question", async ({ page }) => {
   const t0 = Date.now();
   await page.goto("/");
   await page.getByRole("button", { name: /^(Play|Continue playing)$/ }).click();
-  await expect(page).toHaveURL(/\/who$/);
-  await page.getByRole("button", { name: "Give up" }).click();
+  await expect(page).toHaveURL(/\/endless$/);
+  await page.getByRole("button", { name: "Pass (costs a life)" }).click();
   const reward = page.getByTestId("reward");
   await expect(reward).toContainText("XP");
   expect(Date.now() - t0).toBeLessThan(15_000);
   await expect(page.getByRole("progressbar", { name: "XP to the next level" }).first()).toBeVisible();
-  const next = page.getByRole("button", { name: "Next round" });
+  const next = page.getByRole("button", { name: "Next question" });
   await expect(next).toBeEnabled();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: "Give up" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pass (costs a life)" })).toBeVisible();
   await expect(reward).toHaveCount(0);
 });
 

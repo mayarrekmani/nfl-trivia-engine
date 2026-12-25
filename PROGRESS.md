@@ -5,7 +5,7 @@
 - Phase 8, v1.6.0 (M0-M8, R800-R870, docs/sprints/): hub and shared design, round summaries, pack flow, daily goals, recaps, guided first session, aggregate counters (migration 0018). Results: docs/phase8-results.md
 
 ## Phase 9 (v1.7.0, PHASE9_PROMPT.md)
-- N0 done: docs/audit/, docs/phase9-audit.md. Next: N1 (branch phase9/n1-foundation), HU-203 Play into Endless first
+- N0 done: docs/audit/, docs/phase9-audit.md. N1 done (Play into Endless, 44 px, Firefox/WebKit). Next: N2 core gameplay (branch phase9/n2-gameplay)
 
 ## Owner to do
 - docs/DEPLOY-STEPS.md: sections I, J and K if not done, then L (migration 0018, lock-down, smoke tests)

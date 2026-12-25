@@ -294,7 +294,7 @@ export const api = {
       r.result === "correct" ? (r.stats.streak >= 3 ? "streak" : "correct") : r.result === "incorrect" ? "wrong" : r.round_over ? "end" : null)
       .then((r) => (r.round_over ? paid(challenge_id, r) : r)),
   reveal: (challenge_id: string) => heard(post<Reveal>("/game/reveal", { challenge_id }), () => "reveal").then((r) => paid(challenge_id, r)),
-  endlessNext: async (session_id?: string) => post<Run>("/endless/next", { session_id, ...(session_id ? {} : { difficulty: await chosen() }) }),
+  endlessNext: async (session_id?: string) => post<Run>("/endless/next", { session_id, ...(session_id ? {} : { difficulty: (await chosen()) ?? "easy" }) }),
   endlessState: (session_id: string) => post<Run>("/endless/state", { session_id }),
   connections: async (b: { session_id?: string; difficulty?: string; daily?: boolean; ahead?: boolean }) => post<Challenge>("/connections/start", { ...b, difficulty: b.daily ? undefined : b.difficulty ?? await chosen() }),
   dreamOptions: () => call<{ themes: string[] }>("/dreamteam/options"),

@@ -21,7 +21,7 @@ export default function Today() {
     setBusy(false);
   };
   return (
-    <section className="card hub" aria-labelledby="today-h">
+    <section className="stack" aria-labelledby="today-h">
       <h2 id="today-h">Today&apos;s goals</h2>
       <ul className="goals">
         {view.goals.map((g) => (

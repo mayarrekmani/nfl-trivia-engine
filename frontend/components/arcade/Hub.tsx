@@ -3,15 +3,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { PLAY } from "@/lib/brand";
 import { useArcade } from "@/lib/arcade";
 import { useModes } from "@/lib/useModes";
 import { useMeta } from "@/lib/useMeta";
 import DifficultyPicker from "../DifficultyPicker";
+import { giftText } from "./Gifts";
 import Quests from "./Quests";
 import Today from "./Today";
 import XpBar from "./XpBar";
-
-const RANDOM = ["/who", "/roulette", "/detective", "/grid"];
 
 /** The arcade part of the home page; nothing while the arcade is off. */
 export default function Hub({ children }: { children?: React.ReactNode }) {
@@ -34,28 +34,34 @@ export default function Hub({ children }: { children?: React.ReactNode }) {
   }, [on, packs]);
   // same shape as below, so the places are not remounted; space is held so no tile moves under a tap
   if (!on) return <>{!meta || meta.features?.includes("arcade") ? <div className="quick-wait" aria-hidden="true" /> : null}{children}</>;
-  const playable = modes.filter((m) => RANDOM.includes(m.href));
+  const daily = modes.some((m) => m.href === "/daily");
   const best = Math.max(0, ...Object.values(p?.modes ?? {}).map((m) => m.best_xp));
-  const play = async () => {
-    const d = await api.level();
-    // a first visit starts on the photo round, the quickest first reward
-    const m = p?.rounds ? playable[Math.floor(Math.random() * playable.length)] : playable[0];
-    router.push(`${m.href}?play=${d || (p && p.level > 2) ? "on" : "new"}`);
-  };
   return (
     <>
-    <section className="card hub quick" aria-label="Quick start">
-      <button type="button" className="btn play-random" onClick={play}>{p?.rounds ? "Continue playing" : "Play"}</button>
-      {p && !p.rounds && <p><strong>Start here:</strong> one Easy round, about a minute. It pays XP and coins.</p>}
-      <DifficultyPicker />
-      {starter && <p>{!!p?.rounds && <strong>Next goal: </strong>}<Link href="/packs">Open your first pack!</Link> A free Starter pack is waiting.</p>}
-    </section>
+    <div className={`quick-row${daily ? " two" : ""}`}>
+      <section className="card hub quick" aria-label="Quick start">
+        <button type="button" className="btn play-random" onClick={() => router.push(PLAY)}>{p?.rounds ? "Continue playing" : "Play"}</button>
+        <p>{p && !p.rounds && <strong>Start here: </strong>}An Endless run: three lives, and every right answer pays XP and coins.</p>
+        <DifficultyPicker />
+        {starter && <p>{!!p?.rounds && <strong>Next goal: </strong>}<Link href="/packs">Open your first pack!</Link> A free Starter pack is waiting.</p>}
+      </section>
+      {daily && (
+        <section className="card hub" aria-labelledby="ultimate-h">
+          <h2 id="ultimate-h">Ultimate Run</h2>
+          <p>Once a day, the same Hard run for everyone. The top three each win an Ultimate pack.</p>
+          <Link className="btn ghost" href="/daily">Open today&apos;s run</Link>
+        </section>
+      )}
+    </div>
     {children}
-    <Today />
     {p && (
       <section className="card hub" aria-label="Your game">
-          <h2>Level {p.level}, {p.title}</h2>
-          <XpBar p={p} />
+        <h2>Level {p.level}, {p.title}</h2>
+        <XpBar p={p} />
+        {p.level_need > 0 && <p className="num">{p.level_need - p.level_xp} XP to level {p.level + 1}.{p.next_gift ? ` Next reward: ${giftText(p.next_gift)}.` : ""}</p>}
+        <Today />
+        <details>
+          <summary>Stats and quests</summary>
           <dl className="hub-stats num">
             <div><dt>Day streak</dt><dd>{p.day_streak}</dd></div>
             <div><dt>Streak freezes</dt><dd>{p.freezes}</dd></div>
@@ -64,6 +70,7 @@ export default function Hub({ children }: { children?: React.ReactNode }) {
           </dl>
           {p.quests && p.quests.length > 0 && (<><h2>Quests</h2><Quests quests={p.quests} /></>)}
           {recent.length > 0 && <p>Latest achievements: {recent.join(", ")}. <Link href="/profile">Trophy case</Link></p>}
+        </details>
       </section>
     )}
     </>

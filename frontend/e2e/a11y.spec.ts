@@ -130,3 +130,16 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
   });
 }
+
+test.describe("R911", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("R911 R912 every screen at rest, and the component examples, pass the accessibility rules", async ({ page }) => {
+    test.setTimeout(90_000);
+    for (const path of ["/", "/connections", "/endless", "/packs", "/collection", "/hall", "/profile", "/nope", "/dev/components"]) {
+      await page.goto(path);
+      await metaLoaded(page);
+      await page.waitForLoadState("networkidle");
+      await clean(page, path);
+    }
+  });
+});

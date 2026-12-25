@@ -11,13 +11,13 @@ Status: Done, Partial, Missing, Broken or Blocked. Filled from the N0 audit and 
 | HU-105 | #160 | Bug and edge-case sweep | P0 | 5 | Done | docs/audit/bugs.md | Closed in N0 |
 | HU-106 | #161 | Baseline for success metrics | P1 | 3 | Done | docs/audit/baseline.md | Closed in N0 |
 | HU-107 | #162 | Prioritised backlog and Sprint 1 objectives | P0 | 2 | Done | docs/audit/backlog.md | Closed in N0 |
-| HU-201 | #163 | Visual design system | P0 | 5 | Partial | docs/design-system.md, a11y.spec.ts | Fix U1, U5, U6 |
-| HU-202 | #164 | Reusable components | P0 | 5 | Partial | globals.css, design.spec.ts | Add loading states and /dev/components |
-| HU-203 | #165 | Game hub with one Play action | P0 | 3 | Partial | Hub.tsx picks a random mode | Play into Endless, one progression panel |
-| HU-204 | #166 | Consistent navigation | P0 | 3 | Partial | SiteHeader, nav.spec.ts | Check current location and Back |
-| HU-205 | #167 | Responsive layouts | P0 | 5 | Partial | mobile.spec.ts, no sideways scroll | 44 px targets, Firefox and WebKit |
-| HU-206 | #168 | Progression display | P1 | 2 | Partial | XpBar.tsx | Preview next reward |
-| HU-207 | #169 | Screen transitions | P2 | 2 | Partial | transitions.spec.ts | Verify reduced motion on every screen |
+| HU-201 | #163 | Visual design system | P0 | 5 | Done | a11y.spec.ts (R38, R911), design.spec.ts | Closed in N1 |
+| HU-202 | #164 | Reusable components | P0 | 5 | Done | /dev/components, design-system.md, a11y.spec.ts R911 | Closed in N1 |
+| HU-203 | #165 | Game hub with one Play action | P0 | 3 | Done | hub.spec.ts R810 R910, ITERATION-2.md | Closed in N1 |
+| HU-204 | #166 | Consistent navigation | P0 | 3 | Done | nav.spec.ts R812 R914 | Closed in N1 |
+| HU-205 | #167 | Responsive layouts | P0 | 5 | Done | responsive.spec.ts in chromium, firefox, webkit, phone | Closed in N1 |
+| HU-206 | #168 | Progression display | P1 | 2 | Done | Hub.tsx XP and next reward from the server | Closed in N1 |
+| HU-207 | #169 | Screen transitions | P2 | 2 | Done | transitions.spec.ts, reduced-motion rule | Closed in N1 |
 | HU-301 | #170 | Mode and difficulty selection | P0 | 3 | Partial | SetupForm, DifficultyPicker | One picker with explanation |
 | HU-302 | #171 | Unified question screen | P0 | 5 | Partial | play layout class, summary.spec.ts | Unify setup and question layout |
 | HU-303 | #172 | Answer feedback | P0 | 3 | Partial | Reveal.tsx, sound.spec.ts, R820 | Verify every mode |

@@ -27,6 +27,8 @@ Original, football-inspired, drawn in code. Tokens live in `frontend/app/globals
 | Today's goals and records | `arcade/Today.tsx`, `arcade/Bests.tsx` | claimable, claimed |
 | Player status | `arcade/Arcade.tsx`, `arcade/HudStatus.tsx` | level, XP, coins, daily run, packs, gift, streak |
 
+Examples of every state: `/dev/components` on a development build (404 in production).
+
 ## Rules
 - One primary (`.btn`) action per screen where possible; everything else is `.btn.ghost` or a link.
 - Never say something by colour alone: add an icon or words. Rarity shows pips and its name.
