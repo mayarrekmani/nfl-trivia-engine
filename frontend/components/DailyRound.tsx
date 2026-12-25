@@ -16,7 +16,7 @@ export default function DailyRound({ challenge, lives, onDone }: { challenge: Ch
   const [c, setC] = useState(challenge);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  const [over, setOver] = useState<{ reveal: RevealData; summary: string; won: boolean } | null>(null);
+  const [over, setOver] = useState<{ reveal: RevealData; summary: string; won: boolean; passed?: boolean } | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
 
   const act = async (fn: () => Promise<void>) => {
@@ -37,9 +37,9 @@ export default function DailyRound({ challenge, lives, onDone }: { challenge: Ch
     setNote(r.result === "unknown_player" ? "No player by that name. Nothing counted." : `${r.player?.name ?? a.label}: not this one.`);
   });
   const clue = () => void act(async () => setC({ ...c, clues: (await api.clue(c.challenge_id)).clues }));
-  const giveUp = () => void act(async () => setOver({ reveal: await api.reveal(c.challenge_id), summary: run ? "Passed. You lost a life." : "Here is the answer.", won: false }));
+  const giveUp = () => void act(async () => setOver({ reveal: await api.reveal(c.challenge_id), summary: run ? "Passed. You lost a life." : "Here is the answer.", won: false, passed: true }));
 
-  if (over) return <Reveal challengeId={c.challenge_id} reveal={over.reveal} summary={over.summary} headshotUrl={c.headshot_url} level={false} onNext={onDone} nextLabel={!run ? "Next" : !over.won && lives === 1 ? "See the leaderboard" : "Next question"} />;
+  if (over) return <Reveal outcome={over.won ? "right" : over.passed ? "gaveup" : "wrong"} challengeId={c.challenge_id} reveal={over.reveal} summary={over.summary} headshotUrl={c.headshot_url} level={false} onNext={onDone} nextLabel={!run ? "Next" : !over.won && lives === 1 ? "See the leaderboard" : "Next question"} />;
 
   return (
     <div className="stack">

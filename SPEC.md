@@ -364,9 +364,9 @@ Plan in PLAN.md; choices in docs/product-decisions.md and docs/phase8-decisions.
 - [x] R812 One navigation pattern works on every screen and on phones; each screen has loading, error and empty states; reduced motion, mute and keyboard work everywhere. Test: `nav.spec.ts, a11y.spec.ts`.
 
 ## Core play (M3: HU-03)
-- [ ] R820 All trivia modes share one question frame with idle, answering, correct, incorrect, timed-out and gave-up states, each shown by colour, icon and text, with progress, timer and streak where relevant. Test: `frame.spec.ts`.
-- [ ] R821 Every round or run ends in a summary with correct answers, score, XP, coins, streak change, level progress, next reward and one next action; the numbers equal the server ledger. Test: `test_summary.py, summary.spec.ts`.
-- [ ] R822 A "How rewards work" explainer opens from the summary and the how-to. Test: `summary.spec.ts`.
+- [x] R820 All trivia modes share one question frame with idle, answering, correct, incorrect, timed-out and gave-up states, each shown by colour, icon and text, with progress, timer and streak where relevant. Test: `summary.spec.ts`.
+- [x] R821 Every round or run ends in a summary with correct answers, score, XP, coins, streak change, level progress, next reward and one next action; the numbers equal the server ledger. Test: `test_summary.py, summary.spec.ts`.
+- [x] R822 A "How rewards work" explainer opens from the summary and the how-to. Test: `summary.spec.ts`.
 
 ## Rewards (M4: HU-04)
 - [ ] R830 Cost, odds and contents show before buying; buying asks for confirmation, which can be turned off; too few coins explains how to earn more with a link. Test: `packs.spec.ts`.

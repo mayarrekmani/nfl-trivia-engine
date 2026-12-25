@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useArcade } from "@/lib/arcade";
 import { useMeta } from "@/lib/useMeta";
+import Icon from "../Icon";
+import RewardsHelp from "../RewardsHelp";
 import XpBar from "./XpBar";
 import { giftText } from "./Gifts";
 
@@ -29,19 +31,26 @@ export default function RewardSlot({ id }: { id?: string }) {
   const { reward } = useArcade();
   const mine = reward && reward.challenge_id === id ? reward : null;
   const xp = useCountUp(mine?.xp ?? 0);
+  const coins = useCountUp(mine?.coins ?? 0);
   const hasAvatar = useMeta()?.features?.includes("avatar");
   if (!mine) return null;
   const p = mine.progress;
   return (
     <div className="reward" data-testid="reward">
-      <p className="reward-xp num">+{xp} XP</p>
+      <p className="reward-xp num">+{xp} XP{!!mine.coins && <span className="reward-coins"> <Icon name="coin" /> +{coins} coins</span>}</p>
+      <p className="small num">
+        This round: {mine.correct} correct, {mine.points ?? 0} points. {p.streak > 0 ? `Streak ${p.streak}.` : "Streak reset."}
+        {mine.day_up ? ` Day streak ${p.day_streak}.` : ""}
+        {mine.correct > 0 && !mine.xp ? " This mode's daily XP is used up, so it pays again tomorrow." : ""}
+      </p>
       <XpBar p={p} />
       <p className="small">
         Level {p.level}, {p.title}. {p.level_need ? `${p.level_need - p.level_xp} XP to level ${p.level + 1}${p.next_gift ? ` and ${giftText(p.next_gift)}` : ""}.` : "Top level."}
         {hasAvatar && p.next_unlock ? ` New mascot part at level ${p.next_unlock}.` : ""}
         {p.streak > 1 ? ` ${p.streak} in a row, next round pays x${p.multiplier.toFixed(1)}.` : ""}
       </p>
-      {!!mine.coins && <p className="small num">+{mine.coins} coins.</p>}
+      {mine.achievements?.map((t) => <p key={t} className="earned"><Icon name="trophy" /> Achievement: {t}</p>)}
+      {mine.quests?.map((t) => <p key={t} className="earned"><Icon name="check" /> Quest done: {t}</p>)}
       {mine.streak_pack && <p className="card-bonus">STREAK SURPRISE: a free {mine.streak_pack} pack is waiting. <Link href="/packs">Open it</Link></p>}
       {mine.card_bonus?.map((b) => (
         <p key={b.player} className="card-bonus">CARD BONUS: {b.player}, {b.rarity} +{b.xp} XP</p>
@@ -52,6 +61,7 @@ export default function RewardSlot({ id }: { id?: string }) {
           <Link href="/packs">Packs</Link>
         </p>
       )}
+      <RewardsHelp />
     </div>
   );
 }

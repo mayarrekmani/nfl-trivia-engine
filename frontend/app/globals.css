@@ -300,8 +300,6 @@ fieldset.slots label.slot:has(> .face) { grid-template-columns: auto auto auto m
 .trophies li.got { border: 2px solid var(--yard); }
 .hud-quests { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 44px; color: inherit; text-decoration: none; }
 .hud-quests progress { width: 48px; accent-color: var(--yard); }
-.toasts { position: fixed; right: var(--s-3); bottom: 88px; left: var(--s-3); z-index: 30; display: grid; justify-items: end; gap: var(--s-2); pointer-events: none; }
-.toast { margin: 0; background: var(--chyron); color: var(--on-chyron); border-left: 6px solid var(--yard); padding: var(--s-3); font-weight: 700; }
 @media (max-width: 420px) {
   .hud .wrap { gap: var(--s-2); }
   .hud .xp { min-width: 0; }
@@ -691,4 +689,16 @@ dialog.opening .btn.ghost { color: #F7F8F4; border-color: #F7F8F4; }
 @keyframes fill-up { from { width: 0; } }
 @keyframes shock { 0% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgb(255 194 26 / .9); } 100% { opacity: .9; transform: scale(1.04); box-shadow: 0 0 0 40px rgb(255 194 26 / 0); } }
 @keyframes dim { to { filter: grayscale(.8) brightness(.55); transform: scale(.94); } }
+/* Round verdict and summary: colour, icon and words */
+.verdict { display: flex; align-items: center; gap: var(--s-2); font: 800 var(--t-h2)/1.1 var(--font-display); text-transform: uppercase; border-left: 8px solid currentColor; padding: var(--s-2) var(--s-3); animation: verdict var(--dur) var(--ease) both; }
+.verdict.right { color: var(--ok); }
+.verdict.wrong, .verdict.timeout { color: var(--bad); }
+.verdict.gaveup { color: var(--muted); }
+.verdict.wrong { animation-name: verdict-no; }
+@keyframes verdict { from { scale: .8; opacity: 0; } 70% { scale: 1.04; } }
+@keyframes verdict-no { 0% { opacity: 0; } 25% { translate: -8px 0; } 50% { translate: 8px 0; } 75% { translate: -4px 0; } }
+.reward-coins { font-size: var(--t-h3); white-space: nowrap; }
+.earned { display: flex; align-items: center; gap: var(--s-2); font-weight: 700; }
+.help summary { cursor: pointer; font-weight: 600; min-height: 44px; display: list-item; align-content: center; }
+.help ul { margin: 0; padding-left: var(--s-5); }
 @media (max-width: 479px) { .hud-title, .hud-day, .hud-me span, .hud-quests, .hud-daily span, .hud-gift, .hud-run { display: none; } .hud .wrap { flex-wrap: nowrap; gap: var(--s-2); } .hud .xp { min-width: 32px; } }

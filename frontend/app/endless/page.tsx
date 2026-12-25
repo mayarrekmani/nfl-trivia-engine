@@ -9,7 +9,7 @@ import ClueList from "@/components/ClueList";
 import ConnectionsRound from "@/components/ConnectionsRound";
 import ErrorPanel from "@/components/ErrorPanel";
 import PlayerCard from "@/components/PlayerCard";
-import Reveal from "@/components/Reveal";
+import Reveal, { type Outcome } from "@/components/Reveal";
 import StatusMessage from "@/components/StatusMessage";
 import { api, ApiError, type Clue, type Reveal as RevealData, type Run } from "@/lib/api";
 import { APP_NAME } from "@/lib/brand";
@@ -20,7 +20,7 @@ const readBest = () => { try { return Number(localStorage.getItem(BEST)) || 0; }
 export default function Endless() {
   // shortcut: a reload starts a new run, keep the session in sessionStorage if players ask to resume
   const [run, setRun] = useState<Run | null>(null);
-  const [over, setOver] = useState<{ reveal: RevealData; summary: string } | null>(null);
+  const [over, setOver] = useState<{ reveal: RevealData; summary: string; outcome: Outcome } | null>(null);
   const [done, setDone] = useState<{ best: number; record: boolean } | null>(null);
   const [clues, setClues] = useState<Clue[] | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string; n: number } | null>(null);
@@ -40,8 +40,8 @@ export default function Endless() {
     const r = await api.endlessNext(session_id);
     setRun(r); setOver(null); setDone(null); setClues(null); setNote(null); setCopied("");
   });
-  const finishStep = async (reveal: RevealData, summary: string) => {
-    setOver({ reveal, summary });
+  const finishStep = async (reveal: RevealData, summary: string, outcome: Outcome) => {
+    setOver({ reveal, summary, outcome });
     setRun({ ...(await api.endlessState(run!.session_id)), challenge: c });
   };
   const submit = (a: Answer) => void act(async () => {
@@ -49,9 +49,9 @@ export default function Endless() {
     const r = await api.validate(c.challenge_id, a.player_id ? { player_id: a.player_id } : { answer: a.answer });
     const text = c.mode === "connections" ? (r.result === "correct" ? `Good: ${a.label}. +${r.points}.` : "Wrong.") : announce(r, a.label, c);
     setNote({ ok: r.result === "correct", text, n: (note?.n ?? 0) + 1 });
-    if (r.round_over && r.reveal) await finishStep(r.reveal, r.result === "correct" ? text : `${text} You lost a life.`);
+    if (r.round_over && r.reveal) await finishStep(r.reveal, r.result === "correct" ? text : `${text} You lost a life.`, r.result === "correct" ? "right" : "wrong");
   });
-  const giveUp = () => void act(async () => { if (c) await finishStep(await api.reveal(c.challenge_id), "Passed. You lost a life."); });
+  const giveUp = () => void act(async () => { if (c) await finishStep(await api.reveal(c.challenge_id), "Passed. You lost a life.", "gaveup"); });
   const ask = () => void act(async () => { if (c) setClues((await api.clue(c.challenge_id)).clues); });
   const next = () => {
     if (!run) return;
@@ -105,7 +105,7 @@ export default function Endless() {
           )}
           {over && (
             <div className="a-input">
-              <Reveal key={c.challenge_id} challengeId={c.challenge_id} reveal={over.reveal} summary={over.summary} headshotUrl={c.headshot_url}
+              <Reveal outcome={over.outcome} key={c.challenge_id} challengeId={c.challenge_id} reveal={over.reveal} summary={over.summary} headshotUrl={c.headshot_url}
                 nextBusy={busy} level={false} onNext={next} nextLabel={run.lives > 0 ? "Next question" : "See your run"} />
             </div>
           )}

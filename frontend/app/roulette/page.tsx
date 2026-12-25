@@ -56,7 +56,7 @@ export default function Roulette() {
               <div><button type="button" className="btn ghost" onClick={g.giveUp} disabled={g.busy}>{c.round_type === "unlimited" ? "End round" : "Give up"}</button></div>
             </div>
           )}
-          {ended && <div className="a-input"><Reveal challengeId={c.challenge_id} reveal={g.reveal} nextBusy={g.busy} onNext={g.next} onAgain={g.reset} summary={summary} /></div>}
+          {ended && <div className="a-input"><Reveal outcome={g.outcome} challengeId={c.challenge_id} reveal={g.reveal} nextBusy={g.busy} onNext={g.next} onAgain={g.reset} summary={summary} /></div>}
           {playing && ready && <div className="a-answers"><AnswerList tries={g.tries} challenge={c} /></div>}
           <div className="a-side">
             <div className="a-player">
