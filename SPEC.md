@@ -355,8 +355,8 @@ Design in docs/game-design.md (Phase 7); choices in docs/phase7-decisions.md.
 Plan in PLAN.md; choices in docs/product-decisions.md and docs/phase8-decisions.md. PHASE8_PROMPT.md asks for R700+, which Phase 7 already uses (PD0).
 
 ## Discovery and QA fixes (M0, M1)
-- [ ] R800 The live site is checked read-only and the journey, ranked friction list and baseline are recorded. Test: `docs/phase8-discovery.md`.
-- [ ] R801 Every QA failure is fixed with a regression test or listed in docs/backlog.md with a reason. Test: `docs/backlog.md`.
+- [x] R800 The live site is checked read-only and the journey, ranked friction list and baseline are recorded. Test: `docs/phase8-discovery.md`.
+- [x] R801 Every QA failure is fixed with a regression test or listed in docs/backlog.md with a reason. Test: `docs/backlog.md`.
 
 ## Foundation (M2: HU-01, HU-02)
 - [ ] R810 The home page is a hub with one primary action, modes grouped Play, Collect and Compete, and a status strip (level, XP bar, coins, daily run state, streak, waiting packs or gift) that works at 360 px. Test: `hub.spec.ts`.

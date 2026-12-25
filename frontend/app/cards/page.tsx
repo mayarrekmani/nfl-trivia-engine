@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ErrorPanel from "@/components/ErrorPanel";
 import PlayingCard from "@/components/PlayingCard";
@@ -24,6 +25,9 @@ export default function Cards() {
   const [error, setError] = useState<ApiError | null>(null);
   const load = () => api.cards().then((b) => { setBook(b); setError(null); }, (e: ApiError) => setError(e));
   useEffect(() => { void load(); }, []);
+  // nothing was earned before packs: the Collection is the page they are looking for
+  const router = useRouter();
+  useEffect(() => { if (book && !book.cards.length) router.replace("/collection"); }, [book, router]);
 
   if (off) return <><h1>Cards</h1><p>Player cards are not switched on yet.</p></>;
   if (!book) return <><h1>Cards</h1>{error ? <ErrorPanel error={error} onRetry={load} /> : <Skeleton lines={5} />}</>;

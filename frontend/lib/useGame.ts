@@ -133,7 +133,9 @@ export function useGame(mode: Mode) {
       }
       if (!live()) return;
       setLast(resp); putStats(resp.stats); if (resp.result === "expired") setExpired(true);
-      setTries((t) => [{ label: resp.player?.name ?? a.label, resp }, ...t]);
+      const label = resp.player?.name ?? a.label;
+      // repeating a wrong answer costs nothing (D27), so it is listed once
+      setTries((t) => (t.some((x) => x.label === label && x.resp.result === resp.result) ? t : [{ label, resp }, ...t]));
       setChallenge((x) => (x ? { ...x, attempts_left: resp.attempts_left } : x));
       if (resp.round_over && resp.reveal) finish(resp.reveal);
       else if (resp.round_over) await doReveal(c, live);

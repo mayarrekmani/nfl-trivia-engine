@@ -28,6 +28,21 @@ test("easy Who's That Player offers four choices and picking one plays the round
   await expect(roundOver(page).or(page.getByText(/attempts? left/).first())).toBeVisible();
 });
 
+test("R801 a wrong choice cannot be picked again", async ({ page }) => {
+  await page.goto("/who");
+  await page.getByLabel("Difficulty").selectOption({ label: "Easy" });
+  await page.getByRole("button", { name: "Start round" }).click();
+  const choices = page.getByRole("group", { name: "Choose the player" }).getByRole("button");
+  await expect(choices).toHaveCount(4);
+  for (let i = 0; i < 4; i++) {
+    await choices.nth(i).click();
+    await expect(roundOver(page).or(page.getByText(/attempts? left\./).first())).toBeVisible();
+    if (await roundOver(page).count()) return; // the first pick was right
+    await expect(choices.nth(i)).toBeDisabled();
+    return;
+  }
+});
+
 test("medium Who's That Player keeps the typed box", async ({ page }) => {
   await page.goto("/who");
   await page.getByLabel("Difficulty").selectOption({ label: "Medium" });

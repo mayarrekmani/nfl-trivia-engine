@@ -53,6 +53,8 @@ def _pick(db: Session, tier: str, cutoff: int, avoid: list[str]) -> str:
     AND p.position_group = :g
     AND b.rookie_season >= :first AND b.college IS NOT NULL AND b.height IS NOT NULL
     AND b.weight IS NOT NULL AND b.jersey_number IS NOT NULL
+    -- 0 was not a legal number from 1973 to 2022: there it means the source has none
+    AND (b.jersey_number <> 0 OR COALESCE(p.last_season, 0) >= 2023)
     AND (b.draft_year IS NULL OR (b.draft_round IS NOT NULL AND b.draft_pick IS NOT NULL))
     AND (CAST(:pool AS text[]) IS NULL OR p.player_id = ANY(:pool))
     AND s.season <= :cutoff AND s.season_type = 'REG'

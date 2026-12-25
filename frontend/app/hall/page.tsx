@@ -8,13 +8,9 @@ import Skeleton from "@/components/Skeleton";
 import TableWrap from "@/components/TableWrap";
 import { api, type Lineup, type OwnedCard, type SeasonView, type Trophy } from "@/lib/api";
 import { useArcade } from "@/lib/arcade";
+import { modeNames } from "@/lib/copy";
 import { useMeta } from "@/lib/useMeta";
 
-const MODES: Record<string, string> = {
-  player_identification: "Who's That Player", statistical_roulette: "Statistical Roulette", random_generator: "NFL Roulette (retired)",
-  grid: "Grid", career_detective: "Career Detective", dream_team: "Dream Team", endless: "Endless", connections: "Connections",
-  milestone: "Milestones", daily: "Daily Challenge",
-};
 // the catalogue rarities, the same ones the reward screen and Collection use
 const RARITY_ORDER = ["Iconic", "Elite", "Rare", "Uncommon", "Common"];
 
@@ -48,7 +44,7 @@ function Records() {
             <TableWrap label="Your records"><table>
               <thead><tr><th scope="col">Mode</th><th scope="col" className="n">Rounds</th><th scope="col" className="n">Correct</th><th scope="col" className="n">Best XP</th><th scope="col" className="n">Best run</th></tr></thead>
               <tbody>{modes.map(([k, m]) => (
-                <tr key={k}><th scope="row">{MODES[k] ?? k}</th><td className="n">{m.rounds}</td><td className="n">{m.correct}</td><td className="n">{m.best_xp}</td><td className="n">{m.best_streak}</td></tr>
+                <tr key={k}><th scope="row">{modeNames[k] ?? k}</th><td className="n">{m.rounds}</td><td className="n">{m.correct}</td><td className="n">{m.best_xp}</td><td className="n">{m.best_streak}</td></tr>
               ))}</tbody>
             </table></TableWrap>
           )}

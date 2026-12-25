@@ -97,7 +97,7 @@ export default function Arcade() {
               </span>
             )}
             <span className="num" title="Correct rounds in a row"><Icon name="flame" /> <span className="sr-only">Streak </span>{p.streak}</span>
-            <span className="num hud-day">{p.day_streak}<span className="sr-only"> days played in a row</span><span aria-hidden="true">d</span></span>
+            <span className="num hud-day">{p.day_streak}<span className="sr-only">{p.day_streak === 1 ? " day" : " days"} played in a row</span><span aria-hidden="true">d</span></span>
             {p.quests && p.quests.length > 0 && (
               <Link href="/" className="hud-quests num">
                 <span className="hud-title">Quests </span>{p.quests.filter((q) => !q.weekly && q.value >= q.goal).length}/3
