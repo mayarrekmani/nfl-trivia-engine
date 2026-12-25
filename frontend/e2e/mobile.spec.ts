@@ -11,7 +11,8 @@ for (const path of ["/", "/who", "/collection", "/packs", "/season", "/hall", "/
 }
 
 test("R251 the answer box of Who's that player starts above the score bar", async ({ page }) => {
-  await page.goto("/who?play=on");
+  await page.goto("/who");
+  await page.getByRole("button", { name: "Start round" }).click();
   const box = page.locator(".a-input input, .a-input button, .choices button, .choices label").first();
   await box.waitFor();
   const bar = await page.locator(".scorebug").boundingBox();
@@ -34,7 +35,8 @@ test.describe("R320", () => {
   test.use({ level: "easy" });
 
   test("R320 all four easy choices show above the score bar at 360x740", async ({ page }) => {
-    await page.goto("/who?play=on");
+    await page.goto("/who");
+  await page.getByRole("button", { name: "Start round" }).click();
     const choices = page.getByRole("group", { name: "Choose the player" }).getByRole("button");
     await expect(choices).toHaveCount(4);
     const bar = (await page.locator(".scorebug").boundingBox())!;

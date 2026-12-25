@@ -101,7 +101,7 @@ const tasks = {
       part("Node", () =>
         steps([
           [existsSync(join(frontend, "package-lock.json")) ? "npm ci" : "npm install", frontend],
-          ["npx playwright install chromium", frontend],
+          ["npx playwright install chromium firefox webkit", frontend],
         ], cap)),
       part("database", () => steps([["docker compose up -d --wait", root]], cap)),
     ]);

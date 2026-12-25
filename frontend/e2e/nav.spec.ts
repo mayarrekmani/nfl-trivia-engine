@@ -27,3 +27,13 @@ test("R812 an unknown address has a way back", async ({ page }) => {
   await page.getByRole("link", { name: "Back to the hub" }).click();
   await expect(page).toHaveURL(/\/$/);
 });
+
+test("R914 the current screen is marked in the navigation and Back returns where you were", async ({ page }) => {
+  await page.goto("/");
+  await page.goto("/grid");
+  await expect(page.locator('header a[aria-current="page"]').first()).toHaveAttribute("href", "/grid");
+  await page.goto("/packs");
+  await expect(page.locator('header a[aria-current="page"]').first()).toHaveAttribute("href", "/packs");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/grid$/);
+});

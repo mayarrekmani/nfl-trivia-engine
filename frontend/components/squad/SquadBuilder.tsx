@@ -138,6 +138,7 @@ export default function SquadBuilder({ onChange }: { onChange: () => void }) {
         {tray.map((c) => (
           <li key={c.card_id}>
             <button type="button" className="tray-card" disabled={busy}
+              onDragStart={(e) => e.preventDefault()} // or Firefox drags the picture and cancels the pointer
               onPointerDown={(e) => { if (e.button !== 0) return; dragged.current = false; e.currentTarget.setPointerCapture(e.pointerId); setDrag({ id: c.card_id, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moving: false }); }}
               onPointerMove={(e) => { const d = moving.current; if (d?.id === c.card_id && d.moving) window.scrollBy(0, e.clientY < 90 ? -14 : e.clientY > window.innerHeight - 90 ? 14 : 0); if (d?.id === c.card_id) setDrag({ ...d, x: e.clientX, y: e.clientY, moving: d.moving || Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8 }); }}
               onPointerUp={(e) => { const d = moving.current; if (d?.moving) { dragged.current = true; setTimeout(() => { dragged.current = false; }); drop({ ...d, x: e.clientX, y: e.clientY }); } setDrag(null); }}

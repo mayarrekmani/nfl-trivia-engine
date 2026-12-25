@@ -1,6 +1,6 @@
 "use client";
 import DifficultyPicker from "@/components/DifficultyPicker";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import { announce } from "@/components/AnswerList";
 import ChallengeCard from "@/components/ChallengeCard";
@@ -15,10 +15,12 @@ import { api, ApiError, type Clue, type Reveal as RevealData, type Run } from "@
 import { APP_NAME } from "@/lib/brand";
 
 const BEST = "nfl-trivia-endless-best";
+const RUN = "huddle-endless-run", INTRO = "huddle-endless-intro";
+const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const put = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* not remembered */ } };
 const readBest = () => { try { return Number(localStorage.getItem(BEST)) || 0; } catch { return 0; } };
 
 export default function Endless() {
-  // shortcut: a reload starts a new run, keep the session in sessionStorage if players ask to resume
   const [run, setRun] = useState<Run | null>(null);
   const [over, setOver] = useState<{ reveal: RevealData; summary: string; outcome: Outcome } | null>(null);
   const [done, setDone] = useState<{ best: number; record: boolean } | null>(null);
@@ -27,7 +29,10 @@ export default function Endless() {
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState("");
+  const [intro, setIntro] = useState(false);
   const working = useRef(false);
+  const booted = useRef(false);
+  const wanted = useRef(false); // arrived by Play
   const c = run?.challenge;
 
   const act = async (fn: () => Promise<void>) => {
@@ -36,11 +41,43 @@ export default function Endless() {
     try { await fn(); } catch (e) { setError(e instanceof ApiError ? e : new ApiError(0, "Something went wrong. Retry.")); }
     finally { working.current = false; setBusy(false); }
   };
-  const step = (session_id?: string) => act(async () => {
-    const r = await api.endlessNext(session_id);
+  const show = (r: Run) => {
+    put(RUN, r.session_id);
     setRun(r); setOver(null); setDone(null); setClues(null); setNote(null); setCopied("");
-  });
+    setIntro(!get(INTRO));
+  };
+  const step = (session_id?: string) => act(async () => show(await api.endlessNext(session_id)));
+  const finishRun = (r: Run) => {
+    const best = readBest();
+    put(BEST, String(Math.max(best, r.score)));
+    put(RUN, null);
+    setDone({ best: Math.max(best, r.score), record: r.score > best });
+  };
+
+  // A reload, or Play again from the hub, goes back to the run in progress (R910). Play with none starts one.
+  // shortcut: two tabs share one run and Next in one can cost the other a life, key it per tab if reported
+  const boot = () => {
+    const play = wanted.current;
+    void act(async () => {
+      const id = get(RUN);
+      const r = id ? await api.endlessState(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; throw e; }) : null;
+      if (r?.challenge) return show(r);
+      if (r && r.lives > 0) return show(await api.endlessNext(r.session_id));
+      put(RUN, null);
+      if (r && !play) { show(r); finishRun(r); return; } // reloaded before reading how it ended
+      if (r) put(BEST, String(Math.max(readBest(), r.score))); // Play again must not lose a best never read
+      if (play) show(await api.endlessNext());
+    });
+  };
+  useEffect(() => {
+    if (booted.current) return;
+    booted.current = true;
+    wanted.current = new URLSearchParams(location.search).has("play");
+    if (wanted.current) window.history.replaceState(null, "", location.pathname);
+    boot();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const finishStep = async (reveal: RevealData, summary: string, outcome: Outcome) => {
+    put(INTRO, "1"); setIntro(false);
     setOver({ reveal, summary, outcome });
     setRun({ ...(await api.endlessState(run!.session_id)), challenge: c });
   };
@@ -56,9 +93,7 @@ export default function Endless() {
   const next = () => {
     if (!run) return;
     if (run.lives > 0) return void step(run.session_id);
-    const best = readBest();
-    try { localStorage.setItem(BEST, String(Math.max(best, run.score))); } catch { /* not remembered */ }
-    setDone({ best: Math.max(best, run.score), record: run.score > best });
+    finishRun(run);
   };
   const share = async () => {
     const text = `${APP_NAME} Endless: ${run!.score} points, ${run!.correct} correct\n${location.origin}/endless`;
@@ -69,7 +104,7 @@ export default function Endless() {
   return (
     <>
       <h1>Endless</h1>
-      {error && <ErrorPanel error={error} />}
+      {error && <ErrorPanel error={error} onRetry={run ? undefined : boot} />}
       {!run && (
         <div className="card">
           <p>Three lives, one guess per question. Questions get harder and every correct answer in a row is worth more.</p>
@@ -83,8 +118,10 @@ export default function Endless() {
           <span>Question {run.step}</span>
           <span>Score {run.score.toLocaleString("en-US")}</span>
           <span>Next correct pays x{run.multiplier}</span>
+          {!done && <button type="button" className="btn ghost" onClick={() => void step()} disabled={busy}>New run</button>}
         </p>
       )}
+      {intro && !over && !done && c && <p className="a-intro">Your first run: name the player. One guess each and three lives, so a miss or a pass costs one.</p>}
       {run && !done && c && (
         <div className="play">
           {/* gone once over, so the Next button stays on screen on a phone */}

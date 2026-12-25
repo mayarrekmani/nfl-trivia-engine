@@ -719,3 +719,18 @@ dialog.opening .btn.ghost { color: #F7F8F4; border-color: #F7F8F4; }
 .why { text-align: center; font-weight: 600; }
 .recap ol { margin: 0; padding-left: var(--s-5); text-align: left; }
 @media (max-width: 479px) { .hud-title, .hud-day, .hud-me span, .hud-quests, .hud-daily span, .hud-gift, .hud-run { display: none; } .hud .wrap { flex-wrap: nowrap; gap: var(--s-2); } .hud .xp { min-width: 32px; } }
+
+/* N1 (R910, R915): Play beside the Ultimate Run; nothing below the fold jumps as data arrives */
+main { min-height: 100dvh; }
+.quick-row { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) { .quick-row.two { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+.hub.quick { min-height: 276px; }
+@media (max-width: 479px) { .hub.quick { min-height: 340px; } }
+.a-intro { margin: 0; font-weight: 600; text-align: center; }
+.quests progress, .hud-quests progress { accent-color: var(--accent); }
+.hub details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+/* 44 px targets (R915) */
+.brand { min-height: 44px; display: inline-flex; align-items: center; }
+.hud-stat, .hud-level { min-width: 44px; justify-content: center; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+summary { min-height: 44px; align-content: center; }

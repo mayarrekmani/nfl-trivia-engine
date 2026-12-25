@@ -1,4 +1,5 @@
 "use client";
+import { PLAY } from "@/lib/brand";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ErrorPanel from "@/components/ErrorPanel";
@@ -86,7 +87,7 @@ export default function Packs() {
             <button type="button" className="btn" disabled={busy || shop.coins < p.price} onClick={() => (ask ? setAsking(p) : void buy(p))}>
               {shop.coins < p.price ? `Need ${p.price - shop.coins} more coins` : `Buy for ${p.price} coins`}
             </button>
-            {shop.coins < p.price && <p className="small">Every right answer pays coins. <Link href="/who?play=on">Play a round to earn them</Link></p>}
+            {shop.coins < p.price && <p className="small">Every right answer pays coins. <Link href={PLAY}>Play a round to earn them</Link></p>}
           </li>
         ))}
       </ul>

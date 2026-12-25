@@ -30,7 +30,7 @@ class RunIn(BaseModel):
 
 class RunOut(BaseModel):
     session_id: uuid.UUID
-    challenge: s.Challenge | None = None  # null: no lives left, or only the state was asked
+    challenge: s.Challenge | None = None  # the open question; null once it is over
     step: int
     lives: int
     score: int
@@ -113,4 +113,7 @@ def next_step(body: RunIn, db: Db, user: User) -> RunOut:
 def state(body: RunIn, db: Db, user: User) -> RunOut:
     if not body.session_id:
         raise HTTPException(422, "session_id is required")
-    return _run(db, _mine(db, body.session_id, user))
+    sess = _mine(db, body.session_id, user)
+    steps = _steps(db, sess.id)  # a reload asks for the question still on the table
+    out = _challenge(db, steps[-1]) if steps and not rounds.is_over(steps[-1]) else None
+    return _run(db, sess, out)

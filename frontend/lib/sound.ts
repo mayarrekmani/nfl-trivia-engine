@@ -36,7 +36,7 @@ export function cue(name: Cue): void {
   if (isMuted() || (name === "tick" && calm())) return; // ticks belong to the spin, which is skipped
   try {
     ctx ??= new AudioContext();
-    if (ctx.state === "suspended") void ctx.resume();
+    if (ctx.state === "suspended") ctx.resume().catch(() => {}); // Firefox rejects if the page leaves first
     for (const [freq, at, len] of NOTES[name]) {
       const osc = ctx.createOscillator(), gain = ctx.createGain(), t = ctx.currentTime + at;
       osc.type = name === "wrong" ? "sawtooth" : "triangle";
@@ -52,7 +52,7 @@ export function cue(name: Cue): void {
 
 /** Cuts off what is still playing or buzzing, for a Skip. */
 export function hush(): void {
-  void ctx?.close();
+  ctx?.close().catch(() => {});
   ctx = null;
   navigator.vibrate?.(0);
 }
