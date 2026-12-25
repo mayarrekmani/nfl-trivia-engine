@@ -359,9 +359,9 @@ Plan in PLAN.md; choices in docs/product-decisions.md and docs/phase8-decisions.
 - [x] R801 Every QA failure is fixed with a regression test or listed in docs/backlog.md with a reason. Test: `docs/backlog.md`.
 
 ## Foundation (M2: HU-01, HU-02)
-- [ ] R810 The home page is a hub with one primary action, modes grouped Play, Collect and Compete, and a status strip (level, XP bar, coins, daily run state, streak, waiting packs or gift) that works at 360 px. Test: `hub.spec.ts`.
-- [ ] R811 Colour, type, spacing, radius, shadow and motion tokens and shared components (button, card, panel, badge, modal, toast, tabs, progress, skeleton) are used by every core screen and documented in docs/design-system.md. Test: `design.spec.ts`.
-- [ ] R812 One navigation pattern works on every screen and on phones; each screen has loading, error and empty states; reduced motion, mute and keyboard work everywhere. Test: `nav.spec.ts, a11y.spec.ts`.
+- [x] R810 The home page is a hub with one primary action, modes grouped Play, Collect and Compete, and a status strip (level, XP bar, coins, daily run state, streak, waiting packs or gift) that works at 360 px. Test: `hub.spec.ts`.
+- [x] R811 Colour, type, spacing, radius, shadow and motion tokens and shared components (button, card, panel, badge, modal, toast, tabs, progress, skeleton) are used by every core screen and documented in docs/design-system.md. Test: `design.spec.ts`.
+- [x] R812 One navigation pattern works on every screen and on phones; each screen has loading, error and empty states; reduced motion, mute and keyboard work everywhere. Test: `nav.spec.ts, a11y.spec.ts`.
 
 ## Core play (M3: HU-03)
 - [ ] R820 All trivia modes share one question frame with idle, answering, correct, incorrect, timed-out and gave-up states, each shown by colour, icon and text, with progress, timer and streak where relevant. Test: `frame.spec.ts`.

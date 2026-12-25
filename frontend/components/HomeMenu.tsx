@@ -46,7 +46,7 @@ export default function HomeMenu() {
   ];
 
   const note = (t: Tile) => {
-    if (!t.mode || !progress) return null;
+    if (!t.mode || !progress?.rounds) return null; // to a new player everything is new
     const m = progress.modes[t.mode];
     return m ? <span className="tile-note num">Best {m.best_xp} XP</span> : <strong className="tile-note new">New!</strong>;
   };

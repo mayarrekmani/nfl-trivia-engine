@@ -2,11 +2,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useArcade } from "@/lib/arcade";
-import { hapticsOff, setHapticsOff, type Cue } from "@/lib/sound";
+import type { Cue } from "@/lib/sound";
 import { useMeta } from "@/lib/useMeta";
 import Avatar from "../avatar/Avatar";
 import Icon from "../Icon";
 import Gifts, { giftText } from "./Gifts";
+import HudStatus from "./HudStatus";
 import XpBar from "./XpBar";
 
 const BANNERS: Partial<Record<Cue, string>> = {
@@ -49,11 +50,9 @@ export default function Arcade() {
     return () => clearTimeout(gone);
   }, [reward]);
   const [banner, setBanner] = useState<{ text: string; n: number } | null>(null);
-  const [noBuzz, setNoBuzz] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const features = useMeta()?.features;
   const hasAvatar = features?.includes("avatar");
-  useEffect(() => { setNoBuzz(hapticsOff()); }, []); // eslint-disable-line react-hooks/set-state-in-effect
 
   useEffect(() => {
     if (!on) return;
@@ -90,13 +89,14 @@ export default function Arcade() {
             )}
             <Link href="/" className="hud-level num">Lv {p.level}<span className="hud-title"> {p.title}</span></Link>
             <XpBar p={p} />
+            <HudStatus />
             {p.next_gift && (
               <span className={`hud-gift num${p.next_gift.pack ? " big" : ""}`} title={`Level ${p.next_gift.level} gift: ${giftText(p.next_gift)}`}>
                 <span aria-hidden="true">{p.next_gift.pack ? "PACK " : "+"}{p.next_gift.pack ? "" : p.next_gift.coins}</span>
                 <span className="sr-only">Level {p.next_gift.level} gift: {giftText(p.next_gift)}</span>
               </span>
             )}
-            <span className="num" title="Correct rounds in a row"><Icon name="flame" /> <span className="sr-only">Streak </span>{p.streak}</span>
+            <span className="num hud-run" title="Correct rounds in a row"><Icon name="flame" /> <span className="sr-only">Streak </span>{p.streak}</span>
             <span className="num hud-day">{p.day_streak}<span className="sr-only">{p.day_streak === 1 ? " day" : " days"} played in a row</span><span aria-hidden="true">d</span></span>
             {p.quests && p.quests.length > 0 && (
               <Link href="/" className="hud-quests num">
@@ -104,7 +104,6 @@ export default function Arcade() {
                 <progress max={3} value={p.quests.filter((q) => !q.weekly && q.value >= q.goal).length} aria-label="Daily quests done" />
               </Link>
             )}
-            <button type="button" className="hud-buzz" aria-pressed={!noBuzz} onClick={() => { setHapticsOff(!noBuzz); setNoBuzz(!noBuzz); }}>Vibrate</button>
           </div>
         </section>
       )}

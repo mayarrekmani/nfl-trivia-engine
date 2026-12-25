@@ -1,0 +1,31 @@
+# Design system
+
+Original, football-inspired, drawn in code. Tokens live in `frontend/app/globals.css`; `docs/design.md` explains the look.
+
+## Tokens
+| Kind | Tokens |
+|---|---|
+| Colour | `--bg --surface --ink --muted --border --rule --accent --on-accent --ok --bad --focus --chyron --on-chyron --yard` (light and dark) |
+| Type | `--font-display --font-text`, `--t-hero --t-h1 --t-h2 --t-h3 --t-small` |
+| Space | `--s-1` to `--s-8` (4 to 72 px), `--gutter` |
+| Shape | `--r-1 --r-2 --r-3`, `--cut` (the slanted button edge), `--shadow-1 --shadow-2` |
+| Motion | `--dur-fast` (press, hover), `--dur` (enter), `--ease` |
+
+## Shared components
+| Component | Class or file | States |
+|---|---|---|
+| Button | `.btn`, `.btn.ghost` | hover, focus-visible, pressed, disabled, `aria-busy` spinner |
+| Card and panel | `.card`, `.card.over` | first-down line draws in |
+| Badge and label | `.badge`, `.chip` | |
+| Modal | native `<dialog>` | Escape and backdrop |
+| Toast and banner | `.toast`, `.banner` | never take a click |
+| Tabs | `.tabs` with `role="tablist"` | arrow keys |
+| Progress | `XpBar`, native `<progress>` | |
+| Loading, empty, error | `Skeleton`, `.empty`, `ErrorPanel`, `app/error.tsx`, `app/not-found.tsx` | |
+| Navigation | `SiteHeader` | groups Play, Collect, Compete |
+| Player status | `arcade/Arcade.tsx`, `arcade/HudStatus.tsx` | level, XP, coins, daily run, packs, gift, streak |
+
+## Rules
+- One primary (`.btn`) action per screen where possible; everything else is `.btn.ghost` or a link.
+- Never say something by colour alone: add an icon or words. Rarity shows pips and its name.
+- Targets are at least 44 px. Motion never blocks input, and `prefers-reduced-motion` turns it off.

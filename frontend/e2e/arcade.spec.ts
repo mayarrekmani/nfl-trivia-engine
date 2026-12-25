@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("R106 R107 R109 a new player: play random, first reward, then Enter for the next round", async ({ page }) => {
   const t0 = Date.now();
   await page.goto("/");
-  await page.getByRole("button", { name: "Play random" }).click();
+  await page.getByRole("button", { name: /^(Play|Continue playing)$/ }).click();
   await expect(page).toHaveURL(/\/who$/);
   await page.getByRole("button", { name: "Give up" }).click();
   const reward = page.getByTestId("reward");
@@ -33,6 +33,6 @@ test("R106 the home page shows level, stats and new-mode tags, without sideways 
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Your game" })).toContainText("Level 1, Rookie");
-  await expect(page.getByText("New!").first()).toBeVisible();
+  await expect(page.getByText("New!")).toHaveCount(0); // to a new player everything is new (PD2)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
