@@ -1,6 +1,7 @@
 "use client";
+import { useAct } from "@/lib/useAct";
 import DifficultyPicker from "@/components/DifficultyPicker";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import ErrorPanel from "@/components/ErrorPanel";
 import TableWrap from "@/components/TableWrap";
@@ -11,6 +12,7 @@ import Field from "./Field";
 import { api, ApiError, type LineupResult, type LineupRow, type SlotName, type Spin, type SpinPick } from "@/lib/api";
 import { APP_NAME } from "@/lib/brand";
 
+const OPEN = "huddle-draft"; // the draft on the table, for a reload
 const PACKS = [["team", "Teams"], ["college", "Colleges"], ["letter", "Letters"], ["decade", "Decades"], ["theme", "Names"], ["mixed", "Mixed"]];
 export default function SpinDraft() {
   const [pack, setPack] = useState("team");
@@ -18,8 +20,6 @@ export default function SpinDraft() {
   const [slot, setSlot] = useState<SlotName>("QB");
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [result, setResult] = useState<LineupResult | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
-  const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [shown, setShown] = useState(""); // the spin the wheel has finished showing
   const [auto, setAuto] = useState(false); // a re-spin turns by itself
@@ -28,18 +28,25 @@ export default function SpinDraft() {
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (result) head.current?.focus(); }, [result]);
 
-  const act = async (fn: () => Promise<void>) => {
-    setBusy(true); setError(null);
-    try { await fn(); } catch (e) { setError(e instanceof ApiError ? e : new ApiError(0, "Something went wrong. Retry.")); }
-    finally { setBusy(false); }
-  };
+  const { act, retry, error, busy } = useAct();
   const start = (daily: boolean) => act(async () => {
     setShown(""); setSlotShown(""); setAuto(false);
     const next = await api.spinStart({ pack, daily, double });
+    sessionStorage.setItem(OPEN, next.challenge_id);
     setGame(next);
     setSlot(next.slot ?? "QB"); setNote(null); setResult(null); setCopied(false);
   });
-  const finish = () => game && act(async () => setResult(await api.dreamFinish(game.challenge_id)));
+  const finish = () => game && act(async () => { setResult(await api.dreamFinish(game.challenge_id)); sessionStorage.removeItem(OPEN); });
+  // the draft as the server has it: after a reload, and instead of resending a pick or a re-spin
+  const load = async (id: string) => {
+    const g = await api.spinState(id).catch((e) => { if (e instanceof ApiError && (e.status === 404 || e.status === 409)) return null; throw e; });
+    if (!g) return sessionStorage.removeItem(OPEN);
+    setAuto(false); setNote(null); setGame(g); setSlot(g.slot ?? g.slots.find((s) => !g.picks[s.slot])?.slot ?? "QB");
+  };
+  useEffect(() => {
+    const id = sessionStorage.getItem(OPEN);
+    if (id) void act(() => load(id));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const pick = (a: Answer) => game && act(async () => {
     const r: SpinPick = await api.spinPick(game.challenge_id, slot, a.player_id ? { player_id: a.player_id } : { answer: a.answer });
     if (r.ok) setAuto(false);
@@ -47,8 +54,8 @@ export default function SpinDraft() {
     setNote({ ok: r.ok, text: r.ok ? `${r.picks[slot]?.name} at ${slot}: ${r.value?.toLocaleString()} points, ${r.share}% of the best there.` : (r.reason ?? "Not allowed.") });
     const open = r.slot ?? r.slots.find((s) => !r.picks[s.slot])?.slot;
     if (r.ok && open) setSlot(open);
-  });
-  const respin = () => game && act(async () => { const next = await api.respin(game.challenge_id); setAuto(true); setGame(next); setSlot(next.slot ?? slot); setNote(null); });
+  }, () => load(game.challenge_id));
+  const respin = () => game && act(async () => { const next = await api.respin(game.challenge_id); setAuto(true); setGame(next); setSlot(next.slot ?? slot); setNote(null); }, () => load(game.challenge_id));
   const search = useCallback(
     (q: string, signal?: AbortSignal) => api.dreamSearch(game?.challenge_id ?? "", slot, q, signal),
     [game?.challenge_id, slot],
@@ -72,7 +79,7 @@ export default function SpinDraft() {
 
   return (
     <div className="stack dream draft">
-      {error && <ErrorPanel error={error} />}
+      {error && <ErrorPanel error={error} onRetry={retry} />}
       {!game && (
         <form className="card" onSubmit={(e) => { e.preventDefault(); void start(false); }}>
           <p>Eight picks. Before each one the wheel spins, and your player must fit where it lands. Choose which slot to fill. You have two re-spins.</p>

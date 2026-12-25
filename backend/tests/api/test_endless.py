@@ -1,11 +1,13 @@
 import pytest
 from fastapi.testclient import TestClient
 from helpers import dump
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from test_leaderboard import later, player  # noqa: F401
+from test_progress import me
 
 from app.config import settings
-from app.db.models import Question
+from app.db.models import Question, WalletEntry, XpAward
 from app.engine import tuning
 from app.nfl import endless
 from app.nfl import grid as g
@@ -136,3 +138,41 @@ def test_R910_state_hands_back_the_open_question_and_costs_no_life(client: TestC
     assert (again["lives"], again["step"]) == (3, 1)
     client.post("/game/reveal", json={"challenge_id": run["challenge"]["challenge_id"]})
     assert state(client, run)["challenge"] is None
+
+
+def test_R926_a_finished_run_lists_misses_and_totals_from_the_ledger(
+    client: TestClient,
+    db: Session,
+    later,  # noqa: F811
+) -> None:
+    who = me()
+    post = lambda path, body: client.post(path, json=body, headers=who)  # noqa: E731
+    run = post("/endless/next", {}).json()
+    sid, ids = run["session_id"], []
+    while run["lives"]:
+        ch = run["challenge"]
+        ids.append(ch["challenge_id"])
+        later()
+        assert run["summary"] is None  # no answers while the run is live
+        if len(ids) == 1:
+            post("/game/validate", {"challenge_id": ids[0]} | _body(db, ch))
+        else:
+            post("/game/reveal", {"challenge_id": ch["challenge_id"]})
+        post("/progress/claim", {"challenge_id": ch["challenge_id"]})
+        run = post("/endless/next", {"session_id": sid}).json()
+    got = run["summary"]
+    assert (got["answered"], got["accuracy"], len(got["missed"])) == (4, 25, 3)
+    assert all(m["prompt"] and m["answer"] for m in got["missed"])
+    xp = sum(db.get_one(XpAward, i).xp for i in ids)
+    bonus = sum(db.get_one(Question, i).payload.get("bonus_xp", 0) for i in ids)
+    coins = db.scalar(
+        select(func.sum(WalletEntry.amount)).where(
+            WalletEntry.reason == "round", WalletEntry.ref.in_(ids)
+        )
+    )
+    assert got["xp"] == xp + bonus > 0 and got["coins"] == (coins or 0)
+
+
+def _body(db: Session, ch: dict) -> dict:
+    a = right(db, ch)
+    return {"answer": a} if ch["mode"] == "connections" else {"player_id": a}

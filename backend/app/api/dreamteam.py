@@ -420,6 +420,12 @@ def spin_start(body: SpinIn, db: Db, user: User) -> SpinState:
     return out
 
 
+@router.post("/spin/state", response_model=SpinState, dependencies=SPIN_ON)
+def spin_state(body: s.RevealIn, db: Db, user: User) -> SpinState:
+    """The draft on the table, for a page that reloaded (R925). A finished one is 409."""
+    return SpinState.model_validate(_state(db, _open(db, body.challenge_id, user, spin=True)))
+
+
 @router.post("/spin/respin", response_model=SpinState, dependencies=SPIN_ON)
 def respin(body: s.RevealIn, db: Db, user: User) -> SpinState:
     q = _open(db, body.challenge_id, user, spin=True)

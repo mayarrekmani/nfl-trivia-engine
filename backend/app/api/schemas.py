@@ -214,6 +214,12 @@ class RevealIn(BaseModel):
     challenge_id: uuid.UUID
 
 
+class ReportIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # no free text reaches the database
+    challenge_id: uuid.UUID
+    reason: Literal["wrong_answer", "bad_photo", "unclear", "other"]
+
+
 class PlayerRef(BaseModel):
     player_id: str
     name: str

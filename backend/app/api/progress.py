@@ -365,6 +365,8 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
             surprise = gifts.streak_pack(row, q.id.hex)
         db.flush()
         total = packs.balance(db, row.id)
+    if bonus:  # kept so a run summary can add up what was paid (R926)
+        q.payload = q.payload | {"bonus_xp": sum(int(str(b["xp"])) for b in bonus)}
     points = db.scalar(
         select(func.coalesce(func.sum(UserAnswer.points), 0)).where(UserAnswer.question_id == q.id)
     )

@@ -11,6 +11,7 @@ import StatusMessage from "@/components/StatusMessage";
 import { useLevel } from "@/lib/useLevel";
 import { api, ApiError, type Clue, type Difficulty } from "@/lib/api";
 import { useGame } from "@/lib/useGame";
+import { LEVEL_HINT } from "@/components/DifficultyPicker";
 
 const LAST = "photo";
 
@@ -47,6 +48,7 @@ export default function Detective() {
               <select value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)}>
                 {["easy", "medium", "hard", "expert", "random"].map((d) => <option key={d} value={d}>{d[0].toUpperCase() + d.slice(1)}</option>)}
               </select>
+              <span className="small">{LEVEL_HINT[difficulty]}</span>
             </label>
             <button type="submit" className="btn" disabled={g.busy}>Start round</button>
           </form>

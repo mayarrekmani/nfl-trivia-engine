@@ -28,6 +28,7 @@ NEW_ROUND_PATHS = {
 # password hashing: slow to guess and costly to serve
 AUTH_PATHS = {"/account/signup", "/account/login", "/account/password", "/account/delete"}
 AUTH_PER_MINUTE = 10
+REPORTS_PER_MINUTE = 10
 NEW_ROUNDS_PER_MINUTE = 60  # one reroll can take three
 OTHER_PER_MINUTE = 240  # the name suggestions send a request per typing pause
 
@@ -68,6 +69,8 @@ class RateLimit:
         kind, limit = "other", OTHER_PER_MINUTE
         if path in NEW_ROUND_PATHS:
             kind, limit = "round", NEW_ROUNDS_PER_MINUTE
+        elif path == "/game/report":
+            kind, limit = "report", REPORTS_PER_MINUTE
         elif path in AUTH_PATHS:
             kind, limit = "auth", AUTH_PER_MINUTE
         key = (visitor(scope), kind)

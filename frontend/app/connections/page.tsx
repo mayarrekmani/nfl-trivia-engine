@@ -1,5 +1,6 @@
 "use client";
-import { useRef, useState } from "react";
+import { useAct } from "@/lib/useAct";
+import { useState, useRef } from "react";
 import ChallengeCard from "@/components/ChallengeCard";
 import ConnectionsRound from "@/components/ConnectionsRound";
 import ErrorPanel from "@/components/ErrorPanel";
@@ -7,6 +8,7 @@ import Reveal from "@/components/Reveal";
 import { useLevel } from "@/lib/useLevel";
 import { api, ApiError, type Challenge, type Reveal as RevealData } from "@/lib/api";
 import { useMeta } from "@/lib/useMeta";
+import { LEVEL_HINT } from "@/components/DifficultyPicker";
 
 const DAILY = "nfl-trivia-daily-connections"; // localStorage: today's one stays played
 
@@ -15,17 +17,9 @@ export default function Connections() {
   const [c, setC] = useState<Challenge | null>(null);
   const [over, setOver] = useState<{ reveal: RevealData; summary: string; won: boolean } | null>(null);
   const [difficulty, setDifficulty] = useLevel<string>("medium");
-  const [error, setError] = useState<ApiError | null>(null);
-  const [busy, setBusy] = useState(false);
-  const working = useRef(false);
   const ahead = useRef<Promise<unknown>>(Promise.resolve()); // the next round being prepared
 
-  const act = async (fn: () => Promise<void>) => {
-    if (working.current) return;
-    working.current = true; setBusy(true); setError(null);
-    try { await fn(); } catch (e) { setError(e instanceof ApiError ? e : new ApiError(0, "Something went wrong. Retry.")); }
-    finally { working.current = false; setBusy(false); }
-  };
+  const { act, retry, error, busy } = useAct();
   const start = (daily = false) => act(async () => {
     await ahead.current;
     const stored = daily ? localStorage.getItem(DAILY) ?? undefined : c?.session_id;
@@ -40,8 +34,13 @@ export default function Connections() {
   });
   const pick = (option: string) => void act(async () => {
     if (!c) return;
-    const r = await api.validate(c.challenge_id, { answer: option });
-    if (!r.reveal) return;
+    const r = await api.validate(c.challenge_id, { answer: option }).catch(async (e) => {
+      if (!(e instanceof ApiError && e.status === 409 && e.detail === "round already over")) throw e;
+      // the answer landed but its reply was lost
+      setOver({ reveal: await api.reveal(c.challenge_id), summary: "Your first answer was already in.", won: false });
+      return null;
+    });
+    if (!r?.reveal) return;
     setOver({ reveal: r.reveal, summary: r.result === "correct" ? "Correct." : "Wrong.", won: r.result === "correct" });
     // prepare the next round while the result is read (R620)
     ahead.current = api.connections({ difficulty, session_id: c.session_id, ahead: true }).catch(() => {});
@@ -50,7 +49,7 @@ export default function Connections() {
   return (
     <>
       <h1>Connections</h1>
-      {error && <ErrorPanel error={error} />}
+      {error && <ErrorPanel error={error} onRetry={retry} />}
       {!c && (
         <div className="card stack">
           <p>Four players share one thing. Pick it from four choices. You get one guess.</p>
@@ -58,6 +57,7 @@ export default function Connections() {
             <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
               {["easy", "medium", "hard", "expert"].map((d) => <option key={d} value={d}>{d[0].toUpperCase() + d.slice(1)}</option>)}
             </select>
+            <span className="small">{LEVEL_HINT[difficulty]}</span>
           </label>
           <div className="row">
             <button type="button" className="btn" onClick={() => void start()} disabled={busy}>Start round</button>

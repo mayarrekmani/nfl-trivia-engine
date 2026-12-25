@@ -6,11 +6,16 @@ import type { Mode, RoundType, Settings } from "@/lib/api";
 type SetupMode = Exclude<Mode, "career_detective" | "dream_team" | "grid" | "random_generator" | "daily" | "endless" | "grid_cell" | "connections" | "milestone">;
 import { useMeta } from "@/lib/useMeta";
 import { useLevel } from "@/lib/useLevel";
+import { LEVEL_HINT } from "./DifficultyPicker";
 
 // What each mode lets the player choose.
 const fields: Record<SetupMode, { round: RoundType[]; postseason: boolean; range: boolean; status: boolean; team: boolean }> = {
   player_identification: { round: ["single", "timed"], postseason: false, range: false, status: true, team: false },
   statistical_roulette: { round: ["single", "unlimited", "timed"], postseason: true, range: true, status: false, team: true },
+};
+const ABOUT: Record<SetupMode, string> = {
+  player_identification: "One hidden player. Name them from the picture.",
+  statistical_roulette: "A statistic is drawn. Name a player who meets it.",
 };
 const roundLabel: Record<RoundType, string> = { single: "One answer", unlimited: "Unlimited answers", timed: "Timed" };
 
@@ -55,11 +60,13 @@ export default function SetupForm({ mode, initial, busy, onSubmit }: {
 
   return (
     <form className="card" onSubmit={submit} aria-busy={busy}>
+      <p>{ABOUT[mode]}</p>
       <div className="fields">
         <div className="field"><label htmlFor="difficulty">Difficulty</label>
           <select id="difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value as Settings["difficulty"])}>
             {(meta?.difficulties ?? ["easy", "medium", "hard", "expert", "random"]).map((d) => <option key={d} value={d}>{d[0].toUpperCase() + d.slice(1)}</option>)}
-          </select></div>
+          </select>
+          <p className="small">{LEVEL_HINT[difficulty]}</p></div>
         {f.status && (
           <div className="field"><label htmlFor="status">Players</label>
             <select id="status" value={status} onChange={(e) => setStatus(e.target.value as Settings["player_status"])}>

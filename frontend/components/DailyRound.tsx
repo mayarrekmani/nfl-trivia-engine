@@ -1,4 +1,5 @@
 "use client";
+import { useAct } from "@/lib/useAct";
 import { useState } from "react";
 import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import ChallengeCard from "@/components/ChallengeCard";
@@ -15,19 +16,15 @@ export default function DailyRound({ challenge, lives, onDone }: { challenge: Ch
   const run = lives !== undefined;
   const [c, setC] = useState(challenge);
   const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
   const [over, setOver] = useState<{ reveal: RevealData; summary: string; won: boolean; passed?: boolean } | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
 
-  const act = async (fn: () => Promise<void>) => {
-    if (busy) return;
-    setBusy(true); setError(null);
-    try { await fn(); } catch (e) {
-      if (e instanceof ApiError && e.status === 409 && e.detail === "round already over") onDone();
-      else setError(e instanceof ApiError ? e : new ApiError(0, "Something went wrong. Retry."));
-    } finally { setBusy(false); }
-  };
-  const submit = (a: Answer) => void act(async () => {
+  const { act, retry, error, busy } = useAct();
+  // the answer landed but its reply was lost: there is nothing left to send
+  const guard = (fn: () => Promise<void>) => void act(() => fn().catch((e) => {
+    if (e instanceof ApiError && e.status === 409 && e.detail === "round already over") return onDone();
+    throw e;
+  }));
+  const submit = (a: Answer) => guard(async () => {
     const r = await api.validate(c.challenge_id, a.player_id ? { player_id: a.player_id } : { answer: a.answer });
     if (r.round_over) {
       const won = r.result === "correct";
@@ -36,8 +33,8 @@ export default function DailyRound({ challenge, lives, onDone }: { challenge: Ch
     setC({ ...c, attempts_left: r.attempts_left });
     setNote(r.result === "unknown_player" ? "No player by that name. Nothing counted." : `${r.player?.name ?? a.label}: not this one.`);
   });
-  const clue = () => void act(async () => setC({ ...c, clues: (await api.clue(c.challenge_id)).clues }));
-  const giveUp = () => void act(async () => setOver({ reveal: await api.reveal(c.challenge_id), summary: run ? "Passed. You lost a life." : "Here is the answer.", won: false, passed: true }));
+  const clue = () => guard(async () => setC({ ...c, clues: (await api.clue(c.challenge_id)).clues }));
+  const giveUp = () => guard(async () => setOver({ reveal: await api.reveal(c.challenge_id), summary: run ? "Passed. You lost a life." : "Here is the answer.", won: false, passed: true }));
 
   if (over) return <Reveal outcome={over.won ? "right" : over.passed ? "gaveup" : "wrong"} challengeId={c.challenge_id} reveal={over.reveal} summary={over.summary} headshotUrl={c.headshot_url} level={false} onNext={onDone} nextLabel={!run ? "Next" : !over.won && lives === 1 ? "See the leaderboard" : "Next question"} />;
 
@@ -48,7 +45,7 @@ export default function DailyRound({ challenge, lives, onDone }: { challenge: Ch
         {c.mode === "player_identification" && <PlayerCard headshotUrl={c.headshot_url} attemptsLeft={run ? undefined : c.attempts_left} />}
         <div className="stack">
           {c.clues && <ClueList clues={c.clues} />}
-          {error && <ErrorPanel error={error} />}
+          {error && <ErrorPanel error={error} onRetry={retry} />}
           {c.mode === "connections"
             ? <ConnectionsRound challenge={c} busy={busy} onPick={(o) => submit({ answer: o, label: o })} />
             : c.choices?.length ? <Choices names={c.choices} busy={busy} onPick={submit} /> : <AnswerInput onSubmit={submit} busy={busy} />}

@@ -60,6 +60,7 @@ export interface LineupResult { grade: string | null; percent: number; points: n
 export interface Run {
   session_id: string; challenge?: Challenge | null; step: number; lives: number; score: number; correct: number;
   streak: number; best_streak: number; multiplier: number;
+  summary?: { answered: number; accuracy: number; xp: number; coins: number; missed: { number: number; prompt: string; answer: string }[] } | null;
 }
 export interface GridCell { row: number; col: number; player_id: string | null; name: string | null; points: number; eligible: number | null; examples: string[] | null; picture?: string | null; credit?: string | null; credit_url?: string | null }
 export interface GridLabel { kind: string; label: string; value: string; color?: string | null; color2?: string | null }
@@ -140,6 +141,7 @@ async function call<T>(path: string, init?: RequestInit & { json?: unknown; viaS
 
 const post = <T>(path: string, json: unknown) => call<T>(path, { method: "POST", json });
 
+export type ReportReason = "wrong_answer" | "bad_photo" | "unclear" | "other";
 export interface Gift { level: number; coins: number; pack: string | null }
 export interface Progress {
   next_gift?: Gift | null; howto?: boolean;
@@ -308,6 +310,9 @@ export const api = {
   respin: (challenge_id: string) => post<Spin>("/dreamteam/spin/respin", { challenge_id }),
   spinPick: (challenge_id: string, slot: SlotName, a: { answer?: string; player_id?: string }) =>
     heard(post<SpinPick>("/dreamteam/spin/pick", { challenge_id, slot, ...a }), (r) => (r.ok ? "correct" : "wrong")),
+  report: (challenge_id: string, reason: ReportReason) => post<void>("/game/report", { challenge_id, reason }),
+  gridState: (challenge_id: string) => post<Grid>("/grid/state", { challenge_id }),
+  spinState: (challenge_id: string) => post<Spin>("/dreamteam/spin/state", { challenge_id }),
   gridStart: async (session_id?: string, daily?: boolean) => post<Grid>("/grid/start", { session_id, daily, difficulty: daily ? undefined : await chosen() }),
   dailyState: (session_id?: string) => post<DailyState>("/daily/state", { session_id }),
   dailyRun: (session_id?: string) => post<DailyRun>("/daily/run", { session_id }),

@@ -484,3 +484,15 @@ class DailyCount(Base):
     day: Mapped[date] = mapped_column(Date, primary_key=True)
     name: Mapped[str] = mapped_column(String(32), primary_key=True)
     n: Mapped[int]
+
+
+class QuestionReport(Base):
+    """A player says a question is wrong. A reason from a fixed list, no free text, once per
+    question; a question belongs to one player's session (R928)."""
+
+    __tablename__ = "question_reports"
+    question_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("questions.id", ondelete="CASCADE"), primary_key=True
+    )
+    reason: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[datetime] = _now()

@@ -66,3 +66,26 @@ def test_R904_goals_locked_parts_and_results_cannot_be_claimed(client) -> None:
     assert play.status_code in (404, 409, 422)
     share = client.post("/daily/share", json={"session_id": "00000000-0000-0000-0000-000000000000"})
     assert share.status_code in (404, 409, 422)
+
+
+def test_R925_a_reload_gets_the_same_grid_and_draft_back_and_strangers_do_not(client) -> None:
+    mine, other = me(), me()
+    for start, state, body in (
+        ("/grid/start", "/grid/state", {}),
+        ("/dreamteam/spin/start", "/dreamteam/spin/state", {"pack": "team"}),
+    ):
+        dealt = client.post(start, json=body, headers=mine).json()
+        ids = {"challenge_id": dealt["challenge_id"]}
+        again = client.post(state, json=ids, headers=mine)
+        assert again.status_code == 200 and again.json()["challenge_id"] == dealt["challenge_id"]
+        assert client.post(state, json=ids, headers=other).status_code == 404
+
+
+def test_R925_a_grid_closed_by_a_newer_one_still_reads_back(client) -> None:
+    mine = me()
+    first = client.post("/grid/start", json={}, headers=mine).json()
+    again = {"session_id": first["session_id"]}
+    assert client.post("/grid/start", json=again, headers=mine).status_code == 201
+    ids = {"challenge_id": first["challenge_id"]}
+    old = client.post("/grid/state", json=ids, headers=mine)
+    assert old.status_code == 200 and old.json()["over"]

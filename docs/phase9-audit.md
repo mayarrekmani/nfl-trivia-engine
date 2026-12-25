@@ -18,14 +18,14 @@ Status: Done, Partial, Missing, Broken or Blocked. Filled from the N0 audit and 
 | HU-205 | #167 | Responsive layouts | P0 | 5 | Done | responsive.spec.ts in chromium, firefox, webkit, phone | Closed in N1 |
 | HU-206 | #168 | Progression display | P1 | 2 | Done | Hub.tsx XP and next reward from the server | Closed in N1 |
 | HU-207 | #169 | Screen transitions | P2 | 2 | Done | transitions.spec.ts, reduced-motion rule | Closed in N1 |
-| HU-301 | #170 | Mode and difficulty selection | P0 | 3 | Partial | SetupForm, DifficultyPicker | One picker with explanation |
-| HU-302 | #171 | Unified question screen | P0 | 5 | Partial | play layout class, summary.spec.ts | Unify setup and question layout |
-| HU-303 | #172 | Answer feedback | P0 | 3 | Partial | Reveal.tsx, sound.spec.ts, R820 | Verify every mode |
-| HU-304 | #173 | Server-side checking and scoring | P0 | 5 | Partial | test_leak.py, test_forgery.py | Attack each mode |
-| HU-305 | #174 | Round progression | P0 | 3 | Partial | B1, B2 | Resume or end cleanly |
-| HU-306 | #175 | End-of-round summary | P0 | 3 | Partial | test_summary.py, summary.spec.ts | Missed answers review |
-| HU-307 | #176 | Errors and edge cases | P0 | 5 | Partial | B3, B8, errors.spec.ts | Retry everywhere |
-| HU-308 | #177 | Question quality controls | P1 | 5 | Missing | no question_reports table | Build |
+| HU-301 | #170 | Mode and difficulty selection | P0 | 3 | Done | Start screens say mode and level; edges R921 | Built in N2 |
+| HU-302 | #171 | Unified question screen | P0 | 5 | Done | edges R922, responsive.spec.ts | Built in N2 |
+| HU-303 | #172 | Answer feedback | P0 | 3 | Done | summary.spec R820, sound, transitions | Verified in N2 |
+| HU-304 | #173 | Server-side checking and scoring | P0 | 5 | Done | test_leak, test_forgery, test_replay | Verified in N2 |
+| HU-305 | #174 | Round progression | P0 | 3 | Done | edges R925, R910 | Built in N2 |
+| HU-306 | #175 | End-of-round summary | P0 | 3 | Done | test_R926, Endless run summary | Built in N2 |
+| HU-307 | #176 | Errors and edge cases | P0 | 5 | Done | edges R927, useAct retry | Built in N2 |
+| HU-308 | #177 | Question quality controls | P1 | 5 | Done | test_reports, question_reports, 0019 | Built in N2 |
 | HU-401 | #178 | Reliable currency ledger | P0 | 5 | Partial | wallet_ledger unique ref, test_packs.py | Parallel and reconciliation tests |
 | HU-402 | #179 | Pack shop | P0 | 3 | Partial | packs page, t.PACKS | Verify shortfall text and odds |
 | HU-403 | #180 | Pack purchase flow | P0 | 3 | Partial | PackOpening idempotency key | Recover an unshown paid pack |
