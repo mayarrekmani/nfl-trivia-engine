@@ -402,3 +402,71 @@ Do these on a phone or a narrow window. Nothing should scroll sideways.
   One limit: an account that battled online or won a prize may not be deletable until v1.5.0 is back.
 - **The database:** leave it. Do not run `alembic downgrade`. The data reload is not undone either; v1.4.0 ignores
   the extra stats.
+
+## L. Turn on v1.6.0
+
+Do this after section K. Vercel and Render deploy `main` by themselves, so the new screens are probably live already.
+The only database change is one table of daily totals. Until you do L1, nothing is counted and nothing breaks.
+
+### L1. Upgrade the database
+
+Back up the database first: the `pg_dump` command in section F.
+
+1. Do steps 1 and 2 of section A. First run `git pull` in the project folder.
+2. Upgrade, then check. The last command must print `0018 (head)`:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m alembic upgrade head
+   .\.venv\Scripts\python.exe -m alembic current
+   ```
+
+3. Run `Remove-Item Env:DATABASE_URL`, then close the window.
+
+No data reload (`ingest`) and no new flag.
+
+### L2. Lock the new table
+
+1. In Supabase open **SQL Editor**, paste the block from step 6 of section A and click **Run**.
+2. Run the query from step 7 of section A. It must return `0`.
+3. Run this. It must list one row with `relrowsecurity` set to `t`:
+
+   ```sql
+   select relname, relrowsecurity from pg_class
+   where relnamespace = 'public'::regnamespace and relname = 'daily_counts';
+   ```
+
+### L3. Smoke tests
+
+| Do this | What to see |
+|---|---|
+| Open the site in a private window and skip the walkthrough | One large **Play** button and "Start here". Nothing scrolls sideways on a phone. |
+| Press **Play**, wait a second, answer | A verdict, XP and coins, and "Your first reward". |
+| Open the Starter pack | Cards marked **NEW**, then a link to the hub. |
+| Home | **Today's goals** and **Your records**. |
+| Make a throwaway account, save a squad on Season, then delete the account | The squad is confirmed as saved. |
+| Run the report below | It prints totals, and `squad_saved` is at least 1. |
+
+The report (read only) is run from the window of L1, before step 3:
+
+```powershell
+.\.venv\Scripts\python.exe -m report
+```
+
+### L4. Undo
+
+The free plans keep too few old deploys to rely on **Rollback**, so undo with a pull request, as in K6 with
+`v1.5.0..v1.6.0`, keeping the database files:
+
+```powershell
+git checkout main
+git pull
+git checkout -b undo-v1.6.0
+git revert --no-commit v1.5.0..v1.6.0
+git checkout v1.6.0 -- backend/migrations backend/app/db
+git commit -m "revert: go back to v1.5.0"
+git push -u origin undo-v1.6.0
+gh pr create --fill
+```
+
+Merge it with the command in `CLAUDE.md`. Leave the database as it is: do not run `alembic downgrade`.

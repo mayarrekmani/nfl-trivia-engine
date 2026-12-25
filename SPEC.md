@@ -384,9 +384,9 @@ Plan in PLAN.md; choices in docs/product-decisions.md and docs/phase8-decisions.
 - [x] R852 Leaderboards show your rank with neighbours, the last 20 battles and seasons are listed, and simulated balance results are in docs/balance.md. Test: `test_leaderboard.py, test_pvp.py`.
 
 ## First session and measurement (M7)
-- [ ] R860 A new player is guided through one Easy round, its reward, the Starter pack and back to the hub with a next goal, on desktop and phone. Test: `newplayer.spec.ts`.
-- [ ] R861 Only aggregate daily counters are stored, with no personal identifier, cookie or IP; `python -m report` prints the funnel and reward loop. Test: `test_counters.py`.
-- [ ] R862 docs/PLAYTEST.md gives a five-player protocol without invented targets. Test: `docs/PLAYTEST.md`.
+- [x] R860 A new player is guided through one Easy round, its reward, the Starter pack and back to the hub with a next goal, on desktop and phone. Test: `newplayer.spec.ts`.
+- [x] R861 Only aggregate daily counters are stored, with no personal identifier, cookie or IP; `python -m report` prints the funnel and reward loop. Test: `test_counters.py`.
+- [x] R862 docs/PLAYTEST.md gives a five-player protocol without invented targets. Test: `docs/PLAYTEST.md`.
 
 ## Release (M8)
-- [ ] R870 Playthroughs pass locally, before and after results are in docs/phase8-results.md, DEPLOY-STEPS section L is complete and v1.6.0 is released. Test: `npm run check`.
+- [x] R870 Playthroughs pass locally, before and after results are in docs/phase8-results.md, DEPLOY-STEPS section L is complete and v1.6.0 is released. Test: `npm run check`.

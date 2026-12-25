@@ -20,6 +20,14 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 - **Connections.** Four players, four possible links, one of them true for all four.
 - **Dream Team spin draft.** A wheel sets the rule for each of the eight picks.
 
+## v1.6.0: one game, not a set of pages
+
+A home hub with one Play button and your level, coins, daily run and packs in view; clear verdicts and round summaries; pack reveals that mark what is new; daily goals and personal bests; battle and season recaps; a guided first session. No new modes. What improved and what did not: [docs/phase8-results.md](docs/phase8-results.md).
+
+| Home on a phone |
+|---|
+| ![Home hub](docs/screenshots/arcade-home-mobile.png) |
+
 ## v1.5.0: card battles, a squad builder and the Ultimate Run
 
 - **Card battles.** Five cards a side, five rounds. A stat is called, both sides lock a card in secret, and the higher number takes the round. A 30-stage campaign, and online battles against other players' saved hands with a trophy ladder.

@@ -15,3 +15,6 @@
 | Item | Why |
 |---|---|
 | Expert opponents stronger than hard (docs/balance.md) | Balance change; needs play data first |
+| Home layout shift of 0.06-0.21: hint lines appear after progress loads | Reserving space leaves a gap for returning players; needs a layout choice |
+| Phone home, packs and battles pages are longer than before Phase 8 | Needs a choice about what to fold away |
+| Lighthouse blocking time varies wildly on the owner's machine | Recheck from another machine before optimising |
