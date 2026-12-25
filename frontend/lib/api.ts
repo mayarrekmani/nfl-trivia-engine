@@ -263,6 +263,9 @@ const heard = <T>(request: Promise<T>, of: (r: T) => Cue | null) => request.then
 const qs = (o: Record<string, string | number | undefined>) =>
   "?" + new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]));
 
+/** A purchase or opening changes the wallet the header shows. */
+const spent = <T>(request: Promise<T>) => request.then((r) => { window.dispatchEvent(new Event("wallet")); return r; });
+
 export const api = {
   meta: () => call<Meta>("/meta"),
   categories: () => call<Category[]>("/stats/categories"),
@@ -318,8 +321,8 @@ export const api = {
   shop: () => mine<Shop>("/packs"),
   /** `key` makes a retry safe: the same key never charges or grants twice. */
   buyPack: (pack: string, key: string) =>
-    call<Opened>(`/packs/${encodeURIComponent(pack)}/buy`, { headers: { "x-player": playerId(), "idempotency-key": key }, method: "POST", json: {} }),
-  openFree: (id: string) => mine<Opened>(`/packs/open/${encodeURIComponent(id)}`, {}),
+    spent(call<Opened>(`/packs/${encodeURIComponent(pack)}/buy`, { headers: { "x-player": playerId(), "idempotency-key": key }, method: "POST", json: {} })),
+  openFree: (id: string) => spent(mine<Opened>(`/packs/open/${encodeURIComponent(id)}`, {})),
   owned: () => mine<string[]>("/ultimate/owned"),
   convertCard: (id: string) => mine<{ gained: number; training: number }>(`/ultimate/cards/${encodeURIComponent(id)}/convert`, {}),
   upgradeCard: (id: string, to_level: number) => mine<{ level: number; training: number; coins: number; rewards: Rewards }>(`/ultimate/cards/${encodeURIComponent(id)}/upgrade`, { to_level }),
