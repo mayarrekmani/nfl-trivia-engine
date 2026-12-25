@@ -144,7 +144,7 @@ const post = <T>(path: string, json: unknown) => call<T>(path, { method: "POST",
 export type ReportReason = "wrong_answer" | "bad_photo" | "unclear" | "other";
 export interface Gift { level: number; coins: number; pack: string | null }
 export interface Progress {
-  next_gift?: Gift | null; howto?: boolean;
+  next_gift?: Gift | null; unclaimed?: Gift[]; days_played?: number; best_day_streak?: number; howto?: boolean;
   xp: number; level: number; title: string; level_xp: number; level_need: number; streak: number; multiplier: number;
   best_streak: number; day_streak: number; freezes: number; rounds: number; correct: number;
   modes: Record<string, { rounds: number; correct: number; best_xp: number; best_streak: number }>; imported: boolean;
@@ -333,6 +333,7 @@ export const api = {
   collection: () => mine<Collection>("/ultimate/collection", {}),
   shop: () => mine<Shop>("/packs"),
   today: () => mine<Today>("/today"),
+  claimGifts: () => spent(mine<Progress>("/progress/gifts/claim", {})),
   claimGoal: (key: string) => spent(mine<Today>("/today/claim", { key })),
   /** `key` makes a retry safe: the same key never charges or grants twice. */
   buyPack: (pack: string, key: string) =>

@@ -76,7 +76,7 @@ def test_R323_no_reward_path_adds_a_card(client, db, later, catalogue) -> None: 
     got = claim(client, cid, who)
     assert (
         "cards" not in got
-        and got["coins_total"] == got["coins"] + got["gifts"][0]["coins"]
+        and got["coins_total"] == got["coins"]  # the level gift waits to be claimed
         and got["pack_price"] == 100
     )
     assert book(client, who)["cards"] == []

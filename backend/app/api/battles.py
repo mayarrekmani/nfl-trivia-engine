@@ -33,7 +33,7 @@ def _week() -> datetime:
     """Monday 00:00 of the game's day."""
     day = _day()
     start = day - timedelta(days=day.weekday())
-    return datetime.combine(start, time(), tzinfo=calendar.NEW_YORK)
+    return datetime.combine(start, time(), tzinfo=calendar.ZONE)
 
 
 def _cards(db: Session, cards: list[dict[str, Any]]) -> list[dict[str, Any]]:

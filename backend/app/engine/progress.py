@@ -50,7 +50,11 @@ def play_day(days: dict[str, Any], today: date) -> dict[str, Any]:
     played = days["played"] + 1
     if played % t.FREEZE_EVERY == 0:
         freezes = min(t.FREEZE_MAX, freezes + 1)
-    return {"last": today.isoformat(), "streak": streak, "played": played, "freezes": freezes}
+    best = max(days.get("best", days["streak"]), streak)
+    return {
+        "last": today.isoformat(), "streak": streak, "played": played, "freezes": freezes,
+        "best": best,
+    }  # fmt: skip
 
 
 def record(state: State, mode: str, xp: int, correct: int, today: date, done: bool = True) -> State:
@@ -105,6 +109,7 @@ def merge(mine: State, other: State) -> State:
             "modes": modes,
             "days": later
             | {
+                "best": max(d.get("best", d["streak"]) for d in (a, b)),
                 "played": max(a["played"], b["played"]),
                 "freezes": max(a["freezes"], b["freezes"]),
             },

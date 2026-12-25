@@ -32,7 +32,7 @@ MIN_ANSWER = timedelta(seconds=2)
 
 def _ranked(mode: str, today: date | None, level: str | None = None) -> Any:
     if mode == "daily":
-        return _best(_daily_runs(today))
+        return _best_daily(_daily_runs(today))
     if mode == "endless":
         return _best(_endless_runs(today, level))
     score = func.sum(UserAnswer.points)
@@ -76,7 +76,7 @@ def _ranked(mode: str, today: date | None, level: str | None = None) -> Any:
     if level:  # a board per difficulty keeps easy play from outranking hard play
         q = q.where(Question.payload["public"]["difficulty"].astext == level)
     if today:
-        midnight = datetime.combine(today, datetime.min.time(), calendar.NEW_YORK)
+        midnight = datetime.combine(today, datetime.min.time(), calendar.ZONE)
         q = q.where(UserAnswer.created_at >= midnight)
     return q.subquery()
 
@@ -85,7 +85,7 @@ def _daily_runs(today: date | None, since: date | None = None) -> Any:
     """One Ultimate Run per account per puzzle date. An answer after that date has ended does not
     count, so a finished day's board never changes."""
     day = Question.payload["daily"]["day"].astext
-    ends = func.timezone("America/New_York", cast(cast(day, Date) + literal_column("1"), DateTime))
+    ends = func.timezone(calendar.ZONE.key, cast(cast(day, Date) + literal_column("1"), DateTime))
     run = (
         select(
             SessionOwner.account_id.label("account_id"),
@@ -109,14 +109,71 @@ def _daily_runs(today: date | None, since: date | None = None) -> Any:
         run = run.where(day == today.isoformat())
     if since:  # ISO dates sort as text
         run = run.where(day >= since.isoformat())
-    return run.subquery()
+    scored = run.subquery()
+    # the tie-break: questions dealt, then when the last one ended. One left open (or closed by the
+    # next day's run) counts as ending at midnight, so a finished day's order never moves.
+    finished = func.max(func.least(func.coalesce(Question.revealed_at, ends), ends))
+    dealing = (
+        select(
+            SessionOwner.account_id.label("account_id"),
+            day.label("day"),
+            func.count().label("asked"),
+            finished.label("finished"),
+        )
+        .join(Question, Question.session_id == SessionOwner.session_id)
+        .join(GameSession, GameSession.id == Question.session_id)
+        .where(
+            GameSession.mode == "daily",
+            Question.payload["daily"]["run"].astext.is_not(None),
+            Question.created_at < ends,
+        )
+        .group_by(SessionOwner.account_id, day)
+    )
+    if today:
+        dealing = dealing.where(day == today.isoformat())
+    if since:
+        dealing = dealing.where(day >= since.isoformat())
+    dealt = dealing.subquery()
+    return (
+        select(scored, dealt.c.asked, dealt.c.finished)
+        .join(dealt, (dealt.c.account_id == scored.c.account_id) & (dealt.c.day == scored.c.day))
+        .subquery()
+    )
+
+
+def _order(c: Any) -> tuple[Any, ...]:
+    """Higher score, then fewer questions asked, then earlier finish (R943)."""
+    return c.score.desc(), c.asked, c.finished
+
+
+def _best_daily(runs: Any) -> Any:
+    """Each account's best run, ranked with the tie-break."""
+    best = (
+        select(runs)
+        .ext(distinct_on(runs.c.account_id))
+        .order_by(runs.c.account_id, *_order(runs.c))
+        .subquery()
+    )
+    return (
+        select(
+            Account.id.label("id"),
+            Account.username.label("username"),
+            best.c.score,
+            func.rank().over(order_by=_order(best.c)).label("rank"),
+        )
+        .join(best, best.c.account_id == Account.id)
+        .where(best.c.score > 0)
+        .subquery()
+    )
 
 
 def winners(db: Session, since: date, places: int) -> list[tuple[str, uuid.UUID, int]]:
-    """(day, account, rank) for rank `places` or better on each day from `since`, in one query;
-    a tie shares the rank."""
+    """(day, account, rank) for the first `places` of each day from `since`, in one query.
+    Never more than `places`: a dead heat falls to the account id."""
     runs = _daily_runs(None, since)
-    rank = func.rank().over(partition_by=runs.c.day, order_by=runs.c.score.desc())
+    rank = func.row_number().over(
+        partition_by=runs.c.day, order_by=(*_order(runs.c), runs.c.account_id)
+    )
     t = select(runs.c.day, runs.c.account_id, rank.label("rank")).where(runs.c.score > 0).subquery()
     top = db.execute(select(t.c.day, t.c.account_id, t.c.rank).where(t.c.rank <= places))
     return [(d, a, int(r)) for d, a, r in top]
@@ -142,7 +199,7 @@ def _endless_runs(today: date | None, level: str | None = None) -> Any:
         ceiling = func.coalesce(GameSession.settings["ceiling"].astext, "expert")
         run = run.where(ceiling == level)
     if today:
-        midnight = datetime.combine(today, datetime.min.time(), calendar.NEW_YORK)
+        midnight = datetime.combine(today, datetime.min.time(), calendar.ZONE)
         run = run.where(GameSession.created_at >= midnight)
     return run.subquery()
 

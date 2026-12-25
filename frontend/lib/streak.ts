@@ -1,4 +1,4 @@
-/** The anonymous streak: consecutive New York dates played, kept in this browser. Dates are
+/** The anonymous streak: consecutive Toronto dates played, kept in this browser. Dates are
  *  "YYYY-MM-DD" from the server, so the visitor's own time zone and clock never matter. */
 const KEY = "nfl-trivia-streak";
 

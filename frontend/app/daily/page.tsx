@@ -112,7 +112,7 @@ export default function Daily() {
           <ul className="rules">
             <li>Hard questions, three lives, one guess each, no end. Everyone gets the same run today.</li>
             <li>{run?.over ? <strong>Done for today.</strong> : run ? <strong>In progress.</strong> : <strong>Not played yet today.</strong>} It pays the most XP and coins.</li>
-            <li>Prize: the top three scores of the day each get one Ultimate pack, settled after midnight New York time. Only signed-in players are ranked.</li>
+            <li>Prize: the top three scores of the day each get one Ultimate pack, settled after midnight Toronto time. Only signed-in players are ranked.</li>
           </ul>
           {run && !run.over && (
             <p className="row num" role="status">

@@ -17,10 +17,12 @@ Fun, not manipulative: no random paid or loot mechanics, no fake urgency, cosmet
 Streak multiplier: +0.1 per earlier correct round in a row, at most x2.
 
 Limits: a correct answer under 1.0 s after the round started earns nothing; at most 100 consolation XP a day;
-at most 5,000 XP per mode per New York day; only rounds created in the last 24 hours can be claimed.
+at most 5,000 XP per mode per Toronto day; only rounds created in the last 24 hours can be claimed.
 
 ## Levels
-Going from level L to L+1 takes `60 + 40 x (L - 1)` XP. Level 50 is the last (about 50,000 XP).
+Going from level L to L+1 takes `60 + 40 x (L - 1)` XP. Level 50 is the last (about 50,000 XP). The numbers are
+`LEVEL_BASE`, `LEVEL_STEP` and `MAX_LEVEL` in `backend/app/engine/tuning.py`. One right answer (100 XP) reaches level 2.
+Each new level has a reward (coins, sometimes a pack) that waits until the player claims it, once.
 
 | From level | Title |
 |---|---|
@@ -38,8 +40,13 @@ medium from step 4, hard from step 8, expert from step 13. A correct answer scor
 (1 + 0.25 per correct in a row, at most x5); clue steps also lose points per clue. Ranked board: best single run.
 
 ## Daily play streak
-Counts New York dates with at least one rewarded round. Every 7th day played earns one streak freeze (at most 3).
-A missed day uses a freeze; without one the streak restarts at 1.
+Counts Toronto dates with at least one rewarded round. Every 7th day played earns one streak freeze (at most 3).
+A missed day uses a freeze; without one the streak restarts at 1. Missing days removes nothing earned.
+
+## The daily reset (R943)
+One time for the whole game: 00:00 America/Toronto, enforced by the server. The Ultimate Run, grid, Connections,
+goals, quests, streaks and prizes all turn then. The run's board ranks by higher score, then fewer questions asked,
+then earlier finish; the first three each get one Ultimate pack, once.
 
 ## Surprise rounds (G2)
 8% of rounds in the long run (`SURPRISE_CHANCE`), never two in a row: double points or a 20 s lightning
@@ -238,7 +245,7 @@ Overall = 0.85 x the v2 rating + 0.15 x CLT moved onto the rating's 55-99 scale 
 Daily caps for battle rewards: 1,000 XP, 200 training points, 3 packs. First-clear packs happen once ever.
 
 ## Ultimate Run (daily)
-The Daily's main game. One endless run a New York day: the Endless mix of questions, Hard at every step, one guess each,
+The Daily's main game. One endless run a Toronto day: the Endless mix of questions, Hard at every step, one guess each,
 3 lives. The first player to reach a step creates it and everyone else gets the same one. A reload shows the same step
 again. When the last life goes the player is taken to today's leaderboard.
 - **Ranking:** points as in Endless (Hard base times the run's own streak multiplier). Daily shows each account's run of
@@ -264,4 +271,4 @@ Ultimate pack: 5 cards, first card Elite or better, odds Common 0, Uncommon 15, 
 No daily coin cap (rate limits, server validation and idempotency remain).
 
 ## Daily goals (Phase 8)
-Three of these each day (New York date), the same for everyone, coins only, claimed once: answer 10 questions correctly (30), finish 5 rounds (20), play 3 different modes (25), open a pack (15), play the Ultimate Run (20), finish a card battle (20), play a season game (20). A goal whose feature is off is left out. Only rounds that paid XP count.
+Three of these each day (Toronto date), the same for everyone, coins only, claimed once: answer 10 questions correctly (30), finish 5 rounds (20), play 3 different modes (25), open a pack (15), play the Ultimate Run (20), finish a card battle (20), play a season game (20). A goal whose feature is off is left out. Only rounds that paid XP count.

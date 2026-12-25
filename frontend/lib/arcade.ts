@@ -27,9 +27,11 @@ function start() {
     set({ on: true, reward, progress: reward.progress });
     if (reward.level_up) cue("levelup");
   });
+  window.addEventListener("snapshot", (e) => set({ progress: (e as CustomEvent<Progress>).detail }));
   window.addEventListener("look", (e) => {
     if (state.progress) set({ progress: { ...state.progress, avatar: (e as CustomEvent<Progress["avatar"]>).detail } });
   });
+  window.addEventListener("gifts", () => void load()); // a level may wait unclaimed after a match
   window.addEventListener("account", () => void load());
   void load();
 }

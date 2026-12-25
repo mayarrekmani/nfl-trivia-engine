@@ -17,7 +17,7 @@ const LAST = "photo";
 
 export default function Detective() {
   const g = useGame("career_detective");
-  const [difficulty, setDifficulty] = useLevel<Difficulty>("medium");
+  const [difficulty, setDifficulty, ready] = useLevel<Difficulty>("medium");
   const [more, setMore] = useState<{ id: string; clues: Clue[] } | null>(null);
   const [asking, setAsking] = useState(false);
   const [clueError, setClueError] = useState<ApiError | null>(null);
@@ -50,7 +50,7 @@ export default function Detective() {
               </select>
               <span className="small">{LEVEL_HINT[difficulty]}</span>
             </label>
-            <button type="submit" className="btn" disabled={g.busy}>Start round</button>
+            <button type="submit" className="btn" disabled={g.busy || !ready}>Start round</button>
           </form>
           <div className="a-side"><div className="a-score"><Scorebug stats={g.stats} difficulty={difficulty} /></div></div>
         </div>

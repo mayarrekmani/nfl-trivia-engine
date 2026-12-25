@@ -19,5 +19,5 @@ test("R840 R841 the hub shows today's goals and records, and a round moves them"
 test("R842 the Ultimate Run card says the rules, the state and the prize", async ({ page }) => {
   await page.goto("/daily");
   await expect(page.getByText("Not played yet today.")).toBeVisible();
-  await expect(page.getByText("settled after midnight New York time", { exact: false })).toBeVisible();
+  await expect(page.getByText("settled after midnight Toronto time", { exact: false })).toBeVisible();
 });

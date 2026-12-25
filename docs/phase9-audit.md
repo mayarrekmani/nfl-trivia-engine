@@ -33,13 +33,13 @@ Status: Done, Partial, Missing, Broken or Blocked. Filled from the N0 audit and 
 | HU-405 | #182 | Card design and detail view | P0 | 3 | Done | flip.spec, ultimate.spec | Already built |
 | HU-406 | #183 | Collection | P0 | 3 | Done | Team filter and sort, album.spec R936 | Built in N3 |
 | HU-407 | #184 | Card stat rules | P1 | 3 | Done | test_card_balance, balance.md | Added in N3 |
-| HU-501 | #185 | XP and level curve | P0 | 3 | Partial | engine/tuning.py, game-design.md | Verify and test the curve |
-| HU-502 | #186 | Level-up rewards and claiming | P0 | 5 | Missing | gifts.settle pays automatically | Claim flow |
-| HU-503 | #187 | Daily Ultimate Run | P0 | 8 | Partial | daily.spec.ts; New York reset, shared ties | Toronto reset, tie-break, simulated clock |
-| HU-504 | #188 | Daily objectives | P0 | 3 | Partial | nfl/today.py, test_objectives.py | Reset at the shared time |
-| HU-505 | #189 | Streaks and records | P1 | 3 | Partial | progress.play_day, records | Days played and plain rules |
-| HU-506 | #190 | Leaderboard presentation | P0 | 3 | Partial | boards.py, test_leaderboard.py | Publish tie-break, privacy test |
-| HU-507 | #191 | Progression dashboard | P0 | 3 | Partial | Today.tsx and Hub panels | One view |
+| HU-501 | #185 | XP and level curve | P0 | 3 | Done | tuning.py, game-design.md, test_R941 | Built in N4 |
+| HU-502 | #186 | Level-up rewards and claiming | P0 | 5 | Done | POST /progress/gifts/claim, test_R942 | Built in N4 |
+| HU-503 | #187 | Daily Ultimate Run | P0 | 8 | Done | Toronto reset, tie-break, test_R943 | Built in N4 |
+| HU-504 | #188 | Daily objectives | P0 | 3 | Done | test_objectives (R841) | Already built |
+| HU-505 | #189 | Streaks and records | P1 | 3 | Done | Longest day streak, days played | Built in N4 |
+| HU-506 | #190 | Leaderboard presentation | P0 | 3 | Done | Boards, test_R946 | Verified in N4 |
+| HU-507 | #191 | Progression dashboard | P0 | 3 | Done | Hub: level, XP, goals, streak, records, collection | Built in N4 |
 | HU-601 | #192 | Battle setup and hidden opponent | P0 | 5 | Partial | battles.py, test_pvp.py | Written rules and matching |
 | HU-602 | #193 | Reveal and comparison | P0 | 3 | Partial | Arena, recap.spec.ts | Show the tie rule |
 | HU-603 | #194 | Battle results and history | P1 | 2 | Partial | battles.recent, recap.spec.ts | Verify recap fields |

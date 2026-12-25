@@ -75,6 +75,8 @@ class Snapshot(BaseModel):
     multiplier: float
     best_streak: int
     day_streak: int
+    days_played: int
+    best_day_streak: int
     freezes: int
     rounds: int
     correct: int
@@ -85,6 +87,7 @@ class Snapshot(BaseModel):
     difficulty: Literal["easy", "medium", "hard", "expert"] = "easy"  # the remembered choice
     quests: list[Quest] = []
     next_gift: Gift | None = None
+    unclaimed: list[Gift] = []  # level rewards waiting to be claimed
     howto: bool = False  # the first-visit walkthrough was seen on this account
 
 
@@ -123,10 +126,13 @@ def snapshot(state: progress.State) -> Snapshot:
             "level_need": need,
             "multiplier": progress.multiplier(state["streak"]),
             "day_streak": state["days"]["streak"],
+            "days_played": state["days"]["played"],
+            "best_day_streak": state["days"].get("best", state["days"]["streak"]),
             "freezes": state["days"]["freezes"],
             "imported": state.get("imported", False),
             "next_unlock": avatar.next_unlock(n),
             "next_gift": gifts.next_gift(n) if settings.enabled("packs") else None,
+            "unclaimed": gifts.unclaimed(state) if settings.enabled("packs") else [],
             "quests": quests.view(state, calendar.puzzle_date(clock.now()), _on())
             if settings.enabled("quests")
             else [],
@@ -256,7 +262,7 @@ def _event(
         else None,
         "difficulty": q.payload["public"].get("difficulty"),
         "surprise": q.payload["public"].get("surprise"),
-        "hour": clock.now().astimezone(calendar.NEW_YORK).hour,
+        "hour": clock.now().astimezone(calendar.ZONE).hour,
         "percent": (q.payload.get("result") or {}).get("percent", 0) if correct else 0,
         "score": stats.score if endless else 0,
         "step": (db.scalar(step) or 0) if endless else 0,
@@ -360,7 +366,7 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
     if settings.enabled("packs"):
         rate = t.RUN_COIN_RATE if run and correct else t.COIN_RATE
         coins = packs.earn(db, row.id, xp, str(q.id), today, rate)
-        got = gifts.settle(db, row, before, today)
+        got = gifts.settle(row, before)
         if correct and xp:  # nothing once the mode's daily XP is used up
             surprise = gifts.streak_pack(row, q.id.hex)
         db.flush()
@@ -473,11 +479,24 @@ def import_local(
             "imported": True,
             "starter": starter,
             "gifted": max(gifts.gifted(mine.state), gifts.gifted(other.state)),
+            "unclaimed": sorted(
+                {*mine.state.get("unclaimed", []), *other.state.get("unclaimed", [])}
+            ),
             "waiting": waiting,
             "used": used,
         }
     )
-    other.state = other.state | {"merged": True}
+    other.state = other.state | {"merged": True, "unclaimed": []}  # they moved
     out = snapshot(mine.state)
+    db.commit()
+    return out
+
+
+@router.post("/gifts/claim", response_model=Snapshot, dependencies=[Depends(require("packs"))])
+def claim_gifts(db: Db, user: User, x_player: Anon = None) -> Snapshot:
+    """Level-up rewards, each paid once (R942). Nothing waiting is not an error."""
+    row = _row(db, user, x_player)  # locked, so two claims cannot interleave
+    gifts.claim(db, row, calendar.puzzle_date(clock.now()))
+    out = snapshot(row.state)
     db.commit()
     return out

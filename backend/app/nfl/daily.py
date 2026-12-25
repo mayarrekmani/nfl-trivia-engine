@@ -1,4 +1,4 @@
-"""The daily puzzles: generated once per New York date, stored, and copied into each session."""
+"""The daily puzzles: generated once per Toronto date, stored, and copied into each session."""
 
 import random
 from datetime import date

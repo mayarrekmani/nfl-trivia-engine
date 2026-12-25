@@ -16,7 +16,7 @@ export default function Connections() {
   const hasDaily = useMeta()?.features?.includes("daily");
   const [c, setC] = useState<Challenge | null>(null);
   const [over, setOver] = useState<{ reveal: RevealData; summary: string; won: boolean } | null>(null);
-  const [difficulty, setDifficulty] = useLevel<string>("medium");
+  const [difficulty, setDifficulty, ready] = useLevel<string>("medium");
   const ahead = useRef<Promise<unknown>>(Promise.resolve()); // the next round being prepared
 
   const { act, retry, error, busy } = useAct();
@@ -60,7 +60,7 @@ export default function Connections() {
             <span className="small">{LEVEL_HINT[difficulty]}</span>
           </label>
           <div className="row">
-            <button type="button" className="btn" onClick={() => void start()} disabled={busy}>Start round</button>
+            <button type="button" className="btn" onClick={() => void start()} disabled={busy || !ready}>Start round</button>
             {hasDaily && <button type="button" className="btn ghost" onClick={() => void start(true)} disabled={busy}>Today&apos;s Connections</button>}
           </div>
         </div>
