@@ -11,3 +11,9 @@ export const modes = [
   { href: "/connections", mode: "connections", title: "Connections", text: "Four players share one thing. Find it.", feature: "connections" },
   { href: "/daily", mode: "daily", title: "Daily Challenge", text: "The Ultimate Run and a grid, the same for everyone, once a day.", feature: "daily" },
 ] as const;
+
+export const modeNames: Record<string, string> = {
+  player_identification: "Who's That Player", statistical_roulette: "Statistical Roulette", random_generator: "NFL Roulette (retired)",
+  grid: "Grid", career_detective: "Career Detective", dream_team: "Dream Team", endless: "Endless", connections: "Connections",
+  milestone: "Milestones", daily: "Daily Challenge",
+};

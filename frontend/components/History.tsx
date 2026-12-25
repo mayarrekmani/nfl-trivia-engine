@@ -4,10 +4,10 @@ import ErrorPanel from "@/components/ErrorPanel";
 import Skeleton from "@/components/Skeleton";
 import TableWrap from "@/components/TableWrap";
 import { api, ApiError, type LeaderboardEntry, type Mode, type SessionDetail } from "@/lib/api";
-import { modes } from "@/lib/copy";
+import { modeNames, modes } from "@/lib/copy";
 import { storedSessionId } from "@/lib/useGame";
 
-const title = (m: Mode) => modes.find((x) => x.mode === m)?.title ?? m;
+const title = (m: Mode) => modes.find((x) => x.mode === m)?.title ?? modeNames[m] ?? m;
 
 export default function History() {
   const [data, setData] = useState<{ sessions: SessionDetail[]; board: LeaderboardEntry[] } | null>(null);

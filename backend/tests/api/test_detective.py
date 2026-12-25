@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 from helpers import dump
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -126,3 +126,12 @@ def test_R314_easy_has_as_many_clues_as_medium(client: TestClient) -> None:
         body = {"challenge_id": ch["challenge_id"]}
         total[level] = client.post("/detective/clue", json=body).json()["total"]
     assert total["easy"] >= total["medium"] > 1
+
+
+@pytest.mark.usefixtures("no_difficulty")
+def test_R801_a_missing_jersey_number_is_never_a_clue(client: TestClient, db: Session) -> None:
+    """The source stores 0 for a missing number; 0 was not legal before 2023."""
+    db.execute(text("UPDATE player_bio SET jersey_number = 0"))
+    db.execute(text("UPDATE players SET last_season = 2019"))
+    db.commit()
+    assert client.post("/detective/start", json={"difficulty": "easy"}).status_code != 201

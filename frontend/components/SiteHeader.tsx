@@ -22,7 +22,6 @@ export default function SiteHeader() {
     ...(features.includes("packs") ? [{ href: "/packs", title: "Packs" }] : []),
     ...(features.includes("season") ? [{ href: "/season", title: "Season" }] : features.includes("squad") ? [{ href: "/season", title: "Squad" }] : []),
     ...(features.includes("battles") ? [{ href: "/battles", title: "Battles" }] : []),
-    ...(features.includes("cards") ? [{ href: "/cards", title: "Cards" }] : []),
     ...(accounts ? [{ href: "/leaderboard", title: "Leaderboard" }, { href: "/account", title: "Account" }] : []),
   ];
   const [muted, setMute] = useState(false);

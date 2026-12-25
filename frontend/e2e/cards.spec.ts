@@ -9,8 +9,8 @@ test("R323 R324 naming a player earns no card; the reward shows the way to a pac
   await expect(reward.getByText(/coins to a Standard pack/)).toBeVisible();
   await expect(reward.getByRole("article")).toHaveCount(0);
   await page.goto("/cards");
-  await expect(page.getByRole("heading", { name: "Cards: 0" })).toBeVisible();
-  await expect(page.getByText("Cards now come from")).toBeVisible();
+  await expect(page).toHaveURL(/\/collection$/); // nothing earned before packs
+  await expect(page.getByRole("heading", { name: /^Collection:/ })).toBeVisible();
   await page.evaluate(axeCore.source);
   await page.waitForTimeout(600); // entry animations
   expect(await page.evaluate(async () => (await (window as unknown as { axe: typeof axeCore }).axe.run()).violations.map((v) => `${v.id}: ${v.nodes[0].html}`))).toEqual([]);

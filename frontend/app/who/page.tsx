@@ -37,7 +37,7 @@ export default function Who() {
           {playing && (
             <div className="a-input stack">
               {c.choices?.length
-                ? <Choices names={c.choices} busy={g.busy} onPick={g.submit} />
+                ? <Choices names={c.choices} tried={g.tries.map((t) => t.label)} busy={g.busy} onPick={g.submit} />
                 : <AnswerInput onSubmit={g.submit} busy={g.busy} flash={flash} />}
               <StatusMessage tone={g.last?.result === "correct" ? "ok" : g.last ? "bad" : undefined}>{g.last && announce(g.last, g.tries[0]?.label ?? "", c)}</StatusMessage>
               <div><button type="button" className="btn ghost" onClick={g.giveUp} disabled={g.busy}>Give up</button></div>
