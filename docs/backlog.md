@@ -1,0 +1,16 @@
+# Backlog
+
+## Phase 8
+| ID | Item | Priority | Milestone |
+|---|---|---|---|
+| HU-01 | Game hub home with one primary action and always-visible player status | P0 | M2 |
+| HU-02 | Design system as code, shared components, consistent navigation and states | P0 | M2 |
+| HU-03 | One question frame, instant feedback, round summaries that match the ledger | P0 | M3 |
+| HU-04 | Pack shelf, reveal, duplicates and rarity that are clear and exciting | P1 | M4 |
+| HU-05 | Visible progress: XP, gifts, collection, streak, personal bests | P1 | M5 |
+| HU-06 | Daily objectives and a clear Ultimate Run card | P1 | M5 |
+| HU-07 | Legible card stats, recaps, leaderboard context, balance review | P2 | M6 |
+
+## Deferred
+| Item | Why |
+|---|---|

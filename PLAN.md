@@ -125,3 +125,19 @@ One branch `phase7/lN-name` and one PR per milestone; loop in PHASE7_PROMPT sect
 | L9 | Card battles, SuperCard style | R690, R691, R692, R693, R694, R695 |
 | L10 | Daily Ultimate Run | R700, R701, R702, R703 |
 | L11 | Checks and release | R710, R711 |
+
+# Phase 8: Product experience overhaul (v1.6.0)
+
+One branch `phase8/mN-name` and one PR per milestone; loop in PHASE8_PROMPT section 3. Each is a sprint with docs/sprints/SPRINT-N.md. Decisions: docs/phase8-decisions.md and docs/product-decisions.md. No new game modes.
+
+| Milestone | Sprint goal | Backlog | Requirements |
+|---|---|---|---|
+| M0 | Discovery: live QA, journey, baseline (docs only) | | R800 |
+| M1 | What QA found is fixed | | R801 |
+| M2 | Huddle Up feels like one game | HU-01, HU-02 | R810-R812 |
+| M3 | Trivia is satisfying from start to finish | HU-03 | R820-R822 |
+| M4 | Rewards are exciting and understandable | HU-04 | R830-R832 |
+| M5 | The next meaningful goal is always visible | HU-05, HU-06 | R840-R842 |
+| M6 | Card strategy and outcomes are understandable | HU-07 | R850-R852 |
+| M7 | A guided first session, measured in aggregate | | R860-R862 |
+| M8 | Release v1.6.0 | | R870 |
