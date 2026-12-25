@@ -350,3 +350,43 @@ Design in docs/game-design.md (Phase 7); choices in docs/phase7-decisions.md.
 ## Checks and release (L11)
 - [x] R710 Local Playwright playthroughs of every changed mode, reduced motion on and off, phone and keyboard; accessibility and bundle review. Test: `npm run check`.
 - [x] R711 README, screenshots, DEPLOY-STEPS section K, release v1.5.0. Test: `docs/DEPLOY-STEPS.md`.
+
+# Phase 8: Product experience overhaul (R800+)
+Plan in PLAN.md; choices in docs/product-decisions.md and docs/phase8-decisions.md. PHASE8_PROMPT.md asks for R700+, which Phase 7 already uses (PD0).
+
+## Discovery and QA fixes (M0, M1)
+- [ ] R800 The live site is checked read-only and the journey, ranked friction list and baseline are recorded. Test: `docs/phase8-discovery.md`.
+- [ ] R801 Every QA failure is fixed with a regression test or listed in docs/backlog.md with a reason. Test: `docs/backlog.md`.
+
+## Foundation (M2: HU-01, HU-02)
+- [ ] R810 The home page is a hub with one primary action, modes grouped Play, Collect and Compete, and a status strip (level, XP bar, coins, daily run state, streak, waiting packs or gift) that works at 360 px. Test: `hub.spec.ts`.
+- [ ] R811 Colour, type, spacing, radius, shadow and motion tokens and shared components (button, card, panel, badge, modal, toast, tabs, progress, skeleton) are used by every core screen and documented in docs/design-system.md. Test: `design.spec.ts`.
+- [ ] R812 One navigation pattern works on every screen and on phones; each screen has loading, error and empty states; reduced motion, mute and keyboard work everywhere. Test: `nav.spec.ts, a11y.spec.ts`.
+
+## Core play (M3: HU-03)
+- [ ] R820 All trivia modes share one question frame with idle, answering, correct, incorrect, timed-out and gave-up states, each shown by colour, icon and text, with progress, timer and streak where relevant. Test: `frame.spec.ts`.
+- [ ] R821 Every round or run ends in a summary with correct answers, score, XP, coins, streak change, level progress, next reward and one next action; the numbers equal the server ledger. Test: `test_summary.py, summary.spec.ts`.
+- [ ] R822 A "How rewards work" explainer opens from the summary and the how-to. Test: `summary.spec.ts`.
+
+## Rewards (M4: HU-04)
+- [ ] R830 Cost, odds and contents show before buying; buying asks for confirmation, which can be turned off; too few coins explains how to earn more with a link. Test: `packs.spec.ts`.
+- [ ] R831 The reveal is short and skippable and shows identity, rarity, stats, NEW or duplicate, the balance and collection completion. Test: `packs.spec.ts, test_packs.py`.
+- [ ] R832 Duplicate handling is shown in the reveal at a documented rate, and rarity looks the same on every screen, with a non-colour cue. Test: `test_packs.py, design.spec.ts`.
+
+## Return loop (M5: HU-05, HU-06)
+- [ ] R840 The hub and round summaries show level progress, next gift, collection completion, streak and server-tracked personal bests. Test: `test_bests.py, hub.spec.ts`.
+- [ ] R841 Three daily objectives per player day come from a documented pool, pay coins or XP only, are checked on the server and are claimed once. Test: `test_objectives.py`.
+- [ ] R842 One Ultimate Run card shows rules, lives, completion, rank, time to reset and the prize; the play streak reminder has no pressure wording or countdown. Test: `daily.spec.ts`.
+
+## Competitive polish (M6: HU-07)
+- [ ] R850 Card stats are labelled and readable everywhere, selection is obvious, and battles explain each round and match (deciding stat, margin, best card, rewards). Test: `battles.spec.ts, test_battles.py`.
+- [ ] R851 A season ends in a recap with record, standout cards, rewards and a next goal; squad hints explain roles in plain words and saves are confirmed. Test: `season.spec.ts, squad.spec.ts`.
+- [ ] R852 Leaderboards show your rank with neighbours, the last 20 battles and seasons are listed, and simulated balance results are in docs/balance.md. Test: `test_leaderboard.py, test_history.py`.
+
+## First session and measurement (M7)
+- [ ] R860 A new player is guided through one Easy round, its reward, the Starter pack and back to the hub with a next goal, on desktop and phone. Test: `newplayer.spec.ts`.
+- [ ] R861 Only aggregate daily counters are stored, with no personal identifier, cookie or IP; `python -m report` prints the funnel and reward loop. Test: `test_counters.py`.
+- [ ] R862 docs/PLAYTEST.md gives a five-player protocol without invented targets. Test: `docs/PLAYTEST.md`.
+
+## Release (M8)
+- [ ] R870 Playthroughs pass locally, before and after results are in docs/phase8-results.md, DEPLOY-STEPS section L is complete and v1.6.0 is released. Test: `npm run check`.
