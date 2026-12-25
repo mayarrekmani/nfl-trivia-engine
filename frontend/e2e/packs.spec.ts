@@ -71,6 +71,27 @@ test("R304 R305 R306 a pack bought through the site proxy charges once and lands
   for (const name of names) await expect(page.locator(".sticker", { hasText: name }).first()).toBeVisible();
 });
 
+test("R933 a purchase whose reply is lost is charged once and its cards can still be opened", async ({ page, net }, info) => {
+  test.setTimeout(90_000);
+  const headers = await signUp(page, `lost_${info.project.name}_${info.retry}`);
+  await earn(page, headers, 100);
+  await page.goto("/packs");
+  const before = await balance(page);
+  await page.route("**/packs/standard/buy", async (r) => { await r.fetch(); await r.abort(); }, { times: 1 });
+  await page.getByRole("button", { name: "Buy for 100 coins" }).click();
+  await page.getByRole("button", { name: "Yes, buy it" }).click();
+  await expect(page.getByRole("button", { name: "Show its cards" })).toBeVisible();
+  await page.reload(); // still offered after a reload
+  await page.getByRole("button", { name: "Show its cards" }).click();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.locator(".pack-card")).toHaveCount(3);
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Show its cards" })).toHaveCount(0);
+  expect(await balance(page)).toBe(before - 100);
+  net.errors.length = 0; // the dropped reply is the point
+});
+
 test("R325 suggestions mark the players whose card you own, and nothing else", async ({ page }) => {
   await openStarter(page);
   const names = await page.locator(".pack-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-name")!));

@@ -55,3 +55,14 @@ test("R672 the faces are on the stickers as soon as the Collection loads", async
   await expect(faces).toHaveCount(5); // no click needed
   await expect(faces.first()).toHaveAttribute("loading", "lazy");
 });
+
+test("R936 the collection filters by team and sorts by name", async ({ page }) => {
+  await openStarter(page);
+  await page.goto("/collection");
+  await page.getByLabel("Sort by").selectOption("name");
+  const names = await page.locator(".slot .slot-name").allTextContents();
+  expect(names.length).toBeGreaterThan(20);
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+  await page.getByLabel("Team").selectOption({ index: 1 });
+  expect(await page.locator(".slot").count()).toBeLessThan(names.length);
+});

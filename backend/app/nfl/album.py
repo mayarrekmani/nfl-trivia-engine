@@ -31,7 +31,7 @@ def pages(db: Session) -> list[dict[str, Any]]:
             for c in cards[start : start + t.ALBUM_PAGE]:
                 no += 1
                 slots.append({"no": no, "card_id": c.card_id, "display_name": c.display_name,
-                              "position": c.position})  # fmt: skip
+                              "position": c.position, "team": c.team_at_edition})  # fmt: skip
             slug = SERIES[s].lower().replace(" ", "-")
             out.append({"key": f"{order[g]}-{slug}-{n}", "title": f"{order[g]}, {SERIES[s]} {n}",
                         "series": SERIES[s], "slots": slots})  # fmt: skip

@@ -42,8 +42,8 @@ def test_R904_cards_not_owned_cannot_be_fielded(client, catalogue) -> None:
         ("/battles/hand", {"cards": [card] * 5}),
     ):
         assert client.post(path, json=body, headers=who).status_code in (404, 409, 422), path
-    up = client.post(f"/cards/{card}/upgrade", json={"to_level": 3}, headers=who)
-    assert up.status_code in (402, 404, 409, 422)
+    up = client.post(f"/ultimate/cards/{card}/upgrade", json={"to_level": 1}, headers=who)
+    assert up.status_code == 404 and up.json()["detail"] == "you do not own that card"
 
 
 def test_R904_goals_locked_parts_and_results_cannot_be_claimed(client) -> None:
