@@ -24,6 +24,7 @@ Original, football-inspired, drawn in code. Tokens live in `frontend/app/globals
 | Progress | `XpBar`, native `<progress>` | |
 | Loading, empty, error | `Skeleton`, `.empty`, `ErrorPanel`, `app/error.tsx`, `app/not-found.tsx` | |
 | Navigation | `SiteHeader` | groups Play, Collect, Compete |
+| Today's goals and records | `arcade/Today.tsx`, `arcade/Bests.tsx` | claimable, claimed |
 | Player status | `arcade/Arcade.tsx`, `arcade/HudStatus.tsx` | level, XP, coins, daily run, packs, gift, streak |
 
 ## Rules

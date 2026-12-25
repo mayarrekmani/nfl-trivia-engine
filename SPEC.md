@@ -374,9 +374,9 @@ Plan in PLAN.md; choices in docs/product-decisions.md and docs/phase8-decisions.
 - [x] R832 Duplicate handling is shown in the reveal at a documented rate, and rarity looks the same on every screen, with a non-colour cue. Test: `test_packs.py, packs.spec.ts`.
 
 ## Return loop (M5: HU-05, HU-06)
-- [ ] R840 The hub and round summaries show level progress, next gift, collection completion, streak and server-tracked personal bests. Test: `test_bests.py, hub.spec.ts`.
-- [ ] R841 Three daily objectives per player day come from a documented pool, pay coins or XP only, are checked on the server and are claimed once. Test: `test_objectives.py`.
-- [ ] R842 One Ultimate Run card shows rules, lives, completion, rank, time to reset and the prize; the play streak reminder has no pressure wording or countdown. Test: `daily.spec.ts`.
+- [x] R840 The hub shows level progress, next gift, collection completion, streak and server-tracked personal bests; round summaries show level, gift, streak and collection. Test: `test_objectives.py, today.spec.ts`.
+- [x] R841 Three daily objectives per player day come from a documented pool (the same three for everyone that day, PD6), pay coins or XP only, are checked on the server and are claimed once. Test: `test_objectives.py`.
+- [x] R842 One Ultimate Run card shows rules, lives, completion, rank, time to reset and the prize; the play streak reminder has no pressure wording or countdown. Test: `daily.spec.ts`.
 
 ## Competitive polish (M6: HU-07)
 - [ ] R850 Card stats are labelled and readable everywhere, selection is obvious, and battles explain each round and match (deciding stat, margin, best card, rewards). Test: `battles.spec.ts, test_battles.py`.

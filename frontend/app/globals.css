@@ -705,4 +705,10 @@ dialog.opening .btn.ghost { color: #F7F8F4; border-color: #F7F8F4; }
 .rarity { white-space: nowrap; }
 .pack-mark { margin: 0 auto; width: fit-content; border: 2px solid currentColor; border-radius: 99px; padding: 0 var(--s-3); font-size: var(--t-small); font-weight: 700; }
 .pack-mark.new { background: var(--yard); border-color: var(--yard); color: #0B1220; }
+/* Today's goals and the Ultimate Run rules */
+.goals { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.goals li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-1) var(--s-3); border-bottom: 1px solid var(--rule); padding-bottom: var(--s-2); }
+.goals progress { grid-column: 1; width: 100%; accent-color: var(--accent); }
+.goals .btn, .goals .badge, .goals .muted { justify-self: end; }
+.rules { margin: 0; padding-left: var(--s-5); }
 @media (max-width: 479px) { .hud-title, .hud-day, .hud-me span, .hud-quests, .hud-daily span, .hud-gift, .hud-run { display: none; } .hud .wrap { flex-wrap: nowrap; gap: var(--s-2); } .hud .xp { min-width: 32px; } }

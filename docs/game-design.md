@@ -262,3 +262,6 @@ again. When the last life goes the player is taken to today's leaderboard.
 
 Ultimate pack: 5 cards, first card Elite or better, odds Common 0, Uncommon 15, Rare 40, Elite 33, Iconic 12. Not sold.
 No daily coin cap (rate limits, server validation and idempotency remain).
+
+## Daily goals (Phase 8)
+Three of these each day (New York date), the same for everyone, coins only, claimed once: answer 10 questions correctly (30), finish 5 rounds (20), play 3 different modes (25), open a pack (15), play the Ultimate Run (20), finish a card battle (20), play a season game (20). A goal whose feature is off is left out. Only rounds that paid XP count.

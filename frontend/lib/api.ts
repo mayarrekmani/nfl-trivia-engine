@@ -219,7 +219,12 @@ export interface CardBook { cards: Card[]; positions: Completion[]; teams: Compl
 export interface AvatarState {
   avatar: Record<string, number | string>; level: number; locks: Record<string, (number | null)[]>; favorite_team: string | null;
 }
-export interface Reward { points?: number; day_up?: boolean; xp: number; correct: number; level_up: boolean; progress: Progress; achievements?: string[]; quests?: string[]; card_bonus?: CardBonus[]; coins?: number; gifts?: Gift[]; streak_pack?: string | null; coins_total?: number | null; pack_price?: number | null }
+export interface Today {
+  day: string; coins: number; streak: number; played_today: boolean;
+  goals: { key: string; title: string; value: number; goal: number; coins: number; claimed: boolean }[];
+  bests: { run: number; season_wins: number; trophies: number }; collection: { owned: number; total: number };
+}
+export interface Reward { collection?: { owned: number; total: number } | null; points?: number; day_up?: boolean; xp: number; correct: number; level_up: boolean; progress: Progress; achievements?: string[]; quests?: string[]; card_bonus?: CardBonus[]; coins?: number; gifts?: Gift[]; streak_pack?: string | null; coins_total?: number | null; pack_price?: number | null }
 
 const PLAYER = "nfl-trivia-player";
 /** This browser's anonymous progress record. Only the server writes to it. */
@@ -319,6 +324,8 @@ export const api = {
   ultimateCards: () => call<UCardSummary[]>("/ultimate/cards"),
   collection: () => mine<Collection>("/ultimate/collection", {}),
   shop: () => mine<Shop>("/packs"),
+  today: () => mine<Today>("/today"),
+  claimGoal: (key: string) => spent(mine<Today>("/today/claim", { key })),
   /** `key` makes a retry safe: the same key never charges or grants twice. */
   buyPack: (pack: string, key: string) =>
     spent(call<Opened>(`/packs/${encodeURIComponent(pack)}/buy`, { headers: { "x-player": playerId(), "idempotency-key": key }, method: "POST", json: {} })),

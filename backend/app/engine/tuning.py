@@ -194,3 +194,15 @@ BOSS_NAMES = {
     20: "The Iron Curtain",
     30: "The Hall of Fame Squad",
 }
+
+# daily objectives (R841): title, goal, coins, the feature it needs. Coins only; claimed once a day.
+OBJECTIVES: dict[str, tuple[str, int, int, str | None]] = {
+    "answers": ("Answer 10 questions correctly", 10, 30, None),
+    "rounds": ("Finish 5 rounds", 5, 20, None),
+    "modes": ("Play 3 different modes", 3, 25, None),
+    "pack": ("Open a pack", 1, 15, None),
+    "daily": ("Play the Ultimate Run", 1, 20, "daily"),
+    "battle": ("Finish a card battle", 1, 20, "battles"),
+    "season": ("Play a season game", 1, 20, "season"),
+}
+OBJECTIVES_PER_DAY = 3

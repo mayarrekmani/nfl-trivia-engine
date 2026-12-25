@@ -39,6 +39,7 @@ from app.nfl import (
     rewards,
     season,
 )
+from app.nfl import today as daily_goals
 
 router = APIRouter(prefix="/progress", dependencies=[Depends(require("arcade"))])
 
@@ -103,6 +104,7 @@ class Reward(BaseModel):
     quests: list[str] = []  # just finished
     coins: int = 0  # paid for this round (flag `packs`)
     points: int = 0  # the score of this round's accepted answers
+    collection: dict[str, int] | None = None  # cards owned and in the catalogue
     day_up: bool = False  # this round was the first of the day and moved the day streak
     coins_total: int | None = None
     gifts: list[Gift] = []  # one per level reached by this round
@@ -369,6 +371,7 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
     out = Reward(
         coins=coins,
         points=int(points or 0),
+        collection=daily_goals.collection(db, row.id) if total is not None else None,
         day_up=row.state["days"]["last"] != day_before,
         card_bonus=[CardBonus.model_validate(b) for b in bonus],
         coins_total=total,
