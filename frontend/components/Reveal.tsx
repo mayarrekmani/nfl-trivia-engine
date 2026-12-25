@@ -6,6 +6,7 @@ import ErrorPanel from "./ErrorPanel";
 import Icon, { type IconName } from "./Icon";
 import RewardSlot from "./arcade/RewardSlot";
 import PlayerCard, { PlayerFacts } from "./PlayerCard";
+import ReportQuestion from "./ReportQuestion";
 import Skeleton from "./Skeleton";
 import TableWrap from "./TableWrap";
 
@@ -53,6 +54,7 @@ export default function Reveal({ reveal, challengeId, summary, headshotUrl, onNe
           <tbody>{reveal.eligible.map((a) => <tr key={a.player_id}><th scope="row">{a.name}</th>{ranked && <td className="n">{a.value.toLocaleString()}</td>}</tr>)}</tbody>
         </table></TableWrap>
       )}
+      {reveal && challengeId && <ReportQuestion key={challengeId} challengeId={challengeId} />}
     </section>
   );
 }

@@ -11,6 +11,20 @@ Everything comes from nflverse through `nflreadpy` 0.1.5. Nothing is scraped fro
 
 Each release publishes `timestamp.txt`. The import stores it as `source_updated_at` in `data_imports`, with the release tag, the import time and the row count. Raw parquet files go to `data/raw/` and processed tables to `data/processed/`; both are git-ignored.
 
+## Question families
+
+All come from the nflverse import. The refresh date is `data_imports.imported_at`, shown in the site footer as "Data updated", and each round stores it in `questions.provenance`.
+
+| Family | Built from |
+|---|---|
+| Who's That Player, Career Detective | players, weekly stats, headshot URL |
+| Statistical Roulette, Milestones, Endless stat steps | weekly stats aggregated to seasons and careers |
+| Grid | career and season stats, teams, draft and college from players |
+| Connections | players (college, draft), stats, teams |
+| Dream Team | career stats, team history |
+
+Players can report a question (R928). `python -m reports` (with `DATABASE_URL` set) lists reports with counts.
+
 ## Caveats
 
 - Statistics start in 1999. Older players are not covered and need a separately verified source.

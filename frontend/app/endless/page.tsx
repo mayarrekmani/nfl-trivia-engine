@@ -12,7 +12,9 @@ import PlayerCard from "@/components/PlayerCard";
 import Reveal, { type Outcome } from "@/components/Reveal";
 import StatusMessage from "@/components/StatusMessage";
 import { api, ApiError, type Clue, type Reveal as RevealData, type Run } from "@/lib/api";
+import { useArcade } from "@/lib/arcade";
 import { APP_NAME } from "@/lib/brand";
+import { useAct } from "@/lib/useAct";
 
 const BEST = "nfl-trivia-endless-best";
 const RUN = "huddle-endless-run", INTRO = "huddle-endless-intro";
@@ -26,23 +28,26 @@ export default function Endless() {
   const [done, setDone] = useState<{ best: number; record: boolean } | null>(null);
   const [clues, setClues] = useState<Clue[] | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string; n: number } | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { act, retry, error, busy } = useAct();
   const [copied, setCopied] = useState("");
   const [intro, setIntro] = useState(false);
-  const working = useRef(false);
   const booted = useRef(false);
   const wanted = useRef(false); // arrived by Play
   const c = run?.challenge;
+  const { reward } = useArcade();
 
-  const act = async (fn: () => Promise<void>) => {
-    if (working.current) return; // a second click must not skip a step and cost a life
-    working.current = true; setBusy(true); setError(null);
-    try { await fn(); } catch (e) { setError(e instanceof ApiError ? e : new ApiError(0, "Something went wrong. Retry.")); }
-    finally { working.current = false; setBusy(false); }
-  };
+  // The last round is paid just after it ends, so read the totals again when a payment lands (R926).
+  const finished = done ? run?.session_id : undefined;
+  useEffect(() => {
+    if (!finished) return;
+    let stale = false; // Play again may start before this answers
+    api.endlessState(finished).then((r) => { if (!stale) setRun(r); }, () => {});
+    return () => { stale = true; };
+  }, [finished, reward]);
+
   const show = (r: Run) => {
     put(RUN, r.session_id);
+    wanted.current = false; // Play has had its run
     setRun(r); setOver(null); setDone(null); setClues(null); setNote(null); setCopied("");
     setIntro(!get(INTRO));
   };
@@ -104,7 +109,7 @@ export default function Endless() {
   return (
     <>
       <h1>Endless</h1>
-      {error && <ErrorPanel error={error} onRetry={run ? undefined : boot} />}
+      {error && <ErrorPanel error={error} onRetry={() => (get(RUN) ? boot() : retry())} />}
       {!run && (
         <div className="card">
           <p>Three lives, one guess per question. Questions get harder and every correct answer in a row is worth more.</p>
@@ -158,8 +163,19 @@ export default function Endless() {
         <section className="card stack" aria-labelledby="run-h">
           <h2 id="run-h" tabIndex={-1} ref={(el) => el?.focus()}>Run over: {run.score.toLocaleString("en-US")} points</h2>
           <p>{run.correct} correct, longest run of {run.best_streak}. {done.record ? "A new personal best!" : `Your best is ${done.best.toLocaleString("en-US")}.`}</p>
+          {run.summary && (
+            <>
+              <p className="num">{run.summary.accuracy}% right of {run.summary.answered}{run.summary.xp > 0 && `. Earned ${run.summary.xp} XP and ${run.summary.coins} coins`}.</p>
+              {run.summary.missed.length > 0 && (
+                <details>
+                  <summary>Review missed answers ({run.summary.missed.length})</summary>
+                  <ul>{run.summary.missed.map((m) => <li key={m.number}>{m.number}. {m.prompt} <strong>{m.answer}</strong></li>)}</ul>
+                </details>
+              )}
+            </>
+          )}
           <div className="row">
-            <button type="button" className="btn" data-next onClick={() => void step()} disabled={busy}>New run</button>
+            <button type="button" className="btn" data-next onClick={() => void step()} disabled={busy}>Play again</button>
             <button type="button" className="btn ghost" onClick={share}>Copy result</button>
           </div>
           <p role="status">{copied}</p>

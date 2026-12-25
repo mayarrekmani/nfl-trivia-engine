@@ -416,14 +416,14 @@ Plan in PLAN.md. PHASE9_PROMPT.md asks for R800+, which Phase 8 already uses (P6
 - [x] R917 HU-207 Screen transitions: Transitions never block input and respect reduced motion. Test: `a11y.spec.ts`.
 
 ## Iteration 3: Core Gameplay (N2)
-- [ ] R921 HU-301 Mode and difficulty selection: Each mode has a one-line description, difficulty is explained before starting, Easy draws on well-known players and the last choice is remembered. Test: `setup.spec.ts`.
-- [ ] R922 HU-302 Unified question screen: Identification, statistics, career history, grid, connections and Endless challenges share one layout and work by touch, mouse and keyboard. Test: `frame.spec.ts`.
-- [ ] R923 HU-303 Answer feedback: Correct and incorrect differ by more than colour, the answer is shown after a miss, sound can be muted, reduced motion holds and feedback is short and skippable. Test: `summary.spec.ts`.
-- [ ] R924 HU-304 Server-side checking and scoring: No answer is sent before submission, the server calculates score and timer and repeats are ignored, proven by attacks on every mode. Test: `test_forgery.py`.
-- [ ] R925 HU-305 Round progression: Question count and streak show, the next question takes at most one click and a refresh resumes or ends the round cleanly. Test: `endless.spec.ts, resume.spec.ts`.
-- [ ] R926 HU-306 End-of-round summary: Score, accuracy, streak, XP, coins and reviewable misses with one-tap Play Again; the numbers equal the server ledger. Test: `test_summary.py, summary.spec.ts`.
-- [ ] R927 HU-307 Errors and edge cases: A network failure offers retry, an expired timer is handled once, missing images have a fallback and every HU-105 bug has a regression test. Test: `edges.spec.ts`.
-- [ ] R928 HU-308 Question quality controls: A question can be reported with a listed reason, once per player, rate limited; an owner command lists reports; no repeats in a round; every correct answer is accepted; each family records its data source and date. Test: `test_reports.py`.
+- [x] R921 HU-301 Mode and difficulty selection: Each mode has a one-line description, difficulty is explained before starting, Easy draws on well-known players and the last choice is remembered. Test: `edges.spec.ts`, `test_difficulty.py`.
+- [x] R922 HU-302 Unified question screen: Identification, statistics, career history, grid, connections and Endless challenges share one layout and work by touch, mouse and keyboard. Test: `edges.spec.ts`, `responsive.spec.ts`.
+- [x] R923 HU-303 Answer feedback: Correct and incorrect differ by more than colour, the answer is shown after a miss, sound can be muted, reduced motion holds and feedback is short and skippable. Test: `summary.spec.ts`, `sound.spec.ts`, `transitions.spec.ts`.
+- [x] R924 HU-304 Server-side checking and scoring: No answer is sent before submission, the server calculates score and timer and repeats are ignored, proven by attacks on every mode. Test: `test_leak.py`, `test_forgery.py`, `test_replay.py`.
+- [x] R925 HU-305 Round progression: Question count and streak show, the next question takes at most one click and a refresh resumes or ends the round cleanly. Test: `edges.spec.ts`, `test_forgery.py`, `endless.spec.ts`.
+- [x] R926 HU-306 End-of-round summary: Score, accuracy, streak, XP, coins and reviewable misses with one-tap Play Again; the numbers equal the server ledger. Test: `test_endless.py`, `test_summary.py`, `summary.spec.ts`.
+- [x] R927 HU-307 Errors and edge cases: A network failure offers retry, an expired timer is handled once, missing images have a fallback and every HU-105 bug has a regression test. Test: `edges.spec.ts`, `who.spec.ts`.
+- [x] R928 HU-308 Question quality controls: A question can be reported with a listed reason, once per player, rate limited; an owner command lists reports; no repeats in a round; every correct answer is accepted; each family records its data source and date. Test: `test_reports.py`, `edges.spec.ts`.
 
 ## Iteration 4: Rewards and Collection (N3)
 - [ ] R931 HU-401 Reliable currency ledger: Every earn and spend is recorded, purchases are atomic and safe to retry, the balance is never negative under parallel requests and ledger totals reconcile for all accounts. Test: `test_ledger.py`.

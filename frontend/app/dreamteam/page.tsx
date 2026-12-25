@@ -1,6 +1,7 @@
 "use client";
+import { useAct } from "@/lib/useAct";
 import DifficultyPicker from "@/components/DifficultyPicker";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import ErrorPanel from "@/components/ErrorPanel";
 import TableWrap from "@/components/TableWrap";
@@ -44,18 +45,12 @@ function Classic() {
   const [slot, setSlot] = useState<SlotName>("QB");
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [result, setResult] = useState<LineupResult | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
-  const [busy, setBusy] = useState(false);
   const head = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => { api.dreamOptions().then((o) => setThemes(o.themes), () => {}); }, []);
   useEffect(() => { if (result) head.current?.focus(); }, [result]);
 
-  const act = async (fn: () => Promise<void>) => {
-    setBusy(true); setError(null);
-    try { await fn(); } catch (e) { setError(e instanceof ApiError ? e : new ApiError(0, "Something went wrong. Retry.")); }
-    finally { setBusy(false); }
-  };
+  const { act, retry, error, busy } = useAct();
 
   const start = () => act(async () => {
     const stored = sessionStorage.getItem(KEY);
@@ -79,7 +74,12 @@ function Classic() {
 
   const finish = useCallback(() => {
     if (game) void act(async () => setResult(await api.dreamFinish(game.challenge_id)));
-  }, [game]);
+  }, [game]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the clock fires once, maybe during a pick (which act would swallow): score it as soon as that pick is back
+  const late = useRef(false);
+  useEffect(() => {
+    if (!busy && late.current) { late.current = false; finish(); }
+  }, [busy, finish]);
 
   const search = useCallback(
     (q: string, signal?: AbortSignal) => api.dreamSearch(game?.challenge_id ?? "", slot, q, signal),
@@ -97,7 +97,7 @@ function Classic() {
 
   return (
     <>
-      {error && <ErrorPanel error={error.detail === "no_valid_combination" || error.message.startsWith("No challenge") ? NO_FIT : error} />}
+      {error && <ErrorPanel error={error.detail === "no_valid_combination" || error.message.startsWith("No challenge") ? NO_FIT : error} onRetry={retry} />}
       {!game && (
         <form className="card dream" onSubmit={(e) => { e.preventDefault(); start(); }}>
           <p>Fill eight slots: QB, two WR, two RB, a FLEX, a TE and one defensive player. Your total is compared with the best lineup the rule allows.</p>
@@ -123,7 +123,7 @@ function Classic() {
             <h2 id="rule-h">{game.constraint.label}</h2>
             {game.constraint.type === "team" && <Wheel key={game.challenge_id} kind="team" value={game.constraint.value} onLanded={() => {}} />}
             <p className="muted small">Value is the career regular-season total through {game.constraint.cutoff}: PPR fantasy points for offense; for defense, tackle 1, sack 4, interception 5, forced fumble 3.</p>
-            {game.ends_at && !result && <Timer startsAt={game.server_now} endsAt={game.ends_at} offsetMs={offset} onExpire={finish} />}
+            {game.ends_at && !result && <Timer startsAt={game.server_now} endsAt={game.ends_at} offsetMs={offset} onExpire={() => { if (busy) late.current = true; else finish(); }} />}
           </section>
           <Field picks={game.picks} on={result ? undefined : slot}
             onSlot={result ? undefined : (s) => { setSlot(s); setNote(null); setTimeout(() => document.querySelector<HTMLInputElement>(".combo input")?.focus(), 0); }} />

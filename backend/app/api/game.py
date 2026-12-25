@@ -4,13 +4,15 @@ from collections.abc import Callable
 from typing import Annotated, Any, get_args
 
 from fastapi import APIRouter, HTTPException, Query, Response
+from sqlalchemy import inspect
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.accounts import service as accounts
 from app.api import schemas as s
 from app.api.deps import Db, User
 from app.config import settings
-from app.db.models import Account, GameSession, Player, Question
+from app.db.models import Account, GameSession, Player, Question, QuestionReport
 from app.engine import clock, rounds, surprise
 from app.engine.scoring import BASE, MULTIPLIER, endless_multiplier
 from app.nfl import categories, daily, detective, generation, milestones, validation
@@ -292,6 +294,18 @@ def validate(body: s.ValidateIn, db: Db, user: User) -> s.ValidateOut:
     )
     db.commit()
     return resp
+
+
+@router.post("/report", status_code=204)
+def report(body: s.ReportIn, db: Db, user: User) -> None:
+    """Flag a question of your own. Sending it again changes nothing."""
+    q = _locked(db, body.challenge_id, user)
+    if not inspect(db.connection()).has_table(QuestionReport.__tablename__):  # not migrated yet
+        db.rollback()
+        raise HTTPException(503, "reports are not open yet")
+    row = insert(QuestionReport).values(question_id=q.id, reason=body.reason)
+    db.execute(row.on_conflict_do_nothing())
+    db.commit()
 
 
 @router.post("/reveal", response_model=s.Reveal)

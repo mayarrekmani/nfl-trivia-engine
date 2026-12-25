@@ -1,4 +1,5 @@
 "use client";
+import { useAct } from "@/lib/useAct";
 import DifficultyPicker from "@/components/DifficultyPicker";
 import { useEffect, useState } from "react";
 import RewardSlot from "@/components/arcade/RewardSlot";
@@ -8,18 +9,13 @@ import Scorebug from "@/components/Scorebug";
 import { api, ApiError, type Grid } from "@/lib/api";
 
 const KEY = "nfl-trivia-session-grid";
+const OPEN = "huddle-grid"; // the challenge on the table, for a reload
 
 export default function GridPage() {
   const [grid, setGrid] = useState<Grid | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
-  const [busy, setBusy] = useState(false);
 
-  const act = async (fn: () => Promise<void>) => {
-    setBusy(true); setError(null);
-    try { await fn(); } catch (e) { setError(e instanceof ApiError ? e : new ApiError(0, "Something went wrong. Retry.")); }
-    finally { setBusy(false); }
-  };
+  const { act, retry, error, busy } = useAct();
   const start = () => act(async () => {
     const stored = sessionStorage.getItem(KEY) ?? undefined;
     const g = await api.gridStart(stored).catch((e) => {
@@ -27,6 +23,7 @@ export default function GridPage() {
       throw e;
     });
     sessionStorage.setItem(KEY, g.session_id);
+    sessionStorage.setItem(OPEN, g.challenge_id);
     setGrid(g); setNote(null);
   });
   const guess: Guess = (row, col, a) => void act(async () => {
@@ -37,15 +34,14 @@ export default function GridPage() {
   const finish = () => void act(async () => { if (grid) setGrid(await api.gridFinish(grid.challenge_id)); });
 
   useEffect(() => {
-    if (!new URLSearchParams(window.location.search).has("play")) return;
-    window.history.replaceState(null, "", window.location.pathname);
-    void start(); // eslint-disable-line react-hooks/set-state-in-effect
+    const id = sessionStorage.getItem(OPEN);
+    if (id) void act(async () => setGrid(await api.gridState(id).catch((e) => { if (e instanceof ApiError && e.status === 404) return null; throw e; })));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
       <h1>Grid</h1>
-      {error && <ErrorPanel error={error} />}
+      {error && <ErrorPanel error={error} onRetry={retry} />}
       <div className="stack grid-page">
         {!grid && (
           <div className="card">

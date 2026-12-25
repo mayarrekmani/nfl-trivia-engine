@@ -176,6 +176,17 @@ def _grid_round(db: Session, challenge_id: uuid.UUID, user: Account | None) -> Q
     return q
 
 
+@router.post("/state", response_model=GridOut)
+def state(body: s.RevealIn, db: Db, user: User) -> GridOut:
+    """The grid on the table, for a page that reloaded (R925)."""
+    q = _grid_round(db, body.challenge_id, user)
+    if rounds.is_over(q):
+        _end(db, q)  # as in /finish: a newer round may have closed it without examples
+    out = GridOut.model_validate(_view(db, q))
+    db.commit()
+    return out
+
+
 @router.post("/guess", response_model=GuessOut)
 def guess(body: GuessIn, db: Db, user: User) -> GuessOut:
     if not (body.answer and body.answer.strip()) and not body.player_id:

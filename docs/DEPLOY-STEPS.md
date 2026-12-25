@@ -470,3 +470,44 @@ gh pr create --fill
 ```
 
 Merge it with the command in `CLAUDE.md`. Leave the database as it is: do not run `alembic downgrade`.
+
+## M. Turn on v1.7.0
+
+Do this after section L. Vercel and Render deploy `main` by themselves. Until you do M1, the screens work and
+only **Report this question** answers that it did not send.
+
+### M1. Upgrade the database
+
+Back up the database first: the `pg_dump` command in section F.
+
+1. Do steps 1 and 2 of section A. First run `git pull` in the project folder.
+2. Upgrade, then check. The last command must print `0019 (head)`:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m alembic upgrade head
+   .\.venv\Scripts\python.exe -m alembic current
+   ```
+
+3. Run `Remove-Item Env:DATABASE_URL`, then close the window.
+
+### M2. Lock the new table
+
+1. In Supabase open **SQL Editor**, paste the block from step 6 of section A and click **Run**.
+2. Run the query from step 7 of section A. It must return `0`.
+3. Run this. It must list one row with `relrowsecurity` set to `t`:
+
+   ```sql
+   select relname, relrowsecurity from pg_class
+   where relnamespace = 'public'::regnamespace and relname = 'question_reports';
+   ```
+
+### M3. Smoke test
+
+Press **Play**, answer, open **Report this question** and pick a reason. It says the report was saved.
+To read reports, run `.\.venv\Scripts\python.exe -m reports` in the window of M1, before step 3.
+
+### M4. Undo
+
+Undo the code with a pull request, as in L4, keeping the database files. Leave `question_reports` where it is: the
+old code ignores it. Do not run `alembic downgrade`. If the upgrade itself fails, restore the `pg_dump` of M1.
