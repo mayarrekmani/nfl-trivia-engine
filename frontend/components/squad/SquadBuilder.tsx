@@ -17,6 +17,12 @@ function Short({ name }: { name: string }) {
 
 /** The eight slots as a lineup board. Drag a card onto a slot with a mouse or a finger (the face is
  *  the handle on touch), or choose a slot and then a card. Every change is saved at once. */
+const ROLES: Record<string, string> = {
+  QB: "The quarterback throws the passes and counts for the most.", RB: "Running backs carry the ball.",
+  WR: "Receivers catch passes downfield.", TE: "The tight end blocks and catches.",
+  FLEX: "The flex takes an extra runner, receiver or tight end.", DEF: "The defender stands for your whole defense.",
+};
+
 export default function SquadBuilder({ onChange }: { onChange: () => void }) {
   const [squad, setSquad] = useState<Squad | null>(null);
   const [book, setBook] = useState<Collection | null>(null);
@@ -93,11 +99,16 @@ export default function SquadBuilder({ onChange }: { onChange: () => void }) {
     URL.revokeObjectURL(a.href);
   };
 
+  // the slot to work on next, in words: an empty one first, else the lowest rated
+  const gap = squad.slots.find((x) => !x.card) ?? [...squad.slots].sort((a, b) => a.card!.shown - b.card!.shown)[0];
+  const hint = gap && `Your ${gap.slot} slot ${gap.card ? `is your weakest link (${gap.card.shown}).` : "is empty."} ${ROLES[gap.slot.replace(/\d/, "")] ?? ""}`;
+
   return (
     <section className="builder stack" aria-labelledby="builder-h">
       <h2 id="builder-h">Your squad</h2>
       <p className="team-overall">Team overall <b className="num">{squad.overall}</b></p>
       {empty > 0 && <p><strong>Warning:</strong> {empty} empty {empty === 1 ? "slot counts" : "slots count"} as 0 power.</p>}
+      {hint && <p className="small">{hint}</p>}
       <div className="row">
         <button type="button" className="btn" disabled={busy} onClick={() => act(api.autoSquad, "Your best cards are in.")}>Generate my best team</button>
         <button type="button" className="btn ghost" disabled={busy} onClick={() => act(fromDream, "Loaded from your best Dream Team.")}>Start from my best Dream Team</button>

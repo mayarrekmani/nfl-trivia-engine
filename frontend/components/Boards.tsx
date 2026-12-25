@@ -78,6 +78,11 @@ export default function Boards() {
         </TableWrap>
       )}
       {you && <p>Your rank: <strong className="num">{you.rank}</strong> with <strong className="num">{you.score.toLocaleString("en-US")}</strong> points.</p>}
+      {you && !!board?.around?.length && (
+        <ul className="answers" aria-label="Around you">
+          {board.around.map((r) => <li key={r.username} className={r.username === you.username ? "mine" : undefined}><span>#{r.rank} {r.username}{r.username === you.username && " (you)"}</span> <span className="end num">{r.score.toLocaleString("en-US")}</span></li>)}
+        </ul>
+      )}
       {anonymous && <p><Link href="/account">Log in or create an account</Link> to appear here.</p>}
     </>
   );

@@ -75,7 +75,9 @@ def _overview(db: Session, row: PlayerProgress) -> dict[str, Any]:
         "caps": rewards.caps(row, "battle", _day()),
         "hand": _cards(db, battles.hand(db, row)) if row.id else [],
         "size": t.HAND,
-        "online": {"signed_in": row.account_id is not None} | battles.boards(db, row.id, _week())
+        "online": {"signed_in": row.account_id is not None}
+        | battles.boards(db, row.id, _week())
+        | {"recent": battles.recent(db, row.id) if row.id else []}
         if pvp
         else None,
     }

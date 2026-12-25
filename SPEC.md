@@ -379,9 +379,9 @@ Plan in PLAN.md; choices in docs/product-decisions.md and docs/phase8-decisions.
 - [x] R842 One Ultimate Run card shows rules, lives, completion, rank, time to reset and the prize; the play streak reminder has no pressure wording or countdown. Test: `daily.spec.ts`.
 
 ## Competitive polish (M6: HU-07)
-- [ ] R850 Card stats are labelled and readable everywhere, selection is obvious, and battles explain each round and match (deciding stat, margin, best card, rewards). Test: `battles.spec.ts, test_battles.py`.
-- [ ] R851 A season ends in a recap with record, standout cards, rewards and a next goal; squad hints explain roles in plain words and saves are confirmed. Test: `season.spec.ts, squad.spec.ts`.
-- [ ] R852 Leaderboards show your rank with neighbours, the last 20 battles and seasons are listed, and simulated balance results are in docs/balance.md. Test: `test_leaderboard.py, test_history.py`.
+- [x] R850 Card stats are labelled and readable everywhere, selection is obvious, and battles explain each round and match (deciding stat, margin, best card, rewards). Test: `recap.spec.ts, a11y.spec.ts`.
+- [x] R851 A season ends in a recap with record, standout cards, rewards and a next goal; squad hints explain roles in plain words and saves are confirmed. Test: `test_season.py, recap.spec.ts`.
+- [x] R852 Leaderboards show your rank with neighbours, the last 20 battles and seasons are listed, and simulated balance results are in docs/balance.md. Test: `test_leaderboard.py, test_pvp.py`.
 
 ## First session and measurement (M7)
 - [ ] R860 A new player is guided through one Easy round, its reward, the Starter pack and back to the hub with a next goal, on desktop and phone. Test: `newplayer.spec.ts`.

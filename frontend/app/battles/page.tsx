@@ -153,6 +153,12 @@ export default function Battles() {
           onSave={(ids) => void act(() => api.battleHand(ids)).then((v) => { if (v) setPicking(false); })} />}
       </section>
 
+      {!!online?.recent?.length && (
+        <details className="help">
+          <summary>Your last {online.recent.length} online {online.recent.length === 1 ? "battle" : "battles"}</summary>
+          <ul className="answers">{online.recent.map((r, i) => <li key={i}><span>{r.day}: {r.name}</span> <span className="end">{r.result === "won" ? "Won" : r.result === "lost" ? "Lost" : "Draw"}, +{r.trophies}</span></li>)}</ul>
+        </details>
+      )}
       <section className="stack" aria-label="Campaign stages">
         <h2>Campaign stages</h2>
         <ol className="ladder">

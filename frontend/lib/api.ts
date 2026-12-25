@@ -71,7 +71,7 @@ export interface DailyRun { session_id: string; step: number; lives: number; sco
 export interface DailyState { date: string; seconds_to_next: number; run: DailyRun | null; stats: Stats | null; streak: number | null; prizes: { id: string; day: string; rank: number }[] }
 export interface Profile extends Me { streak: number; standings: { mode: string; rank: number; score: number }[] }
 export interface BoardRow { rank: number; username: string; score: number; avatar?: Look | null }
-export interface Board { entries: BoardRow[]; you: BoardRow | null }
+export interface Board { entries: BoardRow[]; you: BoardRow | null; around?: Board['entries'] }
 export interface Share { id: string; mode: "daily" | "grid"; day: string; score: number; total: number }
 export type Career = Partial<Record<
   "games" | "passing_interceptions" | "passing_yards" | "passing_tds" | "rushing_yards" | "rushing_tds" |
@@ -187,6 +187,7 @@ export interface NextGame { game: number; round: string; playoff: boolean; oppon
 export interface Standing { name: string; you: boolean; wins: number; losses: number; rank: number }
 export interface Clutch { moments: string[]; asked: boolean; earned: boolean; open: Challenge | null }
 export interface SeasonView {
+  recap?: { number: number; wins: number; losses: number; champion: boolean; rewards: { coins: number; xp: number; training: number }; standouts: { name: string; margin: number }[] };
   season: null | { number: number; difficulty: Level; wins: number; losses: number; playoff_wins_needed: number; next: NextGame; standings: Standing[];
     games: { game: number; round: string; opponent: string; home: boolean; won: boolean; score: [number, number] }[] };
   history: { number: number; status: "active" | "finished" | "abandoned"; wins: number; losses: number; champion: boolean }[];
@@ -204,7 +205,7 @@ export interface Battle {
 export interface Ranked { rank: number; name: string; trophies: number; you: boolean }
 export interface BattleView {
   stages: number; cleared: Record<string, number>; next: number; bosses: Record<string, string>; battle: Battle | null; caps: Caps;
-  hand: BattleCard[]; size: number; online: { signed_in: boolean; trophies: number; week: Ranked[]; all: Ranked[] } | null;
+  hand: BattleCard[]; size: number; online: { recent?: { name: string; result: string; trophies: number; day: string }[]; signed_in: boolean; trophies: number; week: Ranked[]; all: Ranked[] } | null;
 }
 export interface StatLine { label: string; value: number }
 export interface UCard extends UCardSummary {

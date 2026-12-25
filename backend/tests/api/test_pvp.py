@@ -151,3 +151,17 @@ def test_R692_before_the_migration_everyone_practises(client, db, catalogue, mon
     share(alice)
     assert match(alice)["kind"] == "practice"
     assert ok(alice.get("/battles"))["online"]["week"] == []
+
+
+def test_R852_recent_battles_list_names_and_results_only(
+    client, db, catalogue, monkeypatch
+) -> None:
+    alice, _ = account(client, db, catalogue, "alice_r")
+    bob, bob_id = account(client, db, catalogue, "bob_r")
+    share(bob)
+    always(monkeypatch, "you")
+    play_out(alice, {}, match(alice))
+    (got,) = ok(alice.get("/battles"))["online"]["recent"]
+    assert (got["name"], got["result"], got["trophies"]) == ("bob_r", "won", t.TROPHIES["won"])
+    assert set(got) == {"name", "result", "trophies", "day"} and str(bob_id) not in str(got)
+    assert ok(bob.get("/battles"))["online"]["recent"] == []

@@ -14,3 +14,4 @@
 ## Deferred
 | Item | Why |
 |---|---|
+| Expert opponents stronger than hard (docs/balance.md) | Balance change; needs play data first |
