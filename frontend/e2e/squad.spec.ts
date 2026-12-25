@@ -34,7 +34,7 @@ test("R680 a card dragged by its face onto a slot, by mouse or finger", async ({
   await builder(page);
   const card = page.locator(".tray-card").first();
   const position = (await card.locator(".small").innerText()).split(" ")[0];
-  const slot = { QB: "QB", RB: "RB1", WR: "WR1", TE: "TE" }[position] ?? "DEF";
+  const slot = { QB: "QB", RB: "RB1", FB: "RB1", WR: "WR1", TE: "TE" }[position] ?? "DEF";
   const target = page.locator(`[data-slot="${slot}"]`);
   await target.scrollIntoViewIfNeeded();
   if (info.project.name === "mobile") {
