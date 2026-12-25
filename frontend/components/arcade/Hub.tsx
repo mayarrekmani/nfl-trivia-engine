@@ -46,8 +46,9 @@ export default function Hub({ children }: { children?: React.ReactNode }) {
     <>
     <section className="card hub quick" aria-label="Quick start">
       <button type="button" className="btn play-random" onClick={play}>{p?.rounds ? "Continue playing" : "Play"}</button>
+      {p && !p.rounds && <p><strong>Start here:</strong> one Easy round, about a minute. It pays XP and coins.</p>}
       <DifficultyPicker />
-      {starter && <p><Link href="/packs">Open your first pack!</Link> A free Starter pack is waiting.</p>}
+      {starter && <p>{!!p?.rounds && <strong>Next goal: </strong>}<Link href="/packs">Open your first pack!</Link> A free Starter pack is waiting.</p>}
     </section>
     {children}
     <Today />

@@ -14,7 +14,7 @@ const CARDS: { icon: IconName; title: string; text: string }[] = [
   { icon: "book", title: "Cards and your album", text: "Every card goes into your sticker album. Extra copies turn into upgrades." },
   { icon: "swords", title: "Season and Battles", text: "Field a squad from your cards, play a full season, or send cards head to head." },
   { icon: "calendar", title: "The daily challenge", text: "One hard run with three lives, the same for everyone. It pays the most XP and coins, and the day's top three win an Ultimate pack." },
-  { icon: "podium", title: "The leaderboard", text: "Make an account to put your scores on the board. That is all you need: huddle up!" },
+  { icon: "podium", title: "The leaderboard", text: "Make an account to put your scores on the board. That is all you need. We count only daily totals, such as packs opened, with no third-party analytics or trackers: huddle up!" },
 ];
 
 const seen = () => { try { return localStorage.getItem(SEEN) !== null; } catch { return true; } };

@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Card, CardInventory, PlayerProgress, Question, UserAnswer, XpAward
+from app.engine import counts
 from app.engine import tuning as t
 from app.nfl import cardview, positions
 from app.nfl.dreamteam import SLOTS
@@ -45,6 +46,7 @@ def save(db: Session, row: PlayerProgress, slots: dict[str, str | None]) -> None
         if at not in SLOTS[slot]:
             raise PackError(422, f"{slot} takes {', '.join(SLOTS[slot])}")
     row.state = row.state | {"squad": {s: filled.get(s) for s in ORDER}}
+    counts.count(db, "squad_saved")
 
 
 def view(db: Session, row: PlayerProgress) -> dict[str, Any]:

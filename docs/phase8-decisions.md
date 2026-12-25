@@ -9,3 +9,4 @@
 | PD4 | Vibrate moved from the status strip into the menu | It is a setting, and the strip needed the room for coins, daily run and packs |
 | PD6 | Daily goals are picked per day, the same for everyone, and pay coins only; no new table, the wallet's unique (reason, ref) makes a claim once | A per-player pick would let a guest claim one set and then, after signing up, another |
 | PD5 | Duplicates stay as they are: nothing converts without the player choosing it (docs/game-design.md). The reveal now says which cards are duplicates and what each would give | Auto-conversion would discard cards the player may want to keep |
+| PD7 | Counters hold only what the game's rows cannot tell; first rounds, returns, depth, coins and packs are computed by `report` from existing rows. Until migration 0018 runs, nothing is counted and nothing breaks | No duplicated data, and main deploys before the owner migrates |

@@ -22,7 +22,7 @@ from app.db.models import (
     Card,
     PlayerProgress,
 )
-from app.engine import clock, quests
+from app.engine import clock, counts, quests
 from app.engine import daily as calendar
 from app.engine import tuning as t
 from app.nfl import matchup, positions, rewards, season
@@ -148,6 +148,7 @@ def _open(
         "touched": clock.now().isoformat(),
     }
     db.add(mine)
+    counts.count(db, "battle_started")
     db.flush()
     return mine
 
@@ -316,6 +317,7 @@ def _finish(
             earned.append("upgraded_win")
         row.state = quests.unlock(row.state, earned, day)
     row.state = row.state | {"fought": day.isoformat()}  # today's goals
+    counts.count(db, "battle_finished")
     paid = rewards.pay(db, row, "battle", now["id"], day, (coins, xp, training), pack)
     return out | {"rewards": paid}
 

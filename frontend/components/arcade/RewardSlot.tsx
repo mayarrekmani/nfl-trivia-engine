@@ -44,6 +44,12 @@ export default function RewardSlot({ id }: { id?: string }) {
         {mine.correct > 0 && !mine.xp ? " This mode's daily XP is used up, so it pays again tomorrow." : ""}
       </p>
       <XpBar p={p} />
+      {p.rounds === 1 && (
+        <p className="earned">
+          Your first reward: XP raises your level, and coins buy player card packs.{" "}
+          <Link href="/">Back to the hub for your next goal</Link>
+        </p>
+      )}
       <p className="small">
         Level {p.level}, {p.title}. {p.level_need ? `${p.level_need - p.level_xp} XP to level ${p.level + 1}${p.next_gift ? ` and ${giftText(p.next_gift)}` : ""}.` : "Top level."}
         {hasAvatar && p.next_unlock ? ` New mascot part at level ${p.next_unlock}.` : ""}
