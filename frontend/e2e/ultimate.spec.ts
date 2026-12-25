@@ -77,6 +77,7 @@ test("R231 the pack page shows price, guarantee and odds first, and the reveal c
   // every rarity and both odds columns fit without sideways scrolling
   expect(await page.getByRole("table").evaluate((t) => t.scrollWidth - t.parentElement!.clientWidth)).toBeLessThanOrEqual(0);
   await page.getByRole("button", { name: "Buy for 100 coins" }).click();
+  await page.getByRole("button", { name: "Yes, buy it" }).click();
   const opening = page.getByRole("dialog", { name: "Your pack" });
   await expect(opening.locator(".foil-pack")).toBeVisible(); // the charge, before any card
   await expect(opening.getByText("Test Player 1")).toHaveCount(0);
@@ -104,6 +105,7 @@ test("R231 a player without enough coins cannot buy, and reduced motion shows ev
   await page.route("**/packs/standard/buy", api({ coins: 400, replay: false, cards: CARDS }));
   await page.reload();
   await page.getByRole("button", { name: "Buy for 100 coins" }).click();
+  await page.getByRole("button", { name: "Yes, buy it" }).click();
   await expect(page.locator(".pack-card")).toHaveCount(3);
   await expect(page.locator(".foil-pack.charge")).toHaveCount(0);
 });

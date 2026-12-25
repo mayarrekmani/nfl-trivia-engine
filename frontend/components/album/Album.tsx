@@ -1,4 +1,5 @@
 "use client";
+import Rarity from "@/components/card/Rarity";
 import { useRef, useState } from "react";
 import type { AlbumPage, AlbumSlot, OwnedCard } from "@/lib/api";
 
@@ -32,7 +33,7 @@ export function Slot({ slot, card, fresh, order, onZoom }: { slot: AlbumSlot; ca
       {card.quantity > 1 && <span className="slot-dup">x{card.quantity}</span>}
       <b className="slot-rating">{card.shown}</b>
       <span className="slot-name">{card.display_name}</span>
-      <span className="slot-meta">{card.position}, {card.rarity}</span>
+      <span className="slot-meta">{card.position}, <Rarity rarity={card.rarity} /></span>
       {fresh && <span className="slot-new">NEW</span>}
       <button type="button" className="slot-open" onClick={() => onZoom(card.card_id)}
         aria-label={`Slot ${slot.no}, ${card.display_name}, owned${card.quantity > 1 ? `, ${card.quantity} copies` : ""}${fresh ? ", new" : ""}`} />

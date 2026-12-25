@@ -21,16 +21,20 @@ from app.nfl import cardview
 log = logging.getLogger(__name__)
 
 
-def grant(db: Session, pid: uuid.UUID, card_ids: list[str], source: str) -> None:
-    """Add one copy of each card; a card already held gains a copy and keeps its first source."""
+def grant(db: Session, pid: uuid.UUID, card_ids: list[str], source: str) -> list[bool]:
+    """Add one copy of each card; a card already held gains a copy and keeps its first source.
+    Returns, per card, whether it was the player's first copy."""
+    new = []
     for cid in card_ids:
         ins = insert(CardInventory).values(progress_id=pid, card_id=cid, source=source)
-        db.execute(
+        held = db.scalar(
             ins.on_conflict_do_update(
                 index_elements=["progress_id", "card_id"],
                 set_={"quantity": CardInventory.quantity + 1},
-            )
+            ).returning(CardInventory.quantity)
         )
+        new.append(held == 1)
+    return new
 
 
 def starter_ids(pool: list[Card], seed: str) -> list[str]:

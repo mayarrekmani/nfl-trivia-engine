@@ -5,6 +5,7 @@ import Boards from "@/components/Boards";
 import History from "@/components/History";
 import Trophies from "@/components/match/Trophies";
 import Skeleton from "@/components/Skeleton";
+import Rarity from "@/components/card/Rarity";
 import TableWrap from "@/components/TableWrap";
 import { api, type Lineup, type OwnedCard, type SeasonView, type Trophy } from "@/lib/api";
 import { useArcade } from "@/lib/arcade";
@@ -61,7 +62,7 @@ function Records() {
         {rarest.length > 0 && (
           <section aria-labelledby="rare-h"><h2 id="rare-h">Rarest cards</h2>
             <ul className="utiles">{rarest.map((c) => (
-              <li key={c.card_id} className="utile"><b>{c.rating}</b> {c.display_name} <span className="small">{c.position}, {c.rarity}, {c.series}</span></li>
+              <li key={c.card_id} className="utile"><b>{c.rating}</b> {c.display_name} <span className="small">{c.position}, <Rarity rarity={c.rarity} />, {c.series}</span></li>
             ))}</ul></section>
         )}
         {top.length > 0 && (

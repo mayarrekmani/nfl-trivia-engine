@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import UltimateCard from "@/components/card/UltimateCard";
-import { api, type UCard, type UCardSummary } from "@/lib/api";
+import { api, type Opened, type UCard, type UCardSummary } from "@/lib/api";
 import { cue, hush } from "@/lib/sound";
 
 const RARITIES = ["Common", "Uncommon", "Rare", "Elite", "Iconic"];
@@ -14,7 +14,8 @@ const focus = (el: HTMLElement | null) => el?.focus({ preventScroll: true });
 
 /** The full-screen opening. The server already decided and saved every card; this only shows them.
  *  The shake and glow follow the best rarity in the pack. */
-export default function Opening({ cards, onDone }: { cards: UCardSummary[]; onDone: () => void }) {
+export default function Opening({ opened, onDone }: { opened: Opened; onDone: () => void }) {
+  const cards = opened.cards;
   const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [phase, setPhase] = useState<"charge" | "burst" | "one" | "all">(() => (calm() ? "all" : "charge"));
   const [at, setAt] = useState(0);
@@ -34,6 +35,9 @@ export default function Opening({ cards, onDone }: { cards: UCardSummary[]; onDo
   }, [phase]);
   useEffect(() => { if (phase === "one") cue(rank(cards[at]) >= 3 ? "levelup" : "reveal"); }, [phase, at, cards]);
 
+  const mark = (c: Opened["cards"][number]) => c.new === undefined ? null : (
+    <p className={`pack-mark${c.new ? " new" : ""}`}>{c.new ? "NEW" : `Duplicate: ${c.points} training points if converted`}</p>
+  );
   const card = (c: UCardSummary) => full[c.card_id]
     ? <UltimateCard card={full[c.card_id]} />
     : <p className="pack-plain"><b>{c.rating}</b> {c.display_name} <span className="small">{c.position}, {c.rarity}</span></p>;
@@ -48,6 +52,7 @@ export default function Opening({ cards, onDone }: { cards: UCardSummary[]; onDo
         {phase === "one" && (
           <>
             <p role="status">Card {at + 1} of {cards.length}: {cards[at].display_name}, {cards[at].rarity}</p>
+            {mark(cards[at])}
             <div key={at} className={`opening-card r-${cards[at].rarity.toLowerCase()}`}>{card(cards[at])}</div>
             <button type="button" className="btn" ref={focus} key={`n${at}`} onClick={() => (at + 1 < cards.length ? setAt(at + 1) : setPhase("all"))}>
               {at + 1 < cards.length ? "Next card" : "See them all"}
@@ -56,8 +61,12 @@ export default function Opening({ cards, onDone }: { cards: UCardSummary[]; onDo
         )}
         {phase !== "all" ? <button type="button" className="btn ghost" onClick={() => { hush(); setPhase("all"); }}>Skip</button> : (
           <>
-            <ul className="pack-row">{cards.map((c, i) => <li key={i} className="pack-card" data-name={c.display_name}>{card(c)}</li>)}</ul>
+            <ul className="pack-row">{cards.map((c, i) => <li key={i} className="pack-card" data-name={c.display_name}>{card(c)}{mark(c)}</li>)}</ul>
             <p>All cards are yours. <a href="/collection">Stick them in your album</a>.</p>
+            <p className="num">
+              {opened.owned !== undefined && `Collection: ${opened.owned} of ${opened.total} cards. `}Coins left: {opened.coins}.
+              {cards.some((c) => c.new === false) && " Convert duplicates in your album when you like; nothing is converted for you."}
+            </p>
             <button type="button" className="btn" ref={focus} onClick={() => box.current?.close()}>Done</button>
           </>
         )}

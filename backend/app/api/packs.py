@@ -1,15 +1,17 @@
 """Coins and packs (H6, flag `packs`). The client sends a pack name and an idempotency key only."""
 
+import uuid
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.api.deps import Db, User, require
 from app.api.progress import Anon, _row
-from app.db.models import Card, PlayerProgress
+from app.db.models import Card, CardInventory, PlayerProgress
 from app.engine import clock
 from app.engine import daily as calendar
+from app.engine import tuning as t
 from app.nfl import cardview, packs, prizes
 
 router = APIRouter(prefix="/packs", dependencies=[Depends(require("packs"))])
@@ -34,14 +36,22 @@ def read(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
     }
 
 
-def _opened(db: Db, got: dict[str, Any]) -> dict[str, Any]:
+def _opened(db: Db, pid: uuid.UUID, got: dict[str, Any]) -> dict[str, Any]:
     cards = {
         c.card_id: c for c in db.scalars(select(Card).where(Card.card_id.in_(got["card_ids"])))
     }
+    out = [cardview.summary(cards[i]) for i in got["card_ids"]]
+    # a replayed request cannot say what was new then, so it says nothing
+    for card, new in zip(out, got.get("new", []), strict=False):
+        card["new"] = new
+        card["points"] = 0 if new else t.TRAINING_POINTS[t.RARITIES.index(card["rarity"])]
+    held = select(func.count()).select_from(CardInventory).where(CardInventory.progress_id == pid)
     return {
         "coins": got["coins"],
         "replay": got["replay"],
-        "cards": [cardview.summary(cards[i]) for i in got["card_ids"]],
+        "cards": out,
+        "owned": db.scalar(held),
+        "total": db.scalar(select(func.count()).select_from(Card)),
     }
 
 
@@ -54,7 +64,7 @@ def open_free(key: str, db: Db, user: User, x_player: Anon = None) -> dict[str, 
     except packs.PackError as e:
         db.rollback()
         raise HTTPException(e.status, e.message) from None
-    out = _opened(db, got)
+    out = _opened(db, row.id, got)
     db.commit()
     return out
 
@@ -75,6 +85,6 @@ def buy(
     except packs.PackError as e:
         db.rollback()
         raise HTTPException(e.status, e.message) from None
-    out = _opened(db, got)
+    out = _opened(db, row.id, got)
     db.commit()
     return out
