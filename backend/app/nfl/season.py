@@ -158,6 +158,7 @@ def finish(
             row.state = quests.unlock(row.state, ["champion"], day)
     else:
         season.status = "finished"
+    row.state = row.state | {"seasoned": day.isoformat()}  # today's goals
     paid = rewards.pay(
         db, row, "season", f"{season.id.hex}:{number}", day, (due[0], due[1], due[2]), pack
     )

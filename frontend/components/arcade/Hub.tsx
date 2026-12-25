@@ -8,6 +8,7 @@ import { useModes } from "@/lib/useModes";
 import { useMeta } from "@/lib/useMeta";
 import DifficultyPicker from "../DifficultyPicker";
 import Quests from "./Quests";
+import Today from "./Today";
 import XpBar from "./XpBar";
 
 const RANDOM = ["/who", "/roulette", "/detective", "/grid"];
@@ -49,6 +50,7 @@ export default function Hub({ children }: { children?: React.ReactNode }) {
       {starter && <p><Link href="/packs">Open your first pack!</Link> A free Starter pack is waiting.</p>}
     </section>
     {children}
+    <Today />
     {p && (
       <section className="card hub" aria-label="Your game">
           <h2>Level {p.level}, {p.title}</h2>

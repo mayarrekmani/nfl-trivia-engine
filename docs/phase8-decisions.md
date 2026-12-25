@@ -7,4 +7,5 @@
 | PD2 | "New!" tags show only after the player has finished a round | On a first visit every tile carried one, so it said nothing |
 | PD3 | One header pattern: three groups (Play, Collect, Compete) as lists on wide screens and inside Menu on phones; no bottom bar | The score bar already owns the bottom of a phone screen |
 | PD4 | Vibrate moved from the status strip into the menu | It is a setting, and the strip needed the room for coins, daily run and packs |
+| PD6 | Daily goals are picked per day, the same for everyone, and pay coins only; no new table, the wallet's unique (reason, ref) makes a claim once | A per-player pick would let a guest claim one set and then, after signing up, another |
 | PD5 | Duplicates stay as they are: nothing converts without the player choosing it (docs/game-design.md). The reveal now says which cards are duplicates and what each would give | Auto-conversion would discard cards the player may want to keep |

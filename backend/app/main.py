@@ -27,6 +27,7 @@ from app.api import (
     reference,
     season,
     squad,
+    today,
     ultimate,
     upgrades,
 )
@@ -51,6 +52,7 @@ app.include_router(dreamteam.router)
 app.include_router(grid.router)
 app.include_router(daily.router)
 app.include_router(daily.share)
+app.include_router(today.router)
 app.include_router(accounts.router)
 app.include_router(accounts.public)
 app.include_router(progress.router)

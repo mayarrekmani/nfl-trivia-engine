@@ -61,6 +61,7 @@ export default function RewardSlot({ id }: { id?: string }) {
           <Link href="/packs">Packs</Link>
         </p>
       )}
+      {mine.collection && mine.collection.total > 0 && <p className="small num">Collection: {mine.collection.owned} of {mine.collection.total} cards.</p>}
       <RewardsHelp />
     </div>
   );

@@ -39,6 +39,11 @@ export default function Daily() {
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [streak, setStreak] = useState(0);
   const [sid, setSid] = useState<string>();
+  const [rank, setRank] = useState<number | null>(null);
+  const over = !!run?.over;
+  useEffect(() => { // only signed-in players rank; a failed read just leaves the line out
+    if (over && signedIn()) api.board("daily", "daily").then((b) => setRank(b.you?.rank ?? null), () => {});
+  }, [over]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
 
@@ -104,6 +109,11 @@ export default function Daily() {
             </section>
           ))}
           <h2>Ultimate Run</h2>
+          <ul className="rules">
+            <li>Hard questions, three lives, one guess each, no end. Everyone gets the same run today.</li>
+            <li>{run?.over ? <strong>Done for today.</strong> : run ? <strong>In progress.</strong> : <strong>Not played yet today.</strong>} It pays the most XP and coins.</li>
+            <li>Prize: the top three scores of the day each get one Ultimate pack, settled after midnight New York time. Only signed-in players are ranked.</li>
+          </ul>
           {run && !run.over && (
             <p className="row num" role="status">
               <span className="chip">Lives {run.lives} of 3</span>
@@ -113,7 +123,6 @@ export default function Daily() {
           )}
           {!round && !run?.over && (
             <section className="card">
-              <p>Hard questions, three lives, one guess each, and no end. Everyone gets the same run today. It pays the most XP and coins, and the top three win an Ultimate pack.</p>
               <div><button type="button" className="btn" data-next onClick={play} disabled={busy}>{run ? "Carry on" : "Start the run"}</button></div>
             </section>
           )}
@@ -122,6 +131,7 @@ export default function Daily() {
             <section className="card stack" aria-labelledby="done-h">
               <h3 id="done-h">Today&apos;s run: {run.score.toLocaleString("en-US")} points</h3>
               <p>{run.correct} correct of {run.step}.</p>
+              <p>{rank !== null ? <>Your rank today: <strong className="num">#{rank}</strong>{rank <= 3 ? ", in a prize place so far" : ""}.</> : signedIn() ? "Score a point to be ranked." : <><Link href="/account">Log in</Link> before your next run to be ranked.</>}</p>
               <ShareResult sessionId={sid} kind="daily" title={`${APP_NAME} Daily`} marks={marks} />
               <p><Link href="/leaderboard">See the leaderboard</Link></p>
             </section>

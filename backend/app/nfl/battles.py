@@ -314,6 +314,7 @@ def _finish(
         if any(c["level"] for c in now["hand"]):
             earned.append("upgraded_win")
         row.state = quests.unlock(row.state, earned, day)
+    row.state = row.state | {"fought": day.isoformat()}  # today's goals
     paid = rewards.pay(db, row, "battle", now["id"], day, (coins, xp, training), pack)
     return out | {"rewards": paid}
 
