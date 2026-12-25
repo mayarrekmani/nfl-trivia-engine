@@ -28,6 +28,8 @@
 @media (prefers-reduced-motion: reduce) { :root { --dur: .01ms; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; } *:not(.ucard-side), *::before, *::after { transition: none !important; } }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* the scrollbar arriving as a page fills must not move the centred content (R870) */
+html { scrollbar-gutter: stable; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 var(--font-text); min-height: 100dvh; display: flex; flex-direction: column; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 800; letter-spacing: .01em; margin: 0; }
 h1 { font-size: var(--t-h1); line-height: 1; }
