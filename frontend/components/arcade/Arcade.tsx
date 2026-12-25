@@ -40,15 +40,7 @@ export function confetti(canvas: HTMLCanvasElement) {
 
 /** HUD, announcer banners, confetti and the "Enter for next" key. Renders nothing visible while the arcade is off. */
 export default function Arcade() {
-  const { on, progress: p, reward } = useArcade();
-  const [toasts, setToasts] = useState<string[]>([]);
-  useEffect(() => {
-    const got = [...(reward?.achievements ?? []).map((a) => `Achievement: ${a}`), ...(reward?.quests ?? []).map((q) => `Quest done: ${q}`)];
-    if (!got.length) return;
-    setToasts(got); // eslint-disable-line react-hooks/set-state-in-effect
-    const gone = window.setTimeout(() => setToasts([]), 4000);
-    return () => clearTimeout(gone);
-  }, [reward]);
+  const { on, progress: p } = useArcade();
   const [banner, setBanner] = useState<{ text: string; n: number } | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const features = useMeta()?.features;
@@ -107,7 +99,6 @@ export default function Arcade() {
           </div>
         </section>
       )}
-      <div className="toasts" role="status">{toasts.map((t) => <p key={t} className="toast">{t}</p>)}</div>
       {banner && <div key={banner.n} className="banner" aria-hidden="true">{banner.text}</div>}
       <canvas ref={canvas} className="confetti" aria-hidden="true" />
       <Gifts confetti={confetti} />

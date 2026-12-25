@@ -102,6 +102,8 @@ class Reward(BaseModel):
     card_bonus: list[CardBonus] = []  # for named players whose card is owned
     quests: list[str] = []  # just finished
     coins: int = 0  # paid for this round (flag `packs`)
+    points: int = 0  # the score of this round's accepted answers
+    day_up: bool = False  # this round was the first of the day and moved the day streak
     coins_total: int | None = None
     gifts: list[Gift] = []  # one per level reached by this round
     streak_pack: str | None = None  # title of a surprise pack now waiting
@@ -308,6 +310,7 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
         return Reward(xp=0, correct=0, level_up=False, progress=read(db, user, x_player))
     row = _row(db, user, x_player)
     before = progress.level(row.state["xp"])[0]
+    day_before = row.state["days"]["last"]
     mode = sess.mode
     run = mode == "daily" and daily.step_of(q) is not None
     if run and _step_paid(db, row, q):  # the same step, replayed from a fresh session
@@ -360,8 +363,13 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
             surprise = gifts.streak_pack(row, q.id.hex)
         db.flush()
         total = packs.balance(db, row.id)
+    points = db.scalar(
+        select(func.coalesce(func.sum(UserAnswer.points), 0)).where(UserAnswer.question_id == q.id)
+    )
     out = Reward(
         coins=coins,
+        points=int(points or 0),
+        day_up=row.state["days"]["last"] != day_before,
         card_bonus=[CardBonus.model_validate(b) for b in bonus],
         coins_total=total,
         gifts=[Gift.model_validate(g) for g in got],

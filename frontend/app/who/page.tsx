@@ -45,7 +45,7 @@ export default function Who() {
           )}
           {ended && (
             <div className="a-input">
-              <Reveal challengeId={c.challenge_id} reveal={g.reveal} headshotUrl={c.headshot_url} nextBusy={g.busy} onNext={g.next} onAgain={g.reset}
+              <Reveal outcome={g.outcome} challengeId={c.challenge_id} reveal={g.reveal} headshotUrl={c.headshot_url} nextBusy={g.busy} onNext={g.next} onAgain={g.reset}
                 summary={g.named > 0 ? "You named the player." : g.expired ? "Time. The round is over." : "Here is who it was."} />
             </div>
           )}

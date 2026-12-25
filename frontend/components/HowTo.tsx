@@ -9,7 +9,7 @@ export const SEEN = "huddle-howto";
 
 const CARDS: { icon: IconName; title: string; text: string }[] = [
   { icon: "star", title: `Welcome to ${APP_NAME}`, text: "Football trivia from real player data. Pick any mode on the home page: name the player, work out the mystery career, fill the grid or build a dream team." },
-  { icon: "flame", title: "XP, levels and streaks", text: "Right answers earn XP and coins. Every level gives a gift, and a hot streak can drop a free pack." },
+  { icon: "flame", title: "XP, levels and streaks", text: "Right answers earn XP and coins. Every level gives a gift, and a hot streak can drop a free pack. Each mode has a daily XP limit; nothing is ever taken away." },
   { icon: "pack", title: "Coins and packs", text: "Spend coins on packs of player cards. You start with a free one. Coins pile up with no limit." },
   { icon: "book", title: "Cards and your album", text: "Every card goes into your sticker album. Extra copies turn into upgrades." },
   { icon: "swords", title: "Season and Battles", text: "Field a squad from your cards, play a full season, or send cards head to head." },

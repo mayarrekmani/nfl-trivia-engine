@@ -18,7 +18,8 @@ Original, football-inspired, drawn in code. Tokens live in `frontend/app/globals
 | Card and panel | `.card`, `.card.over` | first-down line draws in |
 | Badge and label | `.badge`, `.chip` | |
 | Modal | native `<dialog>` | Escape and backdrop |
-| Toast and banner | `.toast`, `.banner` | never take a click |
+| Announcer banner | `.banner` | never takes a click |
+| Round end | `Reveal` (verdict) and `arcade/RewardSlot` (summary) | right, wrong, time up, gave up |
 | Tabs | `.tabs` with `role="tablist"` | arrow keys |
 | Progress | `XpBar`, native `<progress>` | |
 | Loading, empty, error | `Skeleton`, `.empty`, `ErrorPanel`, `app/error.tsx`, `app/not-found.tsx` | |

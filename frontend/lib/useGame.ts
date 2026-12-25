@@ -184,5 +184,6 @@ export function useGame(mode: Mode) {
   const retry = useCallback(() => retryFn.current?.(), []);
 
   const named = reveal?.accepted ? reveal.accepted.length : Math.max(0, (stats?.correct ?? 0) - base); // from the server, not local tries
-  return { named, expired, expire, phase, challenge, stats, settings, tries, last, reveal, offsetMs, busy, error, generate, next, submit, giveUp, reset, retry };
+  const outcome = expired ? "timeout" as const : named > 0 ? "right" as const : last?.round_over ? "wrong" as const : "gaveup" as const;
+  return { outcome, named, expired, expire, phase, challenge, stats, settings, tries, last, reveal, offsetMs, busy, error, generate, next, submit, giveUp, reset, retry };
 }

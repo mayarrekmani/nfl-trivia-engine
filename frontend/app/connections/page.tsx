@@ -13,7 +13,7 @@ const DAILY = "nfl-trivia-daily-connections"; // localStorage: today's one stays
 export default function Connections() {
   const hasDaily = useMeta()?.features?.includes("daily");
   const [c, setC] = useState<Challenge | null>(null);
-  const [over, setOver] = useState<{ reveal: RevealData; summary: string } | null>(null);
+  const [over, setOver] = useState<{ reveal: RevealData; summary: string; won: boolean } | null>(null);
   const [difficulty, setDifficulty] = useLevel<string>("medium");
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,7 +42,7 @@ export default function Connections() {
     if (!c) return;
     const r = await api.validate(c.challenge_id, { answer: option });
     if (!r.reveal) return;
-    setOver({ reveal: r.reveal, summary: r.result === "correct" ? "Correct." : "Wrong." });
+    setOver({ reveal: r.reveal, summary: r.result === "correct" ? "Correct." : "Wrong.", won: r.result === "correct" });
     // prepare the next round while the result is read (R620)
     ahead.current = api.connections({ difficulty, session_id: c.session_id, ahead: true }).catch(() => {});
   });
@@ -69,7 +69,7 @@ export default function Connections() {
         <div className="stack dream">
           <ChallengeCard key={`card-${c.challenge_id}`} challenge={c} />
           <ConnectionsRound challenge={c} busy={busy} onPick={over ? undefined : pick} />
-          {over && <Reveal key={c.challenge_id} challengeId={c.challenge_id} reveal={over.reveal} summary={over.summary} nextBusy={busy} onNext={() => void start()} />}
+          {over && <Reveal outcome={over.won ? "right" : "wrong"} key={c.challenge_id} challengeId={c.challenge_id} reveal={over.reveal} summary={over.summary} nextBusy={busy} onNext={() => void start()} />}
         </div>
       )}
     </>
