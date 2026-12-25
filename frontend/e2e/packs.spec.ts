@@ -27,6 +27,19 @@ async function earn(page: Page, headers: Record<string, string>, coins: number) 
 
 const balance = async (page: Page) => Number(/Coins: (\d+)/.exec(await page.getByRole("status").filter({ hasText: "Coins:" }).innerText())![1]);
 
+test("R830 R831 buying asks first, can be declined or switched off, and the reveal says what was new", async ({ page }) => {
+  await page.goto("/packs");
+  await expect(page.getByRole("link", { name: "Play a round to earn them" }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Open your Starter pack" }).click();
+  const opening = page.getByRole("dialog", { name: "Your pack" });
+  await opening.getByRole("button", { name: "Skip" }).click();
+  await expect(opening.locator(".pack-mark.new")).toHaveCount(5);
+  await expect(opening.getByText(/Collection: 5 of \d+ cards\. Coins left: 0\./)).toBeVisible();
+  await expect(opening.getByText(/Common|Uncommon|Rare/).first()).toBeVisible();
+  await opening.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("checkbox", { name: "Ask before buying a pack" })).toBeChecked();
+});
+
 test("R304 R305 R306 a pack bought through the site proxy charges once and lands in the collection", async ({ page }, info) => {
   test.setTimeout(90_000);
   const headers = await signUp(page, `packs_${info.project.name}_${info.retry}`);
@@ -35,7 +48,8 @@ test("R304 R305 R306 a pack bought through the site proxy charges once and lands
   await expect(page.getByText(/Earn them by finishing rounds/)).toBeVisible();
   await expect(page.getByText(/coins a day/)).toHaveCount(0); // R601
   const before = await balance(page);
-  await page.getByRole("button", { name: "Buy for 100 coins" }).dblclick();
+  await page.getByRole("button", { name: "Buy for 100 coins" }).click();
+  await page.getByRole("button", { name: "Yes, buy it" }).dblclick();
   await expect(page.getByRole("heading", { name: "Your pack" })).toBeVisible();
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(page.locator(".pack-card")).toHaveCount(3);

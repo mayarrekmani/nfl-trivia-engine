@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ErrorPanel from "@/components/ErrorPanel";
 import Skeleton from "@/components/Skeleton";
@@ -8,6 +9,8 @@ import { cue } from "@/lib/sound";
 import Opening from "@/components/packs/Opening";
 import { useMeta } from "@/lib/useMeta";
 import { forgetOwned } from "@/lib/useOwned";
+
+const NO_ASK = "huddle-buy-without-asking";
 
 export default function Packs() {
   const features = useMeta()?.features;
@@ -19,6 +22,14 @@ export default function Packs() {
   const title = useRef<HTMLHeadingElement>(null); // the focus comes back here from the opening
   const load = () => { void api.shop().then((s) => { setShop(s); setError(null); }, (e: ApiError) => setError(e)); };
   useEffect(load, []);
+
+  const [asking, setAsking] = useState<Pack | null>(null);
+  const [ask, setAsk] = useState(true);
+  useEffect(() => { setAsk(localStorage.getItem(NO_ASK) === null); }, []); // eslint-disable-line react-hooks/set-state-in-effect
+  const remember = (on: boolean) => {
+    setAsk(on);
+    if (on) localStorage.removeItem(NO_ASK); else localStorage.setItem(NO_ASK, "1");
+  };
 
   if (features && !features.includes("packs")) return <><h1>Packs</h1><p>Packs are not switched on yet.</p></>;
   if (!shop) return <div className="stack loading-page"><h1>Packs</h1>{error ? <ErrorPanel error={error} onRetry={load} /> : <Skeleton lines={4} />}</div>;
@@ -39,6 +50,7 @@ export default function Packs() {
     setBusy(false);
   };
   const buy = (p: Pack) => {
+    setAsking(null);
     key.current ??= crypto.randomUUID();
     return open(async () => { const got = await api.buyPack(p.pack, key.current!); key.current = null; cue("buy"); return got; }, () => { key.current = null; });
   };
@@ -59,7 +71,7 @@ export default function Packs() {
           ))}
         </section>
       )}
-      {opened && <Opening cards={opened.cards} onDone={() => { setOpened(null); title.current?.focus(); }} />}
+      {opened && <Opening opened={opened} onDone={() => { setOpened(null); title.current?.focus(); }} />}
       <ul className="shelf">
         {shop.packs.map((p) => (
           <li key={p.pack} className={`offer tier-${p.pack}`}>
@@ -71,12 +83,24 @@ export default function Packs() {
               <thead><tr><th scope="col">Rarity</th><th scope="col" className="n">First card</th><th scope="col" className="n">Other cards</th></tr></thead>
               <tbody>{p.rarities.map((r, i) => <tr key={r}><th scope="row">{r}</th><td className="n">{p.first_card_odds[i]}%</td><td className="n">{p.odds[i]}%</td></tr>)}</tbody>
             </table></TableWrap>
-            <button type="button" className="btn" disabled={busy || shop.coins < p.price} onClick={() => void buy(p)}>
+            <button type="button" className="btn" disabled={busy || shop.coins < p.price} onClick={() => (ask ? setAsking(p) : void buy(p))}>
               {shop.coins < p.price ? `Need ${p.price - shop.coins} more coins` : `Buy for ${p.price} coins`}
             </button>
+            {shop.coins < p.price && <p className="small">Every right answer pays coins. <Link href="/who?play=on">Play a round to earn them</Link></p>}
           </li>
         ))}
       </ul>
+      <label className="check"><input type="checkbox" checked={ask} onChange={(e) => remember(e.target.checked)} />Ask before buying a pack</label>
+      {asking && (
+        <dialog className="zoom stack" ref={(d) => { if (d && !d.open) d.showModal(); }} onClose={() => setAsking(null)} aria-labelledby="buy-h">
+          <h2 id="buy-h">Buy a {asking.title} pack?</h2>
+          <p>{asking.price} coins for {asking.size} cards. You have {shop.coins}, so {shop.coins - asking.price} will be left. {asking.guarantee}.</p>
+          <div className="row">
+            <button type="button" className="btn" onClick={() => void buy(asking)}>Yes, buy it</button>
+            <button type="button" className="btn ghost" onClick={() => setAsking(null)}>Not now</button>
+          </div>
+        </dialog>
+      )}
     </>
   );
 }

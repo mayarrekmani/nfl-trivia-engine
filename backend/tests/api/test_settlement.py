@@ -51,7 +51,9 @@ def test_R702_the_day_settles_once_after_midnight_and_ties_share(
     opened = webs[0].post(f"/packs/open/{first[0]['id']}").json()
     assert len(opened["cards"]) == t.PACKS[t.PRIZE_PACK]["size"] and not opened["replay"]
     again = webs[0].post(f"/packs/open/{first[0]['id']}").json()
-    assert again["replay"] and again["cards"] == opened["cards"]
+    assert again["replay"]
+    ids = [c["card_id"] for c in opened["cards"]]
+    assert [c["card_id"] for c in again["cards"]] == ids  # the same cards, without the NEW marks
     assert prizes_of(webs[0]) == [] and len(prizes_of(webs[1])) == 1
 
 

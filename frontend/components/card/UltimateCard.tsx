@@ -1,9 +1,9 @@
 "use client";
+import Rarity from "./Rarity";
 import { useEffect, useRef, useState } from "react";
 import type { UCard } from "@/lib/api";
 
 // Rarity is shown by shape (pips), a written label and its own finish, never by colour alone.
-const RARITIES = ["Common", "Uncommon", "Rare", "Elite", "Iconic"];
 const FOIL = new Set(["Elite", "Iconic"]);
 const FIVE = [["str", "STR", "Strength"], ["spd", "SPD", "Speed"], ["skl", "SKL", "Skill"], ["def", "DEF", "Defense"], ["clt", "CLT", "Clutch"]] as const;
 
@@ -22,7 +22,6 @@ function Silhouette() {
 }
 
 function Face({ c }: { c: UCard }) {
-  const pips = RARITIES.indexOf(c.rarity) + 1;
   const url = c.photo?.url ?? c.headshot;
   const [broken, setBroken] = useState<string | null>(null); // a dead image link falls back to the drawing
   const line = (c.season_line.length ? c.season_line : c.career_line).slice(0, 4);
@@ -39,7 +38,7 @@ function Face({ c }: { c: UCard }) {
       <div className="ucard-banner">
         <h2 className={c.display_name.length > 16 ? "long" : undefined}>{c.display_name}</h2>
         <p className="ucard-team">{c.team_name ?? c.team ?? "NFL"}</p>
-        <p className="ucard-rarity"><span aria-hidden="true">{"◆".repeat(pips)}{"◇".repeat(5 - pips)}</span> {c.rarity}</p>
+        <p className="ucard-rarity"><Rarity rarity={c.rarity} /></p>
       </div>
       <dl className="ucard-stats">{c.stats
         ? FIVE.map(([k, short, long]) => <div key={k}><dt><abbr title={long}>{short}</abbr></dt><dd>{c.stats![k]}</dd></div>)

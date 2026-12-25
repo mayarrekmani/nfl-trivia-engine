@@ -89,9 +89,9 @@ def open_waiting(
         row.state = row.state | {"waiting": [k for k in row.state.get("waiting", []) if k != key]}
     db.add(PackOpening(progress_id=row.id, idem_key=key, pack=pack, card_ids=ids))
     db.flush()
-    inventory.grant(db, row.id, ids, "starter" if key == "starter" else "goal")
+    new = inventory.grant(db, row.id, ids, "starter" if key == "starter" else "goal")
     db.flush()
-    return {"card_ids": ids, "replay": False, "coins": balance(db, row.id)}
+    return {"card_ids": ids, "new": new, "replay": False, "coins": balance(db, row.id)}
 
 
 def shop() -> list[dict[str, Any]]:
@@ -153,9 +153,9 @@ def buy(
     db.add(PackOpening(progress_id=pid, idem_key=key, pack=pack, card_ids=ids))
     db.add(WalletEntry(progress_id=pid, amount=-price, reason="pack", ref=key, day=day))
     db.flush()
-    inventory.grant(db, pid, ids, "pack")
+    new = inventory.grant(db, pid, ids, "pack")
     db.flush()
-    return {"card_ids": ids, "replay": False, "coins": balance(db, pid)}
+    return {"card_ids": ids, "new": new, "replay": False, "coins": balance(db, pid)}
 
 
 def move(db: Session, src: uuid.UUID, dst: uuid.UUID) -> None:

@@ -701,4 +701,8 @@ dialog.opening .btn.ghost { color: #F7F8F4; border-color: #F7F8F4; }
 .earned { display: flex; align-items: center; gap: var(--s-2); font-weight: 700; }
 .help summary { cursor: pointer; font-weight: 600; min-height: 44px; display: list-item; align-content: center; }
 .help ul { margin: 0; padding-left: var(--s-5); }
+/* Rarity and what a pack added */
+.rarity { white-space: nowrap; }
+.pack-mark { margin: 0 auto; width: fit-content; border: 2px solid currentColor; border-radius: 99px; padding: 0 var(--s-3); font-size: var(--t-small); font-weight: 700; }
+.pack-mark.new { background: var(--yard); border-color: var(--yard); color: #0B1220; }
 @media (max-width: 479px) { .hud-title, .hud-day, .hud-me span, .hud-quests, .hud-daily span, .hud-gift, .hud-run { display: none; } .hud .wrap { flex-wrap: nowrap; gap: var(--s-2); } .hud .xp { min-width: 32px; } }

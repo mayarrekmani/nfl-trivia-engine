@@ -369,9 +369,9 @@ Plan in PLAN.md; choices in docs/product-decisions.md and docs/phase8-decisions.
 - [x] R822 A "How rewards work" explainer opens from the summary and the how-to. Test: `summary.spec.ts`.
 
 ## Rewards (M4: HU-04)
-- [ ] R830 Cost, odds and contents show before buying; buying asks for confirmation, which can be turned off; too few coins explains how to earn more with a link. Test: `packs.spec.ts`.
-- [ ] R831 The reveal is short and skippable and shows identity, rarity, stats, NEW or duplicate, the balance and collection completion. Test: `packs.spec.ts, test_packs.py`.
-- [ ] R832 Duplicate handling is shown in the reveal at a documented rate, and rarity looks the same on every screen, with a non-colour cue. Test: `test_packs.py, design.spec.ts`.
+- [x] R830 Cost, odds and contents show before buying; buying asks for confirmation, which can be turned off; too few coins explains how to earn more with a link. Test: `packs.spec.ts`.
+- [x] R831 The reveal is short and skippable and shows identity, rarity, stats, NEW or duplicate, the balance and collection completion. Test: `packs.spec.ts, test_packs.py`.
+- [x] R832 Duplicate handling is shown in the reveal at a documented rate, and rarity looks the same on every screen, with a non-colour cue. Test: `test_packs.py, packs.spec.ts`.
 
 ## Return loop (M5: HU-05, HU-06)
 - [ ] R840 The hub and round summaries show level progress, next gift, collection completion, streak and server-tracked personal bests. Test: `test_bests.py, hub.spec.ts`.

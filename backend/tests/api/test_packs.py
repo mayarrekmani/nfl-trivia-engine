@@ -223,3 +223,21 @@ def test_R62_deleting_an_account_removes_its_coins_cards_and_packs(client, db, c
     assert web.post("/account/delete", json=body).status_code == 204
     for model in (CardInventory, WalletEntry, PackOpening):
         assert db.scalar(select(func.count()).select_from(model)) == 0
+
+
+def test_R831_R832_the_opening_says_what_is_new_and_what_a_duplicate_is_worth(
+    client, db, catalogue
+) -> None:
+    who = {"x-player": str(uuid.uuid4())}
+    pid = fund(db, who, 2000)
+    first = buy(client, who).json()
+    assert [c["new"] for c in first["cards"]] == [True] * 3  # nothing was owned
+    assert first["total"] == len(catalogue) and first["owned"] == 3
+    # own the whole catalogue: every further card is a duplicate
+    inventory.grant(db, pid, [c.card_id for c in catalogue], "pack")
+    db.commit()
+    key = str(uuid.uuid4())
+    for card in buy(client, who, key=key).json()["cards"]:
+        assert card["new"] is False
+        assert card["points"] == t.TRAINING_POINTS[t.RARITIES.index(card["rarity"])]
+    assert "new" not in buy(client, who, key=key).json()["cards"][0]  # a replay claims nothing

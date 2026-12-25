@@ -172,7 +172,7 @@ export interface Pack {
   rarities: string[]; odds: number[]; first_card_odds: number[];
 }
 export interface Shop { coins: number; waiting?: WaitingPack[]; packs: Pack[] }
-export interface Opened { coins: number; replay: boolean; cards: UCardSummary[] }
+export interface Opened { coins: number; replay: boolean; owned?: number; total?: number; cards: (UCardSummary & { new?: boolean; points?: number })[] }
 export interface SquadSlot { slot: string; accepts: string[]; card: (UCardSummary & { shown: number; level: number }) | null; power: number }
 export interface Squad { slots: SquadSlot[]; overall: number; weights: Record<string, number> }
 export interface MatchCard { card_id: string; name: string; position: string; rating: number; level: number; rarity: string }
