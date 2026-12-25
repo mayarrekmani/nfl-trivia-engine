@@ -24,7 +24,7 @@ from app.db.models import (
     UserAnswer,
     XpAward,
 )
-from app.engine import avatar, clock, progress, quests, rounds
+from app.engine import avatar, clock, counts, progress, quests, rounds
 from app.engine import daily as calendar
 from app.engine import tuning as t
 from app.nfl import (
@@ -385,6 +385,7 @@ def claim(body: s.RevealIn, db: Db, user: User, x_player: Anon = None) -> Reward
         level_up=progress.level(row.state["xp"])[0] > before,
         progress=snapshot(row.state),
     )
+    counts.count(db, "reward_shown")
     db.commit()
     return out
 

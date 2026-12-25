@@ -121,6 +121,10 @@ All data comes from [nflverse](https://github.com/nflverse), through `nflreadpy`
 
 More detail: [docs/data-rules.md](docs/data-rules.md), [docs/data-sources.md](docs/data-sources.md), [docs/api.md](docs/api.md) and [DECISIONS.md](DECISIONS.md).
 
+## What is counted
+
+The game keeps one total per event per day (rewards shown, battles and seasons started and finished, squads saved) and nothing about who: no third-party analytics, no tracking cookie, no IP address. From `backend/`, `python -m report [days]` (with `DATABASE_URL` set) prints those totals together with first rounds, D1 and D7 returns, coins earned and spent and packs bought and opened, computed from the game's own rows. Only totals are printed. A five-player playtest script is in [docs/PLAYTEST.md](docs/PLAYTEST.md).
+
 ## Scoring
 
 A correct answer scores 100 points times the difficulty multiplier: 1 for easy, 1.5 for medium, 2 for hard, 3 for expert. A streak adds 10% for each earlier correct answer in a row, up to 50%. The timer bonus adds up to 50% in proportion to the time left. Points are rounded to a whole number. Duplicates and unknown names score nothing and keep the streak. A wrong answer resets it.

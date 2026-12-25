@@ -475,3 +475,12 @@ class DailyPrize(Base):
     )
     rank: Mapped[int]
     created_at: Mapped[datetime] = _now()
+
+
+class DailyCount(Base):
+    """How often something happened on a day. A total and nothing about who (R861)."""
+
+    __tablename__ = "daily_counts"
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    name: Mapped[str] = mapped_column(String(32), primary_key=True)
+    n: Mapped[int]

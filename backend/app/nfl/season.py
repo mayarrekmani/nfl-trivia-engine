@@ -10,7 +10,7 @@ from sqlalchemy import inspect, select, update
 from sqlalchemy.orm import Session
 
 from app.db.models import Card, PlayerProgress, Season, SeasonGame, Team
-from app.engine import quests
+from app.engine import counts, quests
 from app.engine import tuning as t
 from app.nfl import matchup, rewards
 from app.nfl.packs import PackError
@@ -83,6 +83,7 @@ def start(db: Session, row: PlayerProgress) -> Season:
         seed=secrets.token_hex(16),
     )
     db.add(season)
+    counts.count(db, "season_started")
     db.flush()
     return season
 
@@ -163,6 +164,8 @@ def finish(
         db, row, "season", f"{season.id.hex}:{number}", day, (due[0], due[1], due[2]), pack
     )
     game.result = result | {"rewards": paid | {"notes": notes}}
+    if season.status == "finished":
+        counts.count(db, "season_finished")
     db.flush()
 
 
