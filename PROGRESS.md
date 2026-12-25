@@ -4,6 +4,9 @@
 - v1.0.0 to v1.3.1 (Phases 1-5), v1.4.0 (Phase 6), v1.5.0 (Phase 7)
 - Phase 8, v1.6.0 (M0-M8, R800-R870, docs/sprints/): hub and shared design, round summaries, pack flow, daily goals, recaps, guided first session, aggregate counters (migration 0018). Results: docs/phase8-results.md
 
+## Phase 9 (v1.7.0, PHASE9_PROMPT.md)
+- N0 done: docs/audit/, docs/phase9-audit.md. Next: N1 (branch phase9/n1-foundation), HU-203 Play into Endless first
+
 ## Owner to do
 - docs/DEPLOY-STEPS.md: sections I, J and K if not done, then L (migration 0018, lock-down, smoke tests)
 - Run docs/PLAYTEST.md with five players; after a few weeks run `python -m report`
