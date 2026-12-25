@@ -166,13 +166,22 @@ def _best(runs: Any) -> Any:
 
 def board(
     db: Session, mode: str, period: str, user_id: uuid.UUID | None, level: str | None = None
-) -> tuple[list[Any], Any | None]:
-    """The top rows, and the signed-in player's own row if they are on the board."""
+) -> tuple[list[Any], Any | None, list[Any]]:
+    """The top rows, the signed-in player's own row if they are on the board, and that row with the
+    one just above and just below it."""
     today = calendar.puzzle_date(clock.now()) if period == "daily" else None
     t = _ranked(mode, today, level)
     top = list(db.execute(select(t).order_by(t.c.rank, t.c.username).limit(TOP)))
-    mine = db.execute(select(t).where(t.c.id == user_id)).first() if user_id else None
-    return top, mine
+    if not user_id:
+        return top, None, []
+    mine = db.execute(select(t).where(t.c.id == user_id)).first()
+    if mine is None:
+        return top, None, []
+    n = func.row_number().over(order_by=(t.c.rank, t.c.username)).label("n")
+    lined = select(t, n).subquery()
+    at = select(lined.c.n).where(lined.c.id == user_id).scalar_subquery()
+    near = select(lined).where(lined.c.n.between(at - 1, at + 1)).order_by(lined.c.n)
+    return top, mine, list(db.execute(near))
 
 
 def _rounds(db: Session, user_id: uuid.UUID) -> list[Question]:

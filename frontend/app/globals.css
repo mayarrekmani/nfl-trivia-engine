@@ -711,4 +711,9 @@ dialog.opening .btn.ghost { color: #F7F8F4; border-color: #F7F8F4; }
 .goals progress { grid-column: 1; width: 100%; accent-color: var(--accent); }
 .goals .btn, .goals .badge, .goals .muted { justify-self: end; }
 .rules { margin: 0; padding-left: var(--s-5); }
+/* A bar under each card stat, and the battle explanations */
+.ucard-stats div { position: relative; }
+.ucard-stats div[style]::after { content: ""; position: absolute; left: 12%; bottom: 1cqw; width: calc(var(--v) * .76); height: 1.6cqw; background: var(--team1, #0F1B2D); border-radius: 1cqw; }
+.why { text-align: center; font-weight: 600; }
+.recap ol { margin: 0; padding-left: var(--s-5); text-align: left; }
 @media (max-width: 479px) { .hud-title, .hud-day, .hud-me span, .hud-quests, .hud-daily span, .hud-gift, .hud-run { display: none; } .hud .wrap { flex-wrap: nowrap; gap: var(--s-2); } .hud .xp { min-width: 32px; } }

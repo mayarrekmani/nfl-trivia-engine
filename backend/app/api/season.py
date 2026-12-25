@@ -46,6 +46,27 @@ def _clutch(db: Session, game: SeasonGame) -> dict[str, Any]:
     }
 
 
+def _recap(db: Session, x: Season) -> dict[str, Any]:
+    """A finished season in numbers: record, what it paid and who carried it."""
+    games = season.played(db, x)
+    wins, losses = season.record(games)
+    paid = {"coins": 0, "xp": 0, "training": 0}
+    edge: dict[str, float] = {}
+    for g in games:
+        if not g.result:
+            continue
+        for k in paid:
+            paid[k] += g.result.get("rewards", {}).get(k, 0)
+        for pair in g.result.get("breakdown", []):
+            if pair["name"]:
+                edge[pair["name"]] = edge.get(pair["name"], 0) + pair["ours"] - pair["theirs"]
+    best = sorted((e for e in edge.items() if e[1] > 0), key=lambda e: -e[1])[:3]
+    return {
+        "number": x.number, "wins": wins, "losses": losses, "champion": season.champion(games),
+        "rewards": paid, "standouts": [{"name": n, "margin": round(m, 1)} for n, m in best],
+    }  # fmt: skip
+
+
 def _overview(db: Session, row: PlayerProgress) -> dict[str, Any]:
     all_ = list(
         db.scalars(select(Season).where(Season.progress_id == row.id).order_by(Season.number))
@@ -65,6 +86,8 @@ def _overview(db: Session, row: PlayerProgress) -> dict[str, Any]:
     }
     current = season.active(db, row.id)
     if current is None:
+        if all_ and all_[-1].status == "finished":
+            out["recap"] = _recap(db, all_[-1])
         return out
     games = season.played(db, current)
     wins, losses = season.record(games)

@@ -55,6 +55,7 @@ class Row(BaseModel):
 class Board(BaseModel):
     entries: list[Row]
     you: Row | None
+    around: list[Row] = []  # you with the rows just above and below
 
 
 def own_page(request: Request) -> None:
@@ -206,6 +207,9 @@ def read_board(
     difficulty: Literal["easy", "medium", "hard", "expert"] | None = None,
 ) -> Board:
     level = difficulty if settings.enabled("difficulty") else None
-    top, mine = boards.board(db, mode, period, user.id if user else None, level)
-    looks = _looks(db, [r.id for r in top] + ([mine.id] if mine else []))
-    return Board(entries=[_row(r, looks) for r in top], you=_row(mine, looks) if mine else None)
+    top, mine, near = boards.board(db, mode, period, user.id if user else None, level)
+    looks = _looks(db, [r.id for r in (*top, *near)] + ([mine.id] if mine else []))
+    out = Board(entries=[_row(r, looks) for r in top], you=_row(mine, looks) if mine else None)
+    if near:
+        out.around = [_row(r, looks) for r in near]
+    return out

@@ -204,3 +204,15 @@ def test_R65_the_same_question_again_adds_nothing(client: TestClient, db: Sessio
     db.flush()
     r = ann.post("/game/validate", json={"challenge_id": again["challenge_id"], "player_id": pid})
     assert r.json()["result"] == "correct" and board(ann)["you"]["score"] == before
+
+
+def test_R852_your_rank_comes_with_the_neighbours(client, db, later) -> None:
+    webs = [player(client, f"near_{i}") for i in range(4)]
+    for i, web in enumerate(webs):
+        for _ in range(i + 1):  # each one answers one more than the last
+            win(web, db, later)
+    params = {"mode": "player_identification", "period": "all"}
+    got = webs[1].get("/boards", params=params).json()
+    names = [r["username"] for r in got["around"]]
+    assert names == ["near_2", "near_1", "near_0"] and got["you"]["username"] == "near_1"
+    assert "around" not in client.get("/boards", params=params).json()

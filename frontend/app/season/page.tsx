@@ -59,10 +59,13 @@ export default function SeasonPage() {
       <>
         <h1>Season</h1>
         {error && <ErrorPanel error={error} />}
-        {last && last.status === "finished" && (
+        {view.recap && (
           <section className="card stack" aria-label="Season summary">
-            <h2>Season {last.number}: {last.wins}-{last.losses}</h2>
-            <p>{last.champion ? "Super Bowl champions! Your trophy is in the Hall of Fame." : "The season is over. Upgrade your squad and go again."}</p>
+            <h2>Season {view.recap.number}: {view.recap.wins}-{view.recap.losses}</h2>
+            <p>{view.recap.champion ? "Super Bowl champions! Your trophy is in the Hall of Fame." : "The season is over."}</p>
+            {view.recap.standouts.length > 0 && <p>Standout cards: {view.recap.standouts.map((x) => `${x.name} (${x.margin > 0 ? "+" : ""}${x.margin})`).join(", ")}.</p>}
+            <p className="num">Earned: {view.recap.rewards.coins} coins, {view.recap.rewards.xp} XP, {view.recap.rewards.training} training points.</p>
+            <p><strong>Next goal:</strong> {view.recap.champion ? "win it again with a different squad." : "upgrade your weakest slot, shown below, then win one more game than last time."}</p>
           </section>
         )}
         <div className="card stack">

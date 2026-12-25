@@ -41,7 +41,7 @@ function Face({ c }: { c: UCard }) {
         <p className="ucard-rarity"><Rarity rarity={c.rarity} /></p>
       </div>
       <dl className="ucard-stats">{c.stats
-        ? FIVE.map(([k, short, long]) => <div key={k}><dt><abbr title={long}>{short}</abbr></dt><dd>{c.stats![k]}</dd></div>)
+        ? FIVE.map(([k, short, long]) => <div key={k} style={{ "--v": `${c.stats![k]}%` } as React.CSSProperties}><dt><abbr title={long}>{short}</abbr></dt><dd>{c.stats![k]}</dd></div>)
         : line.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{s.value.toLocaleString()}</dd></div>)}</dl>
     </div>
   );

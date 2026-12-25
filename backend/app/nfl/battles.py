@@ -23,6 +23,7 @@ from app.db.models import (
     PlayerProgress,
 )
 from app.engine import clock, quests
+from app.engine import daily as calendar
 from app.engine import tuning as t
 from app.nfl import matchup, positions, rewards, season
 from app.nfl.packs import PackError
@@ -348,6 +349,23 @@ def boards(db: Session, pid: uuid.UUID | None, since: datetime) -> dict[str, Any
         ]
     mine = select(func.coalesce(total, 0)).where(BattleResult.progress_id == pid)
     return out | {"trophies": int(db.scalar(mine) or 0) if pid else 0}
+
+
+def recent(db: Session, pid: uuid.UUID, limit: int = 20) -> list[dict[str, Any]]:
+    """The player's last online battles: who, how it ended and the trophies. Display names only."""
+    q = (
+        select(BattleResult, Account.username)
+        .outerjoin(PlayerProgress, PlayerProgress.id == BattleResult.opponent_id)
+        .outerjoin(Account, Account.id == PlayerProgress.account_id)
+        .where(BattleResult.progress_id == pid)
+        .order_by(BattleResult.created_at.desc())
+        .limit(limit)
+    )
+    return [
+        {"name": name or "A former player", "result": r.result, "trophies": r.trophies,
+         "day": calendar.puzzle_date(r.created_at).isoformat()}
+        for r, name in db.execute(q)
+    ]  # fmt: skip
 
 
 def move(db: Session, src: uuid.UUID, dst: uuid.UUID) -> None:

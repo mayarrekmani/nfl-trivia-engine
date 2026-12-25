@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { confetti } from "@/components/arcade/Arcade";
 import UltimateCard from "@/components/card/UltimateCard";
-import { api, type Battle, type BattleCard, type Stat, type UCard } from "@/lib/api";
+import { api, type Battle, type BattleCard, type Round, type Stat, type UCard } from "@/lib/api";
 import { cue } from "@/lib/sound";
 
 export const STATS: Record<Stat, [string, string]> = { str: ["STR", "Strength"], spd: ["SPD", "Speed"], skl: ["SKL", "Skill"], def: ["DEF", "Defense"], clt: ["CLT", "Clutch"] };
@@ -24,12 +24,36 @@ function Card({ c }: { c: BattleCard }) {
   return <div className="plain-card"><b>{c.name}</b><span>{c.position} {c.rating}</span></div>;
 }
 
+/** Why the round went the way it did, in words. */
+function why(r: Round): string {
+  const [, long] = STATS[r.stat], by = Math.abs(r.mine_value - r.theirs_value);
+  if (r.winner === "draw") return `${long} was called and both had ${r.mine_value}.`;
+  return `${long} decided it: ${r.mine_value} against ${r.theirs_value}, ${r.winner === "you" ? "yours" : "theirs"} by ${by}.`;
+}
+
 function Bar({ side, who, value }: { side: "mine" | "theirs"; who: string; value: number | null }) {
   return (
     <p className={`meter ${side}`}>
       <span>{who}</span> <b className="num">{value ?? "?"}</b>
       <i aria-hidden="true"><i style={{ width: value == null ? 0 : `${Math.min(100, (value / 104) * 100)}%` }} /></i>
     </p>
+  );
+}
+
+/** Every round in one line each, and the card that won by the most. */
+function Recap({ b }: { b: Battle }) {
+  if (!b.rounds.length) return null;
+  const name = (id: string) => b.hand.find((c) => c.card_id === id)?.name ?? "Your card";
+  const best = b.rounds.filter((r) => r.winner === "you").sort((a, z) => (z.mine_value - z.theirs_value) - (a.mine_value - a.theirs_value))[0];
+  return (
+    <div className="recap">
+      <ol aria-label="How it went">
+        {b.rounds.map((r, i) => (
+          <li key={i}>{STATS[r.stat][0]}: {name(r.mine)} {r.mine_value}, {r.theirs.name} {r.theirs_value}. <b>{r.winner === "you" ? "Yours" : r.winner === "them" ? "Theirs" : "Level"}</b></li>
+        ))}
+      </ol>
+      {best && <p>Star of the match: <b>{name(best.mine)}</b>, {STATS[best.stat][1]} by {best.mine_value - best.theirs_value}.</p>}
+    </div>
   );
 }
 
@@ -110,10 +134,11 @@ export default function Arena({ battle: b, stages, busy, onLock, onForfeit, onAg
           {b.trophies != null && <p>{b.trophies > 0 ? `+${b.trophies} ${b.trophies === 1 ? "trophy" : "trophies"}` : "No trophies this time."}</p>}
           {b.rewards && <p>
             {b.rewards.coins || b.rewards.xp || b.rewards.training
-              ? `Earned: ${b.rewards.coins} coins, ${b.rewards.xp} XP, ${b.rewards.training} training points${b.rewards.packs.length ? ", and a pack waiting on the Packs page" : ""}.`
+              ? `Earned: ${[[b.rewards.coins, "coins"], [b.rewards.xp, "XP"], [b.rewards.training, "training points"]].filter(([n]) => n).map((x) => x.join(" ")).join(", ")}${b.rewards.packs.length ? ", and a pack waiting on the Packs page" : ""}.`
               : b.result === "won" ? "Nothing more to earn here today." : "Nothing lost."}
           </p>}
           {b.rewards?.capped && <p className="small">Today&apos;s limit was reached: some of this reward was not paid.</p>}
+          <Recap b={b} />
           <div className="row">
             {b.kind === "campaign"
               ? b.result === "won" && b.stage! < stages
@@ -146,6 +171,7 @@ export default function Arena({ battle: b, stages, busy, onLock, onForfeit, onAg
             <p className="verdict" role="status">
               {round && (round.winner === "you" ? "You take the round" : round.winner === "them" ? "They take the round" : "Dead level: nobody takes it")}
             </p>
+            {round && <p className="why small">{why(round)}</p>}
           </div>
           <div className="row actions">
             {round
@@ -158,7 +184,7 @@ export default function Arena({ battle: b, stages, busy, onLock, onForfeit, onAg
                 <li key={c.card_id}>
                   <Card c={c} />
                   <button type="button" className="pick" aria-pressed={choice === c.card_id} onClick={() => { setChoice(c.card_id); cue("tick"); }}>
-                    <span>{last(c.name)}</span> <b className="num">{STATS[stat][0]} {c.values[stat]}</b>
+                    <span>{choice === c.card_id && <span aria-hidden="true">✓ </span>}{last(c.name)}</span> <b className="num">{STATS[stat][0]} {c.values[stat]}</b>
                   </button>
                 </li>
               ))}

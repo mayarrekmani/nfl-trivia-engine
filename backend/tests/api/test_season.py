@@ -338,3 +338,18 @@ def test_R684_the_champion_path_pays_once_and_xp_at_the_cap_pays_zero(
     again = ok(client.post("/season/play", headers=who, json=last))
     assert again["result"]["rewards"]["xp"] == 0 and ledger_sum(db, pid) == paid
     assert sim(client, who, 22).status_code == 409
+
+
+def test_R851_a_finished_season_is_recapped_with_what_it_paid(
+    client, db, ready, monkeypatch
+) -> None:
+    who, _, _ = ready
+    assert "recap" not in ok(client.get("/season", headers=who))  # nothing to recap mid-season
+    always(monkeypatch, False)
+    games = [play(client, who) for _ in range(17)]
+    recap = ok(client.get("/season", headers=who))["recap"]
+    assert (recap["wins"], recap["losses"], recap["champion"]) == (0, 17, False)
+    for kind in ("coins", "xp", "training"):
+        assert recap["rewards"][kind] == sum(g["result"]["rewards"][kind] for g in games)
+    assert len(recap["standouts"]) <= 3  # only cards that beat their match-ups
+    assert all(s["margin"] > 0 for s in recap["standouts"])
