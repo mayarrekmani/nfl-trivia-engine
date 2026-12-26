@@ -18,7 +18,6 @@
 - Phase 8 did not improve: home layout shift, phone page heights, button style count, bytes; Lighthouse performance is noisy (docs/backlog.md)
 - nflverse differs from published records by up to 11 career yards and half a sack; nicknames missing from it are refused
 - Deferred QA items are in docs/phase5-decisions.md
-- On a loaded machine `wheel.spec.ts` (times the spin), `test_R15_every_wheel_can_be_kept`, `milestones.spec.ts` (wheel timing) and the slow `test_team_rule.py` (about 100 s) can fail once and pass on rerun
 - Test notes: FEATURES=everything and SURPRISE_CHANCE=0 in tests; toasts can cover the card
 - Almost no player whose last season was 2016 or earlier has a real headshot, so Mode 1 leaves them out
 - GitHub turns off the weekly data refresh after 60 days without a commit (docs/deployment.md)

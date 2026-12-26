@@ -307,7 +307,7 @@ def _roulette(
         for cat in random.sample(cats, len(cats)):
             combos = [] if "career" not in scopes else [("career", seasons[0])]
             if "season" in scopes:
-                combos += [("season", s) for s in random.sample(seasons, min(4, len(seasons)))]
+                combos += [("season", s) for s in random.sample(seasons, len(seasons))]
             for scope, season in combos:
                 for p in (lo, (lo + hi) / 2, hi):
                     yield False, (cat, scope, season, p)
@@ -397,7 +397,7 @@ def _wheels(
         for _ in range(RANDOM_TRIES):
             yield True, (*random.choice(pairs), random.choice(seasons))
         for g, c in random.sample(pairs, len(pairs)):
-            for s in random.sample(seasons, min(4, len(seasons))):
+            for s in random.sample(seasons, len(seasons)):  # SEARCH_CAP bounds it
                 yield False, (g, c, s)
 
     tried: set[tuple[Any, ...]] = set()
