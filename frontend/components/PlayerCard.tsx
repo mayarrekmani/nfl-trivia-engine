@@ -1,7 +1,7 @@
 "use client";
-import { useRef, useState } from "react";
 import type { Career, PlayerDetails } from "@/lib/api";
 import Icon from "./Icon";
+import Photo from "./Photo";
 import TableWrap from "./TableWrap";
 import { useMeta } from "@/lib/useMeta";
 
@@ -13,22 +13,14 @@ const labels: [keyof Career, string][] = [
 ];
 
 function Headshot({ url, over }: { url: string | null; over?: boolean }) {
-  const [failed, setFailed] = useState(false);
-  const ref = useRef<HTMLImageElement>(null);
-  // A load error can fire before hydration; ref callback catches an image that already failed.
-  const setRef = (el: HTMLImageElement | null) => { ref.current = el; if (el && el.complete && el.naturalWidth === 0) setFailed(true); };
   return (
     <div className="headshot">
-      {url && !failed ? (
-        // Plain img on purpose: linked headshots are never proxied, stored or optimised.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img ref={setRef} src={url} alt="Mystery player headshot" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
-      ) : (
+      <Photo url={url} alt="Mystery player headshot" fallback={
         <div className="fallback" role="img" aria-label="Photo unavailable">
           <Icon name="user" />
           <span className="small">{over ? "Photo unavailable." : "Photo unavailable. You can still guess."}</span>
         </div>
-      )}
+      } />
     </div>
   );
 }
@@ -37,8 +29,7 @@ function Headshot({ url, over }: { url: string | null; over?: boolean }) {
 export default function PlayerCard({ headshotUrl, attemptsLeft, over }: { headshotUrl: string | null; attemptsLeft?: number | null; over?: boolean }) {
   return (
     <div className="stack" style={{ gap: 12 }}>
-      {/* key resets the failed state for each new headshot */}
-      <Headshot key={headshotUrl ?? "none"} url={headshotUrl} over={over} />
+      <Headshot url={headshotUrl} over={over} />
       {attemptsLeft != null && (
         <div className="row">
           <span className="pips" aria-hidden="true">{[0, 1, 2].map((i) => <span key={i} className={`pip ${i < attemptsLeft ? "on" : ""}`} />)}</span>
@@ -64,6 +55,7 @@ export function PlayerFacts({ player }: { player: PlayerDetails }) {
         <dt>Seasons</dt><dd className="num">{player.first_season} to {player.last_season}</dd>
         <dt>Teams</dt><dd>{[...teams].map(([id, ss]) => `${id} ${Math.min(...ss)}${Math.max(...ss) > Math.min(...ss) ? `-${Math.max(...ss)}` : ""}`).join(", ")}</dd>
       </dl>
+      {player.credit && <p className="muted small">Photo: <a href={player.credit_url ?? undefined} target="_blank" rel="noreferrer">{player.credit}</a></p>}
       {rows.length > 0 && (
         <TableWrap label="Key statistics">
           <table>

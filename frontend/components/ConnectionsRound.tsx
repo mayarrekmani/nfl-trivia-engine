@@ -1,5 +1,6 @@
 import type { Challenge } from "@/lib/api";
 import Icon from "./Icon";
+import Photo from "./Photo";
 
 /** Four players and four possible links. One click answers. */
 export default function ConnectionsRound({ challenge: c, busy, onPick }: { challenge: Challenge; busy?: boolean; onPick?: (option: string) => void }) {
@@ -8,11 +9,7 @@ export default function ConnectionsRound({ challenge: c, busy, onPick }: { chall
       <ul className="faces">
         {c.players?.map((p) => (
           <li key={p.name}>
-            {p.headshot_url
-              // Plain img on purpose: linked headshots are never proxied, stored or optimised.
-              // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={p.headshot_url} alt="" referrerPolicy="no-referrer" />
-              : <span className="pcard-none"><Icon name="user" /></span>}
+            <Photo url={p.headshot_url} fallback={<span className="pcard-none"><Icon name="user" /></span>} />
             <span>{p.name}</span>
           </li>
         ))}

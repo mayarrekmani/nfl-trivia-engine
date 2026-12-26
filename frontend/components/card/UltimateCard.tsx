@@ -1,4 +1,5 @@
 "use client";
+import Photo from "../Photo";
 import Rarity from "./Rarity";
 import { useEffect, useRef, useState } from "react";
 import type { UCard } from "@/lib/api";
@@ -23,15 +24,11 @@ function Silhouette() {
 
 function Face({ c }: { c: UCard }) {
   const url = c.photo?.url ?? c.headshot;
-  const [broken, setBroken] = useState<string | null>(null); // a dead image link falls back to the drawing
   const line = (c.season_line.length ? c.season_line : c.career_line).slice(0, 4);
   return (
     <div className="ucard-front">
       <div className="ucard-photo">
-        {url && broken !== url
-          // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(url)} />
-          : <Silhouette />}
+        <Photo url={url} loading="lazy" fallback={<Silhouette />} />
       </div>
       <p className="ucard-rating"><span>{c.rating}</span><abbr title={c.position}>{c.position}</abbr></p>
       <p className="ucard-series">{c.series}{c.season_year ? ` ${c.season_year}` : ""}</p>

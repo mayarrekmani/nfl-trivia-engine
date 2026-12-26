@@ -197,7 +197,7 @@ Headshots are linked from the URLs in the nflverse data. They are never download
 - Leaderboards cannot stop players from looking answers up, or from using a second account.
 - Totals can differ slightly from published records: up to 11 career yards and half a sack.
 - The data source has real photos for few players whose last season was 2016 or earlier, so Who's that player? mostly covers recent players.
-- Only 34 of the 538 cards have a free action photo; the others use the linked headshot or a silhouette. K, P and OL have no cards because the data holds no stats for them.
+- 474 of the 538 cards have a photo (headshot, else a free portrait, see docs/image-sources.md); the others show a silhouette. K, P and OL have no cards because the data holds no stats for them.
 - Ratings are our own formula, not any video game's, so they will not match them.
 - Nicknames the source does not hold, such as Hollywood Brown, are not accepted.
 

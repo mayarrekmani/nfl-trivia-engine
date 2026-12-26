@@ -247,7 +247,9 @@ class PlayerDetail(BaseModel):
     name: str
     position: str | None
     birth_date: date | None
-    headshot_url: str | None
+    headshot_url: str | None  # the NFL headshot, else a Commons portrait with its credit
+    credit: str | None = None
+    credit_url: str | None = None
     active: bool
     first_season: int | None
     last_season: int | None

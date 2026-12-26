@@ -1,16 +1,15 @@
 "use client";
 import Rarity from "@/components/card/Rarity";
 import { useRef, useState } from "react";
+import Photo from "@/components/Photo";
 import type { AlbumPage, AlbumSlot, OwnedCard } from "@/lib/api";
 
 /** The face on a sticker: lazy, over a drawn placeholder that stays if the link is dead. */
 function Art({ url }: { url: string | null }) {
-  const [broken, setBroken] = useState<string | null>(null);
   return (
     <span className="slot-art" aria-hidden="true">
       <svg viewBox="0 0 100 100"><circle cx="50" cy="36" r="19" /><path d="M14 100c0-27 16-41 36-41s36 14 36 41z" /></svg>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {url && broken !== url && <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(url)} />}
+      <Photo url={url} loading="lazy" fallback={null} />
     </span>
   );
 }

@@ -248,3 +248,16 @@ test("R37 no response before the reveal carries the target's name or id", async 
   await expect(roundOver(page)).toBeVisible();
   await expectSeen(net, t.player_id); // positive control: the reveal does carry it
 });
+
+test("R1004 a broken image keeps its box, shows the drawing and is tried once more", async ({ page, net }) => {
+  net.brokenImages = true;
+  let asked = 0;
+  page.on("request", (r) => { if (r.url().startsWith("https://img.example.test/")) asked++; });
+  await startWho(page);
+  await expect(page.getByRole("img", { name: "Photo unavailable" })).toBeVisible();
+  const box = await page.locator(".headshot").boundingBox();
+  await expect.poll(() => asked).toBe(2);
+  await page.waitForTimeout(2500);
+  expect(asked).toBe(2);
+  expect(await page.locator(".headshot").boundingBox()).toEqual(box);
+});

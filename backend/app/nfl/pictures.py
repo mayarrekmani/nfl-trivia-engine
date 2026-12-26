@@ -1,5 +1,5 @@
-"""The picture shown for a player: a freely licensed Commons photo with its credit, else the NFL
-headshot, else nothing (the browser draws a silhouette). Only for players already revealed."""
+"""The picture shown for a player: the NFL headshot, else a freely licensed Commons portrait with
+its credit, else nothing (the browser draws a silhouette). Only for players already revealed."""
 
 from typing import Any
 
@@ -30,9 +30,10 @@ def pictures(db: Session, ids: list[str]) -> dict[str, dict[str, Any]]:
     }
     out = {}
     for i in ids:
-        p = photos.get(i)
+        head = heads.get(i)
+        p = None if head else photos.get(i)
         out[i] = {
-            "picture": p.url if p else heads.get(i),
+            "picture": head or (p.url if p else None),
             "credit": f"{p.author}, {p.license}" if p else None,
             "credit_url": p.page_url if p else None,
             "card_id": cards.get(i),
