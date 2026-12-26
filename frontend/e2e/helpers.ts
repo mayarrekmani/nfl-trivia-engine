@@ -169,6 +169,7 @@ export interface Setup {
 
 export async function startWho(page: Page, s: Setup = { difficulty: "Medium" }): Promise<Target> {
   await page.goto("/who");
+  await page.waitForLoadState("networkidle"); // WebKit can lose a choice made before the page is live
   return startRound(page, s);
 }
 

@@ -64,7 +64,11 @@ def test_R931_every_balance_reconciles_with_its_ledger(client, db, later, catalo
             )
             assert up.status_code == 200, up.text
             expected -= t.UPGRADE_COINS[0]
-        assert ledger_sum(db, pid) == expected == client.get("/packs", headers=who).json()["coins"]
+        coins_shown = client.get("/packs", headers=who).json()["coins"]
+        q = select(func.coalesce(func.sum(WalletEntry.amount), 0))
+        # a lucky pack can finish an album page, which pays on top of the prices
+        pages = db.scalar(q.where(WalletEntry.progress_id == pid, WalletEntry.reason == "page"))
+        assert ledger_sum(db, pid) == coins_shown == expected + pages
     bought = 0
     for row in db.scalars(select(PlayerProgress)):
         entries = list(db.scalars(select(WalletEntry).where(WalletEntry.progress_id == row.id)))

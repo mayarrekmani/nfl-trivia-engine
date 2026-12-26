@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { API_PORT, PY, WEB_PORT, backendDir, e2eDatabaseUrl } from "./e2e/env";
 
-const CROSS = /(hub|newplayer|responsive|nav|howto|squad|endless|rollcall)\.spec\.ts/;
+const CROSS = /(hub|newplayer|responsive|nav|howto|squad|endless|rollcall|who|dreamspin|battles)\.spec\.ts/;
 
 // Own ports and database: e2e never collides with `npm run dev` or touches the development data.
 export default defineConfig({
