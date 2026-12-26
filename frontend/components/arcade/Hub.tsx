@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
@@ -13,6 +12,7 @@ import { giftText } from "./Gifts";
 import Quests from "./Quests";
 import Today from "./Today";
 import XpBar from "./XpBar";
+import ButtonLink from "@/components/ButtonLink";
 
 /** The arcade part of the home page; nothing while the arcade is off. */
 export default function Hub({ children }: { children?: React.ReactNode }) {
@@ -47,14 +47,14 @@ export default function Hub({ children }: { children?: React.ReactNode }) {
         <button type="button" className="btn play-random" onClick={() => router.push(PLAY)}>{p?.rounds ? "Continue playing" : "Play"}</button>
         <p>{p && !p.rounds && <strong>Start here: </strong>}An Endless run: three lives, and every right answer pays XP and coins.</p>
         <DifficultyPicker />
-        {starter && <p>{!!p?.rounds && <strong>Next goal: </strong>}<Link href="/packs">Open your first pack!</Link> A free Starter pack is waiting.</p>}
+        {starter && <div className="row"><p>{!!p?.rounds && <strong>Next goal: </strong>}A free Starter pack is waiting.</p><ButtonLink href="/packs">Open your first pack!</ButtonLink></div>}
       </section>
       {daily && (
         <section className="card hub" aria-labelledby="ultimate-h">
           <h2 id="ultimate-h">Ultimate Run</h2>
           <p>Once a day, the same Hard run for everyone. The top three each win an Ultimate pack.</p>
           {reset !== null && <Countdown seconds={reset} label="Resets in" />}
-          <Link className="btn ghost" href="/daily">Open today&apos;s run</Link>
+          <ButtonLink href="/daily">Open today&apos;s run</ButtonLink>
         </section>
       )}
     </div>
@@ -82,7 +82,7 @@ export default function Hub({ children }: { children?: React.ReactNode }) {
           </dl>
           <p className="small muted">A day counts when you finish a round. A freeze covers one missed day. Missing days removes nothing you earned: level, coins, cards and records stay.</p>
           {p.quests && p.quests.length > 0 && (<><h2>Quests</h2><Quests quests={p.quests} /></>)}
-          {recent.length > 0 && <p>Latest achievements: {recent.join(", ")}. <Link href="/profile">Trophy case</Link></p>}
+          {recent.length > 0 && <div className="row"><p>Latest achievements: {recent.join(", ")}.</p><ButtonLink href="/profile">Trophy case</ButtonLink></div>}
         </details>
       </section>
     )}

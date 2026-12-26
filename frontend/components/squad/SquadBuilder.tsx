@@ -6,6 +6,8 @@ import Face from "@/components/Face";
 import Skeleton from "@/components/Skeleton";
 import { api, ApiError, type Collection, type OwnedCard, type Squad, type UCard } from "@/lib/api";
 import { squadImage } from "@/lib/squadImage";
+import ButtonLink from "@/components/ButtonLink";
+import External from "@/components/External";
 
 type Drag = { id: string; x0: number; y0: number; x: number; y: number; moving: boolean };
 
@@ -133,7 +135,7 @@ export default function SquadBuilder({ onChange }: { onChange: () => void }) {
       </ul>
       <p role="status">{note}</p>
       <h3>{at ? `Cards for ${at}` : "Your cards"}</h3>
-      {tray.length === 0 && <p>No card fits yet. <a href="/packs">Open a pack</a>.</p>}
+      {tray.length === 0 && <div className="row"><p>No card fits yet.</p><ButtonLink href="/packs">Open a pack</ButtonLink></div>}
       <ul className="tray">
         {tray.map((c) => (
           <li key={c.card_id}>
@@ -160,7 +162,7 @@ export default function SquadBuilder({ onChange }: { onChange: () => void }) {
       {drag?.moving && <div className="drag-ghost" aria-hidden="true" style={{ left: drag.x, top: drag.y }}>{mine.get(drag.id)?.display_name}</div>}
       {book.cards.some((c) => c.credit) && (
         <details className="small"><summary>Photo credits</summary>
-          <ul>{book.cards.filter((c) => c.credit).map((c) => <li key={c.card_id}>{c.display_name}: <a href={c.credit_url ?? undefined} target="_blank" rel="noreferrer">{c.credit}</a></li>)}</ul>
+          <ul>{book.cards.filter((c) => c.credit).map((c) => <li key={c.card_id}>{c.display_name}: <External href={c.credit_url}>{c.credit}</External></li>)}</ul>
         </details>
       )}
     </section>

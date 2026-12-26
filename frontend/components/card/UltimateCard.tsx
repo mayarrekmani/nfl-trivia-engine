@@ -3,6 +3,7 @@ import Photo from "../Photo";
 import Rarity from "./Rarity";
 import { useEffect, useRef, useState } from "react";
 import type { UCard } from "@/lib/api";
+import External from "@/components/External";
 
 // Rarity is shown by shape (pips), a written label and its own finish, never by colour alone.
 const FOIL = new Set(["Elite", "Iconic"]);
@@ -61,7 +62,7 @@ function Back({ c, used }: { c: UCard; used?: number }) {
         </table>
       </div>
       <p className="ucard-credit">{c.formula}, from {c.rating_source} data. {c.photo
-        ? <>Photo: {c.photo.author}, <a href={c.photo.page_url} target="_blank" rel="noreferrer">{c.photo.license}</a>.</>
+        ? <>Photo: {c.photo.author}, <External href={c.photo.page_url}>{c.photo.license}</External>.</>
         : c.headshot
           ? <>Headshot: {new URL(c.headshot).hostname}, linked from nflverse data.</>
           : "No photo: original drawing."}</p>

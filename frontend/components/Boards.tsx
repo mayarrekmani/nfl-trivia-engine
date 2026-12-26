@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "@/components/avatar/Avatar";
 import ErrorPanel from "@/components/ErrorPanel";
@@ -9,6 +8,7 @@ import { signedIn } from "@/lib/account";
 import { api, ApiError, type Board } from "@/lib/api";
 import { boardModes } from "@/lib/boards";
 import { useMeta } from "@/lib/useMeta";
+import ButtonLink from "@/components/ButtonLink";
 
 /** Brings the player's own row into view when the board appears. */
 const show = (row: HTMLTableRowElement | null) => row?.scrollIntoView({ block: "nearest" });
@@ -84,7 +84,7 @@ export default function Boards() {
           {board.around.map((r) => <li key={r.username} className={r.username === you.username ? "mine" : undefined}><span>#{r.rank} {r.username}{r.username === you.username && " (you)"}</span> <span className="end num">{r.score.toLocaleString("en-US")}</span></li>)}
         </ul>
       )}
-      {anonymous && <p><Link href="/account">Log in or create an account</Link> to appear here.</p>}
+      {anonymous && <div className="row"><p>Want to appear here?</p><ButtonLink href="/account">Log in or create an account</ButtonLink></div>}
     </>
   );
 }

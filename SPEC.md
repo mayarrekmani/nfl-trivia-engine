@@ -470,10 +470,10 @@ R900-R962 belong to Phase 9, so Phase 10 starts at R1000.
 - [x] R1005 Coverage before and after (all cards and each rarity) and the largest gaps are in docs/image-sources.md.
 
 ## P2 Buttons instead of text links
-- [ ] R1011 Every anchor and link-styled element is listed in docs/audit/link-audit.md.
-- [ ] R1012 In-app navigation and actions are design-system buttons: at least 44 px, with hover, focus, pressed, disabled and loading states.
-- [ ] R1013 Only external credit, licence, footer and privacy-note links stay as links, marked with an icon and an accessible label.
-- [ ] R1014 CI fails on a new text-style in-app link outside the allowed components.
+- [x] R1011 Every anchor and link-styled element is listed in docs/audit/link-audit.md.
+- [x] R1012 In-app navigation and actions are design-system buttons: at least 44 px, with hover, focus, pressed, disabled and loading states.
+- [x] R1013 Only external credit, licence, footer and privacy-note links stay as links, marked with an icon and an accessible label.
+- [x] R1014 CI fails on a new text-style in-app link outside the allowed components.
 
 ## P3 Battle lineup
 - [ ] R1021 Battles use the Season lineup builder (same components): field, pictures, drag and drop, tap and keyboard, overall, warnings. Season behaves as before.

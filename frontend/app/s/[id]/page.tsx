@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { headline, loadShare } from "@/lib/share";
+import ButtonLink from "@/components/ButtonLink";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -18,7 +18,7 @@ export default async function SharedResult({ params }: Props) {
     <div className="card dream">
       <h1>{s ? `${s.score} of ${s.total}` : "Result not found"}</h1>
       <p>{s ? `${headline(s)}, ${s.day}.` : "This link does not work. It may be mistyped."}</p>
-      <div><Link href="/daily" className="btn">Play today&apos;s puzzle</Link></div>
+      <div><ButtonLink variant="primary" href="/daily">Play today&apos;s puzzle</ButtonLink></div>
     </div>
   );
 }

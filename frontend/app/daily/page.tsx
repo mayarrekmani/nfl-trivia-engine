@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import Countdown from "@/components/Countdown";
@@ -13,6 +12,7 @@ import { api, ApiError, type Challenge, type DailyRun, type DailyState, type Gri
 import { useMeta } from "@/lib/useMeta";
 import { recordDay, streakOn } from "@/lib/streak";
 import { APP_NAME } from "@/lib/brand";
+import ButtonLink from "@/components/ButtonLink";
 
 const SESSION = "nfl-trivia-daily"; // localStorage: the same rounds after closing the tab
 const GRID = "nfl-trivia-daily-grid";
@@ -105,7 +105,7 @@ export default function Daily() {
             <section key={z.id} className="card prize" aria-label="Your prize">
               <h2>You finished #{z.rank} on {z.day}</h2>
               <p>Your Ultimate pack is waiting: five cards, the first Elite or better.</p>
-              <div><Link href="/packs" className="btn">Claim your Ultimate pack</Link></div>
+              <div><ButtonLink variant="primary" href="/packs">Claim your Ultimate pack</ButtonLink></div>
             </section>
           ))}
           <h2>Ultimate Run</h2>
@@ -131,13 +131,14 @@ export default function Daily() {
             <section className="card stack" aria-labelledby="done-h">
               <h3 id="done-h">Today&apos;s run: {run.score.toLocaleString("en-US")} points</h3>
               <p>{run.correct} correct of {run.step}.</p>
-              <p>{rank !== null ? <>Your rank today: <strong className="num">#{rank}</strong>{rank <= 3 ? ", in a prize place so far" : ""}.</> : signedIn() ? "Score a point to be ranked." : <><Link href="/account">Log in</Link> before your next run to be ranked.</>}</p>
+              <p>{rank !== null ? <>Your rank today: <strong className="num">#{rank}</strong>{rank <= 3 ? ", in a prize place so far" : ""}.</> : signedIn() ? "Score a point to be ranked." : "Log in before your next run to be ranked."}</p>
+              {rank === null && !signedIn() && <div><ButtonLink href="/account">Log in</ButtonLink></div>}
               <ShareResult sessionId={sid} kind="daily" title={`${APP_NAME} Daily`} marks={marks} />
-              <p><Link href="/leaderboard">See the leaderboard</Link></p>
+              <div><ButtonLink href="/leaderboard">See the leaderboard</ButtonLink></div>
             </section>
           )}
           <Countdown key={state.date} seconds={state.seconds_to_next} />
-          {connections && <p><Link href="/connections">Daily Connections</Link>: four players, one link, one guess.</p>}
+          {connections && <div className="row"><ButtonLink href="/connections">Daily Connections</ButtonLink><p>Four players, one link, one guess.</p></div>}
           <h2>Daily Grid</h2>
           {!grid && <div><button type="button" className="btn" onClick={openGrid} disabled={busy}>Open today&apos;s grid</button></div>}
           {grid && <GridBoard grid={grid} busy={busy} note={note} onGuess={guess} onFinish={giveUpGrid} />}
