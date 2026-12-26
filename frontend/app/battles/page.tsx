@@ -1,4 +1,5 @@
 "use client";
+import Photo from "@/components/Photo";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ErrorPanel from "@/components/ErrorPanel";
@@ -137,10 +138,7 @@ export default function Battles() {
         <ul className="five">
           {view.hand.map((c) => (
             <li key={c.card_id}>
-              {c.picture
-                // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={c.picture} alt="" loading="lazy" referrerPolicy="no-referrer" />
-                : <span className="blank" aria-hidden="true" />}
+              <Photo url={c.picture} loading="lazy" fallback={<span className="blank" aria-hidden="true" />} />
               <b>{c.name}</b> <span className="num">{c.position} {c.rating}</span>
               {c.credit && c.credit_url && <a className="small" href={c.credit_url} target="_blank" rel="noreferrer">{c.credit}</a>}
             </li>

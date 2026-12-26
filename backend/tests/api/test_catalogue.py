@@ -93,6 +93,7 @@ def test_R224_photo_credit_reaches_the_card(db: Session, client: TestClient) -> 
             page_url="https://commons.wikimedia.org/x",
         )
     )
+    db.get_one(Player, c["player_id"]).headshot_url = None  # the headshot comes first (R1001)
     db.flush()
     photo = client.get(f"/ultimate/cards/{c['card_id']}").json()["photo"]
     assert photo["author"] == "A. Person" and photo["license"] == "CC BY 2.0"

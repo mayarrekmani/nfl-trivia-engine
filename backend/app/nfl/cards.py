@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.engine import tuning as t
 from app.nfl.categories import available
+from app.nfl.pictures import pictures
 
 TIERS = ("Common", "Uncommon", "Rare", "Epic", "Legendary")
 # the three numbers a card leads with, by position
@@ -91,7 +92,7 @@ def build(db: Session, ids: list[str]) -> list[dict[str, Any]]:
         r["player_id"]: r
         for r in db.execute(
             text(
-                "SELECT player_id, display_name, position_group, headshot_url, first_season, "
+                "SELECT player_id, display_name, position_group, first_season, "
                 "last_season FROM players WHERE player_id = ANY(:ids)"
             ),
             {"ids": ids},
@@ -107,6 +108,7 @@ def build(db: Session, ids: list[str]) -> list[dict[str, Any]]:
         {"ids": ids},
     )
     teams = {r[0]: r[1] for r in rows}
+    faces = pictures(db, ids)
     facts: dict[str, dict[str, Any]] = {}
     for group in {p["position_group"] for p in people.values()}:
         facts |= _group(db, group, ids)
@@ -117,7 +119,9 @@ def build(db: Session, ids: list[str]) -> list[dict[str, Any]]:
             "position": p["position_group"],
             "team": teams.get(i),
             "years": f"{p['first_season']} to {p['last_season']}",
-            "headshot_url": p["headshot_url"],
+            "headshot_url": faces[i]["picture"],
+            "credit": faces[i]["credit"],
+            "credit_url": faces[i]["credit_url"],
         }
         | facts.get(i, {"tier": TIERS[-1], "stats": []})
         for i in ids

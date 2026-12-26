@@ -78,7 +78,7 @@ export type Career = Partial<Record<
   "games" | "passing_interceptions" | "passing_yards" | "passing_tds" | "rushing_yards" | "rushing_tds" |
   "receptions" | "receiving_yards" | "receiving_tds" | "def_sacks" | "def_interceptions" | "def_tackles" | "def_fumbles_forced", number>>;
 export interface PlayerDetails {
-  player_id: string; name: string; position: string; birth_date: string | null; headshot_url: string | null;
+  player_id: string; name: string; position: string; birth_date: string | null; headshot_url: string | null; credit?: string | null; credit_url?: string | null;
   active: boolean; first_season: number; last_season: number;
   teams: { season: number; season_type: string; team_id: string; games: number }[];
   career: { REG?: Career; POST?: Career };
@@ -155,7 +155,7 @@ export interface Lineup { percent: number; grade: string; day: string; players: 
 export interface Trophy { group: string; title: string; text: string; earned: string | null; rarity: number | null }
 export interface Card {
   player_id: string; name: string; position: string | null; team: string | null; years: string;
-  headshot_url: string | null; tier: string; stats: string[];
+  headshot_url: string | null; credit?: string | null; credit_url?: string | null; tier: string; stats: string[];
 }
 export interface UCardSummary {
   card_id: string; player_id: string; display_name: string; position: string; group: string | null; team: string | null;
@@ -221,7 +221,7 @@ export interface UCard extends UCardSummary {
   attributes: { label: string; value: number }[]; season_line: StatLine[]; career_line: StatLine[];
   history: string; table: Record<string, number | string | null>[]; columns: { label: string; key: string }[];
   rating_source: string; formula: string; headshot: string | null;
-  photo: { url: string; author: string; license: string; page_url: string; action: boolean } | null;
+  photo: { url: string; author: string; license: string; page_url: string } | null;
 }
 export interface Completion { key: string; owned: number; total: number }
 export interface CardBook { cards: Card[]; positions: Completion[]; teams: Completion[] }

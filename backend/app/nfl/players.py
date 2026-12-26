@@ -9,6 +9,7 @@ from app.db.models import Player, PlayerAlias, PlayerTeamHistory
 from app.nfl.categories import available
 from app.nfl.eligibility import num
 from app.nfl.names import normalize, strip_suffix
+from app.nfl.pictures import pictures
 
 
 def resolve(db: Session, answer: str | None, player_id: str | None) -> list[str]:
@@ -79,12 +80,15 @@ def detail(db: Session, p: Player, cutoff: int) -> dict[str, Any]:
         {"p": p.player_id, "c": cutoff},
     ).mappings():
         career[r["season_type"]] = {c: num(r[c]) for c in columns}
+    face = pictures(db, [p.player_id])[p.player_id]
     return {
         "player_id": p.player_id,
         "name": p.display_name,
         "position": p.position_group or p.position,
         "birth_date": p.birth_date,
-        "headshot_url": p.headshot_url,
+        "headshot_url": face["picture"],
+        "credit": face["credit"],
+        "credit_url": face["credit_url"],
         "active": p.active,
         "first_season": p.first_season,
         "last_season": p.last_season,

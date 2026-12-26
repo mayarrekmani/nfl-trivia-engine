@@ -136,7 +136,7 @@ def _cards(players: pd.DataFrame, teams: pd.DataFrame) -> pd.DataFrame:
 
 
 def _photos(players: pd.DataFrame) -> pd.DataFrame:
-    cols = ["player_id", "url", "author", "license", "page_url", "action"]
+    cols = ["player_id", "url", "author", "license", "page_url"]
     df = pd.read_csv(PHOTOS_CSV) if PHOTOS_CSV.exists() else pd.DataFrame(columns=cols)
     return df[df["player_id"].isin(players["player_id"])]
 

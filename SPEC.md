@@ -463,11 +463,11 @@ Plan in PLAN.md. PHASE9_PROMPT.md asks for R800+, which Phase 8 already uses (P6
 R900-R962 belong to Phase 9, so Phase 10 starts at R1000.
 
 ## P1 Headshots
-- [ ] R1001 One picture priority everywhere: nflverse headshot, else a licence-checked Commons portrait with its credit, else the silhouette. A round whose question is the photo uses the headshot only.
-- [ ] R1002 No action shots: gone from the photo script, the stored list and the selection.
-- [ ] R1003 A picture link always belongs to the matching player id; nothing is guessed.
-- [ ] R1004 A missing or broken image shows the silhouette at once without moving the layout, and is retried once.
-- [ ] R1005 Coverage before and after (all cards and each rarity) and the largest gaps are in docs/image-sources.md.
+- [x] R1001 One picture priority everywhere: nflverse headshot, else a licence-checked Commons portrait with its credit, else the silhouette. A round whose question is the photo uses the headshot only.
+- [x] R1002 No action shots: gone from the photo script, the stored list and the selection.
+- [x] R1003 A picture link always belongs to the matching player id; nothing is guessed.
+- [x] R1004 A missing or broken image shows the silhouette at once without moving the layout, and is retried once.
+- [x] R1005 Coverage before and after (all cards and each rarity) and the largest gaps are in docs/image-sources.md.
 
 ## P2 Buttons instead of text links
 - [ ] R1011 Every anchor and link-styled element is listed in docs/audit/link-audit.md.

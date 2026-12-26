@@ -1,4 +1,6 @@
 import type { Clue } from "@/lib/api";
+import Icon from "./Icon";
+import Photo from "./Photo";
 
 /** The clues released so far. New ones are announced. */
 export default function ClueList({ clues }: { clues: Clue[] }) {
@@ -12,9 +14,7 @@ export default function ClueList({ clues }: { clues: Clue[] }) {
             {c.lines.map((l) => <p key={l}>{l}</p>)}
             {c.image && (
               <div className="headshot">
-                {/* Plain img on purpose: linked headshots are never proxied, stored or optimised. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={c.image} alt="Photo of the mystery player" referrerPolicy="no-referrer" />
+                <Photo url={c.image} alt="Photo of the mystery player" fallback={<div className="fallback" role="img" aria-label="Photo unavailable"><Icon name="user" /></div>} />
               </div>
             )}
           </li>
