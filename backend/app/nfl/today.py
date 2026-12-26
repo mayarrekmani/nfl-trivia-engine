@@ -29,6 +29,7 @@ from app.db.models import (
 )
 from app.engine import daily as calendar
 from app.engine import tuning as t
+from app.nfl import rollcall
 
 REASON = "objective"
 
@@ -38,7 +39,9 @@ def picks(day: date, enabled: Callable[[str], bool]) -> list[str]:
     return random.Random(f"objectives:{day.isoformat()}").sample(pool, t.OBJECTIVES_PER_DAY)
 
 
-def values(db: Session, row: PlayerProgress, day: date) -> dict[str, int]:
+def values(
+    db: Session, row: PlayerProgress, day: date, enabled: Callable[[str], bool]
+) -> dict[str, int]:
     rounds, answers, modes, runs = db.execute(
         select(
             func.count(),
@@ -65,6 +68,11 @@ def values(db: Session, row: PlayerProgress, day: date) -> dict[str, int]:
         "daily": int(runs),
         "battle": int(row.state.get("fought") == day.isoformat()),
         "season": int(row.state.get("seasoned") == day.isoformat()),
+        "rollcall": int(
+            enabled("rollcall")  # its table exists once the flag is on
+            and (a := rollcall.mine(db, row.id, day)) is not None
+            and a.finished_at is not None
+        ),
     }
 
 
@@ -80,7 +88,7 @@ def claimed(db: Session, pid: uuid.UUID, day: date) -> set[str]:
 def goals(
     db: Session, row: PlayerProgress | None, day: date, enabled: Callable[[str], bool]
 ) -> list[dict[str, Any]]:
-    got = values(db, row, day) if row else {}
+    got = values(db, row, day, enabled) if row else {}
     done = claimed(db, row.id, day) if row else set()
     out = []
     for key in picks(day, enabled):

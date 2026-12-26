@@ -496,3 +496,34 @@ class QuestionReport(Base):
     )
     reason: Mapped[str] = mapped_column(String(16))
     created_at: Mapped[datetime] = _now()
+
+
+class RollcallAttempt(Base):
+    """One go at a day's Roll Call list and its result; only the ranked one pays (R1045)."""
+
+    __tablename__ = "rollcall_attempts"
+    __table_args__ = (
+        Index(
+            "uq_rollcall_ranked",
+            "progress_id",
+            "day",
+            unique=True,
+            postgresql_where=text("ranked"),
+        ),
+        Index("ix_rollcall_day", "day", "score"),
+    )
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    progress_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("player_progress.id", ondelete="CASCADE")
+    )
+    day: Mapped[date] = mapped_column(Date)
+    puzzle_id: Mapped[str] = mapped_column(String(64))
+    ranked: Mapped[bool]
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    found: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    wrong: Mapped[list[str]] = mapped_column(JSONB)
+    correct: Mapped[int]
+    score: Mapped[int]
+    paid: Mapped[dict[str, Any] | None] = mapped_column(JSONB)

@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { API_PORT, PY, WEB_PORT, backendDir, e2eDatabaseUrl } from "./e2e/env";
 
-const CROSS = /(hub|newplayer|responsive|nav|howto|squad|endless)\.spec\.ts/;
+const CROSS = /(hub|newplayer|responsive|nav|howto|squad|endless|rollcall)\.spec\.ts/;
 
 // Own ports and database: e2e never collides with `npm run dev` or touches the development data.
 export default defineConfig({
@@ -30,7 +30,7 @@ export default defineConfig({
       // Reseed (drop and recreate trivia_e2e), then serve it.
       command: `"${PY}" tests/seed_e2e.py && "${PY}" -m uvicorn app.main:app --port ${API_PORT}`,
       cwd: backendDir,
-      env: { DATABASE_URL: e2eDatabaseUrl(), CORS_ORIGINS: `http://localhost:${WEB_PORT}`, RATE_LIMIT: "false", FEATURES: "everything", SURPRISE_CHANCE: "0", MILESTONE_CHANCE: "0" },
+      env: { DATABASE_URL: e2eDatabaseUrl(), CORS_ORIGINS: `http://localhost:${WEB_PORT}`, RATE_LIMIT: "false", FEATURES: "everything", SURPRISE_CHANCE: "0", MILESTONE_CHANCE: "0", ROLLCALL_FILE: ".scratch-rollcall.json" },
       url: `http://localhost:${API_PORT}/health`,
       reuseExistingServer: false,
       timeout: 120_000,

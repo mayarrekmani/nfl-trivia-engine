@@ -55,3 +55,13 @@ def test_R928_question_reports_has_row_level_security(empty: str) -> None:  # no
         on = c.execute(text(q)).scalar()
     eng.dispose()
     assert on
+
+
+def test_R1050_rollcall_attempts_have_row_level_security(empty: str) -> None:  # noqa: F811
+    upgrade(empty)
+    eng = create_engine(empty)
+    with eng.connect() as c:
+        q = "SELECT relrowsecurity FROM pg_class WHERE relname = 'rollcall_attempts'"
+        on = c.execute(text(q)).scalar()
+    eng.dispose()
+    assert on

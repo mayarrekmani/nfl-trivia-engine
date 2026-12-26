@@ -25,6 +25,7 @@ from app.api import (
     progress,
     quests,
     reference,
+    rollcall,
     season,
     squad,
     today,
@@ -45,6 +46,7 @@ app.add_middleware(
     allow_headers=["*"],  # no credentials: cookies only travel through the website
 )
 app.include_router(reference.router)
+app.include_router(rollcall.router)
 app.include_router(game.router)
 app.include_router(game.board)
 app.include_router(detective.router)

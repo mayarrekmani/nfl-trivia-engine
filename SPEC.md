@@ -489,16 +489,16 @@ R900-R962 belong to Phase 9, so Phase 10 starts at R1000.
 - [x] R1034 A combined banner names the pair; reduced motion, sound, haptics and 360 px work.
 
 ## P5 Roll Call (flag `rollcall`)
-- [ ] R1041 A daily timed list-recall puzzle, the same for everyone, with a title and countdown; time is in config (default 90 s).
-- [ ] R1042 The server checks every name (accents, "Jr.", unambiguous last name, ambiguity asks); suggestions come from the whole player pool; repeats are ignored.
-- [ ] R1043 No answer reaches the browser before the end; the reveal marks the missed and explains the list.
-- [ ] R1044 Score is correct answers plus a speed bonus on the server clock; late submissions are refused.
-- [ ] R1045 One ranked attempt per day per player; a refresh resumes it with the remaining time.
-- [ ] R1046 Daily and all-time leaderboards and a share result with no answers.
-- [ ] R1047 Flat XP and coins by score band, paid once, counted as a daily objective, no packs; an unranked archive practice that cannot be farmed.
-- [ ] R1048 Puzzle data is generated from allowed sources with attribution, ids matched, no duplicates, 5 to 40 answers, at most 5% unmatched, with spot checks.
-- [ ] R1049 Seeded daily schedule, no repeat within 60 days, kinds rotate, blocklist, 30-day owner review in docs/rollcall-puzzles.md.
-- [ ] R1050 Additive migration with row level security and revoked anon/authenticated access; aggregate counters.
+- [x] R1041 A daily timed list-recall puzzle, the same for everyone, with a title and countdown; time is in config (default 90 s).
+- [x] R1042 The server checks every name (accents, "Jr.", unambiguous last name, ambiguity asks); suggestions come from the whole player pool; repeats are ignored.
+- [x] R1043 No answer reaches the browser before the end; the reveal marks the missed and explains the list.
+- [x] R1044 Score is correct answers plus a speed bonus on the server clock; late submissions are refused.
+- [x] R1045 One ranked attempt per day per player; a refresh resumes it with the remaining time.
+- [x] R1046 Daily and all-time leaderboards and a share result with no answers.
+- [x] R1047 Flat XP and coins by score band, paid once, counted as a daily objective, no packs; an unranked archive practice that cannot be farmed.
+- [x] R1048 Puzzle data is generated from allowed sources with attribution, ids matched, no duplicates, 5 to 40 answers, at most 5% unmatched, with spot checks.
+- [x] R1049 Seeded daily schedule, no repeat within 60 days, kinds rotate, blocklist, 30-day owner review in docs/rollcall-puzzles.md.
+- [x] R1050 Additive migration with row level security and revoked anon/authenticated access; aggregate counters.
 
 ## P6 Release
 - [ ] R1061 Full gate and playthroughs pass in chromium, firefox, webkit and the 360 px phone viewport.

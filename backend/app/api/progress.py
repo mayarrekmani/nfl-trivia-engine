@@ -37,6 +37,7 @@ from app.nfl import (
     inventory,
     packs,
     rewards,
+    rollcall,
     season,
 )
 from app.nfl import today as daily_goals
@@ -459,6 +460,8 @@ def import_local(
     packs.move(db, other.id, mine.id)
     season.move(db, other.id, mine.id)
     battles.move(db, other.id, mine.id)
+    if twice := rollcall.move(db, other.id, mine.id):
+        other.state = other.state | {"xp": max(0, other.state["xp"] - twice)}
     accounts.adopt_open(db, other.id, user[0].id)
     starter = bool(mine.state.get("starter") or other.state.get("starter"))
     waiting = sorted({*mine.state.get("waiting", []), *other.state.get("waiting", [])})

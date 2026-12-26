@@ -210,3 +210,16 @@ for today's draft): each spin also returns `slot` and `slot_wheel`, and `/dreamt
 Grid (v1.5.0): each header carries `value`, `color` and `color2` (team and college crests are drawn by the browser);
 a filled cell carries `picture`, `credit` and `credit_url`.
 Collection (v1.5.0): each owned card also carries `picture`, `credit` and `credit_url`.
+
+## Roll Call (flag `rollcall`)
+The browser sends names; the list and the clock stay on the server. Anonymous players send `X-Player`.
+
+| Call | Body | Returns |
+|---|---|---|
+| `GET /rollcall` | | today's title, size, seconds, `status` (new, running, done), the attempt if any, the 30 practice days |
+| `POST /rollcall/start` | `{day?}` | the attempt; an open one is returned as it stands. A past `day` is practice |
+| `POST /rollcall/guess` | `{attempt, text}` or `{attempt, player_id}` | `result` (correct, repeat, wrong, choose, vague), `choices`, the attempt; 409 after time |
+| `POST /rollcall/finish` | `{attempt}` | the attempt with the full list, `rule` and `source` |
+| `GET /rollcall/board` | | `today` and `all` top tens (accounts only) |
+
+Until the attempt ends a slot carries only its hint; names appear as they are found.

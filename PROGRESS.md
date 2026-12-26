@@ -12,7 +12,8 @@
 - P1 done: headshot first, verified portraits, 79% to 88% of cards with a photo.
 - P2 done: no text links (lint rule, links.spec.ts, docs/audit/link-audit.md).
 - P3 done: battles share the squad builder; the hand follows the squad.
-- P4 done: one press spins both Double spin wheels. Next: P5 (Roll Call)
+- P4 done: one press spins both Double spin wheels.
+- P5 done: Roll Call behind `rollcall`, 374 lists (review docs/rollcall-puzzles.md). Next: P6
 
 ## Owner to do
 - docs/DEPLOY-STEPS.md: sections I, J and K if not done, then L (0018) and M (0019, with the acceptance checklist)
