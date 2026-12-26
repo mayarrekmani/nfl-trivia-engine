@@ -20,6 +20,15 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 - **Connections.** Four players, four possible links, one of them true for all four.
 - **Dream Team spin draft.** A wheel sets the rule for each of the eight picks.
 
+## v1.7.0: play, collect, compete
+
+- **Play** goes straight into an Endless run and resumes it; a run ends with a summary, retries survive a lost connection, and a question can be reported.
+- **Rewards.** A pack you paid for can always be opened after a lost reply; the collection sorts and filters by team.
+- **Progression.** Level rewards wait to be claimed, the day resets at midnight Toronto time with a countdown, and ties on the daily board are broken by written rules.
+- **Battles.** Each round you call one of two stats before both sides commit a card, and every battle is kept in a recent list.
+
+Results and what was not measured: [docs/phase9-results.md](docs/phase9-results.md).
+
 ## v1.6.0: one game, not a set of pages
 
 A home hub with one Play button and your level, coins, daily run and packs in view; clear verdicts and round summaries; pack reveals that mark what is new; daily goals and personal bests; battle and season recaps; a guided first session. No new modes. What improved and what did not: [docs/phase8-results.md](docs/phase8-results.md).
@@ -30,7 +39,7 @@ A home hub with one Play button and your level, coins, daily run and packs in vi
 
 ## v1.5.0: card battles, a squad builder and the Ultimate Run
 
-- **Card battles.** Five cards a side, five rounds. A stat is called, both sides lock a card in secret, and the higher number takes the round. A 30-stage campaign, and online battles against other players' saved hands with a trophy ladder.
+- **Card battles.** Five cards a side, five rounds. You call one of two stats, both sides lock a card in secret, and the higher number takes the round. A 30-stage campaign, and online battles against other players' saved hands with a trophy ladder.
 - **Season mode.** Build your squad by dragging cards onto the field, then play or sim a 17-game season and the playoffs. The server decides every game from card stats; close games offer one question that can tilt them.
 - **Ultimate Run.** The daily: Hard questions, three lives, no end, the same for everyone. The day's top three win an Ultimate pack.
 - **Cards** now carry five stats (strength, speed, skill, defense, clutch) computed from real statistics.
@@ -94,7 +103,7 @@ Player photos are left out of these pictures on purpose. The game shows them fro
 |---|---|---|
 | ![Collection](docs/screenshots/collection-mobile.png) | ![Packs](docs/screenshots/packs-mobile.png) | |
 
-The pictures use a made-up test league, or show real player names as text. None contains a photo.
+The pictures use a made-up test league. None contains a photo or a real player.
 
 ## Prerequisites
 

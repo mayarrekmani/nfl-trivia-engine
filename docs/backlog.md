@@ -1,5 +1,14 @@
 # Backlog
 
+## Phase 9, re-prioritised after v1.7.0
+| Priority | Item | Why |
+|---|---|---|
+| P1 | Run the playtest and `python -m report` | Every engagement number is still unmeasured |
+| P1 | Daily limit on coins from repeat battle and season wins | Owner decision (R601 says no limit) |
+| P2 | Home layout shift and phone page heights | Not improved since Phase 8 |
+| P2 | Rare-only and equal-strength battle win rates outside 45 to 60% | Needs play data before tuning again |
+| P2 | Seasons in `python -m report` | Completion is not visible |
+
 ## Phase 8
 | ID | Item | Priority | Milestone |
 |---|---|---|---|

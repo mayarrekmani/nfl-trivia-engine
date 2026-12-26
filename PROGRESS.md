@@ -5,11 +5,15 @@
 - Phase 8, v1.6.0 (M0-M8, R800-R870, docs/sprints/): hub and shared design, round summaries, pack flow, daily goals, recaps, guided first session, aggregate counters (migration 0018). Results: docs/phase8-results.md
 
 ## Phase 9 (v1.7.0, PHASE9_PROMPT.md)
-- N0 done: docs/audit/, docs/phase9-audit.md. N1 done (Play into Endless, 44 px, Firefox/WebKit). N2 done (core gameplay, migration 0019). N3 done (rewards and collection). N4 done (progression). N5 done (competitive). Next: N6 release
+- N0 done: docs/audit/, docs/phase9-audit.md. N1 done (Play into Endless, 44 px, Firefox/WebKit). N2 done (core gameplay, migration 0019). N3 done (rewards and collection). N4 done (progression). N5 done (competitive). N6 done: v1.7.0 (docs/phase9-results.md)
 
 ## Owner to do
-- docs/DEPLOY-STEPS.md: sections I, J and K if not done, then L (0018) and M (0019)
+- docs/DEPLOY-STEPS.md: sections I, J and K if not done, then L (0018) and M (0019, with the acceptance checklist)
 - Run docs/PLAYTEST.md with five players; after a few weeks run `python -m report`
+
+## Needs owner approval
+- Coins have no daily limit (R601), so repeat battle and season wins can be farmed slowly
+- Battle win rates outside 45-60%: Rare-only hands 44%, equal-strength online and campaign about 75% (docs/balance.md)
 
 ## Blockers
 - Awards categories (P9, R66): no openly licensed awards data (docs/data-sources.md)

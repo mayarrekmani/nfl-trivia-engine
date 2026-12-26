@@ -24,6 +24,19 @@ for (const width of [360, 1280]) {
       await noHorizontalOverflow(page);
       bad.push(...(await page.evaluate(small)).map((s) => `${path}: ${s}`));
     }
+    await page.goto("/dreamteam"); // the second tab has its own controls
+    await page.getByRole("button", { name: "Classic" }).click();
+    await expect(page.getByLabel("Three-minute timer")).toBeVisible();
+    bad.push(...(await page.evaluate(small)).map((s) => `/dreamteam classic: ${s}`));
     expect([...new Set(bad)]).toEqual([]);
   });
 }
+
+test("R961 nothing in the phone header is squeezed under its neighbour", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/");
+  await expect(page.locator(".hud .hud-stat").first()).toContainText("0", { timeout: 15_000 });
+  const squeezed = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>(".hud .hud-stat, .hud .hud-level")].filter((e) => e.scrollWidth > e.offsetWidth + 1).map((e) => e.className));
+  expect(squeezed).toEqual([]);
+});

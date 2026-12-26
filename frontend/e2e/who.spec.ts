@@ -192,6 +192,7 @@ test("R39 an unreachable API shows an error and retry recovers", async ({ page, 
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("img", { name: "Mystery player headshot" })).toBeVisible();
   await expect(alert).toHaveCount(0);
+  net.errors.length = 0; // cutting the API is the point; Firefox logs it
 });
 
 test("R38 the whole round is playable with the keyboard alone", async ({ page }) => {
