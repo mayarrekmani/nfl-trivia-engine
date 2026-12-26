@@ -1,4 +1,4 @@
-import { answer, expect, otherName, startWho, test } from "./helpers";
+import { answer, expect, otherName, playerByHeadshot, startWho, test } from "./helpers";
 
 test("R820 R821 R822 a right answer ends in a verdict, a summary that matches the server and one next step", async ({ page }) => {
   const t = await startWho(page);
@@ -18,11 +18,14 @@ test("R820 R821 R822 a right answer ends in a verdict, a summary that matches th
 });
 
 test("R820 giving up and missing are told apart, in words", async ({ page }) => {
-  const t = await startWho(page);
+  await startWho(page);
   await page.getByRole("button", { name: "Give up" }).click();
   await expect(page.getByText("You gave up", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Next round" }).click();
   await expect(page.getByText("3 attempts left")).toBeVisible();
-  for (let i = 0; i < 3; i++) await answer(page, otherName(t.player_id, i));
+  // the second round has its own player: a "wrong" name must miss that one, not the first
+  const src = await page.getByRole("img", { name: "Mystery player headshot" }).getAttribute("src");
+  const second = playerByHeadshot(src!);
+  for (let i = 0; i < 3; i++) await answer(page, otherName(second.player_id, i));
   await expect(page.getByText("Not this time", { exact: true })).toBeVisible();
 });
