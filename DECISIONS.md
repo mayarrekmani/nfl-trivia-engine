@@ -42,3 +42,4 @@
 | D38 | Phase 7 decisions are in docs/phase7-decisions.md | One file | Same pattern as D30 |
 | D39 | Phase 8 decisions are in docs/phase8-decisions.md and docs/product-decisions.md | One file | Same pattern as D30 |
 | D40 | Phase 9 decisions are in docs/phase9-decisions.md and docs/product-decisions.md | One file | Same pattern as D30 |
+| D41 | Phase 10 decisions are in docs/phase10-decisions.md and docs/product-decisions.md | One file | Same pattern as D30 |

@@ -457,3 +457,50 @@ Plan in PLAN.md. PHASE9_PROMPT.md asks for R800+, which Phase 8 already uses (P6
 - [x] R960 Full gate and playthroughs pass in chromium, firefox, webkit and a 360 px touch viewport (signed-in journeys not verified in WebKit, docs/phase9-results.md). Test: `npm run check`.
 - [x] R961 docs/phase9-results.md, the playtest, final retrospective and DEPLOY-STEPS section M are complete. Test: `docs/phase9-results.md`.
 - [x] R962 v1.7.0 is released. Test: `gh release view v1.7.0`.
+
+# Phase 10: polish release and Roll Call (v1.8.0)
+
+R900-R962 belong to Phase 9, so Phase 10 starts at R1000.
+
+## P1 Headshots
+- [ ] R1001 One picture priority everywhere: nflverse headshot, else a licence-checked Commons portrait with its credit, else the silhouette. A round whose question is the photo uses the headshot only.
+- [ ] R1002 No action shots: gone from the photo script, the stored list and the selection.
+- [ ] R1003 A picture link always belongs to the matching player id; nothing is guessed.
+- [ ] R1004 A missing or broken image shows the silhouette at once without moving the layout, and is retried once.
+- [ ] R1005 Coverage before and after (all cards and each rarity) and the largest gaps are in docs/image-sources.md.
+
+## P2 Buttons instead of text links
+- [ ] R1011 Every anchor and link-styled element is listed in docs/audit/link-audit.md.
+- [ ] R1012 In-app navigation and actions are design-system buttons: at least 44 px, with hover, focus, pressed, disabled and loading states.
+- [ ] R1013 Only external credit, licence, footer and privacy-note links stay as links, marked with an icon and an accessible label.
+- [ ] R1014 CI fails on a new text-style in-app link outside the allowed components.
+
+## P3 Battle lineup
+- [ ] R1021 Battles use the Season lineup builder (same components): field, pictures, drag and drop, tap and keyboard, overall, warnings. Season behaves as before.
+- [ ] R1022 "Generate my best lineup" is validated by the server: owned cards only, no duplicates, position rules.
+- [ ] R1023 One saved squad serves Season and Battles.
+- [ ] R1024 A "Choose your hand" step auto-selects the best cards, allows swaps and shows STR, SPD, SKL, DEF, CLT.
+- [ ] R1025 An incomplete squad warns but never blocks a battle, and the opponent stays hidden until commitment.
+
+## P4 Double spin
+- [ ] R1031 One press spins both wheels side by side; the position wheel lands last, within a fraction of a second.
+- [ ] R1032 The server decides both results in one request and never answers with a pair that no player satisfies.
+- [ ] R1033 A refresh keeps the result; re-spin rules and costs are unchanged.
+- [ ] R1034 A combined banner names the pair; reduced motion, sound, haptics and 360 px work.
+
+## P5 Roll Call (flag `rollcall`)
+- [ ] R1041 A daily timed list-recall puzzle, the same for everyone, with a title and countdown; time is in config (default 90 s).
+- [ ] R1042 The server checks every name (accents, "Jr.", unambiguous last name, ambiguity asks); suggestions come from the whole player pool; repeats are ignored.
+- [ ] R1043 No answer reaches the browser before the end; the reveal marks the missed and explains the list.
+- [ ] R1044 Score is correct answers plus a speed bonus on the server clock; late submissions are refused.
+- [ ] R1045 One ranked attempt per day per player; a refresh resumes it with the remaining time.
+- [ ] R1046 Daily and all-time leaderboards and a share result with no answers.
+- [ ] R1047 Flat XP and coins by score band, paid once, counted as a daily objective, no packs; an unranked archive practice that cannot be farmed.
+- [ ] R1048 Puzzle data is generated from allowed sources with attribution, ids matched, no duplicates, 5 to 40 answers, at most 5% unmatched, with spot checks.
+- [ ] R1049 Seeded daily schedule, no repeat within 60 days, kinds rotate, blocklist, 30-day owner review in docs/rollcall-puzzles.md.
+- [ ] R1050 Additive migration with row level security and revoked anon/authenticated access; aggregate counters.
+
+## P6 Release
+- [ ] R1061 Full gate and playthroughs pass in chromium, firefox, webkit and the 360 px phone viewport.
+- [ ] R1062 README and DEPLOY-STEPS section N are complete.
+- [ ] R1063 v1.8.0 is released.
