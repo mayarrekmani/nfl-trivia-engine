@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 async function ready(page: Page) {
   await openStarter(page);
   await page.goto("/season");
-  await page.getByRole("button", { name: "Generate my best team" }).click();
+  await page.getByRole("button", { name: "Generate my best lineup" }).click();
   await expect(page.getByText("Your best cards are in.")).toBeVisible();
   await page.getByRole("button", { name: "Start season 1" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Season 1: game 1 of 17, 0-0" })).toBeVisible();

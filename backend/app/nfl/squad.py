@@ -45,7 +45,10 @@ def save(db: Session, row: PlayerProgress, slots: dict[str, str | None]) -> None
             raise PackError(422, "that position cannot play in a squad")
         if at not in SLOTS[slot]:
             raise PackError(422, f"{slot} takes {', '.join(SLOTS[slot])}")
-    row.state = row.state | {"squad": {s: filled.get(s) for s in ORDER}}
+    new = {s: filled.get(s) for s in ORDER}
+    # one lineup for Season and battles: a changed squad picks the battle hand afresh (R1023)
+    stale = {"hand"} if new != row.state.get("squad") else set()
+    row.state = {k: v for k, v in row.state.items() if k not in stale} | {"squad": new}
     counts.count(db, "squad_saved")
 
 

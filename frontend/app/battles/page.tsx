@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import ErrorPanel from "@/components/ErrorPanel";
 import Skeleton from "@/components/Skeleton";
 import Arena, { STATS, stars } from "@/components/battle/Arena";
+import SquadBuilder from "@/components/squad/SquadBuilder";
 import { api, ApiError, type Battle, type BattleView, type OwnedCard, type Ranked, type Stat } from "@/lib/api";
 import { useMeta } from "@/lib/useMeta";
 import ButtonLink from "@/components/ButtonLink";
@@ -63,14 +64,20 @@ export default function Battles() {
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const working = useRef(false);
+  const acted = useRef(0);
 
   /** One request at a time; a failed one shows its reason and changes nothing. */
   const act = async (fn: () => Promise<BattleView>) => {
     if (working.current) return null;
-    working.current = true; setBusy(true); setError(null);
+    working.current = true; acted.current += 1; setBusy(true); setError(null);
     try { const v = await fn(); setView(v); return v; }
     catch (e) { setError(e as ApiError); return null; }
     finally { working.current = false; setBusy(false); }
+  };
+  /** Read again after a squad change; an answer that a later action overtook is dropped. */
+  const reread = () => {
+    const at = acted.current;
+    void api.battles().then((v) => { if (at === acted.current) setView(v); }, setError);
   };
   useEffect(() => { void api.battles().then((v) => { setView(v); setFight(!!v.battle && !v.battle.done); }, setError); }, []);
 
@@ -133,23 +140,28 @@ export default function Battles() {
         </section>
       </div>
 
+      <SquadBuilder onChange={reread} emptyNote={ready ? ". You can still battle: your best other cards fill the hand." : `. Open packs until you own ${view.size} cards to battle.`} />
+
       <section className="stack" aria-label="Your five">
-        <h2>Your five</h2>
+        <h2>Choose your hand</h2>
+        {ready && <p>Your best five, squad cards first. Swap any of them; the numbers include position bonuses.</p>}
         {!ready && <div className="row"><p><strong>You need {view.size} cards to battle.</strong></p><ButtonLink href="/packs">Open packs</ButtonLink></div>}
         <ul className="five">
           {view.hand.map((c) => (
             <li key={c.card_id}>
               <Photo url={c.picture} loading="lazy" fallback={<span className="blank" aria-hidden="true" />} />
               <b>{c.name}</b> <span className="num">{c.position} {c.rating}</span>
+              <dl className="five-stats num">{Object.entries(STATS).map(([k, [short, long]]) => <div key={k}><dt><abbr title={long}>{short}</abbr></dt><dd>{c.values[k as Stat]}</dd></div>)}</dl>
               {c.credit && c.credit_url && <span className="small"><External href={c.credit_url}>{c.credit}</External></span>}
             </li>
           ))}
         </ul>
         {ready && <div className="row">
           <button type="button" className="btn ghost" aria-expanded={picking} onClick={() => setPicking(!picking)}>{picking ? "Keep these" : "Change your five"}</button>
+          <button type="button" className="btn ghost" disabled={busy} onClick={() => void act(() => api.battleHand([])).then((v) => { if (v) setPicking(false); })}>Pick my best five</button>
           <ButtonLink href="/collection">Collection</ButtonLink>
         </div>}
-        {picking && <Picker size={view.size} chosen={view.hand.map((c) => c.card_id)} busy={busy}
+        {picking && <Picker key={view.hand.map((c) => c.card_id).join()} size={view.size} chosen={view.hand.map((c) => c.card_id)} busy={busy}
           onSave={(ids) => void act(() => api.battleHand(ids)).then((v) => { if (v) setPicking(false); })} />}
       </section>
 

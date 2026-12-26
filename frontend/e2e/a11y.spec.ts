@@ -54,7 +54,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await openStarter(page);
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/season");
-      await page.getByRole("button", { name: "Generate my best team" }).click();
+      await page.getByRole("button", { name: "Generate my best lineup" }).click();
       await expect(page.getByText("Your best cards are in.")).toBeVisible();
       await clean(page, "start");
       await page.getByRole("button", { name: "Start season 1" }).click();

@@ -99,3 +99,19 @@ test("R531 the first twelve stages of the ladder", async ({ page }, info) => {
   }
   expect(cleared).toBe(12);
 });
+
+test("R1021 R1022 R1024 R1025 a battle built from Generate my best lineup, with pictures and five stats", async ({ page }) => {
+  await ready(page);
+  await expect(page.getByText(/empty slots?\. You can still battle/)).toBeVisible();
+  await page.getByRole("button", { name: "Generate my best lineup" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Your best cards are in." })).toBeVisible();
+  await expect(page.locator(".lineup-board .face").first()).toBeVisible();
+  await expect(page.locator(".team-overall b")).not.toHaveText("0");
+  const hand = page.getByRole("region", { name: "Your five" });
+  await expect(hand.getByRole("listitem")).toHaveCount(5);
+  await expect(hand.getByRole("listitem").first()).toContainText(/STR.*SPD.*SKL.*DEF.*CLT/s);
+  await page.getByRole("button", { name: "Pick my best five" }).click();
+  await noHorizontalOverflow(page);
+  await page.getByRole("button", { name: "Play a practice match" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "You against Practice opponent" })).toBeVisible();
+});

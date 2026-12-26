@@ -681,7 +681,7 @@ dialog.opening .btn.ghost, dialog.opening .btn.quiet { background: #0F1B2D; colo
 .mode .btn { background: #FFC21A; color: #0F1B2D; }
 .mode a { color: #7DB2FF; }
 .five, .picker { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
-.five { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+.five { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); }
 .five li { display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--surface); border: 2px solid var(--rule); border-radius: 8px; padding: var(--s-2); overflow-wrap: anywhere; }
 .five img, .five .blank { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: top; border-radius: 6px; background: var(--rule); }
 .picker { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); max-height: 420px; overflow-y: auto; }
@@ -744,3 +744,8 @@ main { min-height: 100dvh; }
 .hud-stat, .hud-level { min-width: 44px; justify-content: center; flex-shrink: 0; } /* a long coin balance must not slide under its neighbour */
 footer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 summary { min-height: 44px; align-content: center; }
+.five-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; width: 100%; font-size: .75rem; text-align: center; overflow-wrap: normal; }
+.five-stats dt { color: var(--muted); }
+.five-stats dt abbr { text-decoration: none; }
+.five-stats dd { margin: 0; font-weight: 700; }
+.builder.battle { margin-inline: 0; }

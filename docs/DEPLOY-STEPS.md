@@ -197,7 +197,7 @@ For each row, in this order: on Render open **Environment**, add the name to the
 | 23 | `difficulty` | H1 done | On the home page pick **Easy** and play **Who's That Player**: four name choices, and the player is one you know. Switch to **Hard**: you type the name. |
 | 24 | `ultimate` | H1 done | Open **Collection**: you start with five cards, faces showing. Open one, press **F** or click it: the back shows a history and the photo credit. |
 | 25 | `packs` | `ultimate` | Answer five questions correctly. **Packs** shows your coins. Buy a **Standard** pack: the odds were visible first, the pack opens full screen, cards come one by one, **Skip** shows the rest. The coins drop by 100. |
-| 26 | `squad` | `ultimate` | **Squad** in the menu: press **Generate my best team**, reload, they are still there. **Download squad image** saves a PNG. |
+| 26 | `squad` | `ultimate` | **Squad** in the menu: press **Generate my best lineup**, reload, they are still there. **Download squad image** saves a PNG. |
 
 Last checks:
 
@@ -294,7 +294,7 @@ Both need `ultimate`, `packs` and `squad`, which section H turned on. For each r
 
 | # | Add | Smoke test |
 |---|---|---|
-| 27 | `season` | **Season mode** is in the menu. Press **Generate my best team**, **Start season 1**, **Sim game** (in a close game, **Take the clutch question** first). The result shows the chance to win. Reload: the next game is waiting and your coins did not change. |
+| 27 | `season` | **Season mode** is in the menu. Press **Generate my best lineup**, **Start season 1**, **Sim game** (in a close game, **Take the clutch question** first). The result shows the chance to win. Reload: the next game is waiting and your coins did not change. |
 | 28 | `battles` | **Card battles** is in the menu. Press **Fight stage 1**, choose a card, **Lock in**, **Next round**. Reload: that round stays played. Play the other four: **Victory!**, **Defeat** or **Draw**. |
 
 Last checks:
@@ -367,7 +367,7 @@ Do these on a phone or a narrow window. Nothing should scroll sideways.
 | Home | The name **Huddle Up**, three groups of buttons. In a private window the walkthrough opens once. |
 | Packs | The pack shelf with odds. Open the free Starter in the private window: the cards turn up one by one. |
 | Collection | Faces in the sticker slots; **Show only owned** works; a card flips. |
-| Season | Drag a card onto the field, or **Generate my best team**. In a private window, or if no season is running: **Start season 1**, **Sim to end of season**. |
+| Season | Drag a card onto the field, or **Generate my best lineup**. In a private window, or if no season is running: **Start season 1**, **Sim to end of season**. |
 | Grid | Larger squares with pictures and drawn crests. |
 | Dream Team | Player pictures; a filled field circle opens the card. |
 | Hall of Fame | A **History** tab. |

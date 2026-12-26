@@ -30,6 +30,6 @@ test("R851 the squad says which slot to work on", async ({ page }) => {
   await openStarter(page);
   await page.goto("/season");
   await expect(page.getByText(/^Your \w+ slot is empty\./)).toBeVisible();
-  await page.getByRole("button", { name: "Generate my best team" }).click();
+  await page.getByRole("button", { name: "Generate my best lineup" }).click();
   await expect(page.getByText("Your best cards are in.")).toBeVisible();
 });

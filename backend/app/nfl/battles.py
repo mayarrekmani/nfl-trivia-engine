@@ -96,6 +96,12 @@ def power(cards: list[Entry]) -> float:
 
 
 def save_hand(db: Session, row: PlayerProgress, ids: list[str]) -> None:
+    """Keep these five; none means the best five again, squad cards first."""
+    if not ids:
+        row.state = {k: v for k, v in row.state.items() if k != "hand"}
+        db.flush()
+        publish(db, row, hand(db, row))
+        return
     owned = {c.card_id: c.player_id for c, _ in matchup._owned(db, row.id)}
     if len(ids) != t.HAND or any(i not in owned for i in ids):
         raise PackError(422, "choose five cards you own")

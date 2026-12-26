@@ -68,7 +68,7 @@ test("R955 a card dropped on a slot it cannot play is refused in words", async (
 
 test("R681 generate my best team fills it and shows the number", async ({ page }) => {
   await builder(page);
-  await page.getByRole("button", { name: "Generate my best team" }).click();
+  await page.getByRole("button", { name: "Generate my best lineup" }).click();
   await expect(page.getByText("Your best cards are in.")).toBeVisible();
   expect(await overall(page)).toBeGreaterThan(0);
 });
