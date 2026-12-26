@@ -483,10 +483,10 @@ R900-R962 belong to Phase 9, so Phase 10 starts at R1000.
 - [x] R1025 An incomplete squad warns but never blocks a battle, and the opponent stays hidden until commitment.
 
 ## P4 Double spin
-- [ ] R1031 One press spins both wheels side by side; the position wheel lands last, within a fraction of a second.
-- [ ] R1032 The server decides both results in one request and never answers with a pair that no player satisfies.
-- [ ] R1033 A refresh keeps the result; re-spin rules and costs are unchanged.
-- [ ] R1034 A combined banner names the pair; reduced motion, sound, haptics and 360 px work.
+- [x] R1031 One press spins both wheels side by side; the position wheel lands last, within a fraction of a second.
+- [x] R1032 The server decides both results in one request and never answers with a pair that no player satisfies.
+- [x] R1033 A refresh keeps the result; re-spin rules and costs are unchanged.
+- [x] R1034 A combined banner names the pair; reduced motion, sound, haptics and 360 px work.
 
 ## P5 Roll Call (flag `rollcall`)
 - [ ] R1041 A daily timed list-recall puzzle, the same for everyone, with a title and countdown; time is in config (default 90 s).
