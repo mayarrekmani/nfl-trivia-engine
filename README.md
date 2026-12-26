@@ -20,6 +20,14 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 - **Connections.** Four players, four possible links, one of them true for all four.
 - **Dream Team spin draft.** A wheel sets the rule for each of the eight picks.
 
+## v1.8.0: Roll Call and polish
+
+- **Roll Call.** A new daily game: name everyone on a list in 90 seconds. The server keeps the list and the clock, one ranked try a day, a leaderboard, and unranked practice with past lists. Lists come from nflverse data and Wikipedia's All-Pro pages ([docs/data-sources.md](docs/data-sources.md)).
+- **Pictures.** The headshot first, else a checked free portrait with its credit, else a silhouette.
+- **Buttons.** Every in-app link is a button.
+- **Battles** use the same squad builder as Season, with **Generate my best lineup**.
+- **Double spin** spins both wheels with one press.
+
 ## v1.7.0: play, collect, compete
 
 - **Play** goes straight into an Endless run and resumes it; a run ends with a summary, retries survive a lost connection, and a question can be reported.
@@ -186,7 +194,7 @@ A personal prototype with basic rate limiting, live at https://nfl-trivia-engine
 
 ## Data source and headshots
 
-Statistics and player data come from nflverse. Nothing is scraped from other sites.
+Statistics and player data come from nflverse. Free portraits and the All-Pro lists come from Wikipedia and Wikimedia Commons through their public APIs, with credit; no other site is read.
 
 Headshots are linked from the URLs in the nflverse data. They are never downloaded, stored or redistributed by this project. The images belong to their owners. Check their terms before any public use, and remove the headshots if the owner objects. This project is unofficial and has no NFL affiliation.
 

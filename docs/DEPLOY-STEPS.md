@@ -547,3 +547,91 @@ gh pr create --fill
 ```
 
 Merge it with the command in `CLAUDE.md`.
+
+## N. Turn on v1.8.0
+
+Do this after section M. Vercel and Render deploy `main` by themselves, so the new screens are probably live already.
+Roll Call stays hidden until you add its flag in N4. Plan about 20 minutes.
+
+### N1. Back up, then upgrade the database and reload the data
+
+1. Back up first: run the `pg_dump` command in section F. Check that the file it made is not empty.
+2. Do steps 1 and 2 of section A. First run `git pull` in the project folder.
+3. Upgrade, then check. The last command must print `0020 (head)` (one new table, `rollcall_attempts`):
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m alembic upgrade head
+   .\.venv\Scripts\python.exe -m alembic current
+   ```
+
+4. Reload the data. This brings in the new player portraits. It takes one to two minutes and the last line starts
+   with `loaded`:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m ingest
+   ```
+
+5. Run `Remove-Item Env:DATABASE_URL`, then close the window.
+
+**Roll Call data:** there is nothing to load. The puzzle lists are the file `backend/rollcall_data/puzzles.json`, which
+deploys with the code. To rebuild them later (after a season ends), run `python -m ingest` and then
+`python -m rollcall_data` on your own computer **without** the live `DATABASE_URL`, read
+`docs/rollcall-puzzles.md`, and merge the changed files with a pull request. To veto one list, add its id to
+`ROLLCALL_BLOCKLIST` in `backend/app/engine/tuning.py`.
+
+### N2. Lock the new table
+
+1. In Supabase open **SQL Editor**, paste the block from step 6 of section A and click **Run**.
+2. Run the query from step 7 of section A. It must return `0`.
+3. Run this. It must list one row with `relrowsecurity` set to `t`:
+
+   ```sql
+   select relname, relrowsecurity from pg_class
+   where relnamespace = 'public'::regnamespace and relname = 'rollcall_attempts';
+   ```
+
+### N3. Read the next 30 days
+
+Open `docs/rollcall-puzzles.md` and read the 30 titles. Veto anything you do not want before N4.
+
+### N4. Turn Roll Call on
+
+1. In Render open the API service, then **Environment**.
+2. In `FEATURES` add `,rollcall` at the end of the current value. Do not remove anything.
+3. Save and deploy. Wait for **Live**.
+
+### N5. Check the live site
+
+Open the site in a private window.
+
+| Do this | What to see |
+|---|---|
+| Home | A **Today's Roll Call** card with the title, the time and "Not played yet". |
+| **Start the clock**, type a name from the list, then a wrong one | The first fills a slot; the second says "Not on the list". |
+| Reload the page | The same attempt, with less time left. |
+| **Give up** | The full list with the missed names marked, the source line, **Share result** and the leaderboard. |
+| On a phone, type a name | The keyboard does not cover the box. This was not tested on a real phone. |
+| **Who's that player?** and a card in **Collection** | Photos show, a portrait has its credit, a missing photo is a silhouette. |
+| **Dream Team** spin draft, a Double spin | One button spins both wheels together. |
+| **Battles** | The same squad builder as Season, with **Generate my best lineup**. |
+
+### N6. Undo
+
+First try the flag: remove `rollcall` from `FEATURES` on Render, save and deploy. Attempts and rewards stay.
+
+To undo the whole release, keep the database files and leave `rollcall_attempts` where it is: the old code ignores
+it. Do not run `alembic downgrade`. If the upgrade itself fails, restore the `pg_dump` of N1.
+
+```powershell
+git checkout main
+git pull
+git checkout -b undo-v1.8.0
+git revert --no-commit v1.7.0..v1.8.0
+git checkout v1.8.0 -- backend/migrations backend/app/db
+git commit -m "revert: go back to v1.7.0"
+git push -u origin undo-v1.8.0
+gh pr create --fill
+```
+
+Merge it with the command in `CLAUDE.md`.

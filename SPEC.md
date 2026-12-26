@@ -501,6 +501,6 @@ R900-R962 belong to Phase 9, so Phase 10 starts at R1000.
 - [x] R1050 Additive migration with row level security and revoked anon/authenticated access; aggregate counters.
 
 ## P6 Release
-- [ ] R1061 Full gate and playthroughs pass in chromium, firefox, webkit and the 360 px phone viewport.
-- [ ] R1062 README and DEPLOY-STEPS section N are complete.
-- [ ] R1063 v1.8.0 is released.
+- [x] R1061 Full gate and playthroughs pass in chromium, firefox, webkit and the 360 px phone viewport.
+- [x] R1062 README and DEPLOY-STEPS section N are complete.
+- [x] R1063 v1.8.0 is released.
