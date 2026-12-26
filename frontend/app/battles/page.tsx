@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import ErrorPanel from "@/components/ErrorPanel";
 import Skeleton from "@/components/Skeleton";
 import Arena, { STATS, stars } from "@/components/battle/Arena";
-import { api, ApiError, type Battle, type BattleView, type OwnedCard, type Ranked } from "@/lib/api";
+import { api, ApiError, type Battle, type BattleView, type OwnedCard, type Ranked, type Stat } from "@/lib/api";
 import { useMeta } from "@/lib/useMeta";
 
 function Trophies({ title, rows }: { title: string; rows: Ranked[] }) {
@@ -81,9 +81,9 @@ export default function Battles() {
   const again = (stage: number | null) => enter(() => (stage ? api.battleStart(stage) : api.battleMatch()));
   const open = view.battle && !view.battle.done ? view.battle : null;
   const ready = view.hand.length === view.size;
-  const lock = async (card: string) => {
+  const lock = async (card: string, stat: Stat) => {
     const b = view.battle as Battle;
-    const v = await act(() => api.battleLock(b.id, b.rounds.length, card));
+    const v = await act(() => api.battleLock(b.id, b.rounds.length, card, stat));
     // refused: the battle may have timed out or moved on elsewhere, so show how it really stands
     if (!v) await api.battles().then(setView, () => {});
     return v?.battle ?? null;
@@ -105,7 +105,7 @@ export default function Battles() {
     <div className="stack">
       <h1>Card battles</h1>
       {error && <ErrorPanel error={error} />}
-      <p>Five cards each, five rounds. A stat is called, you both lock a card in secret, and the higher number takes the round.</p>
+      <p>Five cards each, five rounds. Each round you call one of two stats, you both lock a card in secret, and the higher number takes the round. Each stat is played once. Level numbers go to the higher overall rating.</p>
 
       {open && (
         <div className="card row">
@@ -154,10 +154,23 @@ export default function Battles() {
           onSave={(ids) => void act(() => api.battleHand(ids)).then((v) => { if (v) setPicking(false); })} />}
       </section>
 
-      {!!online?.recent?.length && (
+      {/* battles from before the list was kept: only the online ones are stored */}
+      {!view.history?.length && !!online?.recent?.length && (
         <details className="help">
           <summary>Your last {online.recent.length} online {online.recent.length === 1 ? "battle" : "battles"}</summary>
           <ul className="answers">{online.recent.map((r, i) => <li key={i}><span>{r.day}: {r.name}</span> <span className="end">{r.result === "won" ? "Won" : r.result === "lost" ? "Lost" : "Draw"}, +{r.trophies}</span></li>)}</ul>
+        </details>
+      )}
+      {!!view.history?.length && (
+        <details className="help">
+          <summary>Recent battles ({view.history.length})</summary>
+          <ul className="answers">{view.history.map((r) => (
+            <li key={r.at}>
+              <span>{r.day}: {r.kind === "campaign" ? `Stage ${r.stage}, ` : ""}{r.name}.{r.card && r.stat ? ` Best: ${r.card}, ${STATS[r.stat][1]}.` : ""}</span>{" "}
+              <span className="end">{r.result === "won" ? "Won" : r.result === "lost" ? "Lost" : "Draw"} {r.score[0]}-{r.score[1]}
+                {[[r.coins, "coins"], [r.xp, "XP"], [r.trophies ?? 0, "trophies"]].filter(([n]) => n).map(([n, unit]) => `, +${n} ${unit}`).join("")}</span>
+            </li>
+          ))}</ul>
         </details>
       )}
       <section className="stack" aria-label="Campaign stages">

@@ -220,17 +220,22 @@ player who started earlier counts at least `Max x (fame/100)^6`. Offensive linem
 Overall = 0.85 x the v2 rating + 0.15 x CLT moved onto the rating's 55-99 scale (rating v3), rounded, at most 99.
 
 ## Card battles (SuperCard style)
-- Five cards a side, five rounds. Every stat is called once, in an order drawn from the battle's seed.
+- Five cards a side, five rounds. Each stat is played once, in an order drawn from the battle's seed.
 - The hand is the five the player saved, else their best five owned (squad cards first), one card per player.
-- Both sides lock secretly; the server reveals both and the two cards leave their hands. A card's number is the called
-  stat plus its upgrade level, plus 5 for its position: STR for RB, TE, DL; SPD for WR, DB; DEF for DL, LB, DB; SKL and
-  CLT for QB. A card without stats (before the reload) is its rating. Higher wins; level goes to the higher rating, then
-  to nobody. The opponent takes their best card for the stat 6 times in 10, else any, from the seed alone.
+- Each round the player is offered the next two unplayed stats and calls one (the last round has one left).
+- Then both sides commit a card. The opponent takes their best card for the called stat 8 times in 10, else any, from
+  the seed, the stat and their own cards: never from the player's card, and nothing of it is sent before the commit.
+- A card's number is the called stat plus its upgrade level, plus 5 for its position: STR for RB, TE, DL; SPD for WR,
+  DB; DEF for DL, LB, DB; SKL and CLT for QB. A card without stats (before the reload) is its rating.
+- **Ties:** higher number wins; level numbers go to the higher overall rating; level on both is nobody's.
+- The last 10 battles of every kind are listed with the result, the score, the best card and stat, and what was paid.
+- **Practice matching:** the computer's five average 3 rating points above the player's (3.5 from 87.5, 1 from 90, 2 from
+  95), so sensible play wins about half the time (docs/balance.md).
 - Most rounds wins; level is a draw.
 - **Campaign:** the 30 stages, bosses at 10, 20 and 30. Stars are rounds won minus rounds lost, at most 3. Stars earned
   before v1.5.0 are kept.
 - **Online** (flag `pvp`, signed-in accounts): the saved hand of another account within 5 mean rating, not met in the
-  last 24 hours. Nobody near, or a guest: a computer "Practice opponent" of the player's strength. Only display names are
+  last 24 hours, the ones a little stronger than you first. Nobody near, or a guest: a computer "Practice opponent". Only display names are
   shown. Weekly (from Monday) and all-time trophy ladders.
 - A battle untouched for 24 hours is closed as a loss. A loss never costs anything.
 

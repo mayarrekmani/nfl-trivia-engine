@@ -177,7 +177,12 @@ BATTLE_BONUS_FOR = {
     "def": ("DL", "LB", "DB"),
     "clt": ("QB",),
 }
-FOE_SHARPNESS = 0.6  # how often the opponent plays its best card for the stat
+FOE_SHARPNESS = 0.8  # how often the opponent plays its best card for the called stat
+STATS_OFFERED = 2  # stats the player chooses between each round
+HISTORY = 10  # recent battles kept per player
+# rating points the practice opponent has over the player's five, by the five's mean rating: a
+# point counts for more near the top (R958, docs/balance.md). (from this rating, edge)
+PRACTICE_EDGE = ((95.0, 2.0), (90.0, 1.0), (87.5, 3.5), (0.0, 3.0))
 BATTLE_TIMEOUT_HOURS, COOLDOWN_HOURS, MATCH_BAND = 24, 24, 5
 PRACTICE_WIN = (5, 10, 0)  # coins, XP, training points
 ONLINE_PAY = {"won": (40, 80, 0), "draw": (15, 20, 0), "lost": (0, 0, 0)}

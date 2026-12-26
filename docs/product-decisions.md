@@ -19,3 +19,7 @@ From the owner's product document "Huddle Up Product Experience Review and Scrum
 | P8 | One daily reset for the whole game: 00:00 America/Toronto, enforced by the server | N4 |
 | P9 | Toronto and New York share their offset and clock changes, so stored days keep their meaning and nothing is migrated | N4 |
 | P10 | Level rewards are claimed, not paid by themselves. Levels already paid stay paid | N4 |
+| P11 | Battles: the player calls one of two offered stats, then both commit a card; the opponent may answer the stat, never the card. Each stat still comes once | N5 |
+| P12 | The reveal is skippable by its own Next button, which is usable while the animation runs | N5 |
+| P13 | Matching is tuned in the practice opponent (more rating) and its sharpness, not by handicapping the player | N5 |
+| P14 | Coins stay uncapped (R601) although seasons and replays can be repeated; changing it needs the owner | N5 |

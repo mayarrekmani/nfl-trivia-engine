@@ -77,7 +77,7 @@ def test_R690_each_stat_comes_once_and_the_computer_mostly_plays_its_best() -> N
     assert sorted(battles.stat_order("x")) == sorted(t.BATTLE_STATS)
     left = [card("QB", stat=s, cid=str(s)) for s in (50, 90, 60)]
     picks = [battles.pick(str(i), 0, "def", left)["card_id"] for i in range(600)]
-    assert 0.65 < picks.count("90") / 600 < 0.8 and set(picks) == {"50", "90", "60"}
+    assert 0.8 < picks.count("90") / 600 < 0.93 and set(picks) == {"50", "90", "60"}
 
 
 def test_R690_five_rounds_and_a_used_card_is_gone(client, db, ready) -> None:
@@ -219,3 +219,36 @@ def test_R530_stage_ten_and_an_upgraded_card_earn_achievements(
     assert end["battle"]["rewards"]["packs"] == ["standard"]
     have = db.get_one(PlayerProgress, pid).state["achievements"]
     assert {"stage_10", "upgraded_win"} <= set(have) and "stage_30" not in have
+
+
+def test_R951_two_stats_are_offered_and_only_those_can_be_chosen(client, db, ready) -> None:
+    who, _, _ = ready
+    b = start(client, who)
+    first, second = b["stats"]
+    assert first == b["stat"] and first != second
+    other = next(s for s in t.BATTLE_STATS if s not in b["stats"])
+    assert lock(client, who, b, 0, stat=other).status_code == 422
+    after = ok(lock(client, who, b, 0, stat=second))["battle"]
+    assert after["rounds"][0]["stat"] == second
+    assert first in after["stats"] and second not in after["stats"]
+    end = play_out(client, who, after)["battle"]
+    assert sorted(r["stat"] for r in end["rounds"]) == sorted(t.BATTLE_STATS)
+    assert end["stats"] == []
+
+
+def test_R953_every_kind_of_battle_is_listed_and_moves_with_sign_up(
+    client, db, ready, monkeypatch
+) -> None:
+    who, pid, _ = ready
+    always(monkeypatch, "you")
+    end = fight(client, who)
+    got = end["history"][0]
+    assert got["kind"] == "campaign" and got["result"] == "won" and got["score"] == [5, 0]
+    assert got["coins"] == end["battle"]["rewards"]["coins"]
+    assert got["name"] == end["battle"]["name"] and got["card"] and got["stat"] in t.BATTLE_STATS
+    for _ in range(11):
+        fight(client, who)
+    assert len(ok(client.get("/battles", headers=who))["history"]) == 10
+    web = player(client, "keeper")
+    ok(web.post("/progress/import", json={"player": str(pid)}))
+    assert len(ok(web.get("/battles"))["history"]) == 10

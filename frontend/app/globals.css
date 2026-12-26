@@ -631,6 +631,9 @@ dialog.opening .btn.ghost { color: #F7F8F4; border-color: #F7F8F4; }
 .spot h2 { font-size: clamp(2.75rem, 12vw, 5.5rem); line-height: 1; text-transform: uppercase; color: #FFC21A; text-shadow: 0 0 24px rgb(255 194 26 / .6); }
 .spot h2 span { display: inline-block; animation: slam .5s var(--ease) both; }
 .spot p { margin: 0 auto; color: #C9D3E3; }
+.call { justify-content: center; align-items: center; margin-top: var(--s-2); color: #fff; }
+.call .btn.ghost { color: #fff; background: rgb(255 255 255 / .18); }
+.call .btn.ghost[aria-pressed="true"] { background: #FFC21A; border-color: #FFC21A; color: #101828; }
 .duel { display: grid; grid-template-columns: minmax(0, 240px) auto minmax(0, 240px); gap: var(--s-2); align-items: center; justify-content: center; }
 .versus { font: 800 var(--t-h2)/1 var(--font-display); color: #FFC21A; }
 .seat .ucard, .hand .ucard { width: 100%; }
@@ -717,6 +720,8 @@ dialog.opening .btn.ghost { color: #F7F8F4; border-color: #F7F8F4; }
 .ucard-stats div { position: relative; }
 .ucard-stats div[style]::after { content: ""; position: absolute; left: 12%; bottom: 1cqw; width: calc(var(--v) * .76); height: 1.6cqw; background: var(--team1, #0F1B2D); border-radius: 1cqw; }
 .why { text-align: center; font-weight: 600; }
+.showdown .verdict { justify-content: center; border-left: 0; }
+.showdown .why { margin-inline: auto; }
 .recap ol { margin: 0; padding-left: var(--s-5); text-align: left; }
 @media (max-width: 479px) { .hud-title, .hud-day, .hud-me span, .hud-quests, .hud-daily span, .hud-gift, .hud-run { display: none; } .hud .wrap { flex-wrap: nowrap; gap: var(--s-2); } .hud .xp { min-width: 32px; } }
 

@@ -203,13 +203,17 @@ export interface BattleCard extends MatchCard { player_id: string; picture: stri
 export interface Round { stat: Stat; mine: string; theirs: BattleCard; mine_value: number; theirs_value: number; winner: "you" | "them" | "draw" }
 export interface Battle {
   id: string; kind: "campaign" | "online" | "practice"; stage: number | null; name: string; boss: boolean; hand: BattleCard[]; rounds: Round[];
-  stat: Stat | null; score: [number, number]; of: number; done: boolean; result: "won" | "lost" | "draw" | null; stars: number | null;
+  stat: Stat | null; stats?: Stat[]; score: [number, number]; of: number; done: boolean; result: "won" | "lost" | "draw" | null; stars: number | null;
   first: boolean | null; rewards: Paid | null; trophies: number | null; forfeit: boolean | null;
+}
+export interface Fought {
+  at: string; day: string; kind: Battle["kind"]; name: string; stage: number | null; result: "won" | "lost" | "draw"; score: [number, number];
+  card: string | null; stat: Stat | null; coins: number; xp: number; trophies: number | null;
 }
 export interface Ranked { rank: number; name: string; trophies: number; you: boolean }
 export interface BattleView {
   stages: number; cleared: Record<string, number>; next: number; bosses: Record<string, string>; battle: Battle | null; caps: Caps;
-  hand: BattleCard[]; size: number; online: { recent?: { name: string; result: string; trophies: number; day: string }[]; signed_in: boolean; trophies: number; week: Ranked[]; all: Ranked[] } | null;
+  history?: Fought[]; hand: BattleCard[]; size: number; online: { recent?: { name: string; result: string; trophies: number; day: string }[]; signed_in: boolean; trophies: number; week: Ranked[]; all: Ranked[] } | null;
 }
 export interface StatLine { label: string; value: number }
 export interface UCard extends UCardSummary {
@@ -357,7 +361,7 @@ export const api = {
   battleStart: (stage: number) => mine<BattleView>("/battles/start", { stage }),
   battleHand: (cards: string[]) => mine<BattleView>("/battles/hand", { cards }),
   battleMatch: () => mine<BattleView>("/battles/match", {}),
-  battleLock: (battle: string, round: number, card: string) => mine<BattleView>("/battles/lock", { battle, round, card }),
+  battleLock: (battle: string, round: number, card: string, stat?: string) => mine<BattleView>("/battles/lock", { battle, round, card, stat }),
   battleForfeit: (battle: string) => mine<BattleView>("/battles/forfeit", { battle }),
   squadFromDreamTeam: () => mine<Record<string, string | null>>("/squad/from-dream-team"),
   ultimateCard: (id: string) => call<UCard>(`/ultimate/cards/${encodeURIComponent(id)}`),
