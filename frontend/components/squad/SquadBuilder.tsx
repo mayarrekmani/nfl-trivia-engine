@@ -77,7 +77,7 @@ export default function SquadBuilder({ onChange }: { onChange: () => void }) {
     const c = mine.get(d.id);
     if (!slot || !c) return;
     if (fits(c, slot)) put(slot, c.card_id);
-    else setNote(`${slot} does not take a ${c.position}.`);
+    else setNote(`${slot} does not take a ${c.position}. It takes ${squad.slots.find((s) => s.slot === slot)!.accepts.join(", ")}.`);
   };
 
   const tray = book.cards.filter((c) => (at ? fits(c, at) : c.group && squad.slots.some((s) => s.accepts.includes(c.group!))))

@@ -5,7 +5,7 @@
 - Phase 8, v1.6.0 (M0-M8, R800-R870, docs/sprints/): hub and shared design, round summaries, pack flow, daily goals, recaps, guided first session, aggregate counters (migration 0018). Results: docs/phase8-results.md
 
 ## Phase 9 (v1.7.0, PHASE9_PROMPT.md)
-- N0 done: docs/audit/, docs/phase9-audit.md. N1 done (Play into Endless, 44 px, Firefox/WebKit). N2 done (core gameplay, migration 0019). N3 done (rewards and collection). N4 done (progression). Next: N5 competitive
+- N0 done: docs/audit/, docs/phase9-audit.md. N1 done (Play into Endless, 44 px, Firefox/WebKit). N2 done (core gameplay, migration 0019). N3 done (rewards and collection). N4 done (progression). N5 done (competitive). Next: N6 release
 
 ## Owner to do
 - docs/DEPLOY-STEPS.md: sections I, J and K if not done, then L (0018) and M (0019)
@@ -18,7 +18,7 @@
 - Phase 8 did not improve: home layout shift, phone page heights, button style count, bytes; Lighthouse performance is noisy (docs/backlog.md)
 - nflverse differs from published records by up to 11 career yards and half a sack; nicknames missing from it are refused
 - Deferred QA items are in docs/phase5-decisions.md
-- Test notes: FEATURES=everything and SURPRISE_CHANCE=0 in tests; toasts can cover the card
+- Test notes: FEATURES=everything and SURPRISE_CHANCE=0 in tests; toasts can cover the card; WebKit e2e can fail locally under a full parallel run and passes alone
 - Almost no player whose last season was 2016 or earlier has a real headshot, so Mode 1 leaves them out
 - GitHub turns off the weekly data refresh after 60 days without a commit (docs/deployment.md)
 - Leaderboards cannot stop outside lookups or second accounts; no password reset

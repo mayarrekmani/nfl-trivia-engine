@@ -13,7 +13,7 @@ from test_packs import catalogue, ledger_sum  # noqa: F401
 from test_squad import squad_of
 
 from app.db.models import CardInventory, PlayerProgress, Season, SeasonGame
-from app.engine import avatar
+from app.engine import avatar, match
 from app.engine import tuning as t
 
 
@@ -353,3 +353,17 @@ def test_R851_a_finished_season_is_recapped_with_what_it_paid(
         assert recap["rewards"][kind] == sum(g["result"]["rewards"][kind] for g in games)
     assert len(recap["standouts"]) <= 3  # only cards that beat their match-ups
     assert all(s["margin"] > 0 for s in recap["standouts"])
+
+
+def test_R956_a_stronger_squad_wins_more_often_but_not_always() -> None:
+    chances = [match.chance(mine, 80.0, t.GAME_CURVE) for mine in (70.0, 80.0, 90.0, 200.0)]
+    assert chances == sorted(chances) and 0 < chances[0] < chances[1] < chances[2]
+    assert chances[-1] < 1
+
+
+def test_R957_a_refresh_cannot_reroll_a_clutch_question(client, db, ready, monkeypatch) -> None:
+    who, _, _ = ready
+    close(monkeypatch)
+    ok(client.post("/season/game", headers=who))
+    first = ok(client.post("/season/question", headers=who))["challenge_id"]
+    assert ok(client.post("/season/question", headers=who))["challenge_id"] == first

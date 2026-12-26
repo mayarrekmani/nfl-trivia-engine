@@ -49,6 +49,7 @@ def _cards(db: Session, cards: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def _battle(db: Session, now: dict[str, Any]) -> dict[str, Any]:
     """What the browser may see: never the seed, never an opponent card before its round."""
     up, down = battles.score(now)
+    stats = [] if now["done"] else battles.offered(now["seed"], now["rounds"])
     seen = _cards(db, [r["theirs"] for r in now["rounds"]])
     keys = ("id", "kind", "stage", "name", "done", "result", "stars", "first", "rewards",
             "trophies", "forfeit")  # fmt: skip
@@ -56,7 +57,8 @@ def _battle(db: Session, now: dict[str, Any]) -> dict[str, Any]:
         "boss": now.get("stage") in t.BOSS_NAMES,
         "hand": _cards(db, now["hand"]),
         "rounds": [r | {"theirs": c} for r, c in zip(now["rounds"], seen, strict=True)],
-        "stat": None if now["done"] else battles.stat_order(now["seed"])[len(now["rounds"])],
+        "stat": stats[0] if stats else None,
+        "stats": stats,
         "score": [up, down],
         "of": t.HAND,
     }
@@ -74,6 +76,7 @@ def _overview(db: Session, row: PlayerProgress) -> dict[str, Any]:
         "battle": _battle(db, now) if now else None,
         "caps": rewards.caps(row, "battle", _day()),
         "hand": _cards(db, battles.hand(db, row)) if row.id else [],
+        "history": battles.history(db, row),
         "size": t.HAND,
         "online": {"signed_in": row.account_id is not None}
         | battles.boards(db, row.id, _week())
@@ -160,6 +163,7 @@ class LockIn(BaseModel):
     battle: Annotated[str, Field(max_length=32)]
     round: Annotated[int, Field(ge=0, lt=t.HAND)]
     card: Annotated[str, Field(max_length=64)]
+    stat: Annotated[str, Field(max_length=8)] | None = None
 
 
 @router.post("/lock")
@@ -175,7 +179,7 @@ def lock(body: LockIn, db: Db, user: User, x_player: Anon = None) -> dict[str, A
         if body.round == done:
             if now["done"]:
                 raise PackError(409, "that battle is over")
-            battles.lock(db, row, mine, body.card, _day())
+            battles.lock(db, row, mine, body.card, _day(), body.stat)
 
     return _act(db, user, x_player, do)
 

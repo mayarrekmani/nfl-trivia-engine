@@ -53,6 +53,19 @@ test("R680 a card dragged by its face onto a slot, by mouse or finger", async ({
   await expect(target).not.toContainText("Empty");
 });
 
+test("R955 a card dropped on a slot it cannot play is refused in words", async ({ page }) => {
+  await builder(page);
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  const card = page.locator(".tray-card").first();
+  const position = (await card.locator(".small").innerText()).split(" ")[0];
+  const wrong = position === "QB" ? "TE" : "QB"; // no other position may throw
+  const target = page.locator(`[data-slot="${wrong}"]`);
+  await target.scrollIntoViewIfNeeded();
+  await card.dragTo(target);
+  await expect(page.getByText(`${wrong} does not take a ${position}. It takes ${wrong}.`)).toBeVisible();
+  await expect(target).toContainText("Empty");
+});
+
 test("R681 generate my best team fills it and shows the number", async ({ page }) => {
   await builder(page);
   await page.getByRole("button", { name: "Generate my best team" }).click();

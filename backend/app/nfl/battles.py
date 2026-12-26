@@ -1,7 +1,7 @@
-"""Card battles (v1.5.0): five cards a side, one announced stat a round. Server only.
+"""Card battles: five cards a side, five rounds, one of two offered stats a round. Server only.
 
-The opponent's picks come from the battle's seed and their own cards, never from the player's
-choice, so they are as good as locked before the player locks. docs/game-design.md.
+The player calls the stat, then both lock a card. The opponent's card comes from the battle's seed,
+the called stat and their own cards, never from the player's card. docs/game-design.md.
 """
 
 import random
@@ -44,8 +44,14 @@ def stat_order(seed: str) -> list[str]:
     return random.Random(f"{seed}:stats").sample(t.BATTLE_STATS, t.HAND)
 
 
+def offered(seed: str, rounds: list[dict[str, Any]]) -> list[str]:
+    """The stats to choose from this round: the next two not yet played, in the seed's order."""
+    used = {r["stat"] for r in rounds}
+    return [s for s in stat_order(seed) if s not in used][: t.STATS_OFFERED]
+
+
 def pick(seed: str, n: int, stat: str, left: list[Entry]) -> Entry:
-    """The opponent's card for round `n`: usually their best for the stat, sometimes any."""
+    """The opponent's card for round `n`: usually their best for the called stat, sometimes any."""
     rng = random.Random(f"{seed}:{n}")
     ranked = sorted(left, key=lambda c: (-value(c, stat), c["card_id"]))
     return ranked[0] if rng.random() < t.FOE_SHARPNESS else rng.choice(ranked)
@@ -130,6 +136,11 @@ def next_stage(stars: dict[str, int]) -> int:
     return min(t.LADDER_STAGES, max((int(s) for s in stars), default=0) + 1)
 
 
+def practice_target(mine: float) -> float:
+    """How strong the practice opponent is made, so a sensible player wins about half the time."""
+    return mine + next(edge for low, edge in t.PRACTICE_EDGE if mine >= low)
+
+
 def computer_hand(db: Session, seed: str, target: float, exclude: list[str]) -> list[Entry]:
     pool = list(db.scalars(select(Card)))
     eight = matchup.opponent(pool, seed, target, "", exclude)["slots"]
@@ -200,8 +211,9 @@ def _rivals(db: Session, row: PlayerProgress, mine: float) -> list[tuple[BattleH
             BattleHand.progress_id.not_in(met),
             BattleHand.power.between(mine - t.MATCH_BAND, mine + t.MATCH_BAND),
         )
-        .order_by(func.abs(BattleHand.power - mine))
-        .limit(20)
+        # a rival a little stronger than you comes first, as in practice (R958)
+        .order_by(func.abs(BattleHand.power - practice_target(mine)))
+        .limit(5)
     )
     return [(h, name) for h, name in db.execute(q)]
 
@@ -225,15 +237,25 @@ def match(db: Session, row: PlayerProgress, pvp: bool) -> BattleProgress:
     else:
         ids = [c["card_id"] for c in cards]
         make = {"kind": "practice", "name": "Practice opponent", "foe_id": None,
-                "foe": computer_hand(db, seed, power(cards), ids)}  # fmt: skip
+                "foe": computer_hand(db, seed, practice_target(power(cards)), ids)}  # fmt: skip
     return _open(db, row, make | {"stage": None, "seed": seed}, cards)
 
 
-def lock(db: Session, row: PlayerProgress, mine: BattleProgress, card_id: str, day: date) -> None:
+def lock(
+    db: Session,
+    row: PlayerProgress,
+    mine: BattleProgress,
+    card_id: str,
+    day: date,
+    stat: str | None = None,
+) -> None:
     """Play one round; the last one finishes and pays the battle, once."""
     now = dict(mine.current or {})
     n = len(now["rounds"])
-    stat = stat_order(now["seed"])[n]
+    stats = offered(now["seed"], now["rounds"])
+    stat = stat or stats[0]  # a site from before the choice sends none
+    if stat not in stats:
+        raise PackError(422, "that stat is not offered this round")
     used = {r["mine"] for r in now["rounds"]}
     own = next((c for c in now["hand"] if c["card_id"] == card_id and card_id not in used), None)
     if own is None:
@@ -319,7 +341,32 @@ def _finish(
     row.state = row.state | {"fought": day.isoformat()}  # today's goals
     counts.count(db, "battle_finished")
     paid = rewards.pay(db, row, "battle", now["id"], day, (coins, xp, training), pack)
+    _remember(row, now, result, paid, out.get("trophies"), day)
     return out | {"rewards": paid}
+
+
+def _remember(
+    row: PlayerProgress,
+    now: dict[str, Any],
+    result: str,
+    paid: dict[str, Any],
+    trophies: int | None,
+    day: date,
+) -> None:
+    """The recap kept for the list of recent battles, newest first."""
+    up, down = score(now)
+    won = [r for r in now["rounds"] if r["winner"] == "you"]
+    best = max(won, key=lambda r: r["mine_value"] - r["theirs_value"], default=None)
+    names = {c["card_id"]: c["name"] for c in now["hand"]}
+    entry = {
+        "at": clock.now().isoformat(), "day": day.isoformat(), "kind": now["kind"],
+        # another account's name is never kept: it is looked up when read, so deletion holds
+        "name": None if now["foe_id"] else now["name"], "foe_id": now["foe_id"],
+        "stage": now["stage"], "result": result, "score": [up, down],
+        "card": names[best["mine"]] if best else None, "stat": best["stat"] if best else None,
+        "coins": paid["coins"], "xp": paid["xp"], "trophies": trophies,
+    }  # fmt: skip
+    row.state = row.state | {"battles": [entry, *row.state.get("battles", [])][: t.HISTORY]}
 
 
 def wins(db: Session, pid: uuid.UUID) -> int:
@@ -370,6 +417,23 @@ def recent(db: Session, pid: uuid.UUID, limit: int = 20) -> list[dict[str, Any]]
     ]  # fmt: skip
 
 
+def history(db: Session, row: PlayerProgress) -> list[dict[str, Any]]:
+    """The kept recaps as the browser may see them: names as they are now, never an account's id."""
+    kept = row.state.get("battles", [])
+    ids = [uuid.UUID(e["foe_id"]) for e in kept if e["foe_id"]]
+    q = (
+        select(PlayerProgress.id, Account.username)
+        .join(Account, Account.id == PlayerProgress.account_id)
+        .where(PlayerProgress.id.in_(ids))
+    )
+    names = {str(i): n for i, n in db.execute(q)} if ids else {}
+    return [
+        {k: v for k, v in e.items() if k != "foe_id"}
+        | ({"name": names.get(e["foe_id"], "A former player")} if e["foe_id"] else {})
+        for e in kept
+    ]
+
+
 def move(db: Session, src: uuid.UUID, dst: uuid.UUID) -> None:
     """Sign-up import: the better stars of both, stage by stage."""
     if not inspect(db.connection()).has_table(BattleProgress.__tablename__):  # not yet migrated
@@ -382,6 +446,11 @@ def move(db: Session, src: uuid.UUID, dst: uuid.UUID) -> None:
     mine.stars = {s: max(mine.stars.get(s, 0), other.stars.get(s, 0)) for s in stages}
     if other.current and (mine.current is None or mine.current["done"]):
         mine.current = other.current  # an open battle beats a finished one
+    guest, account = db.get(PlayerProgress, src), db.get(PlayerProgress, dst)
+    if guest and account:
+        both = [*guest.state.get("battles", []), *account.state.get("battles", [])]
+        newest = sorted(both, key=lambda e: e["at"], reverse=True)[: t.HISTORY]
+        account.state = account.state | {"battles": newest}
     db.add(mine)
     db.delete(other)
     db.flush()

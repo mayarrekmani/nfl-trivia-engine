@@ -28,6 +28,7 @@ function Card({ c }: { c: BattleCard }) {
 function why(r: Round): string {
   const [, long] = STATS[r.stat], by = Math.abs(r.mine_value - r.theirs_value);
   if (r.winner === "draw") return `${long} was called and both had ${r.mine_value}.`;
+  if (!by) return `${long} was called and both had ${r.mine_value}: the higher overall rating takes it, ${r.winner === "you" ? "yours" : "theirs"}.`;
   return `${long} decided it: ${r.mine_value} against ${r.theirs_value}, ${r.winner === "you" ? "yours" : "theirs"} by ${by}.`;
 }
 
@@ -59,11 +60,12 @@ function Recap({ b }: { b: Battle }) {
 
 interface Props {
   battle: Battle; stages: number; busy: boolean;
-  onLock: (card: string) => Promise<Battle | null>; onForfeit: () => void; onAgain: (stage: number | null) => void; onBack: () => void;
+  onLock: (card: string, stat: Stat) => Promise<Battle | null>; onForfeit: () => void; onAgain: (stage: number | null) => void; onBack: () => void;
 }
 
 export default function Arena({ battle: b, stages, busy, onLock, onForfeit, onAgain, onBack }: Props) {
   const [choice, setChoice] = useState<string | null>(null);
+  const [called, setCalled] = useState<Stat | null>(null);
   const [shown, setShown] = useState<number | null>(null); // the round being revealed, until "Next round"
   const [sure, setSure] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -84,20 +86,22 @@ export default function Arena({ battle: b, stages, busy, onLock, onForfeit, onAg
   const used = new Set(b.rounds.map((r) => r.mine));
   const left = b.hand.filter((c) => !used.has(c.card_id));
   const round = shown === null ? null : b.rounds[shown];
-  const stat = round?.stat ?? b.stat;
+  const offered = b.stats ?? (b.stat ? [b.stat] : []); // a server from before the choice sends one
+  const stat = round?.stat ?? (called && offered.includes(called) ? called : b.stat);
   const mine = b.hand.find((c) => c.card_id === (round?.mine ?? choice)) ?? null;
   // the score only moves when a round has been seen
   const counted = shown === null ? b.rounds : b.rounds.slice(0, shown + 1);
   const up = counted.filter((r) => r.winner === "you").length, down = counted.filter((r) => r.winner === "them").length;
 
   const lock = async () => {
-    if (!choice) return;
+    if (!choice || !stat) return;
     cue("reveal");
-    const now = await onLock(choice);
+    const now = await onLock(choice, stat);
     if (!now) return;
     const n = now.rounds.length - 1;
     setShown(n);
     setChoice(null);
+    setCalled(null);
     stage.current?.scrollIntoView({ block: "start" });
     const sound = now.rounds[n].winner === "them" ? "wrong" : "correct";
     timer.current = window.setTimeout(() => cue(sound), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1500);
@@ -155,6 +159,16 @@ export default function Arena({ battle: b, stages, busy, onLock, onForfeit, onAg
             <div className="spot">
               <h2><span>{STATS[stat][1]}</span></h2>
               <p>Round {(shown ?? b.rounds.length) + 1} of {b.of}. The higher {STATS[stat][0]} takes it.</p>
+              {!round && offered.length > 1 && (
+                <div className="row call" role="group" aria-label="Call a stat">
+                  <span>Your call:</span>
+                  {offered.map((s) => (
+                    <button key={s} type="button" className="btn ghost" aria-pressed={s === stat} onClick={() => { setCalled(s); cue("tick"); }}>
+                      {s === stat && <span aria-hidden="true">✓ </span>}{STATS[s][1]}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="duel">
               <div className="seat mine" role="group" aria-label="Your card">
@@ -201,7 +215,7 @@ export default function Arena({ battle: b, stages, busy, onLock, onForfeit, onAg
             : <button type="button" className="btn ghost" onClick={() => setSure(true)}>Give up</button>}
         </div>
       )}
-      <p className="small muted">Position bonus: +5 on STR for runners, tight ends and linemen, SPD for receivers and backs, DEF for defenders, SKL and CLT for quarterbacks.</p>
+      <p className="small muted">Level numbers go to the higher overall rating; level on both is nobody&apos;s. Position bonus: +5 on STR for runners, tight ends and linemen, SPD for receivers and backs, DEF for defenders, SKL and CLT for quarterbacks.</p>
     </div>
   );
 }

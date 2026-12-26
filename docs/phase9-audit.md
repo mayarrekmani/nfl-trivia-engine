@@ -40,11 +40,11 @@ Status: Done, Partial, Missing, Broken or Blocked. Filled from the N0 audit and 
 | HU-505 | #189 | Streaks and records | P1 | 3 | Done | Longest day streak, days played | Built in N4 |
 | HU-506 | #190 | Leaderboard presentation | P0 | 3 | Done | Boards, test_R946 | Verified in N4 |
 | HU-507 | #191 | Progression dashboard | P0 | 3 | Done | Hub: level, XP, goals, streak, records, collection | Built in N4 |
-| HU-601 | #192 | Battle setup and hidden opponent | P0 | 5 | Partial | battles.py, test_pvp.py | Written rules and matching |
-| HU-602 | #193 | Reveal and comparison | P0 | 3 | Partial | Arena, recap.spec.ts | Show the tie rule |
-| HU-603 | #194 | Battle results and history | P1 | 2 | Partial | battles.recent, recap.spec.ts | Verify recap fields |
-| HU-604 | #195 | Eight-slot squad | P0 | 3 | Partial | squad.py, test_squad.py | Verify slot rules |
-| HU-605 | #196 | Drag and drop squad | P0 | 5 | Partial | SquadBuilder.tsx pointer drag and tap | Keyboard and invalid-drop text |
-| HU-606 | #197 | Season simulation | P0 | 3 | Partial | season.py, test_season.py | Resume and strength test |
-| HU-607 | #198 | Clutch questions | P0 | 3 | Partial | test_clutch.py | Refresh cannot reroll |
-| HU-608 | #199 | Fairness and balance review | P0 | 5 | Partial | docs/balance.md | Win rates by rarity and stat, matched target |
+| HU-601 | #192 | Battle setup and hidden opponent | P0 | 5 | Done | test_battles.py R951 R691, game-design "Card battles" | Closed in N5 |
+| HU-602 | #193 | Reveal and comparison | P0 | 3 | Done | battles.spec.ts, recap.spec.ts, tie rule on screen | Closed in N5 |
+| HU-603 | #194 | Battle results and history | P1 | 2 | Done | test_battles.py R953, recap.spec.ts | Closed in N5 |
+| HU-604 | #195 | Eight-slot squad | P0 | 3 | Done | test_squad.py R240 (slots, ownership, duplicates, positions) | Closed in N5 |
+| HU-605 | #196 | Drag and drop squad | P0 | 5 | Done | squad.spec.ts R680 R955 | Closed in N5 |
+| HU-606 | #197 | Season simulation | P0 | 3 | Done | test_season.py R956 R514 | Closed in N5 |
+| HU-607 | #198 | Clutch questions | P0 | 3 | Done | test_season.py R957, test_clutch.py, game-design "Clutch moments" | Closed in N5 |
+| HU-608 | #199 | Fairness and balance review | P0 | 5 | Done | test_balance.py, docs/balance.md | Closed in N5 |

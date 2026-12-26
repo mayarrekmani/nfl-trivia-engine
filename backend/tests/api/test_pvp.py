@@ -165,3 +165,19 @@ def test_R852_recent_battles_list_names_and_results_only(
     assert (got["name"], got["result"], got["trophies"]) == ("bob_r", "won", t.TROPHIES["won"])
     assert set(got) == {"name", "result", "trophies", "day"} and str(bob_id) not in str(got)
     assert ok(bob.get("/battles"))["online"]["recent"] == []
+
+
+def test_R953_a_deleted_rival_leaves_no_name_in_the_history(
+    client, db, catalogue, monkeypatch
+) -> None:
+    alice, _ = account(client, db, catalogue, "alice_h")
+    bob, bob_id = account(client, db, catalogue, "bob_h")
+    share(bob)
+    always(monkeypatch, "you")
+    play_out(alice, {}, match(alice))
+    (got,) = ok(alice.get("/battles"))["history"]
+    assert got["name"] == "bob_h" and str(bob_id) not in str(got)
+    gone = bob.post("/account/delete", json={"password": PASSWORD})
+    assert gone.status_code == 204
+    (got,) = ok(alice.get("/battles"))["history"]
+    assert got["name"] == "A former player"
