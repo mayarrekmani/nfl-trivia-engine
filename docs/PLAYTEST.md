@@ -15,6 +15,11 @@ Goal: see where a first-time player hesitates. Observe, then ask. There are no t
 4. Whether they find the Starter pack on their own, and react to the cards.
 5. What they do after that without being asked, and when they stop.
 
+## New in v1.7.0: also watch
+6. Whether they understand that **Play** is a run with three lives, and what they do when it ends.
+7. In a battle, whether they notice they can call one of two stats, and whether they use it on purpose.
+8. Whether they find and claim a level reward.
+
 ## Ask afterwards
 - What were you doing in this game?
 - What would you do next if you opened it tomorrow?

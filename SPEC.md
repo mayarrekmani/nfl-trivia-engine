@@ -454,6 +454,6 @@ Plan in PLAN.md. PHASE9_PROMPT.md asks for R800+, which Phase 8 already uses (P6
 - [x] R958 HU-608 Fairness and balance review: Simulated matches report win rates by rarity and stat, rewards are capped and the matched win rate is 45 to 60 percent (met on the whole catalogue, 60%; Rare-only hands 44%; equal-strength online about 75%, docs/balance.md). Test: `test_balance.py`.
 
 ## Release and handoff (v1.7.0) (N6)
-- [ ] R960 Full gate and playthroughs pass in chromium, firefox, webkit and a 360 px touch viewport. Test: `npm run check`.
-- [ ] R961 docs/phase9-results.md, the playtest, final retrospective and DEPLOY-STEPS section M are complete. Test: `docs/phase9-results.md`.
-- [ ] R962 v1.7.0 is released. Test: `gh release view v1.7.0`.
+- [x] R960 Full gate and playthroughs pass in chromium, firefox, webkit and a 360 px touch viewport (signed-in journeys not verified in WebKit, docs/phase9-results.md). Test: `npm run check`.
+- [x] R961 docs/phase9-results.md, the playtest, final retrospective and DEPLOY-STEPS section M are complete. Test: `docs/phase9-results.md`.
+- [x] R962 v1.7.0 is released. Test: `gh release view v1.7.0`.

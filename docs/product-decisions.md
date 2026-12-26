@@ -23,3 +23,7 @@ From the owner's product document "Huddle Up Product Experience Review and Scrum
 | P12 | The reveal is skippable by its own Next button, which is usable while the animation runs | N5 |
 | P13 | Matching is tuned in the practice opponent (more rating) and its sharpness, not by handicapping the player | N5 |
 | P14 | Coins stay uncapped (R601) although seasons and replays can be repeated; changing it needs the owner | N5 |
+
+## Needs owner approval
+- A daily limit on coins from repeat wins (P14). Today there is none, as R601 says.
+- The two battle win rates outside 45-60% (docs/balance.md): tune after play data, or accept.

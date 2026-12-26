@@ -723,7 +723,7 @@ dialog.opening .btn.ghost { color: #F7F8F4; border-color: #F7F8F4; }
 .showdown .verdict { justify-content: center; border-left: 0; }
 .showdown .why { margin-inline: auto; }
 .recap ol { margin: 0; padding-left: var(--s-5); text-align: left; }
-@media (max-width: 479px) { .hud-title, .hud-day, .hud-me span, .hud-quests, .hud-daily span, .hud-gift, .hud-run { display: none; } .hud .wrap { flex-wrap: nowrap; gap: var(--s-2); } .hud .xp { min-width: 32px; } }
+@media (max-width: 479px) { .hud-title, .hud-day, .hud-me span, .hud-quests, .hud-daily span, .hud-gift, .hud-run { display: none; } .hud .wrap { flex-wrap: nowrap; gap: var(--s-1); } .hud .xp { min-width: 0; } }
 
 /* N1 (R910, R915): Play beside the Ultimate Run; nothing below the fold jumps as data arrives */
 main { min-height: 100dvh; }
@@ -736,6 +736,6 @@ main { min-height: 100dvh; }
 .hub details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
 /* 44 px targets (R915) */
 .brand { min-height: 44px; display: inline-flex; align-items: center; }
-.hud-stat, .hud-level { min-width: 44px; justify-content: center; }
+.hud-stat, .hud-level { min-width: 44px; justify-content: center; flex-shrink: 0; } /* a long coin balance must not slide under its neighbour */
 footer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 summary { min-height: 44px; align-content: center; }

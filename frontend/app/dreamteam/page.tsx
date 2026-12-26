@@ -113,7 +113,7 @@ function Classic() {
               </select>
             </label>
           )}
-          <label className="row"><input type="checkbox" checked={timed} onChange={(e) => setTimed(e.target.checked)} />Three-minute timer</label>
+          <label className="check"><input type="checkbox" checked={timed} onChange={(e) => setTimed(e.target.checked)} />Three-minute timer</label>
           <button type="submit" className="btn" disabled={busy}>Start building</button>
         </form>
       )}

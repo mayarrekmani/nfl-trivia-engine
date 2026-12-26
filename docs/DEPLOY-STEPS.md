@@ -473,15 +473,15 @@ Merge it with the command in `CLAUDE.md`. Leave the database as it is: do not ru
 
 ## M. Turn on v1.7.0
 
-Do this after section L. Vercel and Render deploy `main` by themselves. Until you do M1, the screens work and
+Do this after section L. Vercel and Render deploy `main` by themselves, so the new screens are probably live already.
+The only database change is one table, `question_reports` (migration 0019). Until you do M1, the screens work and
 only **Report this question** answers that it did not send.
 
-### M1. Upgrade the database
+### M1. Back up, then upgrade the database
 
-Back up the database first: the `pg_dump` command in section F.
-
-1. Do steps 1 and 2 of section A. First run `git pull` in the project folder.
-2. Upgrade, then check. The last command must print `0019 (head)`:
+1. Back up first: run the `pg_dump` command in section F. Check that the file it made is not empty.
+2. Do steps 1 and 2 of section A. First run `git pull` in the project folder.
+3. Upgrade, then check. The last command must print `0019 (head)`:
 
    ```powershell
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -489,7 +489,9 @@ Back up the database first: the `pg_dump` command in section F.
    .\.venv\Scripts\python.exe -m alembic current
    ```
 
-3. Run `Remove-Item Env:DATABASE_URL`, then close the window.
+4. Run `Remove-Item Env:DATABASE_URL`, then close the window.
+
+No data reload (`ingest`), no new flag and no new setting.
 
 ### M2. Lock the new table
 
@@ -502,12 +504,46 @@ Back up the database first: the `pg_dump` command in section F.
    where relnamespace = 'public'::regnamespace and relname = 'question_reports';
    ```
 
-### M3. Smoke test
+### M3. Check the live site
 
-Press **Play**, answer, open **Report this question** and pick a reason. It says the report was saved.
-To read reports, run `.\.venv\Scripts\python.exe -m reports` in the window of M1, before step 3.
+Open the site in a private window.
 
-### M4. Undo
+| Do this | What to see |
+|---|---|
+| Press **Play**, answer, reload the page | An Endless run with three lives; the reload keeps it. |
+| Open **Report this question** and pick a reason | It says the report was saved. |
+| Open the Starter pack, then **Collection** | The five cards, with sorting and a team filter. |
+| **Season**: generate your best team, start, sim a game | A result and the next game. |
+| **Battles**: start a fight, call the second stat, lock a card | The called stat is compared; **Recent battles** lists it at the end. |
+| Home on a phone | Nothing scrolls sideways and the top bar does not overlap. |
 
-Undo the code with a pull request, as in L4, keeping the database files. Leave `question_reports` where it is: the
-old code ignores it. Do not run `alembic downgrade`. If the upgrade itself fails, restore the `pg_dump` of M1.
+To read question reports, run `.\.venv\Scripts\python.exe -m reports` in the window of M1, before step 4.
+
+### M4. Your acceptance checklist
+
+- [ ] On an iPhone or in Safari: sign up, buy or open a pack, and play a daily run. These were not tested in Safari.
+- [ ] **Play** always starts Endless.
+- [ ] A level reward waits for you to claim it, and claiming twice pays once.
+- [ ] The Daily page counts down to midnight Toronto time.
+- [ ] A battle and a season game both finish and pay what the screen says.
+- [ ] You accept that coins have no daily limit (rule R601). Repeat wins pay 5 coins each, so they can be farmed slowly.
+- [ ] You accept the battle win rates in docs/balance.md, including the two outside the 45 to 60% target.
+- [ ] You looked at the screenshots in `docs/screenshots/`.
+
+### M5. Undo
+
+Undo the code with a pull request. Keep the database files and leave `question_reports` where it is: the old code
+ignores it. Do not run `alembic downgrade`. If the upgrade itself fails, restore the `pg_dump` of M1.
+
+```powershell
+git checkout main
+git pull
+git checkout -b undo-v1.7.0
+git revert --no-commit v1.6.0..v1.7.0
+git checkout v1.7.0 -- backend/migrations backend/app/db
+git commit -m "revert: go back to v1.6.0"
+git push -u origin undo-v1.7.0
+gh pr create --fill
+```
+
+Merge it with the command in `CLAUDE.md`.
