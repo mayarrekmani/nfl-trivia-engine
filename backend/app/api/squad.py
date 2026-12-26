@@ -7,10 +7,19 @@ from pydantic import BaseModel
 
 from app.api.deps import Db, User, require
 from app.api.progress import Anon, _row
-from app.nfl import matchup, squad
+from app.db.models import PlayerProgress
+from app.nfl import battles, matchup, squad
 from app.nfl.packs import PackError
 
 router = APIRouter(prefix="/squad", dependencies=[Depends(require("squad"))])
+
+
+def _saved(db: Db, row: PlayerProgress) -> dict[str, Any]:
+    """The squad as shown after a change; rivals meet the hand that now comes from it."""
+    battles.publish(db, row, battles.hand(db, row))
+    out = squad.view(db, row)
+    db.commit()
+    return out
 
 
 class SquadIn(BaseModel):
@@ -32,9 +41,7 @@ def save(body: SquadIn, db: Db, user: User, x_player: Anon = None) -> dict[str, 
     except PackError as e:
         db.rollback()
         raise HTTPException(e.status, e.message) from None
-    out = squad.view(db, row)
-    db.commit()
-    return out
+    return _saved(db, row)
 
 
 @router.post("/auto")
@@ -42,9 +49,7 @@ def auto(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
     """Save the best lineup the player's cards allow; the server picks it."""
     row = _row(db, user, x_player)
     squad.save(db, row, matchup.best(db, row))
-    out = squad.view(db, row)
-    db.commit()
-    return out
+    return _saved(db, row)
 
 
 @router.get("/from-dream-team")

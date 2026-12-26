@@ -25,7 +25,8 @@ const ROLES: Record<string, string> = {
   FLEX: "The flex takes an extra runner, receiver or tight end.", DEF: "The defender stands for your whole defense.",
 };
 
-export default function SquadBuilder({ onChange }: { onChange: () => void }) {
+/** `emptyNote` replaces what an empty slot means, for a screen where it does not count as 0 power. */
+export default function SquadBuilder({ onChange, emptyNote }: { onChange: () => void; emptyNote?: string }) {
   const [squad, setSquad] = useState<Squad | null>(null);
   const [book, setBook] = useState<Collection | null>(null);
   const [at, setAt] = useState<string | null>(null); // the chosen slot
@@ -106,13 +107,13 @@ export default function SquadBuilder({ onChange }: { onChange: () => void }) {
   const hint = gap && `Your ${gap.slot} slot ${gap.card ? `is your weakest link (${gap.card.shown}).` : "is empty."} ${ROLES[gap.slot.replace(/\d/, "")] ?? ""}`;
 
   return (
-    <section className="builder stack" aria-labelledby="builder-h">
+    <section className={`builder stack${emptyNote ? " battle" : ""}`} aria-labelledby="builder-h">
       <h2 id="builder-h">Your squad</h2>
       <p className="team-overall">Team overall <b className="num">{squad.overall}</b></p>
-      {empty > 0 && <p><strong>Warning:</strong> {empty} empty {empty === 1 ? "slot counts" : "slots count"} as 0 power.</p>}
+      {empty > 0 && <p><strong>Warning:</strong> {empty} empty {empty === 1 ? "slot" : "slots"}{emptyNote ?? `${empty === 1 ? " counts" : " count"} as 0 power.`}</p>}
       {hint && <p className="small">{hint}</p>}
       <div className="row">
-        <button type="button" className="btn" disabled={busy} onClick={() => act(api.autoSquad, "Your best cards are in.")}>Generate my best team</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => act(api.autoSquad, "Your best cards are in.")}>Generate my best lineup</button>
         <button type="button" className="btn ghost" disabled={busy} onClick={() => act(fromDream, "Loaded from your best Dream Team.")}>Start from my best Dream Team</button>
         <button type="button" className="btn ghost" onClick={() => void share()}>Download squad image</button>
       </div>

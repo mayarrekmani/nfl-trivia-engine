@@ -10,7 +10,8 @@
 ## Phase 10 (v1.8.0, PHASE10_PROMPT.md)
 - P0 done: R1001-R1063, PLAN.md, issues #207-#212
 - P1 done: headshot first, verified portraits, 79% to 88% of cards with a photo.
-- P2 done: no text links (lint rule, links.spec.ts, docs/audit/link-audit.md). Next: P3
+- P2 done: no text links (lint rule, links.spec.ts, docs/audit/link-audit.md).
+- P3 done: battles share the squad builder; the hand follows the squad. Next: P4
 
 ## Owner to do
 - docs/DEPLOY-STEPS.md: sections I, J and K if not done, then L (0018) and M (0019, with the acceptance checklist)

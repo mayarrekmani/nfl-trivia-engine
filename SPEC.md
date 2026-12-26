@@ -476,11 +476,11 @@ R900-R962 belong to Phase 9, so Phase 10 starts at R1000.
 - [x] R1014 CI fails on a new text-style in-app link outside the allowed components.
 
 ## P3 Battle lineup
-- [ ] R1021 Battles use the Season lineup builder (same components): field, pictures, drag and drop, tap and keyboard, overall, warnings. Season behaves as before.
-- [ ] R1022 "Generate my best lineup" is validated by the server: owned cards only, no duplicates, position rules.
-- [ ] R1023 One saved squad serves Season and Battles.
-- [ ] R1024 A "Choose your hand" step auto-selects the best cards, allows swaps and shows STR, SPD, SKL, DEF, CLT.
-- [ ] R1025 An incomplete squad warns but never blocks a battle, and the opponent stays hidden until commitment.
+- [x] R1021 Battles use the Season lineup builder (same components): field, pictures, drag and drop, tap and keyboard, overall, warnings. Season behaves as before.
+- [x] R1022 "Generate my best lineup" is validated by the server: owned cards only, no duplicates, position rules.
+- [x] R1023 One saved squad serves Season and Battles.
+- [x] R1024 A "Choose your hand" step auto-selects the best cards, allows swaps and shows STR, SPD, SKL, DEF, CLT.
+- [x] R1025 An incomplete squad warns but never blocks a battle, and the opponent stays hidden until commitment.
 
 ## P4 Double spin
 - [ ] R1031 One press spins both wheels side by side; the position wheel lands last, within a fraction of a second.

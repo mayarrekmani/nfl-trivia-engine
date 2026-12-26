@@ -9,3 +9,6 @@
 | T5 | The `card_photos.action` column stays and is always false | Drop the column | Migrations are additive only |
 | T6 | Header, menu, player bar, hub tiles, brand and skip link stay as navigation, not buttons | Make every anchor a `.btn` | They are navigation controls with their own 44 px styles, not text links |
 | T7 | A sentence that held a link now has the sentence and a button under or beside it | Keep inline links | The owner wants no text links |
+| T8 | One saved squad: changing it drops the saved battle hand, so the hand is the best five again, squad cards first. "Pick my best five" asks for the same | Keep a saved hand beside the squad | The owner wants one source of truth |
+| T9 | The hand can still take any owned card, and a battle already open keeps the five it started with | Squad cards only | A squad can be incomplete, and battles never wait for a full one |
+| T10 | The squad button is now "Generate my best lineup" on both screens | Two labels | It is one shared component |
