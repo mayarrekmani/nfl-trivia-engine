@@ -12,3 +12,5 @@
 | T8 | One saved squad: changing it drops the saved battle hand, so the hand is the best five again, squad cards first. "Pick my best five" asks for the same | Keep a saved hand beside the squad | The owner wants one source of truth |
 | T9 | The hand can still take any owned card, and a battle already open keeps the five it started with | Squad cards only | A squad can be incomplete, and battles never wait for a full one |
 | T10 | The squad button is now "Generate my best lineup" on both screens | Two labels | It is one shared component |
+| T11 | Double spin keeps its server logic: one request already picks the slot, then a rule that slot can meet, and stores both | A new endpoint with seeded rolls | The pair is possible by construction and a reload reads the stored one |
+| T12 | The position wheel turns 0.3 s longer; after a reload the player presses once again and sees the same pair | Show the pair without a spin after a reload | Same behaviour as the single wheel |

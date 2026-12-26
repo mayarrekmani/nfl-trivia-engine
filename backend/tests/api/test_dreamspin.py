@@ -239,3 +239,17 @@ def test_R650_picks_carry_a_picture_and_the_players_card(client: TestClient, db:
     head = db.get_one(Player, got["player_id"]).headshot_url
     assert got["picture"] == head or got["credit"]
     assert set(got) >= {"picture", "credit", "credit_url", "card_id"}
+
+
+def test_R1032_R1033_one_request_decides_a_possible_pair_and_reading_again_keeps_it(
+    client: TestClient, db: Session
+) -> None:
+    for _ in range(15):
+        ch = start(client, pack="mixed", double=True)
+        eligible = dt.pool(db, ch["constraint"], ch["constraint"]["cutoff"])
+        assert any(p.group in dt.SLOTS[ch["slot"]] for p in eligible.values())
+    body = {"challenge_id": ch["challenge_id"]}
+    for _ in range(2):
+        again = client.post("/dreamteam/spin/state", json=body).json()
+        same = ("slot", "constraint", "wheel", "slot_wheel")
+        assert [again[k] for k in same] == [ch[k] for k in same]

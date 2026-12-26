@@ -61,12 +61,38 @@ test("R652 a double spin turns a position wheel and a rule wheel", async ({ page
   await page.goto("/dreamteam");
   await page.getByRole("checkbox", { name: /^Double spin/ }).check();
   await page.getByRole("button", { name: "Start the draft" }).click();
-  await page.getByRole("button", { name: "Spin for the position" }).click();
-  await page.getByRole("button", { name: "Spin the wheel" }).click();
+  const made = page.waitForResponse((r) => r.url().includes("/dreamteam/spin/start"));
+  await page.getByRole("button", { name: "Spin both wheels" }).click();
+  await made;
+  // R1031: both turn in the same window, the position wheel a moment longer
+  const turning = page.locator(".wheels .prize.spinning .turn");
+  await expect(turning).toHaveCount(2);
+  const [slotMs, ruleMs] = await turning.evaluateAll((e) => e.map((g) => parseFloat(getComputedStyle(g).transitionDuration) * 1000));
+  expect(slotMs - ruleMs).toBeGreaterThan(0);
+  expect(slotMs - ruleMs).toBeLessThanOrEqual(400);
   await expect(page.getByRole("heading", { name: /^Pick 1: (QB|WR1|WR2|RB1|RB2|FLEX|TE|DEF), / })).toBeVisible();
   await expect(page.locator("fieldset.slots input:enabled")).toHaveCount(1);
+  await expect(page.locator(".pair-banner")).toContainText(" + ");
+  // R1033: a reload keeps the same pair
+  const pair = await page.locator(".pair-banner").innerText();
+  await page.reload();
+  await page.getByRole("button", { name: "Spin both wheels" }).click();
+  await expect(page.locator(".pair-banner")).toHaveText(pair);
   expect(await violations(page)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await page.getByRole("button", { name: "Give up" }).click();
   await expect(page.getByRole("heading", { name: /^Grade F/ })).toBeVisible();
+});
+
+test("R1034 with reduced motion the pair shows at once", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/dreamteam");
+  await page.getByRole("checkbox", { name: /^Double spin/ }).check();
+  await page.getByRole("button", { name: "Start the draft" }).click();
+  await page.getByRole("button", { name: "Spin both wheels" }).click();
+  await expect(page.locator(".pair-banner")).toContainText(" + ", { timeout: 500 });
+  // a re-spin starts both by itself and lands a new pair
+  await page.getByRole("button", { name: "Re-spin (2 left)" }).click();
+  await expect(page.locator(".wheels .prize.landed")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Spin both wheels" })).toHaveCount(0);
 });

@@ -11,8 +11,10 @@ import Face from "@/components/Face";
 import Field from "./Field";
 import { api, ApiError, type LineupResult, type LineupRow, type SlotName, type Spin, type SpinPick } from "@/lib/api";
 import { APP_NAME } from "@/lib/brand";
+import { cue } from "@/lib/sound";
 
 const OPEN = "huddle-draft"; // the draft on the table, for a reload
+const ROLE: Record<string, string> = { QB: "Quarterback", RB: "Running back", WR: "Receiver", TE: "Tight end", FLEX: "Flex", DEF: "Defender" };
 const PACKS = [["team", "Teams"], ["college", "Colleges"], ["letter", "Letters"], ["decade", "Decades"], ["theme", "Names"], ["mixed", "Mixed"]];
 export default function SpinDraft() {
   const [pack, setPack] = useState("team");
@@ -25,6 +27,7 @@ export default function SpinDraft() {
   const [auto, setAuto] = useState(false); // a re-spin turns by itself
   const [double, setDouble] = useState(false);
   const [slotShown, setSlotShown] = useState(""); // the same for the position wheel
+  const [pressed, setPressed] = useState(""); // double spin: the spin both wheels were started for
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (result) head.current?.focus(); }, [result]);
 
@@ -64,6 +67,8 @@ export default function SpinDraft() {
   const filled = game ? Object.keys(game.picks).length : 0;
   const spinId = game ? `${game.challenge_id}:${filled}:${game.respins}` : "";
   const open = !!game?.constraint && shown === spinId && (!game.slot_wheel || slotShown === spinId);
+  const together = auto || pressed === spinId;
+  useEffect(() => { if (open && game?.slot_wheel) cue("reveal"); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- one sound and buzz for the pair
   const rows = (title: string, list: LineupRow[]) => (
     <TableWrap label={title}><table>
       <caption>{title}</caption>
@@ -99,10 +104,15 @@ export default function SpinDraft() {
           {game.constraint ? (
             <section className="card spin-card" aria-labelledby="spin-h">
               <h2 id="spin-h" key={open ? game.constraint.label : "spin"}>Pick {filled + 1}: {open ? `${game.slot ? `${game.slot}, ` : ""}${game.constraint.label}` : game.slot_wheel ? "spin both wheels" : "spin the wheel"}</h2>
-              <div className={game.slot_wheel ? "wheels" : undefined}>
-                {game.slot_wheel && <PrizeWheel key={`slot-${spinId}`} wedges={game.slot_wheel.wedges} landed={game.slot_wheel.landed} auto={auto} label="Spin for the position" onLanded={() => setSlotShown(spinId)} />}
-                {game.wheel && <PrizeWheel key={spinId} wedges={game.wheel.wedges} landed={game.wheel.landed} auto={auto} onLanded={() => setShown(spinId)} />}
+              {game.slot_wheel && !together && !open && <div><button type="button" className="btn spin-btn" autoFocus onClick={() => setPressed(spinId)}>Spin both wheels</button></div>}
+              <div className={game.slot_wheel ? "wheels duo" : undefined}>
+                {/* the position wheel lands last, so the pair reads as one result */}
+                {game.slot_wheel && <div><h3>Position</h3><PrizeWheel key={`slot-${spinId}`} wedges={game.slot_wheel.wedges} landed={game.slot_wheel.landed} go={together} extra={300} quiet onLanded={() => setSlotShown(spinId)} /></div>}
+                {game.wheel && (game.slot_wheel
+                  ? <div><h3>Rule</h3><PrizeWheel key={spinId} wedges={game.wheel.wedges} landed={game.wheel.landed} go={together} onLanded={() => setShown(spinId)} /></div>
+                  : <PrizeWheel key={spinId} wedges={game.wheel.wedges} landed={game.wheel.landed} auto={auto} onLanded={() => setShown(spinId)} />)}
               </div>
+              {game.slot && open && <p className="pair-banner" role="status">{ROLE[game.slot.replace(/\d/, "")]} + {game.constraint.label.replace(/^Played for (the )?/, "")}</p>}
               <div className="row">
                 <button type="button" className="btn ghost" onClick={respin} disabled={busy || !open || !game.respins}>Re-spin ({game.respins} left)</button>
               </div>

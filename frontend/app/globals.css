@@ -749,3 +749,11 @@ summary { min-height: 44px; align-content: center; }
 .five-stats dt abbr { text-decoration: none; }
 .five-stats dd { margin: 0; font-weight: 700; }
 .builder.battle { margin-inline: 0; }
+/* Double spin: both wheels stay in view, side by side, or stacked and small on a phone (R1031) */
+.wheels.duo { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.wheels.duo h3 { text-align: center; margin: 0; }
+.wheels.duo .prize { flex-direction: column; }
+.wheels.duo .prize svg { width: min(100%, 340px); }
+.pair-banner { font: 800 var(--t-h2)/1.1 var(--font-display); text-align: center; background: var(--chyron); color: var(--on-chyron); padding: var(--s-3); border-radius: var(--r-2); }
+@media (max-width: 599px) { .wheels.duo { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); } .wheels.duo .prize svg { width: min(100%, 220px); } .wheels.duo .legend { display: none; } }
+@media (prefers-reduced-motion: reduce) { .wheels.duo .prize.landed svg { animation: fade .25s ease both !important; } }
