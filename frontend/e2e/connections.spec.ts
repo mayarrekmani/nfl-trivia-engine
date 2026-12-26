@@ -14,6 +14,7 @@ test("R118 four players, one guess, the link revealed, Enter for the next", asyn
   await choices.first().click();
   await expect(page.getByText("The connection:")).toBeVisible();
   await expect(choices).toHaveCount(0);
+  await expect(page.locator("[data-next]")).toBeEnabled(); // Enter does nothing until then
   await page.keyboard.press("Enter");
   await expect(choices).toHaveCount(4);
 });
