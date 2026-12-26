@@ -320,7 +320,7 @@ class ShareLink(Base):
 
 
 class DailyPuzzle(Base):
-    """What everyone plays on one New York date; written once."""
+    """What everyone plays on one Toronto date; written once."""
 
     __tablename__ = "daily_puzzles"
     day: Mapped[date] = mapped_column(Date, primary_key=True)

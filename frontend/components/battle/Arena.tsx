@@ -77,8 +77,9 @@ export default function Arena({ battle: b, stages, busy, onLock, onForfeit, onAg
   useEffect(() => {
     if (!over) return;
     finale.current?.focus(); // "See the result" is gone: focus, and a screen reader, move here
+    if (b.rewards) window.dispatchEvent(new CustomEvent("gifts", { detail: b.rewards })); // level rewards to claim
     if (b.result === "won" && canvas.current) confetti(canvas.current);
-  }, [over, b.result]);
+  }, [over, b.result, b.rewards]);
 
   const used = new Set(b.rounds.map((r) => r.mine));
   const left = b.hand.filter((c) => !used.has(c.card_id));

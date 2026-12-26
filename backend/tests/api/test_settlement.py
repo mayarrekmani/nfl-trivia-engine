@@ -32,13 +32,14 @@ def prizes_of(web) -> list[dict]:
     return r.json()["prizes"]
 
 
-def test_R702_the_day_settles_once_after_midnight_and_ties_share(
+def test_R702_the_day_settles_once_after_midnight_and_a_tie_goes_to_who_was_first(
     client, db, catalogue, clock: Clock
 ) -> None:
     clock.t = NOON
     webs = [player(client, f"runner_{i}") for i in range(4)]
     for web in webs:
-        answer(web, db, clock)  # the same first step, so all four tie
+        answer(web, db, clock)  # the same first step and score: earlier finish wins (R943)
+        clock.t += timedelta(seconds=5)
     assert prizes_of(webs[0]) == []  # the day is not over
     assert not db.scalars(select(DailyPrize)).all()
 
@@ -46,7 +47,7 @@ def test_R702_the_day_settles_once_after_midnight_and_ties_share(
     first = prizes_of(webs[0])
     assert [(p["day"], p["rank"]) for p in first] == [("2026-05-02", 1)]
     assert prizes_of(webs[0]) == first  # settling again writes nothing
-    assert len(db.scalars(select(DailyPrize)).all()) == 4  # a tie at first: everyone at it
+    assert len(db.scalars(select(DailyPrize)).all()) == t.PRIZE_PLACES
 
     opened = webs[0].post(f"/packs/open/{first[0]['id']}").json()
     assert len(opened["cards"]) == t.PACKS[t.PRIZE_PACK]["size"] and not opened["replay"]
@@ -54,7 +55,7 @@ def test_R702_the_day_settles_once_after_midnight_and_ties_share(
     assert again["replay"]
     ids = [c["card_id"] for c in opened["cards"]]
     assert [c["card_id"] for c in again["cards"]] == ids  # the same cards, without the NEW marks
-    assert prizes_of(webs[0]) == [] and len(prizes_of(webs[1])) == 1
+    assert prizes_of(webs[0]) == [] and len(prizes_of(webs[1])) == 1 and prizes_of(webs[3]) == []
 
 
 def test_R702_only_the_top_places_and_nothing_after_midnight_counts(

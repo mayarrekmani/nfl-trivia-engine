@@ -28,6 +28,7 @@ def test_R602_each_level_is_gifted_once(client: TestClient, db: Session, later) 
     got = claim(client, cid, who)  # 100 XP reaches level 2
     assert [g["level"] for g in got["gifts"]] == [2]
     assert got["progress"]["next_gift"]["level"] == 3
+    assert client.post("/progress/gifts/claim", headers=who).status_code == 200
     assert ledger_sum(db, pid) == got["coins"] + 35
     again = claim(client, cid, who)
     assert again["gifts"] == [] and ledger_sum(db, pid) == got["coins"] + 35
@@ -45,6 +46,7 @@ def test_R602_old_levels_are_not_paid_and_packs_wait(
     db.flush()
     got = claim(client, answered(client, db, later), who)
     assert [g["level"] for g in got["gifts"]] == [5]
+    client.post("/progress/gifts/claim", headers=who)
     shop = client.get("/packs", headers=who).json()
     assert "Standard" in [w["title"] for w in shop["waiting"]]
 

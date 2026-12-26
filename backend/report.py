@@ -103,7 +103,7 @@ def build(db: Session, days: int = 30) -> dict[str, Any]:
 
 
 def text(data: dict[str, Any]) -> str:
-    lines = [f"Last {data['days']} days (New York days). Totals only."]
+    lines = [f"Last {data['days']} days (Toronto days). Totals only."]
     for key, label in (("first_round", "New players"), ("daily_run", "Ultimate Runs")):
         lines.append(f"{label}: {data[key]['started']} started, {data[key]['completed']} finished")
     for label, (got, cohort) in data["return"].items():

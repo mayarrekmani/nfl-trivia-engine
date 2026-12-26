@@ -82,6 +82,6 @@ def pay(
         state["waiting"] = [*state.get("waiting", []), key]
     row.state = state
     db.flush()
-    got = gifts.settle(db, row, before, day)
+    got = gifts.settle(row, before)
     return {"coins": coins, "xp": xp, "training": training, "packs": packs, "capped": capped,
             "gifts": got}  # fmt: skip

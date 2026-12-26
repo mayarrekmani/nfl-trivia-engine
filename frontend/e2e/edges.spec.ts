@@ -58,6 +58,7 @@ test("R922 every mode is one heading, then start and answer by keyboard", async 
   for (const [path, start] of [["/who", "Start round"], ["/roulette", "Start round"], ["/detective", "Start round"], ["/connections", "Start round"], ["/grid", "Start a grid"], ["/dreamteam", "Start the draft"], ["/endless", "Start a run"]]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }), path).toHaveCount(1);
+    await expect(page.getByRole("button", { name: start }), path).toBeEnabled();
     await page.getByRole("button", { name: start }).press("Enter");
     await expect(page.getByRole("button", { name: start }), path).toHaveCount(0);
     await page.keyboard.press("Tab");

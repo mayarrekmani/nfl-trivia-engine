@@ -25,7 +25,7 @@ export default function SetupForm({ mode, initial, busy, onSubmit }: {
 }) {
   const meta = useMeta();
   const f = fields[mode];
-  const [difficulty, setDifficulty] = useLevel<Settings["difficulty"]>(initial?.difficulty ?? "medium", initial?.difficulty === "expert" || initial?.difficulty === "random"); // one global setting; expert and random are this session's own
+  const [difficulty, setDifficulty, ready] = useLevel<Settings["difficulty"]>(initial?.difficulty ?? "medium", initial?.difficulty === "expert" || initial?.difficulty === "random"); // one global setting; expert and random are this session's own
   const [round, setRound] = useState<RoundType>(initial?.round_type && f.round.includes(initial.round_type) ? initial.round_type : "single");
   const [limit, setLimit] = useState(initial?.time_limit_seconds ?? 60);
   const [post, setPost] = useState(initial?.include_postseason ?? false);
@@ -92,7 +92,7 @@ export default function SetupForm({ mode, initial, busy, onSubmit }: {
       )}
       {f.postseason && <label className="check"><input type="checkbox" checked={post} onChange={(e) => setPost(e.target.checked)} />Include postseason</label>}
       {f.team && <label className="check"><input type="checkbox" checked={team} onChange={(e) => setTeam(e.target.checked)} />Add a team constraint</label>}
-      <div><button type="submit" className="btn" disabled={busy || !limitOk || !rangeOk}>Start round</button></div>
+      <div><button type="submit" className="btn" disabled={busy || !ready || !limitOk || !rangeOk}>Start round</button></div>
     </form>
   );
 }

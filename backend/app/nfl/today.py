@@ -47,7 +47,7 @@ def values(db: Session, row: PlayerProgress, day: date) -> dict[str, int]:
             func.count().filter(XpAward.mode == "daily"),
         ).where(XpAward.progress_id == row.id, XpAward.day == day, XpAward.xp > 0)
     ).one()
-    start = datetime.combine(day, datetime.min.time(), calendar.NEW_YORK)
+    start = datetime.combine(day, datetime.min.time(), calendar.ZONE)
     opened = db.scalar(
         select(func.count())
         .select_from(PackOpening)

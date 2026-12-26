@@ -8,6 +8,8 @@ from fastapi.testclient import TestClient
 from helpers import DIFFICULTIES, STAT_MODES, generate, post, reveal
 from oracle import League, groups_for, tid
 
+from app.nfl import generation
+
 STAT = {"include_postseason": False}
 
 
@@ -243,3 +245,18 @@ def test_R23_no_repeat_of_generator_challenges(client: TestClient) -> None:
             (ch["stat_category"], ch["season"], tid(ch["team"]), ch["reference_player"]["name"])
         )
     assert len(set(keys)) == 20
+
+
+def test_R15_the_search_reaches_every_season(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = generate(client, mode="random_generator")["season"]  # a season that can be asked
+    real = generation.el.distribution
+    monkeypatch.setattr(generation, "RANDOM_TRIES", 0)  # only the systematic search
+    monkeypatch.setattr(  # deterministic order with the target season tried last
+        generation.random, "sample", lambda x, k: sorted(x, key=lambda v: v == target)[:k]
+    )
+    monkeypatch.setattr(
+        generation.el, "distribution", lambda db, r: real(db, r) if r["season"] == target else []
+    )
+    assert generate(client, mode="random_generator")["season"] == target

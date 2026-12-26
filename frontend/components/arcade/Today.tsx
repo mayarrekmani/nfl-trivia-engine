@@ -37,7 +37,7 @@ export default function Today() {
       </ul>
       <p role="status" className="small">{error}</p>
       {view.streak > 0 && <p>{view.played_today ? `Day streak: ${view.streak}. Today counts.` : `Day streak: ${view.streak}. Any finished round today keeps it going.`}</p>}
-      <p className="small muted">New goals arrive at midnight, New York time.</p>
+      <p className="small muted">New goals arrive at midnight, Toronto time.</p>
       <h2>Your records</h2>
       <Bests today={view} />
     </section>

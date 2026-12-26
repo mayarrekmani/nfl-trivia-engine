@@ -435,13 +435,13 @@ Plan in PLAN.md. PHASE9_PROMPT.md asks for R800+, which Phase 8 already uses (P6
 - [x] R937 HU-407 Card stat rules: Each of the five stats has a documented formula and an automated check that no card is best at everything without a rarity reason. Test: `test_card_balance.py`, docs/balance.md.
 
 ## Iteration 5: Progression and Retention (N4)
-- [ ] R941 HU-501 XP and level curve: The curve is in one config module and documented, early levels come quickly and no XP is lost or doubled. Test: `test_progress.py`.
-- [ ] R942 HU-502 Level-up rewards and claiming: The reward shows on level-up, is claimable exactly once and stays until claimed. Test: `test_level_rewards.py`.
-- [ ] R943 HU-503 Daily Ultimate Run: Hard, three lives, one reset at 00:00 America/Toronto with a countdown, tie-break by score then fewer questions then earlier finish, top three get one Ultimate pack once, tested with a simulated clock. Test: `test_daily_reset.py`.
-- [ ] R944 HU-504 Daily objectives: Objectives change at the daily reset, progress comes from server events and rewards claim once. Test: `test_objectives.py`.
-- [ ] R945 HU-505 Streaks and records: Best score, longest streak and days played are tracked with plain rules; a missed day removes nothing and no urgency wording. Test: `test_progress.py`.
-- [ ] R946 HU-506 Leaderboard presentation: Top players and my own rank, daily and all-time, with no private data. Test: `test_leaderboard.py`.
-- [ ] R947 HU-507 Progression dashboard: Level, XP, objectives, streak, records and collection completion in one view. Test: `dashboard.spec.ts`.
+- [x] R941 HU-501 XP and level curve: The curve is in one config module and documented, early levels come quickly and no XP is lost or doubled. Test: `test_progression.py`, docs/game-design.md.
+- [x] R942 HU-502 Level-up rewards and claiming: The reward shows on level-up, is claimable exactly once and stays until claimed. Test: `test_progression.py`, `test_gifts.py`, `gifts.spec.ts`.
+- [x] R943 HU-503 Daily Ultimate Run: Hard, three lives, one reset at 00:00 America/Toronto with a countdown, tie-break by score then fewer questions then earlier finish, top three get one Ultimate pack once, tested with a simulated clock. Test: `test_progression.py`, `test_settlement.py`, `gifts.spec.ts`.
+- [x] R944 HU-504 Daily objectives: Objectives change at the daily reset, progress comes from server events and rewards claim once. Test: `test_objectives.py`.
+- [x] R945 HU-505 Streaks and records: Best score, longest streak and days played are tracked with plain rules; a missed day removes nothing and no urgency wording. Test: `test_progression.py`, `test_daily.py`.
+- [x] R946 HU-506 Leaderboard presentation: Top players and my own rank, daily and all-time, with no private data. Test: `test_progression.py`, `test_leaderboard.py`.
+- [x] R947 HU-507 Progression dashboard: Level, XP, objectives, streak, records and collection completion in one view. Test: `hub.spec.ts`, `test_objectives.py`.
 
 ## Iteration 6: Competitive Experience (N5)
 - [ ] R951 HU-601 Battle setup and hidden opponent: The player picks a card and a stat under written rules, the opponent card is not sent before commitment and strength is matched. Test: `test_pvp.py`.

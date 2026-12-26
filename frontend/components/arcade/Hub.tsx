@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { PLAY } from "@/lib/brand";
 import { useArcade } from "@/lib/arcade";
+import Countdown from "../Countdown";
 import { useModes } from "@/lib/useModes";
 import { useMeta } from "@/lib/useMeta";
 import DifficultyPicker from "../DifficultyPicker";
@@ -21,6 +22,9 @@ export default function Hub({ children }: { children?: React.ReactNode }) {
   const meta = useMeta();
   const quests = meta?.features?.includes("quests");
   const [recent, setRecent] = useState<string[]>([]);
+  const [reset, setReset] = useState<number | null>(null); // seconds to the daily reset, from the server
+  const hasDaily = modes.some((m) => m.href === "/daily");
+  useEffect(() => { if (on && hasDaily) api.dailyState().then((s) => setReset(s.seconds_to_next), () => {}); }, [on, hasDaily]);
   useEffect(() => {
     if (!on || !quests) return;
     api.trophies().then((all) => setRecent(all.filter((a) => a.earned)
@@ -49,6 +53,7 @@ export default function Hub({ children }: { children?: React.ReactNode }) {
         <section className="card hub" aria-labelledby="ultimate-h">
           <h2 id="ultimate-h">Ultimate Run</h2>
           <p>Once a day, the same Hard run for everyone. The top three each win an Ultimate pack.</p>
+          {reset !== null && <Countdown seconds={reset} label="Resets in" />}
           <Link className="btn ghost" href="/daily">Open today&apos;s run</Link>
         </section>
       )}
@@ -59,15 +64,23 @@ export default function Hub({ children }: { children?: React.ReactNode }) {
         <h2>Level {p.level}, {p.title}</h2>
         <XpBar p={p} />
         {p.level_need > 0 && <p className="num">{p.level_need - p.level_xp} XP to level {p.level + 1}.{p.next_gift ? ` Next reward: ${giftText(p.next_gift)}.` : ""}</p>}
+        {!!p.unclaimed?.length && (
+          <div><button type="button" className="btn" onClick={() => window.dispatchEvent(new CustomEvent("gifts", { detail: { gifts: p.unclaimed } }))}>
+            Claim {p.unclaimed.length === 1 ? "your level reward" : `${p.unclaimed.length} level rewards`}
+          </button></div>
+        )}
         <Today />
         <details>
           <summary>Stats and quests</summary>
           <dl className="hub-stats num">
             <div><dt>Day streak</dt><dd>{p.day_streak}</dd></div>
+            <div><dt>Longest day streak</dt><dd>{p.best_day_streak ?? p.day_streak}</dd></div>
+            <div><dt>Days played</dt><dd>{p.days_played ?? 0}</dd></div>
             <div><dt>Streak freezes</dt><dd>{p.freezes}</dd></div>
             <div><dt>Best round</dt><dd>{best} XP</dd></div>
             <div><dt>Best run</dt><dd>{p.best_streak}</dd></div>
           </dl>
+          <p className="small muted">A day counts when you finish a round. A freeze covers one missed day. Missing days removes nothing you earned: level, coins, cards and records stay.</p>
           {p.quests && p.quests.length > 0 && (<><h2>Quests</h2><Quests quests={p.quests} /></>)}
           {recent.length > 0 && <p>Latest achievements: {recent.join(", ")}. <Link href="/profile">Trophy case</Link></p>}
         </details>

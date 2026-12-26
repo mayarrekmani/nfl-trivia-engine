@@ -59,6 +59,7 @@ export default function Boards() {
           </div>
         </fieldset>
       </div>
+      {mode === "daily" && <p className="small muted">Ultimate Run ranking: higher score, then fewer questions asked, then earlier finish. Days reset at midnight, Toronto time.</p>}
       {error && <ErrorPanel error={error} onRetry={load} />}
       {!board && !error && <Skeleton lines={5} />}
       {board && board.entries.length === 0 && <p className="empty">No scores {period === "daily" ? "today" : "yet"}. The first one takes the top spot.
