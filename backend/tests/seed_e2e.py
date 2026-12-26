@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 
 from factories import build_league_once  # noqa: E402
-from sqlalchemy import create_engine, insert, text  # noqa: E402
+from sqlalchemy import Engine, create_engine, insert, text  # noqa: E402
 from sqlalchemy.engine import make_url  # noqa: E402
 
 from app.config import settings  # noqa: E402
@@ -80,6 +80,25 @@ def answer(challenge: str) -> None:
     eng.dispose()
 
 
+def rollcall_list(eng: Engine) -> None:
+    """One short Roll Call list of players the tests can name without ambiguity."""
+    sql = (
+        "SELECT DISTINCT p.player_id, p.display_name FROM players p JOIN player_aliases a "
+        "ON a.player_id = p.player_id AND a.alias = p.display_name WHERE (SELECT count(*) "
+        "FROM player_aliases b WHERE b.normalized = a.normalized) = 1 ORDER BY 1 LIMIT 6"
+    )
+    with eng.connect() as c:
+        answers = [
+            {"player_id": pid, "name": name, "hint": "Player"} for pid, name in c.execute(text(sql))
+        ]
+    puzzle = {
+        "id": "e2e", "family": "top_ten", "title": "Six players to name", "hint": "Position",
+        "rule": "Six players of the test league.", "source": "test data",
+        "seasons": [1999, 2025], "difficulty": "Medium", "answers": answers,
+    }  # fmt: skip
+    Path(settings.rollcall_file).write_text(json.dumps([puzzle]), encoding="utf-8")
+
+
 def seed() -> None:
     base = make_url(settings.database_url)
     admin = create_engine(base.set(database="postgres"), isolation_level="AUTOCOMMIT")
@@ -99,6 +118,8 @@ def seed() -> None:
     build_league_once(eng)
     with eng.begin() as c:  # the catalogue, built the same way as for real data
         c.execute(insert(Card), [{k: v for k, v in x.items() if k != "team"} for x in build(c)])
+    if settings.rollcall_file:
+        rollcall_list(eng)
     eng.dispose()
     print(f"seeded {NAME}")
 

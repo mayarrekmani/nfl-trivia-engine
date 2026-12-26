@@ -1,5 +1,6 @@
 """Every Phase 3 tuning number. docs/game-design.md explains them; change both together."""
 
+from datetime import date
 from typing import Any
 
 from app.engine.scoring import MULTIPLIER as DIFFICULTY
@@ -164,7 +165,7 @@ PLAYOFF_PAY = ((50, 50, 20), (75, 50, 20), (100, 50, 20), (150, 50, 20))
 PLAYOFF_NAMES = ("Wild Card", "Divisional", "Conference", "Super Bowl")
 CHAMPION_PACK = "premium"
 # per day: XP, training points, packs (coins are not capped)
-REWARD_CAPS = {"season": (1_000, 200, 1), "battle": (1_000, 200, 3)}
+REWARD_CAPS = {"season": (1_000, 200, 1), "battle": (1_000, 200, 3), "rollcall": (50, 0, 0)}
 
 # card battles (v1.5.0): five cards, one stat a round. docs/game-design.md
 HAND = 5
@@ -209,5 +210,16 @@ OBJECTIVES: dict[str, tuple[str, int, int, str | None]] = {
     "daily": ("Play the Ultimate Run", 1, 20, "daily"),
     "battle": ("Finish a card battle", 1, 20, "battles"),
     "season": ("Play a season game", 1, 20, "season"),
+    "rollcall": ("Play today's Roll Call", 1, 20, "rollcall"),
 }
 OBJECTIVES_PER_DAY = 3
+
+# Roll Call (R1041-R1047): a daily list to recall against the clock. Flat, modest rewards.
+ROLLCALL_SECONDS = 90
+ROLLCALL_GRACE_SECONDS = 2  # for an answer already on its way when the clock ran out
+ROLLCALL_POINTS = 100  # per name
+ROLLCALL_SPEED_BONUS = 50  # more per name, in proportion to the time left when it was given
+# (least share of the list found, XP, coins), best first; one name is enough for the lowest
+ROLLCALL_BANDS = ((1.0, 50, 40), (0.5, 25, 20), (0.01, 10, 10))
+ROLLCALL_EPOCH = date(2026, 12, 26)  # day 0 of the schedule
+ROLLCALL_BLOCKLIST: frozenset[str] = frozenset()  # puzzle ids the owner vetoed

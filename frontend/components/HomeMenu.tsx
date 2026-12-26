@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, type RollCall } from "@/lib/api";
 import { useArcade } from "@/lib/arcade";
 import { useMeta } from "@/lib/useMeta";
 import { useModes } from "@/lib/useModes";
@@ -45,6 +45,9 @@ export default function HomeMenu() {
     ...(has("accounts") ? [{ href: "/leaderboard", title: "Leaderboard", text: "See who is on top.", icon: "podium" as const }] : []),
   ];
 
+  const [roll, setRoll] = useState<RollCall | null>(null);
+  const rolls = has("rollcall");
+  useEffect(() => { if (rolls) api.rollcall().then(setRoll, () => {}); }, [rolls]);
   const note = (t: Tile) => {
     if (!t.mode || !progress?.rounds) return null; // to a new player everything is new
     const m = progress.modes[t.mode];
@@ -69,6 +72,18 @@ export default function HomeMenu() {
   );
   return (
     <>
+      {/* held open until the server answers, so the tiles below do not jump */}
+      {(!meta || rolls) && (
+        <div className="rc-hold">
+          {roll && (
+            <Link href="/rollcall" className="rc-card">
+              <h2>Today&apos;s Roll Call</h2>
+              <span>{roll.title}. {roll.total} names, {roll.seconds} seconds.</span>
+              <strong className="num">{roll.status === "new" ? "Not played yet" : roll.status === "running" ? "The clock is running" : `You found ${roll.found} of ${roll.total}`}</strong>
+            </Link>
+          )}
+        </div>
+      )}
       {group("play", "Play", play)}
       {group("collect", "Collect", collect)}
       {group("compete", "Compete", compete)}

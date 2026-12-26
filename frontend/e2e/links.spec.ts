@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { expect, metaLoaded, openStarter, test } from "./helpers";
 
-const ROUTES = ["/", "/who", "/roulette", "/detective", "/dreamteam", "/grid", "/connections", "/endless", "/daily", "/leaderboard", "/hall", "/packs", "/collection", "/season", "/battles", "/account", "/profile", "/s/none", "/nope"];
+const ROUTES = ["/", "/who", "/roulette", "/detective", "/dreamteam", "/grid", "/connections", "/endless", "/daily", "/rollcall", "/leaderboard", "/hall", "/packs", "/collection", "/season", "/battles", "/account", "/profile", "/s/none", "/nope"];
 
 /** Every anchor, and every element drawn with an underline, with what kind of control it is. */
 const links = () =>
@@ -12,7 +12,7 @@ const links = () =>
       text: (e.textContent || e.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ").slice(0, 60),
       href: (e.getAttribute("href") ?? "").replace(/^(https?:\/\/[^/]+).*/, "$1").replace(/\?.*/, ""),
       kind: e.closest(".ext") ? "external" : e.matches(".btn") ? "button"
-        : e.matches(".brand,.skip,.tile") || e.closest("header nav, .hud, .navlist, header") ? "navigation" : "TEXT LINK",
+        : e.matches(".brand,.skip,.tile,.rc-card") || e.closest("header nav, .hud, .navlist, header") ? "navigation" : "TEXT LINK",
       underlined: getComputedStyle(e).textDecorationLine.includes("underline"),
     }));
 

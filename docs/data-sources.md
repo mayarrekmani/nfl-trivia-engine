@@ -36,3 +36,16 @@ Players can report a question (R928). `python -m reports` (with `DATABASE_URL` s
 ## Awards (blocked)
 
 Awards categories (MVP, Pro Bowl, All-Pro, Rookie of the Year) are not offered. Checked in December 2026: `nflreadpy` has no awards dataset. The only related fields are the Pro Bowl and All-Pro counts in `load_draft_picks`, which nflverse takes from Pro Football Reference, cover drafted players only and carry no open licence of their own. They are not used. The feature can be added if an openly licensed source with yearly winners appears.
+
+## Roll Call lists (`python -m rollcall_data`, last built 2026-12-26)
+The script writes `backend/rollcall_data/puzzles.json` (ids, names and hints only) and the review list
+`docs/rollcall-puzzles.md`. It reads `data/raw`, so run `python -m ingest` first.
+
+| Family | Source |
+|---|---|
+| Team leaders, top tens, 10+ sacks, decade leaders | nflverse weekly player stats, regular season only |
+| Super Bowl starters | nflverse snap counts, 2012 on: the 11 most-used on offense and on defense, labelled "starters by snaps" |
+| AP first-team All-Pro, 1999 on | English Wikipedia "All-Pro Team" pages, CC BY-SA 4.0, credited on the reveal |
+
+Pro-Football-Reference is not read. Pro Bowl lists are not offered (T13). To remove a list, add its id to
+`ROLLCALL_BLOCKLIST` in `backend/app/engine/tuning.py`.

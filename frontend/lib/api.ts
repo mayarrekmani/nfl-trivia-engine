@@ -215,6 +215,19 @@ export interface BattleView {
   stages: number; cleared: Record<string, number>; next: number; bosses: Record<string, string>; battle: Battle | null; caps: Caps;
   history?: Fought[]; hand: BattleCard[]; size: number; online: { recent?: { name: string; result: string; trophies: number; day: string }[]; signed_in: boolean; trophies: number; week: Ranked[]; all: Ranked[] } | null;
 }
+export interface RollAttempt {
+  id: string; day: string; ranked: boolean; title: string; hint: string; difficulty: string;
+  slots: { hint: string; name: string | null; missed?: boolean }[]; found: number; total: number; score: number;
+  ends_at: string; server_now: string; seconds: number; done: boolean; rule: string | null; source: string | null; paid: Paid | null;
+}
+export interface RollCall {
+  day: string; title: string; difficulty: string; total: number; seconds: number; status: "new" | "running" | "done";
+  found: number; score: number; attempt: RollAttempt | null; archive: string[];
+}
+export interface RollChoice { player_id: string; name: string; position: string | null; first_season: number | null; last_season: number | null }
+export interface RollGuess { result: "correct" | "repeat" | "wrong" | "choose" | "vague"; choices?: RollChoice[]; attempt: RollAttempt }
+export interface RollBoard { today: RollRank[]; all: RollRank[]; signed_in: boolean }
+export interface RollRank { rank: number; name: string; score: number; you: boolean }
 export interface StatLine { label: string; value: number }
 export interface UCard extends UCardSummary {
   team_name: string | null; team_color: string | null; team_color2: string | null;
@@ -351,6 +364,11 @@ export const api = {
   saveSquad: (slots: Record<string, string | null>) => mine<Squad>("/squad", { slots }),
   autoSquad: () => mine<Squad>("/squad/auto", {}),
   season: () => mine<SeasonView>("/season"),
+  rollcall: () => mine<RollCall>("/rollcall"),
+  rollcallStart: (day?: string) => mine<RollAttempt>("/rollcall/start", { day }),
+  rollcallGuess: (attempt: string, said: { text?: string; player_id?: string }) => mine<RollGuess>("/rollcall/guess", { attempt, ...said }),
+  rollcallFinish: (attempt: string) => mine<RollAttempt>("/rollcall/finish", { attempt }),
+  rollcallBoard: () => mine<RollBoard>("/rollcall/board"),
   seasonStart: () => mine<SeasonView>("/season/start", {}),
   seasonGame: () => mine<SeasonView>("/season/game", {}),
   seasonQuestion: () => mine<Challenge>("/season/question", {}),

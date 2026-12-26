@@ -9,6 +9,7 @@ FEATURES = (
     "defense", "detective", "dreamteam", "grid", "daily", "accounts",
     "arcade", "dreamspin", "endless", "avatar", "quests", "cards", "connections", "challenges2",
     "difficulty", "ultimate", "packs", "squad", "season", "battles", "pvp",
+    "rollcall",
 )  # fmt: skip
 # "all" stays what it meant when the live site set it: Phase 3 names need tables first
 IN_ALL = FEATURES[:6]
@@ -26,6 +27,7 @@ class Settings(BaseSettings):
     proxy_secret: str = ""
     milestone_chance: float = 0.25  # roulette rounds that ask a single-season milestone
     surprise_chance: float = 0.08  # Phase 3 bonus rounds; 0 in tests
+    rollcall_file: str = ""  # tests play lists about their made-up league
     features: str = ""  # names from FEATURES, "all" (v1.1.0) or "everything"
 
     @field_validator("database_url")

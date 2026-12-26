@@ -29,9 +29,9 @@ export const setHapticsOff = (off: boolean) => { try { localStorage.setItem(HAPT
 
 let ctx: AudioContext | null = null;
 
-export function cue(name: Cue): void {
+export function cue(name: Cue, quiet = false): void {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent("cue", { detail: name })); // banners, with or without sound
+  if (!quiet) window.dispatchEvent(new CustomEvent("cue", { detail: name })); // banners, with or without sound
   if (!hapticsOff() && !calm() && BUZZ[name]) navigator.vibrate?.(BUZZ[name]);
   if (isMuted() || (name === "tick" && calm())) return; // ticks belong to the spin, which is skipped
   try {

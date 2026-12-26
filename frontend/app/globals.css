@@ -757,3 +757,32 @@ summary { min-height: 44px; align-content: center; }
 .pair-banner { font: 800 var(--t-h2)/1.1 var(--font-display); text-align: center; background: var(--chyron); color: var(--on-chyron); padding: var(--s-3); border-radius: var(--r-2); }
 @media (max-width: 599px) { .wheels.duo { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); } .wheels.duo .prize svg { width: min(100%, 220px); } .wheels.duo .legend { display: none; } }
 @media (prefers-reduced-motion: reduce) { .wheels.duo .prize.landed svg { animation: fade .25s ease both !important; } }
+
+/* Roll Call: a roster board of blank lines that fill as the names land */
+.rc-card { background: var(--chyron); color: var(--on-chyron); border-left: 10px solid var(--yard); border-radius: var(--r-2); padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-3); align-items: flex-start; }
+.rc-card .muted, .rc-card p[role=status]:empty { color: inherit; }
+.rc-card p[role=status]:empty { display: none; }
+.rc-card :focus-visible { outline-color: var(--yard); }
+a.rc-card { text-decoration: none; }
+/* stays at the top while the list scrolls under it, so a phone keyboard never hides the box */
+.rc-play { position: sticky; top: 0; z-index: 20; background: var(--bg); padding-block: var(--s-3); display: flex; flex-direction: column; gap: var(--s-3); border-bottom: 3px solid var(--yard); }
+.rc-meter { display: grid; grid-template-columns: 1fr auto; gap: var(--s-2) var(--s-4); align-items: baseline; }
+.rc-meter strong { font: 800 var(--t-h1)/1 var(--font-display); }
+.rc-meter .timer { grid-column: 1 / -1; }
+.rc-meter .timer .track { height: 10px; }
+.rc-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
+.rc-slots { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.rc-slots li { min-height: 56px; display: grid; grid-template-columns: 1fr auto; align-content: center; column-gap: var(--s-2); padding: var(--s-2) var(--s-3); border-bottom: 3px dashed var(--rule); }
+.rc-slots li > .small { color: var(--muted); }
+.rc-slots .rc-name { grid-column: 1 / -1; grid-row: 2; font: 800 var(--t-h3)/1.2 var(--font-display); min-height: 1.2em; }
+.rc-slots li > .small:last-child:not(:first-child) { grid-column: 2; grid-row: 1; color: var(--bad); font-weight: 700; }
+.rc-slots li.got { background: var(--surface); border-bottom: 3px solid var(--yard); animation: pop var(--dur) var(--ease); }
+.rc-slots li.missed { border-bottom: 3px solid var(--bad); }
+.rc-boards { display: grid; gap: var(--s-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.rc-ranks { list-style: none; margin: 0; padding: 0; }
+.rc-ranks li { display: grid; grid-template-columns: 2ch 1fr auto; gap: var(--s-3); padding: var(--s-2); border-bottom: 2px solid var(--rule); }
+.rc-ranks li.you { background: var(--surface); font-weight: 700; }
+.rc-past summary { list-style: none; width: fit-content; }
+.rc-past summary::-webkit-details-marker { display: none; }
+.rc-past p { margin-block: var(--s-3); }
+.rc-hold { min-height: 132px; }

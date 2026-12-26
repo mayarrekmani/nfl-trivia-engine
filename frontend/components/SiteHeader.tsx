@@ -27,6 +27,7 @@ export default function SiteHeader() {
     { title: "Compete", links: [
       ...modes.filter((m) => m.href === "/daily"),
       ...(has("season") ? [{ href: "/season", title: "Season" }] : has("squad") ? [{ href: "/season", title: "Squad" }] : []),
+      ...(has("rollcall") ? [{ href: "/rollcall", title: "Roll Call" }] : []),
       ...(has("battles") ? [{ href: "/battles", title: "Battles" }] : []),
       ...(accounts ? [{ href: "/leaderboard", title: "Leaderboard" }] : []),
     ] },
