@@ -7,6 +7,9 @@
 ## Phase 9 (v1.7.0, PHASE9_PROMPT.md)
 - N0 done: docs/audit/, docs/phase9-audit.md. N1 done (Play into Endless, 44 px, Firefox/WebKit). N2 done (core gameplay, migration 0019). N3 done (rewards and collection). N4 done (progression). N5 done (competitive). N6 done: v1.7.0 (docs/phase9-results.md)
 
+## Phase 10 (v1.8.0, PHASE10_PROMPT.md)
+- P0 done: R1001-R1063, PLAN.md, issues #207-#212. Next: P1
+
 ## Owner to do
 - docs/DEPLOY-STEPS.md: sections I, J and K if not done, then L (0018) and M (0019, with the acceptance checklist)
 - Run docs/PLAYTEST.md with five players; after a few weeks run `python -m report`

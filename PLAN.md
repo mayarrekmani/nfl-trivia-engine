@@ -155,3 +155,17 @@ One branch `phase9/nN-name` and one PR per milestone; loop in PHASE9_PROMPT sect
 | N4 | Iteration 5: Progression and Retention | R941, R942, R943, R944, R945, R946, R947 |
 | N5 | Iteration 6: Competitive Experience | R951, R952, R953, R954, R955, R956, R957, R958 |
 | N6 | Release and handoff (v1.7.0) | R960, R961, R962 |
+
+# Phase 10: polish and Roll Call (v1.8.0)
+
+One branch `phase10/pN-name` and one PR per milestone; loop in PHASE10_PROMPT.md. Decisions: docs/phase10-decisions.md. The only new mode is Roll Call.
+
+| Milestone | Goal | Requirements |
+|---|---|---|
+| P0 | Kickoff (docs only) | |
+| P1 | Headshots for everyone, no action shots | R1001-R1005 |
+| P2 | Buttons instead of text links | R1011-R1014 |
+| P3 | Battle lineup built like Season | R1021-R1025 |
+| P4 | Double spin spins both wheels at once | R1031-R1034 |
+| P5 | Roll Call daily mini game | R1041-R1050 |
+| P6 | Release v1.8.0 | R1061-R1063 |
