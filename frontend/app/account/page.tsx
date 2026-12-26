@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import ErrorPanel from "@/components/ErrorPanel";
 import Skeleton from "@/components/Skeleton";
@@ -7,6 +6,7 @@ import TableWrap from "@/components/TableWrap";
 import { remember, signedIn } from "@/lib/account";
 import { api, ApiError, type Profile } from "@/lib/api";
 import { boardModes } from "@/lib/boards";
+import ButtonLink from "@/components/ButtonLink";
 
 const asError = (e: unknown) => (e instanceof ApiError ? e : new ApiError(0, "Something went wrong. Retry."));
 
@@ -68,7 +68,8 @@ export default function Account() {
       {!ready && !error && <Skeleton lines={4} />}
       {ready && !profile && (
         <form className="card" onSubmit={enter} aria-busy={busy}>
-          <p>An account puts your scores on the <Link href="/leaderboard">leaderboard</Link> and keeps your daily streak on every device. You can play without one.</p>
+          <p>An account puts your scores on the leaderboard and keeps your daily streak on every device. You can play without one.</p>
+          <div><ButtonLink variant="quiet" href="/leaderboard">See the leaderboard</ButtonLink></div>
           <div className="field"><label htmlFor="username">Username</label>
             <input id="username" type="text" required minLength={3} maxLength={20} autoComplete="username" autoCapitalize="none" spellCheck={false}
               value={username} onChange={(e) => setUsername(e.target.value)} />
@@ -102,7 +103,7 @@ export default function Account() {
                 </TableWrap>
               )}
             <div className="row">
-              <Link className="btn" href="/leaderboard">See the leaderboard</Link>
+              <ButtonLink variant="primary" href="/leaderboard">See the leaderboard</ButtonLink>
               <button type="button" className="btn ghost" onClick={() => void logout()} disabled={busy}>Log out</button>
             </div>
           </section>

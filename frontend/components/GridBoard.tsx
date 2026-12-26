@@ -6,6 +6,7 @@ import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import type { Grid, GridLabel } from "@/lib/api";
 import Crest from "./Crest";
 import Face from "./Face";
+import External from "@/components/External";
 
 export type Guess = (row: number, col: number, a: Answer) => void;
 
@@ -52,7 +53,7 @@ export default function GridBoard({ grid, busy, note, onGuess, onFinish }: {
           ))}
         </tbody>
       </table>
-      {grid.cells.map((c) => c.credit && <p key={c.player_id} className="muted small">Photo of {c.name}: <a href={c.credit_url ?? undefined} target="_blank" rel="noreferrer">{c.credit}</a></p>)}
+      {grid.cells.map((c) => c.credit && <p key={c.player_id} className="muted small">Photo of {c.name}: <External href={c.credit_url}>{c.credit}</External></p>)}
       {open && <div className="grid-input" ref={reveal}><AnswerInput key={`${at[0]},${at[1]}`} label={`Player for ${name(at[0], at[1])}`} busy={busy} onSubmit={(a) => onGuess(at[0], at[1], a)} /></div>}
       <p role="status" className={note ? (note.ok ? "ok" : "bad") : "muted"}>{note?.text ?? (grid.over ? "" : "Choose a square.")}</p>
       {!grid.over && <div><button type="button" className="btn ghost" onClick={onFinish} disabled={busy}>Give up</button></div>}

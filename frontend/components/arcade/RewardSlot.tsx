@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useArcade } from "@/lib/arcade";
 import { useMeta } from "@/lib/useMeta";
@@ -7,6 +6,7 @@ import Icon from "../Icon";
 import RewardsHelp from "../RewardsHelp";
 import XpBar from "./XpBar";
 import { giftText } from "./Gifts";
+import ButtonLink from "@/components/ButtonLink";
 
 /** Counts up to `to`; reduced motion shows the total at once. */
 function useCountUp(to: number) {
@@ -47,7 +47,7 @@ export default function RewardSlot({ id }: { id?: string }) {
       {p.rounds === 1 && (
         <p className="earned">
           Your first reward: XP raises your level, and coins buy player card packs.{" "}
-          <Link href="/">Back to the hub for your next goal</Link>
+          <ButtonLink variant="quiet" href="/">Back to the hub for your next goal</ButtonLink>
         </p>
       )}
       <p className="small">
@@ -57,14 +57,14 @@ export default function RewardSlot({ id }: { id?: string }) {
       </p>
       {mine.achievements?.map((t) => <p key={t} className="earned"><Icon name="trophy" /> Achievement: {t}</p>)}
       {mine.quests?.map((t) => <p key={t} className="earned"><Icon name="check" /> Quest done: {t}</p>)}
-      {mine.streak_pack && <p className="card-bonus">STREAK SURPRISE: a free {mine.streak_pack} pack is waiting. <Link href="/packs">Open it</Link></p>}
+      {mine.streak_pack && <p className="card-bonus">STREAK SURPRISE: a free {mine.streak_pack} pack is waiting. <ButtonLink variant="quiet" href="/packs">Open it</ButtonLink></p>}
       {mine.card_bonus?.map((b) => (
         <p key={b.player} className="card-bonus">CARD BONUS: {b.player}, {b.rarity} +{b.xp} XP</p>
       ))}
       {mine.coins_total != null && !!mine.pack_price && (
         <p className="small">
           {mine.coins_total >= mine.pack_price ? "You can open a Standard pack." : `${mine.coins_total} / ${mine.pack_price} coins to a Standard pack.`}{" "}
-          <Link href="/packs">Packs</Link>
+          <ButtonLink variant="quiet" href="/packs">Packs</ButtonLink>
         </p>
       )}
       {mine.collection && mine.collection.total > 0 && <p className="small num">Collection: {mine.collection.owned} of {mine.collection.total} cards.</p>}

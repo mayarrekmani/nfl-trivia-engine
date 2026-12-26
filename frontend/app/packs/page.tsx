@@ -1,6 +1,5 @@
 "use client";
 import { PLAY } from "@/lib/brand";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ErrorPanel from "@/components/ErrorPanel";
 import Skeleton from "@/components/Skeleton";
@@ -10,6 +9,7 @@ import { cue } from "@/lib/sound";
 import Opening from "@/components/packs/Opening";
 import { useMeta } from "@/lib/useMeta";
 import { forgetOwned } from "@/lib/useOwned";
+import ButtonLink from "@/components/ButtonLink";
 
 const NO_ASK = "huddle-buy-without-asking";
 const PAID = "huddle-paid-pack"; // the key of a purchase whose cards have not been seen (R933)
@@ -120,7 +120,7 @@ export default function Packs() {
             <button type="button" className="btn" disabled={busy || !!unseen || shop.coins < p.price} onClick={() => (ask ? setAsking(p) : void buy(p))}>
               {shop.coins < p.price ? `Need ${p.price - shop.coins} more coins` : `Buy for ${p.price} coins`}
             </button>
-            {shop.coins < p.price && <p className="small">Every right answer pays coins. <Link href={PLAY}>Play a round to earn them</Link></p>}
+            {shop.coins < p.price && <div className="stack"><p className="small">Every right answer pays coins.</p><ButtonLink href={PLAY}>Play a round to earn them</ButtonLink></div>}
           </li>
         ))}
       </ul>

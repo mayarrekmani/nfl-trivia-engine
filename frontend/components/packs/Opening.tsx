@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import UltimateCard from "@/components/card/UltimateCard";
 import { api, type Opened, type UCard, type UCardSummary } from "@/lib/api";
 import { cue, hush } from "@/lib/sound";
+import ButtonLink from "@/components/ButtonLink";
 
 const RARITIES = ["Common", "Uncommon", "Rare", "Elite", "Iconic"];
 const rank = (c: UCardSummary) => RARITIES.indexOf(c.rarity);
@@ -64,7 +64,8 @@ export default function Opening({ opened, onSeen, onDone }: { opened: Opened; on
         {phase !== "all" ? <button type="button" className="btn ghost" onClick={() => { hush(); setPhase("all"); }}>Skip</button> : (
           <>
             <ul className="pack-row">{cards.map((c, i) => <li key={i} className="pack-card" data-name={c.display_name}>{card(c)}{mark(c)}</li>)}</ul>
-            <p>All cards are yours. <a href="/collection">Stick them in your album</a>, or <Link href="/">go to the hub for your next goal</Link>.</p>
+            <p>All cards are yours.</p>
+            <div className="row"><ButtonLink href="/collection">Stick them in your album</ButtonLink><ButtonLink variant="quiet" href="/">Go to the hub for your next goal</ButtonLink></div>
             <p className="num">
               {opened.owned !== undefined && `Collection: ${opened.owned} of ${opened.total} cards. `}Coins left: {opened.coins}.
               {cards.some((c) => c.new === false) && " Convert duplicates in your album when you like; nothing is converted for you."}

@@ -26,6 +26,7 @@ const paths = {
   trophy: "M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 14v4M8 21h8M9 18h6",
   calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
   swords: "M4 4l11 11M4 4v3l11 11M20 4L9 15M20 4v3L9 18M13 17l3 3M11 17l-3 3",
+  external: "M14 4h6v6M20 4l-9 9M18 14v5H5V6h5",
   podium: "M9 20V8h6v12M3 20v-7h6M15 11h6v9M2 20h20",
 } as const;
 export type IconName = keyof typeof paths;

@@ -1,12 +1,13 @@
 "use client";
 import Photo from "@/components/Photo";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ErrorPanel from "@/components/ErrorPanel";
 import Skeleton from "@/components/Skeleton";
 import Arena, { STATS, stars } from "@/components/battle/Arena";
 import { api, ApiError, type Battle, type BattleView, type OwnedCard, type Ranked, type Stat } from "@/lib/api";
 import { useMeta } from "@/lib/useMeta";
+import ButtonLink from "@/components/ButtonLink";
+import External from "@/components/External";
 
 function Trophies({ title, rows }: { title: string; rows: Ranked[] }) {
   return (
@@ -128,25 +129,25 @@ export default function Battles() {
             : online.signed_in ? `Another player's saved five. You have ${online.trophies} ${online.trophies === 1 ? "trophy" : "trophies"}.`
               : "Sign in to meet other players and win trophies. Until then you face a practice opponent."}</p>
           <button type="button" className="btn" disabled={busy || !ready || !!open} onClick={() => again(null)}>{online?.signed_in ? "Find an opponent" : "Play a practice match"}</button>
-          {online && !online.signed_in && <p><Link href="/account">Sign in</Link></p>}
+          {online && !online.signed_in && <div style={{ marginTop: "var(--s-2)" }}><ButtonLink href="/account">Sign in</ButtonLink></div>}
         </section>
       </div>
 
       <section className="stack" aria-label="Your five">
         <h2>Your five</h2>
-        {!ready && <p><strong>You need {view.size} cards to battle.</strong> <Link href="/packs">Open packs</Link> to get more.</p>}
+        {!ready && <div className="row"><p><strong>You need {view.size} cards to battle.</strong></p><ButtonLink href="/packs">Open packs</ButtonLink></div>}
         <ul className="five">
           {view.hand.map((c) => (
             <li key={c.card_id}>
               <Photo url={c.picture} loading="lazy" fallback={<span className="blank" aria-hidden="true" />} />
               <b>{c.name}</b> <span className="num">{c.position} {c.rating}</span>
-              {c.credit && c.credit_url && <a className="small" href={c.credit_url} target="_blank" rel="noreferrer">{c.credit}</a>}
+              {c.credit && c.credit_url && <span className="small"><External href={c.credit_url}>{c.credit}</External></span>}
             </li>
           ))}
         </ul>
         {ready && <div className="row">
           <button type="button" className="btn ghost" aria-expanded={picking} onClick={() => setPicking(!picking)}>{picking ? "Keep these" : "Change your five"}</button>
-          <Link className="btn ghost" href="/collection">Collection</Link>
+          <ButtonLink href="/collection">Collection</ButtonLink>
         </div>}
         {picking && <Picker size={view.size} chosen={view.hand.map((c) => c.card_id)} busy={busy}
           onSave={(ids) => void act(() => api.battleHand(ids)).then((v) => { if (v) setPicking(false); })} />}

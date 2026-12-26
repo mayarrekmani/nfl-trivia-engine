@@ -68,7 +68,7 @@ export default function HowTo() {
       <p className="howto-dots"><span className="sr-only">Card {at + 1} of {CARDS.length}</span>
         {CARDS.map((c, i) => <i key={c.title} className={i === at ? "on" : undefined} aria-hidden="true" />)}</p>
       <div className="howto-row">
-        <button type="button" className="howto-skip" onClick={close}>Skip</button>
+        <button type="button" className="btn quiet howto-skip" onClick={close}>Skip</button>
         {at > 0 && <button type="button" className="btn ghost" onClick={() => go(-1)}>Back</button>}
         <button type="button" className="btn" ref={forward} onClick={() => (last ? close() : go(1))}>{last ? "Let's play" : "Next"}</button>
       </div>

@@ -6,6 +6,8 @@ import ErrorPanel from "@/components/ErrorPanel";
 import Skeleton from "@/components/Skeleton";
 import { api, ApiError, type Collection, type UCard } from "@/lib/api";
 import { useMeta } from "@/lib/useMeta";
+import ButtonLink from "@/components/ButtonLink";
+import External from "@/components/External";
 
 const SERIES = ["Base", "Peak Season", "Legend", "Special"];
 const RARITIES = ["Common", "Uncommon", "Rare", "Elite", "Iconic"];
@@ -111,7 +113,7 @@ export default function CollectionPage() {
           <label key={k} className="check"><input type="checkbox" checked={f.show === k} onChange={(e) => setF({ ...f, show: e.target.checked ? k : "" })} />Show only {k}</label>
         ))}
       </div>
-      {book.cards.length === 0 && <p>No cards yet. <a href="/packs">Open your free Starter pack</a> on the Packs page.</p>}
+      {book.cards.length === 0 && <div className="row"><p>No cards yet.</p><ButtonLink href="/packs">Open your free Starter pack</ButtonLink></div>}
       {filtering ? (
         <section aria-label="Matching slots" className="album">
           <p role="status">{shown.length} shown</p>
@@ -122,7 +124,7 @@ export default function CollectionPage() {
       ) : <Album pages={book.pages} owned={owned} fresh={fresh} onZoom={view} />}
       {book.cards.some((c) => c.credit) && (
         <details className="small"><summary>Photo credits</summary>
-          <ul>{book.cards.filter((c) => c.credit).map((c) => <li key={c.card_id}>{c.display_name}: <a href={c.credit_url ?? undefined} target="_blank" rel="noreferrer">{c.credit}</a></li>)}</ul>
+          <ul>{book.cards.filter((c) => c.credit).map((c) => <li key={c.card_id}>{c.display_name}: <External href={c.credit_url}>{c.credit}</External></li>)}</ul>
         </details>
       )}
     </>

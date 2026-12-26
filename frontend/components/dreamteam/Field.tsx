@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Face from "@/components/Face";
 import UltimateCard from "@/components/card/UltimateCard";
 import { api, type Pick, type SlotName, type UCard } from "@/lib/api";
+import External from "@/components/External";
 
 const SPOTS: Record<SlotName, [number, number]> = { // percent across and down the field
   DEF: [50, 14], WR1: [12, 45], TE: [31, 45], WR2: [88, 45], FLEX: [73, 62], QB: [50, 62], RB1: [33, 84], RB2: [67, 84],
@@ -26,7 +27,7 @@ function Shown({ slot, p, onClose }: { slot: SlotName; p: Pick; onClose: () => v
 }
 
 function Credit({ p }: { p: Pick }) {
-  return p.credit ? <p className="muted small">Photo of {p.name}: <a href={p.credit_url ?? undefined} target="_blank" rel="noreferrer">{p.credit}</a></p> : null;
+  return p.credit ? <p className="muted small">Photo of {p.name}: <External href={p.credit_url}>{p.credit}</External></p> : null;
 }
 
 /** The lineup on a field. An empty circle chooses its slot, a filled one shows the player. */

@@ -7,6 +7,7 @@ import Skeleton from "@/components/Skeleton";
 import TableWrap from "@/components/TableWrap";
 import { api, ApiError, type CardBook, type Completion } from "@/lib/api";
 import { useMeta } from "@/lib/useMeta";
+import ButtonLink from "@/components/ButtonLink";
 
 function Progress({ title, rows }: { title: string; rows: Completion[] }) {
   return (
@@ -35,7 +36,8 @@ export default function Cards() {
   return (
     <>
       <h1>Cards: {book.cards.length}</h1>
-      <p>Cards now come from <a href="/packs">packs</a>. This book keeps the ones you earned before.</p>
+      <p>Cards now come from packs. This book keeps the ones you earned before.</p>
+      <div><ButtonLink href="/packs">Go to Packs</ButtonLink></div>
       <div className="stack">
         {book.cards.length > 0 && (
           <section aria-labelledby="recent-h"><h2 id="recent-h">Earned before packs</h2>

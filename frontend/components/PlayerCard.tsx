@@ -4,6 +4,7 @@ import Icon from "./Icon";
 import Photo from "./Photo";
 import TableWrap from "./TableWrap";
 import { useMeta } from "@/lib/useMeta";
+import External from "@/components/External";
 
 const labels: [keyof Career, string][] = [
   ["games", "Games"], ["passing_yards", "Passing yards"], ["passing_tds", "Passing TDs"], ["passing_interceptions", "Interceptions thrown"],
@@ -55,7 +56,7 @@ export function PlayerFacts({ player }: { player: PlayerDetails }) {
         <dt>Seasons</dt><dd className="num">{player.first_season} to {player.last_season}</dd>
         <dt>Teams</dt><dd>{[...teams].map(([id, ss]) => `${id} ${Math.min(...ss)}${Math.max(...ss) > Math.min(...ss) ? `-${Math.max(...ss)}` : ""}`).join(", ")}</dd>
       </dl>
-      {player.credit && <p className="muted small">Photo: <a href={player.credit_url ?? undefined} target="_blank" rel="noreferrer">{player.credit}</a></p>}
+      {player.credit && <p className="muted small">Photo: <External href={player.credit_url}>{player.credit}</External></p>}
       {rows.length > 0 && (
         <TableWrap label="Key statistics">
           <table>

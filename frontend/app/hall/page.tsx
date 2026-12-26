@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import Boards from "@/components/Boards";
 import History from "@/components/History";
@@ -11,6 +10,7 @@ import { api, type Lineup, type OwnedCard, type SeasonView, type Trophy } from "
 import { useArcade } from "@/lib/arcade";
 import { modeNames } from "@/lib/copy";
 import { useMeta } from "@/lib/useMeta";
+import ButtonLink from "@/components/ButtonLink";
 
 // the catalogue rarities, the same ones the reward screen and Collection use
 const RARITY_ORDER = ["Iconic", "Elite", "Rare", "Uncommon", "Common"];
@@ -41,7 +41,7 @@ function Records() {
       <div className="stack">
         <section>
           <h2>Your records</h2>
-          {modes.length === 0 ? <p>No records yet. <Link href="/">Play a round</Link> to set one.</p> : (
+          {modes.length === 0 ? <div className="row"><p>No records yet.</p><ButtonLink href="/">Play a round</ButtonLink></div> : (
             <TableWrap label="Your records"><table>
               <thead><tr><th scope="col">Mode</th><th scope="col" className="n">Rounds</th><th scope="col" className="n">Correct</th><th scope="col" className="n">Best XP</th><th scope="col" className="n">Best run</th></tr></thead>
               <tbody>{modes.map(([k, m]) => (

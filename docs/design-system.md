@@ -14,7 +14,7 @@ Original, football-inspired, drawn in code. Tokens live in `frontend/app/globals
 ## Shared components
 | Component | Class or file | States |
 |---|---|---|
-| Button | `.btn`, `.btn.ghost` | hover, focus-visible, pressed, disabled, `aria-busy` spinner |
+| Button | `.btn` (primary), `.btn.ghost` (secondary), `.btn.quiet` (tertiary); `ButtonLink` for in-app links | hover, focus-visible, pressed, disabled, `aria-busy` spinner |
 | Card and panel | `.card`, `.card.over` | first-down line draws in |
 | Badge and label | `.badge`, `.chip` | |
 | Modal | native `<dialog>` | Escape and backdrop |
@@ -30,6 +30,6 @@ Original, football-inspired, drawn in code. Tokens live in `frontend/app/globals
 Examples of every state: `/dev/components` on a development build (404 in production).
 
 ## Rules
-- One primary (`.btn`) action per screen where possible; everything else is `.btn.ghost` or a link.
+- One primary (`.btn`) action per screen where possible; everything else is `.btn.ghost` or `.btn.quiet`. No text links: another site uses `External`.
 - Never say something by colour alone: add an icon or words. Rarity shows pips and its name.
 - Targets are at least 44 px. Motion never blocks input, and `prefers-reduced-motion` turns it off.
