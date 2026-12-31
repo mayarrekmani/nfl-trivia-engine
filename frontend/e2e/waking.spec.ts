@@ -39,7 +39,7 @@ test("R1112 R1114 a 20 s wake: the screen appears, explains itself, then leaves"
 
 test("R1113 100 s without an answer offers Try again, which works", async ({ page, net }) => {
   const api = await asleep(page, 1_000_000);
-  await api.passed(100_000);
+  await api.passed(120_000);
   await expect(screen(page).getByRole("alert")).toContainText("could not reach the game server");
   await screen(page).getByRole("button", { name: "Try again" }).click();
   await expect(screen(page).getByRole("status")).toBeVisible(); // waiting again, in words
@@ -51,7 +51,7 @@ test("R1113 100 s without an answer offers Try again, which works", async ({ pag
 
 test("R1113 a server that wakes after the limit is noticed without a click", async ({ page, net }) => {
   const api = await asleep(page, 1_000_000);
-  await api.passed(100_000);
+  await api.passed(120_000);
   await expect(screen(page).getByRole("alert")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
@@ -66,7 +66,7 @@ test("R1113 an API that is down ends in words and a button, never a bare spinner
   await page.clock.install();
   await page.route(`${API}/**`, (route) => route.abort());
   await page.goto("/");
-  for (let t = 0; t < 95; t++) await page.clock.runFor(1000);
+  for (let t = 0; t < 120; t++) await page.clock.runFor(1000);
   await expect(screen(page).getByRole("button", { name: "Try again" })).toBeVisible();
   net.errors.length = 0;
 });

@@ -10,11 +10,12 @@ test("home heading is shown and nothing overflows horizontally", async ({ page }
 });
 
 test("all modes appear without a reload when the server is still waking up", async ({ page }) => {
-  let calls = 0;
-  await page.route("**/meta", (r) => (++calls <= 2 ? r.abort("connectionrefused") : r.continue()));
+  let up = false; // held down until the waiting state has been seen
+  await page.route("**/meta", (r) => (up ? r.continue() : r.abort("connectionrefused")));
   await page.goto("/");
   await expect(page.getByText("Waking up the game server", { exact: false })).toBeVisible();
   await expect(page.locator(".go-play a.tile")).toHaveCount(2);
+  up = true;
   await expect(page.locator(".go-play a.tile")).toHaveCount(7, { timeout: 15_000 });
   await expect(page.getByText("Waking up the game server", { exact: false })).toHaveCount(0);
 });
