@@ -237,8 +237,8 @@ def test_R650_picks_carry_a_picture_and_the_players_card(client: TestClient, db:
     ch = pick(client, db, ch)
     (got,) = ch["picks"].values()
     head = db.get_one(Player, got["player_id"]).headshot_url
-    assert got["picture"] == head or got["credit"]
-    assert set(got) >= {"picture", "credit", "credit_url", "card_id"}
+    assert got["picture"] == head
+    assert set(got) >= {"picture", "card_id"}
 
 
 def test_R1032_R1033_one_request_decides_a_possible_pair_and_reading_again_keeps_it(

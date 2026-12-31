@@ -87,8 +87,6 @@ def detail(db: Session, p: Player, cutoff: int) -> dict[str, Any]:
         "position": p.position_group or p.position,
         "birth_date": p.birth_date,
         "headshot_url": face["picture"],
-        "credit": face["credit"],
-        "credit_url": face["credit_url"],
         "active": p.active,
         "first_season": p.first_season,
         "last_season": p.last_season,

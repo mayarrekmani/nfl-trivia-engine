@@ -21,8 +21,6 @@ class Card(BaseModel):
     team: str | None
     years: str
     headshot_url: str | None
-    credit: str | None = None
-    credit_url: str | None = None
     tier: str
     stats: list[str]
 

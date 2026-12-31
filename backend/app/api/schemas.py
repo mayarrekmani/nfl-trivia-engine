@@ -230,8 +230,6 @@ class PickRef(PlayerRef):
     """A player the caller has put in a lineup, with the picture to show."""
 
     picture: str | None = None
-    credit: str | None = None
-    credit_url: str | None = None
     card_id: str | None = None
 
 
@@ -247,9 +245,7 @@ class PlayerDetail(BaseModel):
     name: str
     position: str | None
     birth_date: date | None
-    headshot_url: str | None  # the NFL headshot, else a Commons portrait with its credit
-    credit: str | None = None
-    credit_url: str | None = None
+    headshot_url: str | None  # the NFL headshot
     active: bool
     first_season: int | None
     last_season: int | None

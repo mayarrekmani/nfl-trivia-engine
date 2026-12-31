@@ -8,7 +8,6 @@ import { api, ApiError, type Collection, type OwnedCard, type Squad, type UCard 
 import { FILE_NAME } from "@/lib/brand";
 import { squadImage } from "@/lib/squadImage";
 import ButtonLink from "@/components/ButtonLink";
-import External from "@/components/External";
 
 type Drag = { id: string; x0: number; y0: number; x: number; y: number; moving: boolean };
 
@@ -162,11 +161,6 @@ export default function SquadBuilder({ onChange, emptyNote }: { onChange: () => 
         </div>
       )}
       {drag?.moving && <div className="drag-ghost" aria-hidden="true" style={{ left: drag.x, top: drag.y }}>{mine.get(drag.id)?.display_name}</div>}
-      {book.cards.some((c) => c.credit) && (
-        <details className="small"><summary>Photo credits</summary>
-          <ul>{book.cards.filter((c) => c.credit).map((c) => <li key={c.card_id}>{c.display_name}: <External href={c.credit_url}>{c.credit}</External></li>)}</ul>
-        </details>
-      )}
     </section>
   );
 }

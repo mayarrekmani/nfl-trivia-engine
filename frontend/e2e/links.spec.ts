@@ -59,7 +59,6 @@ A new text link fails CI through the lint rule in \`frontend/eslint.config.mjs\`
 | Trophy case | Hub, once an achievement is earned |
 | Back to the hub | Error and not-found screens |
 | Collection | Battles, with a full hand |
-| Photo credits (external) | Cards, grid, Dream Team, battles, collection, squad |
 
 ## Every screen
 

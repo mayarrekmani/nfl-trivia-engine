@@ -51,8 +51,7 @@ test("R661 a filled square shows the player's picture", async ({ page }) => {
     const res = await route.fetch();
     const body = await res.json();
     body.cells[0] = { ...body.cells[0], player_id: "x", name: "Pat Example", points: 40, eligible: 5,
-      picture: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'/>",
-      credit: "A. Author, CC BY-SA 4.0", credit_url: "https://commons.wikimedia.org/wiki/File:Test.jpg" };
+      picture: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'/>" };
     await route.fulfill({ response: res, json: body });
   });
   await page.goto("/grid");
@@ -61,5 +60,4 @@ test("R661 a filled square shows the player's picture", async ({ page }) => {
   await page.getByRole("combobox", { name: /^Player for / }).fill("Nobody Real");
   await page.getByRole("button", { name: "Submit answer" }).click();
   await expect(page.locator(".square.done img")).toHaveAttribute("src", /^data:image/);
-  await expect(page.getByRole("link", { name: "A. Author, CC BY-SA 4.0" })).toHaveAttribute("href", /commons\.wikimedia/);
 });

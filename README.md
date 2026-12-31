@@ -20,6 +20,10 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 - **Connections.** Four players, four possible links, one of them true for all four.
 - **Dream Team spin draft.** A wheel sets the rule for each of the eight picks.
 
+## v1.9.0: ready to share
+
+- **Pictures.** The nflverse headshot, else a drawn silhouette. No other source.
+
 ## v1.8.0: Roll Call and polish
 
 - **Roll Call.** A new daily game: name everyone on a list in 5 minutes, with extra seconds for a streak and one hint. The server keeps the list and the clock, one ranked try a day, a leaderboard, and unranked practice with past lists. Lists come from nflverse data and Wikipedia's All-Pro pages ([docs/data-sources.md](docs/data-sources.md)).
@@ -66,8 +70,8 @@ Pack buying works, giving up pays nothing for unfinished work, cards come only f
 ## Difficulty and Ultimate Team (v1.3.0)
 
 - **Difficulty.** Easy, Medium, Hard. Easy only uses well-known players (a documented fame score from our own stats and Wikimedia page views, [docs/fame-tiers.md](docs/fame-tiers.md)) and gives four name choices in Who's that player? Medium and Hard add the less famous.
-- **Ultimate Team.** Collectible cards rated 0 to 99 by one published formula from real stats (custom rating v3, [docs/game-design.md](docs/game-design.md)). Each card has a back with a history written from our own data, and the photo credit where a free photo exists. Cards come only from packs: a free Starter pack of five waits for you, finished rounds pay coins, pack odds are shown first, naming a player whose card you own pays bonus XP, turn extra copies into training points for three capped upgrades, and fill an eight-slot squad (QB, 2 WR, 2 RB, TE, FLEX, DEF) on the Season page, with a weighted overall and a share image drawn in code. Your collection is a sticker album with numbered slots and a coin reward for each finished page.
-- No real money, no trading, no auctions. No EA, Madden or league art or ratings: ratings are our own and the card art is drawn in code. Photos are linked from Wikimedia Commons, never stored here.
+- **Ultimate Team.** Collectible cards rated 0 to 99 by one published formula from real stats (custom rating v3, [docs/game-design.md](docs/game-design.md)). Each card has a back with a history written from our own data. Cards come only from packs: a free Starter pack of five waits for you, finished rounds pay coins, pack odds are shown first, naming a player whose card you own pays bonus XP, turn extra copies into training points for three capped upgrades, and fill an eight-slot squad (QB, 2 WR, 2 RB, TE, FLEX, DEF) on the Season page, with a weighted overall and a share image drawn in code. Your collection is a sticker album with numbered slots and a coin reward for each finished page.
+- No real money, no trading, no auctions. No EA, Madden or league art or ratings: ratings are our own and the card art is drawn in code. Headshots are linked from the NFL's host, never stored here.
 
 The new parts are behind the flags `difficulty`, `ultimate`, `packs` and `squad`.
 
@@ -194,7 +198,7 @@ A personal prototype with basic rate limiting, live at https://nfl-trivia-engine
 
 ## Data source and headshots
 
-Statistics and player data come from nflverse. Free portraits and the All-Pro lists come from Wikipedia and Wikimedia Commons through their public APIs, with credit; no other site is read.
+Statistics and player data come from nflverse. The All-Pro lists and page views come from Wikipedia and Wikimedia through their public APIs; no other site is read.
 
 Headshots are linked from the URLs in the nflverse data. They are never downloaded, stored or redistributed by this project. The images belong to their owners. Check their terms before any public use, and remove the headshots if the owner objects. This project is unofficial and has no NFL affiliation.
 
@@ -205,7 +209,7 @@ Headshots are linked from the URLs in the nflverse data. They are never download
 - Leaderboards cannot stop players from looking answers up, or from using a second account.
 - Totals can differ slightly from published records: up to 11 career yards and half a sack.
 - The data source has real photos for few players whose last season was 2016 or earlier, so Who's that player? mostly covers recent players.
-- 474 of the 538 cards have a photo (headshot, else a free portrait, see docs/image-sources.md); the others show a silhouette. K, P and OL have no cards because the data holds no stats for them.
+- 425 of the 538 cards have a headshot (see docs/image-sources.md); the others show a silhouette. K, P and OL have no cards because the data holds no stats for them.
 - Ratings are our own formula, not any video game's, so they will not match them.
 - Nicknames the source does not hold, such as Hollywood Brown, are not accepted.
 

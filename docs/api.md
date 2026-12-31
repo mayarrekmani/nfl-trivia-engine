@@ -203,13 +203,13 @@ in its round, after the player's lock. Seeds never leave the server.
 `POST /squad/auto` saves the strongest lineup the player's cards allow.
 
 ## Lineup pictures and double spin (v1.5.0)
-Every pick in a Dream Team lineup carries `picture` (a Commons photo with `credit` and `credit_url`, else the headshot)
+Every pick in a Dream Team lineup carries `picture` (the headshot, or null)
 and `card_id` (the player's best catalogue card, or null). `POST /dreamteam/spin/start` accepts `double: true` (ignored
 for today's draft): each spin also returns `slot` and `slot_wheel`, and `/dreamteam/spin/pick` answers 409 for any other slot.
 
 Grid (v1.5.0): each header carries `value`, `color` and `color2` (team and college crests are drawn by the browser);
-a filled cell carries `picture`, `credit` and `credit_url`.
-Collection (v1.5.0): each owned card also carries `picture`, `credit` and `credit_url`.
+a filled cell carries `picture`.
+Collection (v1.5.0): each owned card also carries `picture`.
 
 ## Roll Call (flag `rollcall`)
 The browser sends names; the list and the clock stay on the server. Anonymous players send `X-Player`.

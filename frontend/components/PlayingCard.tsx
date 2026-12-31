@@ -1,7 +1,6 @@
 import type { Card } from "@/lib/api";
 import Icon from "./Icon";
 import Photo from "./Photo";
-import External from "@/components/External";
 
 /** A collectible card: our own frame, the linked picture, facts from the data. The tier is written out. */
 export default function PlayingCard({ card: c, fresh }: { card: Card; fresh?: boolean }) {
@@ -12,7 +11,6 @@ export default function PlayingCard({ card: c, fresh }: { card: Card; fresh?: bo
       <h3>{c.name}</h3>
       <p className="small">{c.position}{c.team ? `, ${c.team}` : ""}<br />{c.years}<br />Career to date</p>
       <ul className="small">{c.stats.map((s) => <li key={s}>{s}</li>)}</ul>
-      {c.credit && <p className="small">Photo: <External href={c.credit_url}>{c.credit}</External></p>}
     </article>
   );
 }

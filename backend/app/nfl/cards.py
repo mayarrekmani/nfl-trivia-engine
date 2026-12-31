@@ -120,8 +120,6 @@ def build(db: Session, ids: list[str]) -> list[dict[str, Any]]:
             "team": teams.get(i),
             "years": f"{p['first_season']} to {p['last_season']}",
             "headshot_url": faces[i]["picture"],
-            "credit": faces[i]["credit"],
-            "credit_url": faces[i]["credit_url"],
         }
         | facts.get(i, {"tier": TIERS[-1], "stats": []})
         for i in ids

@@ -5,12 +5,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app.db.models import Card, CardPhoto, Player
+from app.db.models import Card, Player
 from app.engine import tuning as t
 from app.nfl import cardview
 from catalogue import rating
 from catalogue.build import build, validate
-from photos.licenses import is_free
 
 
 def _cards(db: Session) -> list[dict]:
@@ -70,33 +69,8 @@ def test_R223_card_detail_comes_from_stored_rows(db: Session, client: TestClient
     assert games == stored
     assert p.display_name in body["history"]
     assert body["formula"] == f"Custom rating {t.RATING_VERSION}"
-    assert body["photo"] is None
+    assert body["headshot"] == p.headshot_url and "photo" not in body
     assert [r["season"] for r in body["table"]] == sorted(r["season"] for r in body["table"])
-
-
-def test_R224_photo_licences_must_be_free() -> None:
-    for ok in ("CC BY 2.0", "CC BY-SA 4.0", "CC0", "Public domain", "CC BY-SA 3.0 de"):
-        assert is_free(ok), ok
-    for bad in ("", "Fair use", "CC BY-NC 2.0", "CC BY-ND 4.0", "All rights reserved", "Unknown"):
-        assert not is_free(bad), bad
-
-
-def test_R224_photo_credit_reaches_the_card(db: Session, client: TestClient) -> None:
-    c = _cards(db)[0]
-    db.add(Card(**{k: v for k, v in c.items() if k != "team"}))
-    db.add(
-        CardPhoto(
-            player_id=c["player_id"],
-            url="https://upload.wikimedia.org/x.jpg",
-            author="A. Person",
-            license="CC BY 2.0",
-            page_url="https://commons.wikimedia.org/x",
-        )
-    )
-    db.get_one(Player, c["player_id"]).headshot_url = None  # the headshot comes first (R1001)
-    db.flush()
-    photo = client.get(f"/ultimate/cards/{c['card_id']}").json()["photo"]
-    assert photo["author"] == "A. Person" and photo["license"] == "CC BY 2.0"
 
 
 def test_R220_unknown_card_is_404(client: TestClient) -> None:

@@ -1,78 +1,53 @@
-import csv
-import json
-from datetime import date
+from pathlib import Path
 
-import httpx
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-import photos.__main__ as script
 from app.db.models import CardPhoto, Player
 from app.nfl.pictures import pictures
-from photos.licenses import is_free
+from ingest.load import drop_portraits
 
-PORTRAIT = "https://upload.wikimedia.org/portrait.jpg"
+OTHER = "https://upload.wikimedia.org/portrait.jpg"
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _portrait(db: Session, pid: str) -> None:
-    db.add(
-        CardPhoto(player_id=pid, url=PORTRAIT, author="A", license="CC BY 4.0", page_url=PORTRAIT)
-    )
+    db.add(CardPhoto(player_id=pid, url=OTHER, author="A", license="CC BY 4.0", page_url=OTHER))
+    db.flush()
 
 
-def test_R1001_R1003_headshot_then_portrait_then_nothing_each_by_player_id(
+def test_R1141_R1003_each_player_gets_their_own_headshot_or_nothing(
     db: Session, client: TestClient
 ) -> None:
-    both, only, none = db.scalars(
+    has, other, none = db.scalars(
         select(Player).where(Player.headshot_url.is_not(None)).limit(3)
     ).all()
-    head = both.headshot_url
-    only.headshot_url = none.headshot_url = None
-    _portrait(db, both.player_id)
-    _portrait(db, only.player_id)
-    db.flush()
-    got = pictures(db, [both.player_id, only.player_id, none.player_id])
-    assert got[both.player_id]["picture"] == head and got[both.player_id]["credit"] is None
-    assert got[only.player_id]["picture"] == PORTRAIT and got[only.player_id]["credit"]
+    head, other_head = has.headshot_url, other.headshot_url
+    assert head != other_head
+    none.headshot_url = None
+    _portrait(db, none.player_id)  # an old row from an earlier release is never shown
+    got = pictures(db, [has.player_id, other.player_id, none.player_id])
+    assert got[other.player_id]["picture"] == other_head
+    assert got[has.player_id]["picture"] == head
     assert got[none.player_id]["picture"] is None
-    shown = client.get(f"/players/{only.player_id}").json()
-    assert shown["headshot_url"] == PORTRAIT and shown["credit"] == "A, CC BY 4.0"
+    shown = client.get(f"/players/{none.player_id}")
+    assert shown.json()["headshot_url"] is None and OTHER not in shown.text
 
 
-def _wiki(born: str, description: str = "Portrait") -> httpx.Client:
-    def answer(req: httpx.Request) -> httpx.Response:
-        if "pageimages" in str(req.url):
-            page = {"extract": f"X (born {born}) is a football player.", "pageimage": "X.jpg"}
-        else:
-            meta = {
-                "LicenseShortName": {"value": "CC BY 4.0"},
-                "Artist": {"value": "A\nB"},
-                "ImageDescription": {"value": description},
-            }
-            info = {"thumburl": PORTRAIT, "descriptionurl": PORTRAIT, "extmetadata": meta}
-            page = {"imageinfo": [info]}
-        return httpx.Response(200, json={"query": {"pages": {"1": page}}})
-
-    return httpx.Client(transport=httpx.MockTransport(answer))
+def test_R1141_no_code_path_reads_another_picture_source() -> None:
+    """Only the model and the ingest cleanup may name the old portrait table."""
+    words = ("CardPhoto", "card_photos", "wikimedia")
+    found = {
+        p.relative_to(ROOT).as_posix()
+        for folder in ("app", "ingest")
+        for p in (ROOT / folder).rglob("*.py")
+        if any(w in p.read_text(encoding="utf-8") for w in words)
+    }
+    assert found == {"app/db/models.py", "ingest/load.py"}
 
 
-def test_R1003_a_namesake_with_another_birth_date_is_refused() -> None:
-    born = date(1973, 12, 21)
-    assert script.find(_wiki("December 21, 1973"), "X", born)
-    assert script.find(_wiki("December 21, 1956"), "X", born) is None
-
-
-def test_R1002_action_shots_are_refused() -> None:
-    client = _wiki("December 21, 1973", "X during a game against Y")
-    assert script.find(client, "X", date(1973, 12, 21)) is None
-
-
-def test_R1002_R1003_the_committed_list_is_free_known_and_has_one_row_per_player() -> None:
-    rows = list(csv.DictReader(script.OUT.open(encoding="utf-8")))
-    known = {c["player_id"] for c in json.loads(script.CARDS.read_text(encoding="utf-8"))}
-    ids = [r["player_id"] for r in rows]
-    assert len(ids) == len(set(ids)) and set(ids) <= known and not set(ids) & script.REFUSED
-    for r in rows:
-        assert set(r) == set(script.COLS)
-        assert is_free(r["license"]) and r["author"] and r["url"].startswith(script.HOSTS)
+def test_R1142_ingest_removes_the_old_portrait_links(db: Session) -> None:
+    _portrait(db, db.scalars(select(Player.player_id).limit(1)).one())
+    drop_portraits(db.connection())
+    assert db.scalar(select(func.count()).select_from(CardPhoto)) == 0

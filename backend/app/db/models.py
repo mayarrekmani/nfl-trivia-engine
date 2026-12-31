@@ -155,7 +155,8 @@ class PackOpening(Base):
 
 
 class CardPhoto(Base):
-    """A freely licensed photo found by `python -m photos`: a URL and its credit, never a file."""
+    """Unused since v1.9.0 (headshots only, R1141). Migrations are additive, so the table stays;
+    the next ingest empties it."""
 
     __tablename__ = "card_photos"
     player_id: Mapped[str] = mapped_column(ForeignKey("players.player_id"), primary_key=True)

@@ -195,7 +195,7 @@ For each row, in this order: on Render open **Environment**, add the name to the
 | # | Add | Needs | Smoke test |
 |---|---|---|---|
 | 23 | `difficulty` | H1 done | On the home page pick **Easy** and play **Who's That Player**: four name choices, and the player is one you know. Switch to **Hard**: you type the name. |
-| 24 | `ultimate` | H1 done | Open **Collection**: you start with five cards, faces showing. Open one, press **F** or click it: the back shows a history and the photo credit. |
+| 24 | `ultimate` | H1 done | Open **Collection**: you start with five cards, faces showing. Open one, press **F** or click it: the back shows a history and where the headshot comes from. |
 | 25 | `packs` | `ultimate` | Answer five questions correctly. **Packs** shows your coins. Buy a **Standard** pack: the odds were visible first, the pack opens full screen, cards come one by one, **Skip** shows the rest. The coins drop by 100. |
 | 26 | `squad` | `ultimate` | **Squad** in the menu: press **Generate my best lineup**, reload, they are still there. **Download squad image** saves a PNG. |
 
@@ -206,7 +206,7 @@ Last checks:
 - [ ] **On a phone:** open Collection, Packs and Squad. Nothing scrolls sideways.
 - [ ] **Account:** a throwaway account can be deleted (its cards and coins go with it).
 
-To undo any of it, remove the name from `FEATURES` and redeploy (section E). Cards, coins and squads stay in the database and come back when the flag is on again. The photo links point at Wikimedia Commons. If one stops working the card falls back to the NFL headshot or the silhouette.
+To undo any of it, remove the name from `FEATURES` and redeploy (section E). Cards, coins and squads stay in the database and come back when the flag is on again. Photos are NFL headshot links; a broken one shows the silhouette.
 
 ## I. Update to v1.3.1 (fixes from the live QA)
 
@@ -248,7 +248,7 @@ Reload the page first; the first load can take a minute.
 - [ ] **Squad:** the **DEF** slot accepts a DE, CB or S card; the overall changes as you pick; **Save squad**, reload, same number.
 - [ ] **Career Detective:** open the browser's developer tools (F12), **Network**. Start a round: no image address in the answer until the photo clue. Easy has as many clues as Medium.
 - [ ] **Hall of Fame** loads, and a card there has the same rating and rarity as in Collection.
-- [ ] **Ultimate:** Josh Allen, Lamar Jackson, Justin Jefferson, Adrian Peterson and Calvin Johnson each have a card. A back shows a photo credit line. An old San Diego season says **San Diego Chargers**.
+- [ ] **Ultimate:** Josh Allen, Lamar Jackson, Justin Jefferson, Adrian Peterson and Calvin Johnson each have a card. A back names the headshot's source. An old San Diego season says **San Diego Chargers**.
 - [ ] **Collection** is an album: missing slots are grey with a name, **Next page** and the arrow keys turn pages.
 - [ ] **Dream Team spin draft:** pick a wheel pack, press **Spin the wheel**: a round wheel lands on a rule.
 - [ ] **NFL Roulette:** not in the menu; `/wheels` goes to the home page. No photo anywhere is blurred.
@@ -628,7 +628,7 @@ Open the site in a private window.
 | Reload the page | The same attempt, with less time left. |
 | **Give up** | The full list with the missed names marked, the source line, **Share result** and the leaderboard. |
 | On a phone, type a name | The keyboard does not cover the box. This was not tested on a real phone. |
-| **Who's that player?** and a card in **Collection** | Photos show, a portrait has its credit, a missing photo is a silhouette. |
+| **Who's that player?** and a card in **Collection** | Headshots show, a missing photo is a silhouette. |
 | **Dream Team** spin draft, a Double spin | One button spins both wheels together. |
 | **Battles** | The same squad builder as Season, with **Generate my best lineup**. |
 

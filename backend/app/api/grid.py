@@ -47,8 +47,6 @@ class Cell(BaseModel):
     eligible: int | None = None  # shown once the cell is filled or the round is over
     examples: list[str] | None = None  # after the round, for empty cells
     picture: str | None = None
-    credit: str | None = None
-    credit_url: str | None = None
 
 
 class GridOut(BaseModel):

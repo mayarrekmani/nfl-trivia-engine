@@ -7,7 +7,6 @@ import Skeleton from "@/components/Skeleton";
 import { api, ApiError, type Collection, type UCard } from "@/lib/api";
 import { useMeta } from "@/lib/useMeta";
 import ButtonLink from "@/components/ButtonLink";
-import External from "@/components/External";
 
 const SERIES = ["Base", "Peak Season", "Legend", "Special"];
 const RARITIES = ["Common", "Uncommon", "Rare", "Elite", "Iconic"];
@@ -122,11 +121,6 @@ export default function CollectionPage() {
           ))}</ul>
         </section>
       ) : <Album pages={book.pages} owned={owned} fresh={fresh} onZoom={view} />}
-      {book.cards.some((c) => c.credit) && (
-        <details className="small"><summary>Photo credits</summary>
-          <ul>{book.cards.filter((c) => c.credit).map((c) => <li key={c.card_id}>{c.display_name}: <External href={c.credit_url}>{c.credit}</External></li>)}</ul>
-        </details>
-      )}
     </>
   );
 }

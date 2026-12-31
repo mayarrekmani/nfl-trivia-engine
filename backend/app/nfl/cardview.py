@@ -8,7 +8,7 @@ from typing import Any
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app.db.models import Card, CardPhoto, Player, PlayerBio, Team
+from app.db.models import Card, Player, PlayerBio, Team
 from app.engine import tuning as t
 from app.nfl import positions
 
@@ -148,7 +148,6 @@ def detail(db: Session, c: Card) -> dict[str, Any]:
     this = next((s for s in seasons if s["season"] == c.season_year), None)
     total = {k: sum(float(s[k] or 0) for s in seasons) for k in COLUMNS}
     team = db.get(Team, c.team_at_edition) if c.team_at_edition else None
-    photo = None if p.headshot_url else db.get(CardPhoto, c.player_id)
     # a whole-career card is named as the franchise was when the player last played for it
     shown = c.season_year or max(
         (s["season"] for s in seasons if s["team"] == c.team_at_edition), default=p.last_season or 0
@@ -168,10 +167,6 @@ def detail(db: Session, c: Card) -> dict[str, Any]:
         "columns": [{"label": lab, "key": k} for lab, k in STATS[group]],
         "rating_source": c.rating_source,
         "formula": f"Custom rating {c.rating_formula_version}",
-        "photo": {
-            "url": photo.url, "author": photo.author, "license": photo.license,
-            "page_url": photo.page_url,
-        } if photo else None,
         "headshot": p.headshot_url,
     }  # fmt: skip
 

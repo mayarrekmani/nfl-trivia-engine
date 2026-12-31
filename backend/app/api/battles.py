@@ -40,7 +40,7 @@ def _cards(db: Session, cards: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Cards as the screen shows them: the picture, and each stat's number with its bonus."""
     faces = pictures(db, [c["player_id"] for c in cards])
     return [
-        c | {k: faces[c["player_id"]][k] for k in ("picture", "credit", "credit_url")}
+        c | {"picture": faces[c["player_id"]]["picture"]}
         | {"values": {s: battles.value(c, s) for s in t.BATTLE_STATS}}
         for c in cards
     ]  # fmt: skip
