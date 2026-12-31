@@ -37,7 +37,7 @@ function unlock(): void {
   if (isMuted()) return;
   try {
     ctx ??= new AudioContext();
-    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
   } catch { /* no audio on this device */ }
 }
 if (typeof window !== "undefined") for (const e of ["pointerup", "keydown"]) window.addEventListener(e, unlock, true);
@@ -49,7 +49,7 @@ export function cue(name: Cue, quiet = false): void {
   if (isMuted() || (name === "tick" && calm())) return; // ticks belong to the spin, which is skipped
   try {
     ctx ??= new AudioContext();
-    if (ctx.state === "suspended") ctx.resume().catch(() => {}); // Firefox rejects if the page leaves first
+    if (ctx.state !== "running") ctx.resume().catch(() => {}); // Firefox rejects if the page leaves first
     for (const [freq, at, len] of NOTES[name]) {
       const osc = ctx.createOscillator(), gain = ctx.createGain(), t = ctx.currentTime + at;
       osc.type = name === "wrong" || name === "fanfare" ? "sawtooth" : name === "heart" ? "sine" : "triangle";

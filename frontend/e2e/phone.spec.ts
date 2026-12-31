@@ -37,7 +37,7 @@ test("R1151 the first tap unlocks sound, unless muted", async ({ page }) => {
   expect(await made()).toBe(0);
 });
 
-test("R1151 landscape: no sideways scroll, and the header does not cover the answer box", async ({ page }) => {
+test("R1151 landscape: no sideways scroll on the main screens", async ({ page }) => {
   await page.setViewportSize({ width: 740, height: 360 });
   for (const path of ["/", "/who", "/rollcall", "/packs", "/battles"]) {
     await page.goto(path);

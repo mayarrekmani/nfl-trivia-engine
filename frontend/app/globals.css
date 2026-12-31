@@ -99,7 +99,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
 
 /* a scroll that reaches the end of an overlay stays in it */
 dialog, .navlist { overscroll-behavior: contain; }
-.ucard-table, .rc-play .combo ul { overscroll-behavior: contain; }
+.ucard-table { overscroll-behavior-x: contain; }
+.rc-play .combo ul { overscroll-behavior: contain; }
 
 /* Forms */
 label, legend { font-weight: 600; }
@@ -290,7 +291,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .field-board .who { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--surface); padding: 0 3px; border-radius: 3px; }
 .field-board .face { width: 100%; height: 100%; }
 .face { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: top; fill: var(--on-chyron); background: var(--chyron); }
-.pick-card { margin: auto; width: min(92vw, 340px); max-height: 92vh; overflow: auto; color: var(--ink); justify-items: center; text-align: center; }
+.pick-card { margin: auto; width: min(92vw, 340px); max-height: 92dvh; overflow: auto; color: var(--ink); justify-items: center; text-align: center; }
 .pick-card::backdrop { background: rgb(0 0 0 / .6); }
 .pick-card > .face { width: 120px; height: 120px; }
 .wheels { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
@@ -581,7 +582,7 @@ dialog.opening { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100
 dialog.opening h2 { margin: 0; border: 0; color: inherit; }
 dialog.opening a { color: #9FD8FF; }
 dialog.opening .btn.ghost, dialog.opening .btn.quiet { background: #0F1B2D; color: #F7F8F4; border-color: #F7F8F4; }
-.opening-stage { --glow: #C9D4DE; overflow: clip; min-height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--s-3); padding: var(--s-4); text-align: center; }
+.opening-stage { --glow: #C9D4DE; overflow: clip; min-height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--s-3); padding: max(var(--s-4), env(safe-area-inset-top)) max(var(--s-4), env(safe-area-inset-right)) max(var(--s-4), env(safe-area-inset-bottom)) max(var(--s-4), env(safe-area-inset-left)); text-align: center; }
 .opening-card.r-common { --glow: #C9D4DE; }
 .best-uncommon, .opening-card.r-uncommon { --glow: #E8ECF0; } .best-rare, .opening-card.r-rare { --glow: #4C8DF0; }
 .best-elite, .opening-card.r-elite { --glow: #FFD24A; } .best-iconic, .opening-card.r-iconic { --glow: #FF7AC8; }
