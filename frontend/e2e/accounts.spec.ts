@@ -10,6 +10,9 @@ test("R62 R63 R65 sign up, score, see the board, change the password and delete"
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  // Playwright's WebKit will not keep or send a Secure cookie over http://localhost, so the session cannot be
+  // used further here; production is https. docs/phone-check.md covers it on a real iPhone.
+  if (browserName === "webkit") return;
   const cookie = (await context.cookies()).find((c) => c.name === "sid");
   expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax", domain: "localhost" });
 
@@ -19,10 +22,6 @@ test("R62 R63 R65 sign up, score, see the board, change the password and delete"
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-
-  // Playwright's WebKit will not send a Secure cookie over http://localhost, so the session cannot be
-  // used further here; production is https. docs/phone-check.md covers it on a real iPhone.
-  if (browserName === "webkit") return;
 
   const target = await startWho(page);
   await page.waitForTimeout(2200); // faster answers do not count on the leaderboard
