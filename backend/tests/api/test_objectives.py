@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from test_leaderboard import later, player  # noqa: F401
 from test_progress import answered, claim, me
 
-from app.db.models import PackOpening, PlayerProgress, WalletEntry, XpAward
+from app.db.models import PackOpening, PlayerProgress, RollcallAttempt, WalletEntry, XpAward
 from app.engine import clock
 from app.engine import daily as calendar
 from app.engine import tuning as t
@@ -28,6 +28,9 @@ def finish_everything(db, who: dict[str, str]) -> None:
                        created_at=clock.now()))  # fmt: skip
     db.add(PackOpening(progress_id=pid, idem_key="busy-day-key", pack="standard", card_ids=[],
                        created_at=clock.now()))  # fmt: skip
+    db.add(RollcallAttempt(id=uuid.uuid4(), progress_id=pid, day=day, puzzle_id="x", ranked=True,
+                           started_at=clock.now(), ends_at=clock.now(), finished_at=clock.now(),
+                           found=[], wrong=[], correct=0, score=0))  # fmt: skip
     row = db.get_one(PlayerProgress, pid)
     row.state = row.state | {"fought": day.isoformat(), "seasoned": day.isoformat()}
     db.commit()
