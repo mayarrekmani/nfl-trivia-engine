@@ -392,7 +392,7 @@ export const api = {
   rollcallStart: (day?: string) => mine<RollAttempt>("/rollcall/start", { day }),
   rollcallGuess: (attempt: string, said: { text?: string; player_id?: string }) => mine<RollGuess>("/rollcall/guess", { attempt, ...said }),
   rollcallHint: (attempt: string) => mine<RollAttempt>("/rollcall/hint", { attempt }),
-  rollcallFinish: (attempt: string) => mine<RollAttempt>("/rollcall/finish", { attempt }),
+  rollcallFinish: (attempt: string, expired = false) => mine<RollAttempt>("/rollcall/finish", { attempt, expired }),
   rollcallBoard: () => mine<RollBoard>("/rollcall/board"),
   seasonStart: () => mine<SeasonView>("/season/start", {}),
   seasonGame: () => mine<SeasonView>("/season/game", {}),

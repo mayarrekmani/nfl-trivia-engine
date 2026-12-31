@@ -526,5 +526,4 @@ class RollcallAttempt(Base):
     wrong: Mapped[list[str]] = mapped_column(JSONB)
     correct: Mapped[int]
     score: Mapped[int]
-    hint: Mapped[str | None] = mapped_column(String(40))
     paid: Mapped[dict[str, Any] | None] = mapped_column(JSONB)

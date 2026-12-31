@@ -29,6 +29,10 @@ class AttemptIn(BaseModel):
     attempt: uuid.UUID
 
 
+class FinishIn(AttemptIn):
+    expired: bool = False  # the screen's clock reached zero, as opposed to giving up
+
+
 class GuessIn(AttemptIn):
     text: Annotated[Clean, Field(max_length=60)] | None = None
     player_id: Annotated[Clean, Field(max_length=40)] | None = None
@@ -114,7 +118,7 @@ def hint(body: AttemptIn, db: Db, user: User, x_player: Anon = None) -> dict[str
     if a.finished_at is not None:
         db.commit()
         raise HTTPException(409, "time is up")
-    if a.hint:
+    if rollcall.hinted(a):
         db.rollback()
         raise HTTPException(409, "you already used your hint")
     rollcall.hint(db, a)
@@ -124,12 +128,14 @@ def hint(body: AttemptIn, db: Db, user: User, x_player: Anon = None) -> dict[str
 
 
 @router.post("/finish")
-def finish(body: AttemptIn, db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
+def finish(body: FinishIn, db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
     """Give up, or the clock ran out on the screen."""
     row = _row(db, user, x_player)
     a = _own(db, row, body.attempt)
     rollcall.expire(db, row, a)
-    rollcall.finish(db, row, a, clock.now())
+    # a name still on its way may have added time: then the screen's clock was early
+    if not (body.expired and clock.now() < a.ends_at):
+        rollcall.finish(db, row, a, clock.now())
     out = rollcall.view(db, a)
     db.commit()
     return out

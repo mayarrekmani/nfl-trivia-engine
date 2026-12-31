@@ -129,3 +129,15 @@ def test_R1134_no_hint_after_the_end_or_for_someone_else(
     assert client.post("/rollcall/hint", headers=other, json=body).status_code == 404
     finish(client, a, anon)
     assert client.post("/rollcall/hint", headers=anon, json=body).status_code == 409
+
+
+def test_R1133_a_clock_that_ran_out_early_on_screen_does_not_end_the_attempt(
+    client, clock: Clock, listed, anon
+) -> None:
+    a = start(client, anon)
+    name_all(client, a, listed[:5], anon)
+    clock.advance(305)
+    body = {"attempt": a["id"], "expired": True}
+    assert not ok(client.post("/rollcall/finish", headers=anon, json=body))["done"]
+    clock.advance(6)
+    assert ok(client.post("/rollcall/finish", headers=anon, json=body))["done"]

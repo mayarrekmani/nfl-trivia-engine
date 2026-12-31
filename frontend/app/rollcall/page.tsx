@@ -51,7 +51,7 @@ export default function RollCallPage() {
   // answers can return out of order: never step back to an older view of the same attempt
   const show = useCallback((a: RollAttempt) => {
     setOffset(Date.parse(a.server_now) - Date.now());
-    setRun((old) => (old && old.id === a.id && (old.done || old.found > a.found) && !a.done ? old : a));
+    setRun((old) => (old && old.id === a.id && (old.done || old.found > a.found || (old.hint_used && !a.hint_used)) && !a.done ? old : a));
   }, []);
   const load = useCallback(async () => {
     try {
@@ -83,9 +83,9 @@ export default function RollCallPage() {
     catch (e) { setError(asError(e)); }
     setBusy(false);
   };
-  const finish = useCallback(async () => {
+  const finish = useCallback(async (expired = false) => {
     if (!id) return;
-    try { show(await api.rollcallFinish(id)); setChoices([]); setNote(""); }
+    try { show(await api.rollcallFinish(id, expired)); setChoices([]); setNote(""); }
     catch (e) { setError(asError(e)); }
   }, [id, show]);
   // the panel and its suggestions stay inside what the phone's keyboard leaves visible
@@ -98,12 +98,16 @@ export default function RollCallPage() {
     view.addEventListener("scroll", fit);
     return () => { view.removeEventListener("resize", fit); view.removeEventListener("scroll", fit); style.removeProperty("--vv-top"); style.removeProperty("--vv-height"); };
   }, [running]);
+  const [hinting, setHinting] = useState(false);
   const hint = async () => {
+    setHinting(true);
     try { show(await api.rollcallHint(run!.id)); entry.current?.querySelector("input")?.focus(); }
     catch (e) {
-      if (e instanceof ApiError && e.status === 409 && !run!.hint_used) void finish();
+      // over, or already bought in another tab: ask how the attempt stands, never end it
+      if (e instanceof ApiError && e.status === 409) await load();
       else setNote(asError(e).message);
     }
+    setHinting(false);
   };
   const score = useRollUp(run?.score ?? 0);
 
@@ -124,7 +128,7 @@ export default function RollCallPage() {
       else if (r.result === "repeat") setNote("You already said that one.");
       else { setFlash((f) => f + 1); setNote("Not on the list."); cue("wrong", true); }
     } catch (e) {
-      if (e instanceof ApiError && e.status === 409) void finish();
+      if (e instanceof ApiError && e.status === 409) void finish(true);
       else setNote(asError(e).message);
     }
   };
@@ -147,7 +151,7 @@ export default function RollCallPage() {
         <section className="rc-card" aria-labelledby="rc-title">
           <h2 id="rc-title">{over.title}</h2>
           <p className="num">{over.total} names to find in {Math.round(over.seconds / 60)} minutes. {over.difficulty}.</p>
-          <p className="muted">Type every name you know. A last name is enough when only one player has it. Wrong guesses cost nothing. Five right in a row add 10 seconds, and you have one hint. You get one ranked try a day. The clock cannot be paused.</p>
+          <p className="muted">Type every name you know. A last name is enough when only one player has it. A wrong guess costs no points, but it ends your row. Five right in a row add 10 seconds, and you have one hint. You get one ranked try a day. The clock cannot be paused.</p>
           <div className="row"><button type="button" className="btn" disabled={busy} aria-busy={busy} onClick={() => start()}>Start the clock</button></div>
         </section>
       )}
@@ -158,7 +162,7 @@ export default function RollCallPage() {
           {running && (
             <div className="rc-play" ref={entry}>
               <div className="rc-meter">
-                <RollClock key={run.id} endsAt={run.ends_at} offsetMs={offset} seconds={run.seconds} onExpire={finish} />
+                <RollClock key={run.id} endsAt={run.ends_at} offsetMs={offset} seconds={run.seconds} onExpire={() => finish(true)} />
                 <div className="rc-numbers">
                   <p className="num"><strong>{run.found}</strong> of {run.total} found</p>
                   <p className="num rc-score">{score} points</p>
@@ -181,8 +185,8 @@ export default function RollCallPage() {
               )}
               <div className="rc-foot">
                 <p role="status">{note}</p>
-                <button type="button" className="btn ghost" onClick={hint} disabled={run.hint_used}>{run.hint_used ? "Hint used" : `Hint, ${run.hint_cost} points`}</button>
-                <button type="button" className="btn quiet" onClick={finish}>Give up</button>
+                <button type="button" className="btn ghost" onClick={hint} disabled={run.hint_used || hinting}>{run.hint_used ? "Hint used" : `Hint, ${run.hint_cost} points`}</button>
+                <button type="button" className="btn quiet" onClick={() => finish()}>Give up</button>
               </div>
             </div>
           )}

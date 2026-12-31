@@ -62,6 +62,9 @@ test("R1132 R1134 the five-minute clock, the time checks, the hint and the end",
   await expect(page.locator(".rc-glow")).toBeVisible();
   await page.clock.fastForward(40_000);
   await page.clock.runFor(2000);
+  // only this browser thinks time is up: the server says otherwise and the screen follows it (R1132)
+  await expect(clock).toHaveText(/^4:[45]\d$/);
+  await page.getByRole("button", { name: "Give up" }).click();
   await expect(page.getByRole("heading", { name: `0 of ${answers().length} found` })).toBeVisible();
   await expect(page.locator(".rc-slots li.missed .face")).toHaveCount(answers().length);
 });

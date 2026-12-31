@@ -143,6 +143,15 @@ def expire(db: Session, row: PlayerProgress, a: RollcallAttempt) -> None:
         finish(db, row, a, a.ends_at)
 
 
+def names(a: RollcallAttempt) -> list[dict[str, Any]]:
+    """The entries of `found` that are names; the other one, if any, records the hint."""
+    return [f for f in a.found if "id" in f]
+
+
+def hinted(a: RollcallAttempt) -> str | None:
+    return next((f["hint"] for f in a.found if "hint" in f), None)
+
+
 def extra_seconds(a: RollcallAttempt) -> int:
     return sum(f.get("plus", 0) for f in a.found)
 
@@ -153,20 +162,21 @@ def limit_seconds(a: RollcallAttempt) -> int:
 
 
 def streak(found: list[dict[str, Any]]) -> int:
-    return int(found[-1].get("run", 0)) if found else 0
+    return next((int(f.get("run", 0)) for f in reversed(found) if "id" in f), 0)
 
 
 def score_of(a: RollcallAttempt) -> int:
-    total = sum(t.ROLLCALL_POINTS + f["bonus"] for f in a.found)
-    return max(0, total - (t.ROLLCALL_HINT_COST if a.hint else 0))
+    total = sum(t.ROLLCALL_POINTS + f["bonus"] for f in names(a))
+    return max(0, total - (t.ROLLCALL_HINT_COST if hinted(a) else 0))
 
 
 def hint(db: Session, a: RollcallAttempt) -> None:
     """Point at the first missing name. The caller refused a second hint and a closed attempt."""
     puzzle = by_id(a.puzzle_id)
     assert puzzle is not None
-    have = {f["id"] for f in a.found}
-    a.hint = next(x["player_id"] for x in puzzle["answers"] if x["player_id"] not in have)
+    have = {f["id"] for f in names(a)}
+    missing = next(x["player_id"] for x in puzzle["answers"] if x["player_id"] not in have)
+    a.found = [*a.found, {"hint": missing}]
     a.score = score_of(a)
     db.flush()
 
@@ -241,7 +251,7 @@ def guess(
             ],
         }  # fmt: skip
     answers = [x["player_id"] for x in puzzle["answers"]]
-    have = {f["id"] for f in a.found}
+    have = {f["id"] for f in names(a)}
     hit = [i for i in answers if i in ids]
     fresh = [i for i in hit if i not in have]
     if fresh:
@@ -258,7 +268,7 @@ def guess(
             added += plus
         a.found = found
         a.ends_at += timedelta(seconds=added)
-        a.correct = len(a.found)
+        a.correct = len(names(a))
         a.score = score_of(a)
         if a.correct == len(answers):
             finish(db, row, a, clock.now())
@@ -268,8 +278,9 @@ def guess(
     if hit or key in a.wrong:
         return {"result": "repeat"}
     a.wrong = [*a.wrong, key][-MAX_WRONG:]
-    if a.found:  # a wrong name ends the row
-        a.found = [*a.found[:-1], a.found[-1] | {"run": 0}]
+    if names(a):  # a wrong name ends the row
+        last = max(k for k, f in enumerate(a.found) if "id" in f)
+        a.found = [f | {"run": 0} if k == last else f for k, f in enumerate(a.found)]
     db.flush()
     return {"result": "wrong"}
 
@@ -290,7 +301,7 @@ def view(db: Session, a: RollcallAttempt) -> dict[str, Any]:
     puzzle = by_id(a.puzzle_id)
     assert puzzle is not None
     done = a.finished_at is not None
-    have = {f["id"] for f in a.found}
+    have = {f["id"] for f in names(a)}
     shown = [x["player_id"] for x in puzzle["answers"] if done or x["player_id"] in have]
     faces, colors = pictures(db, shown), _colors(db, shown, puzzle["seasons"][1])
     slots = []
@@ -298,9 +309,12 @@ def view(db: Session, a: RollcallAttempt) -> dict[str, Any]:
         pid = x["player_id"]
         slot: dict[str, Any] = {"hint": x["hint"], "name": None}
         if done or pid in have:
-            slot |= {"name": x["name"], "headshot_url": faces[pid]["picture"]}
+            slot |= {
+                "name": x["name"],
+                "headshot_url": None if faces[pid]["credit"] else faces[pid]["picture"],
+            }
             slot["color"] = colors.get(pid)
-        elif pid == a.hint:
+        elif pid == hinted(a):
             slot["letter"] = x["name"][0]
         if done:
             slot["missed"] = pid not in have
@@ -311,7 +325,7 @@ def view(db: Session, a: RollcallAttempt) -> dict[str, Any]:
         "found": a.correct, "total": len(slots), "score": a.score, "ends_at": a.ends_at,
         "server_now": clock.now(), "seconds": limit_seconds(a), "done": done,
         "streak": streak(a.found), "extra": extra_seconds(a),
-        "hint_used": a.hint is not None, "hint_cost": t.ROLLCALL_HINT_COST,
+        "hint_used": hinted(a) is not None, "hint_cost": t.ROLLCALL_HINT_COST,
         "rule": puzzle["rule"] if done else None,
         "source": puzzle["source"] if done else None,
         "paid": a.paid,
