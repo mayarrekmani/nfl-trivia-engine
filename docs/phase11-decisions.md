@@ -9,3 +9,4 @@
 | U5 | The wake-up request goes once per page load; moving between pages never resends it | Remember it in the browser session | The free server can sleep again within one tab's life |
 | U6 | The loading screen waits for `/health` and the list of modes, and stays at least 0.8 s once shown | Health only | "Finding your game" is then a real step, and it never flashes |
 | U7 | A read that fails while the server still counts as asleep is tried once more after it wakes; writes are never repeated | Retry everything | A repeated write could charge or answer twice |
+| U8 | `/health` names the newest migration of the deployed code; its one query stays `SELECT 1` | Read the database version table | The request asks for one trivial query |

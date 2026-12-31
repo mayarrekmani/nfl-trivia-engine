@@ -68,4 +68,4 @@ def test_R40_database_url_normalised(scheme: str) -> None:
 
 def test_R40_health_ok(client: TestClient) -> None:
     r = client.get("/health")
-    assert r.status_code == 200 and r.json() == {"status": "ok"}
+    assert r.status_code == 200 and r.json()["status"] == "ok"

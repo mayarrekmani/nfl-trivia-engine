@@ -31,6 +31,7 @@ def client(clock: list[float]) -> TestClient:
 
     @app.post("/game/generate")
     @app.get("/teams")
+    @app.get("/health")
     def ok() -> str:
         return "ok"
 
@@ -52,6 +53,11 @@ def test_limit_refuses_then_recovers_next_minute(client: TestClient, clock: list
     assert r.json() == {"detail": "Too many requests. Wait a minute, then try again."}
     clock[0] = 660.0
     assert codes(client, "POST", "/game/generate", 1) == [200]
+
+
+def test_R1121_play_does_not_use_up_the_health_count(client: TestClient) -> None:
+    assert codes(client, "GET", "/teams", 4)[-1] == 429
+    assert codes(client, "GET", "/health", 4) == [200, 200, 200, 429]
 
 
 def test_new_rounds_and_other_calls_have_separate_limits(client: TestClient) -> None:

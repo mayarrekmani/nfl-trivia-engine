@@ -67,7 +67,9 @@ class RateLimit:
             self.counts.clear()
         path = scope["path"]
         kind, limit = "other", OTHER_PER_MINUTE
-        if path in NEW_ROUND_PATHS:
+        if path == "/health":  # its own count, so play never uses up a keep-alive's (R1121)
+            kind = "health"
+        elif path in NEW_ROUND_PATHS:
             kind, limit = "round", NEW_ROUNDS_PER_MINUTE
         elif path == "/game/report":
             kind, limit = "report", REPORTS_PER_MINUTE
