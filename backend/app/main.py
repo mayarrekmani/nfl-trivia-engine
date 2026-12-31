@@ -32,11 +32,11 @@ from app.api import (
     ultimate,
     upgrades,
 )
-from app.config import settings
+from app.config import APP_NAME, settings
 from app.db.session import get_session
 from app.limits import RateLimit
 
-app = FastAPI(title="Huddle Up")
+app = FastAPI(title=APP_NAME)
 app.add_middleware(Caller)
 app.add_middleware(RateLimit)  # inside CORS, so the browser can read a refusal
 app.add_middleware(

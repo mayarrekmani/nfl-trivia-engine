@@ -5,6 +5,7 @@ import ErrorPanel from "@/components/ErrorPanel";
 import Face from "@/components/Face";
 import Skeleton from "@/components/Skeleton";
 import { api, ApiError, type Collection, type OwnedCard, type Squad, type UCard } from "@/lib/api";
+import { FILE_NAME } from "@/lib/brand";
 import { squadImage } from "@/lib/squadImage";
 import ButtonLink from "@/components/ButtonLink";
 import External from "@/components/External";
@@ -98,7 +99,7 @@ export default function SquadBuilder({ onChange, emptyNote }: { onChange: () => 
     const blob = await squadImage(squad);
     if (!blob) return;
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "my-squad.png"; a.click();
+    a.href = URL.createObjectURL(blob); a.download = `${FILE_NAME}-squad.png`; a.click();
     URL.revokeObjectURL(a.href);
   };
 

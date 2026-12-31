@@ -91,7 +91,7 @@ test("R12 a timed round locks input when time runs out and says so", async ({ pa
 test("R9 with the team constraint off the card says any team", async ({ page }) => {
   const ch = await startStat(page, PATH, { difficulty: "Easy", round: "One answer", team: false });
   expect(ch.team).toBeNull();
-  await expect(page.getByText("Any team")).toBeVisible();
+  await expect(page.getByText("Any team", { exact: true })).toBeVisible();
   const [a] = eligibleOf(ch).filter((c) => c.uniq);
   await answer(page, a.display_name);
   await expect(roundOver(page)).toBeVisible();

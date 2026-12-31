@@ -364,7 +364,7 @@ Do these on a phone or a narrow window. Nothing should scroll sideways.
 
 | Page | What to see |
 |---|---|
-| Home | The name **Huddle Up**, three groups of buttons. In a private window the walkthrough opens once. |
+| Home | The name **4th & Knowledge**, three groups of buttons. In a private window the walkthrough opens once. |
 | Packs | The pack shelf with odds. Open the free Starter in the private window: the cards turn up one by one. |
 | Collection | Faces in the sticker slots; **Show only owned** works; a card flips. |
 | Season | Drag a card onto the field, or **Generate my best lineup**. In a private window, or if no season is running: **Start season 1**, **Sim to end of season**. |

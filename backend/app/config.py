@@ -15,6 +15,9 @@ FEATURES = (
 IN_ALL = FEATURES[:6]
 
 
+APP_NAME = "4th & Knowledge"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ROOT_ENV, extra="ignore")
 

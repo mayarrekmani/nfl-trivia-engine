@@ -77,5 +77,5 @@ test("R241 the squad image downloads, and the old squad address lands on Season"
   await page.goto("/squad");
   await expect(page).toHaveURL(/\/season$/);
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download squad image" }).click()]);
-  expect(download.suggestedFilename()).toBe("my-squad.png");
+  expect(download.suggestedFilename()).toBe("4th-and-knowledge-squad.png");
 });
