@@ -317,7 +317,7 @@ const qs = (o: Record<string, string | number | undefined>) =>
 const spent = <T>(request: Promise<T>) => request.then((r) => { window.dispatchEvent(new Event("wallet")); return r; });
 
 export const api = {
-  meta: () => call<Meta>("/meta"),
+  meta: () => call<Meta>("/meta", { signal: AbortSignal.timeout(30_000) }), // a hung one is asked again
   categories: () => call<Category[]>("/stats/categories"),
   teams: () => call<Team[]>("/teams"),
   search: (q: string, signal?: AbortSignal) => call<SearchHit[]>("/players/search" + qs({ q }), { signal }),

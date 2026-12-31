@@ -41,9 +41,23 @@ test("R1113 100 s without an answer offers Try again, which works", async ({ pag
   const api = await asleep(page, 1_000_000);
   await api.passed(100_000);
   await expect(screen(page).getByRole("alert")).toContainText("could not reach the game server");
-  api.wakeUp();
   await screen(page).getByRole("button", { name: "Try again" }).click();
-  await page.clock.runFor(10_000);
+  await expect(screen(page).getByRole("status")).toBeVisible(); // waiting again, in words
+  api.wakeUp();
+  for (let i = 0; i < 40; i++) await page.clock.runFor(1000);
+  await expect(screen(page)).toBeHidden();
+  net.errors.length = 0;
+});
+
+test("R1113 a server that wakes after the limit is noticed without a click", async ({ page, net }) => {
+  const api = await asleep(page, 1_000_000);
+  await api.passed(100_000);
+  await expect(screen(page).getByRole("alert")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(screen(page)).toBeVisible();
+  api.wakeUp();
+  for (let i = 0; i < 40; i++) await page.clock.runFor(1000);
   await expect(screen(page)).toBeHidden();
   net.errors.length = 0;
 });
@@ -61,8 +75,8 @@ test("R1111 R1112 a quick API never shows the screen, and one cookie-free wake-u
   const pings: Record<string, string>[] = [];
   page.on("request", (r) => { if (r.url() === `${API}/health`) pings.push(r.headers()); });
   await page.addInitScript(() => {
-    new MutationObserver(() => { if (document.querySelector(".waking")) (window as unknown as { flashed: boolean }).flashed = true; })
-      .observe(document, { childList: true, subtree: true });
+    new MutationObserver(() => { if (document.querySelector(".waking[open]")) (window as unknown as { flashed: boolean }).flashed = true; })
+      .observe(document, { childList: true, subtree: true, attributes: true });
   });
   await page.goto("/");
   await page.waitForTimeout(3000);

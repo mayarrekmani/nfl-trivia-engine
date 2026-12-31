@@ -24,7 +24,7 @@ export default function Waking() {
   const [ms, setMs] = useState(0);
   const [round, setRound] = useState(0);
   const box = useRef<HTMLDialogElement>(null);
-  const ready = awake && meta !== null;
+  const ready = meta !== null; // only an awake server can send it, however late
   const closed = ms < SHOW_MS ? ready || ms === 0 : ready && ms >= SHOW_MS + HOLD_MS;
   const done = ready && (ms < SHOW_MS || ms >= SHOW_MS + HOLD_MS);
 
@@ -39,14 +39,20 @@ export default function Waking() {
     const id = setInterval(() => setMs(Date.now() - start), 250);
     return () => clearInterval(id);
   }, [done, round]);
-  useEffect(() => { if (!closed && box.current && !box.current.open) box.current.showModal(); }, [closed]);
+  useEffect(() => {
+    const d = box.current;
+    if (!d) return;
+    if (closed) d.close(); // a real close, so focus goes back to where it was
+    else if (!d.open) d.showModal();
+  }, [closed]);
 
-  if (closed) return null;
   const failed = !ready && ms >= WAKE_LIMIT_MS;
-  const steps = [["Warming up", awake], ["Finding your game", meta !== null], ["Ready", ready]] as const;
+  const steps = [["Warming up", awake || meta !== null], ["Finding your game", meta !== null], ["Ready", ready]] as const;
   const now = steps.findIndex(([, ok]) => !ok);
   return (
-    <dialog ref={box} className="waking" aria-label={`Loading ${APP_NAME}`} onCancel={(e) => e.preventDefault()}>
+    <dialog ref={box} className="waking" aria-label={`Loading ${APP_NAME}`} onCancel={(e) => e.preventDefault()}
+      onClose={() => { if (!closed) box.current?.showModal(); }}>{/* a second Escape closes anyway */}
+      {!closed && (
       <div className="waking-in">
         <svg className="waking-ball" viewBox="0 0 120 72" width="160" height="96" aria-hidden="true">
           <path className="skin" d="M4 36C24 2 96 2 116 36 96 70 24 70 4 36Z" />
@@ -73,7 +79,7 @@ export default function Waking() {
             {ms >= EXPLAIN_MS && <p className="small num">{Math.floor(ms / 1000)} seconds so far</p>}
           </>
         )}
-      </div>
+      </div>)}
     </dialog>
   );
 }
