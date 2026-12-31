@@ -562,7 +562,7 @@ What to expect:
 - GitHub runs schedules late when it is busy, sometimes by more than 15 minutes, so the server can still sleep now and then. The loading screen covers that.
 - GitHub turns scheduled workflows off after 60 days with no repository activity. Turn it on again under **Actions**, **keepalive**, **Enable workflow**.
 - Render's free monthly hours are enough for one service that is always awake, not for several.
-- An external uptime monitor that requests `/health` every 10 minutes is an alternative.
+- An external uptime monitor that requests `/health` every 10 minutes is an alternative; set it to send GET requests, not HEAD.
 
 ## N. Turn on v1.8.0
 
