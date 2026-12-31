@@ -1,5 +1,7 @@
+from pathlib import Path
 from typing import Annotated
 
+from alembic.script import ScriptDirectory
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -32,11 +34,13 @@ from app.api import (
     ultimate,
     upgrades,
 )
-from app.config import APP_NAME, settings
+from app.config import APP_NAME, APP_VERSION, settings
 from app.db.session import get_session
 from app.limits import RateLimit
 
-app = FastAPI(title=APP_NAME)
+MIGRATION_HEAD = ScriptDirectory(str(Path(__file__).parents[1] / "migrations")).get_current_head()
+
+app = FastAPI(title=APP_NAME, version=APP_VERSION)
 app.add_middleware(Caller)
 app.add_middleware(RateLimit)  # inside CORS, so the browser can read a refusal
 app.add_middleware(
@@ -84,4 +88,4 @@ def health(session: Annotated[Session, Depends(get_session)]) -> dict[str, str]:
         session.execute(text("SELECT 1"))
     except SQLAlchemyError as e:
         raise HTTPException(status_code=503, detail="database unavailable") from e
-    return {"status": "ok"}
+    return {"status": "ok", "version": APP_VERSION, "migration": str(MIGRATION_HEAD)}

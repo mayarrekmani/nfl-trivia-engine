@@ -3,7 +3,7 @@
 JSON over HTTP, default port 8000. Statistics count from 1999 onward. All validation and scoring is server-side.
 
 ## Reference endpoints
-- `GET /health`
+- `GET /health` (`status`, app `version`, newest `migration`)
 - `GET /players/random?position=&status=any|active|retired`: one player's details
 - `GET /players/{player_id}`: id, name, position, birth_date, headshot_url, active, first_season, last_season, teams by season, career totals for REG and POST separately
 - `GET /players/search?q=`: up to 8 `{player_id, name, position, first_season, last_season}`; at least 2 characters; never a headshot or any hint of eligibility

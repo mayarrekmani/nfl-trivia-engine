@@ -522,9 +522,9 @@ R1000-R1063 belong to Phase 10, so Phase 11 starts at R1101.
 - [x] R1115 Skeletons for the hub and lists, with measured layout shift.
 
 ## Q3 Keep-alive
-- [ ] R1121 `/health` returns ok, app version and migration head, runs one read-only `SELECT 1`, leaks nothing and is not blocked by request limits for normal pinging.
-- [ ] R1122 `keepalive.yml` requests the `KEEPALIVE_URLS` every 10 minutes with a timeout and no secrets, and says it does nothing when the variable is unset.
-- [ ] R1123 DEPLOY-STEPS states how to set the variable and the limits honestly.
+- [x] R1121 `/health` returns ok, app version and migration head, runs one read-only `SELECT 1`, leaks nothing and is not blocked by request limits for normal pinging.
+- [x] R1122 `keepalive.yml` requests the `KEEPALIVE_URLS` every 10 minutes with a timeout and no secrets, and says it does nothing when the variable is unset.
+- [x] R1123 DEPLOY-STEPS states how to set the variable and the limits honestly.
 
 ## Q4 Roll Call
 - [ ] R1131 The clock is 300 s from one server constant, stored on each attempt; a running attempt keeps its old limit; speed bonus rescaled, best score and rewards unchanged.

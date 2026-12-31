@@ -16,6 +16,7 @@ IN_ALL = FEATURES[:6]
 
 
 APP_NAME = "4th & Knowledge"
+APP_VERSION = "1.9.0"
 
 
 class Settings(BaseSettings):

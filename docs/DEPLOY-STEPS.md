@@ -548,6 +548,22 @@ gh pr create --fill
 
 Merge it with the command in `CLAUDE.md`.
 
+## Keeping the live site warm (v1.9.0)
+
+A GitHub Actions workflow (`keepalive`) can request your site every 10 minutes, so the free API server does not fall asleep. It does nothing until you set one repository variable. Either run this, with your own two addresses:
+
+    gh variable set KEEPALIVE_URLS --body "https://YOUR-API.onrender.com/health https://YOUR-SITE.vercel.app/"
+
+or click: GitHub repository, **Settings**, **Secrets and variables**, **Actions**, the **Variables** tab, **New repository variable**, name `KEEPALIVE_URLS`, value the two addresses separated by a space. To check: **Actions**, **keepalive**, **Run workflow**; the log shows `200` for each. To stop: delete the variable.
+
+What to expect:
+
+- `/health` also runs one tiny read on the database, so the database counts as active.
+- GitHub runs schedules late when it is busy, sometimes by more than 15 minutes, so the server can still sleep now and then. The loading screen covers that.
+- GitHub turns scheduled workflows off after 60 days with no repository activity. Turn it on again under **Actions**, **keepalive**, **Enable workflow**.
+- Render's free monthly hours are enough for one service that is always awake, not for several.
+- An external uptime monitor that requests `/health` every 10 minutes is an alternative.
+
 ## N. Turn on v1.8.0
 
 Do this after section M. Vercel and Render deploy `main` by themselves, so the new screens are probably live already.

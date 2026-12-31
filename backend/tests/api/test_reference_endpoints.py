@@ -7,8 +7,10 @@ from helpers import find_key
 from oracle import STAT_COLUMNS, League
 
 
-def test_R31_health(client: TestClient) -> None:
-    assert client.get("/health").json() == {"status": "ok"}
+def test_R31_R1121_health(client: TestClient) -> None:
+    body = client.get("/health").json()
+    assert set(body) == {"status", "version", "migration"}  # nothing private
+    assert body["status"] == "ok" and body["version"] == "1.9.0" and body["migration"]
 
 
 def test_R31_random_player_has_details(client: TestClient) -> None:
