@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import Face from "@/components/Face";
 import UltimateCard from "@/components/card/UltimateCard";
 import { api, type Pick, type SlotName, type UCard } from "@/lib/api";
-import External from "@/components/External";
 
 const SPOTS: Record<SlotName, [number, number]> = { // percent across and down the field
   DEF: [50, 14], WR1: [12, 45], TE: [31, 45], WR2: [88, 45], FLEX: [73, 62], QB: [50, 62], RB1: [33, 84], RB2: [67, 84],
@@ -20,20 +19,15 @@ function Shown({ slot, p, onClose }: { slot: SlotName; p: Pick; onClose: () => v
   }, [p.card_id]);
   return (
     <dialog ref={box} className="card stack pick-card" aria-label={`${p.name}, ${slot}`} onClose={onClose}>
-      {card ? <UltimateCard card={card} /> : <><Face url={p.picture} alt="" /><h2>{p.name}</h2><p>{slot}</p><Credit p={p} /></>}
+      {card ? <UltimateCard card={card} /> : <><Face url={p.picture} alt="" /><h2>{p.name}</h2><p>{slot}</p></>}
       <button type="button" className="btn" onClick={() => box.current?.close()}>Close</button>
     </dialog>
   );
 }
 
-function Credit({ p }: { p: Pick }) {
-  return p.credit ? <p className="muted small">Photo of {p.name}: <External href={p.credit_url}>{p.credit}</External></p> : null;
-}
-
 /** The lineup on a field. An empty circle chooses its slot, a filled one shows the player. */
 export default function Field({ picks, on, onSlot }: { picks: Partial<Record<SlotName, Pick>>; on?: SlotName; onSlot?: (s: SlotName) => void }) {
   const [shown, setShown] = useState<SlotName | null>(null);
-  const credited = Object.values(picks).filter((p) => p.credit);
   return (
     <>
       <div className="field-board" role="group" aria-label={`Lineup board: ${Object.keys(picks).length} of 8 filled`}>
@@ -49,7 +43,6 @@ export default function Field({ picks, on, onSlot }: { picks: Partial<Record<Slo
           );
         })}
       </div>
-      {credited.length > 0 && <div className="credits">{credited.map((p) => <Credit key={p.player_id} p={p} />)}</div>}
       {shown && picks[shown] && <Shown slot={shown} p={picks[shown]} onClose={() => setShown(null)} />}
     </>
   );

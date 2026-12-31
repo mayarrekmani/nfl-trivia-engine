@@ -62,7 +62,7 @@ export interface Challenge {
 }
 export interface Clue { kind: string; title: string; lines: string[]; image: string | null }
 export type SlotName = "QB" | "WR1" | "WR2" | "RB1" | "RB2" | "FLEX" | "TE" | "DEF";
-export interface Pick { player_id: string; name: string; position: string | null; picture?: string | null; credit?: string | null; credit_url?: string | null; card_id?: string | null }
+export interface Pick { player_id: string; name: string; position: string | null; picture?: string | null; card_id?: string | null }
 export interface Lineup {
   challenge_id: string; session_id: string; constraint: { type: string; value: string; label: string; cutoff: number };
   slots: { slot: SlotName; positions: string[] }[]; picks: Partial<Record<SlotName, Pick>>; ends_at: string | null; server_now: string;
@@ -82,7 +82,7 @@ export interface Run {
   streak: number; best_streak: number; multiplier: number;
   summary?: { answered: number; accuracy: number; xp: number; coins: number; missed: { number: number; prompt: string; answer: string }[] } | null;
 }
-export interface GridCell { row: number; col: number; player_id: string | null; name: string | null; points: number; eligible: number | null; examples: string[] | null; picture?: string | null; credit?: string | null; credit_url?: string | null }
+export interface GridCell { row: number; col: number; player_id: string | null; name: string | null; points: number; eligible: number | null; examples: string[] | null; picture?: string | null; }
 export interface GridLabel { kind: string; label: string; value: string; color?: string | null; color2?: string | null }
 export interface Grid {
   challenge_id: string; session_id: string; rows: GridLabel[]; cols: GridLabel[];
@@ -98,7 +98,7 @@ export type Career = Partial<Record<
   "games" | "passing_interceptions" | "passing_yards" | "passing_tds" | "rushing_yards" | "rushing_tds" |
   "receptions" | "receiving_yards" | "receiving_tds" | "def_sacks" | "def_interceptions" | "def_tackles" | "def_fumbles_forced", number>>;
 export interface PlayerDetails {
-  player_id: string; name: string; position: string; birth_date: string | null; headshot_url: string | null; credit?: string | null; credit_url?: string | null;
+  player_id: string; name: string; position: string; birth_date: string | null; headshot_url: string | null;
   active: boolean; first_season: number; last_season: number;
   teams: { season: number; season_type: string; team_id: string; games: number }[];
   career: { REG?: Career; POST?: Career };
@@ -178,14 +178,14 @@ export interface Lineup { percent: number; grade: string; day: string; players: 
 export interface Trophy { group: string; title: string; text: string; earned: string | null; rarity: number | null }
 export interface Card {
   player_id: string; name: string; position: string | null; team: string | null; years: string;
-  headshot_url: string | null; credit?: string | null; credit_url?: string | null; tier: string; stats: string[];
+  headshot_url: string | null; tier: string; stats: string[];
 }
 export interface UCardSummary {
   card_id: string; player_id: string; display_name: string; position: string; group: string | null; team: string | null;
   series: string; season_year: number | null; rating: number; rarity: string;
   stats?: Record<"str" | "spd" | "skl" | "def" | "clt", number> | null; // null until the v1.5.0 data reload
 }
-export interface OwnedCard extends UCardSummary { quantity: number; level: number; shown: number; used: number; source: string; acquired_at: string; colors?: [string | null, string | null] | null; picture: string | null; credit: string | null; credit_url: string | null }
+export interface OwnedCard extends UCardSummary { quantity: number; level: number; shown: number; used: number; source: string; acquired_at: string; colors?: [string | null, string | null] | null; picture: string | null; }
 export interface AlbumSlot { no: number; card_id: string; display_name: string; position: string; team: string | null }
 export interface AlbumPage { key: string; title: string; series: string; slots: AlbumSlot[] }
 export interface Rewards { coins: number; packs: string[]; pages: string[] }
@@ -222,7 +222,7 @@ export interface SeasonView {
 }
 export interface Played { game: number; round: string; opponent: Foe; lineup: MatchLineup; result: GameResult; champion: boolean; season_over: boolean; overview: SeasonView }
 export type Stat = "str" | "spd" | "skl" | "def" | "clt";
-export interface BattleCard extends MatchCard { player_id: string; picture: string | null; credit: string | null; credit_url: string | null; values: Record<Stat, number> }
+export interface BattleCard extends MatchCard { player_id: string; picture: string | null; values: Record<Stat, number> }
 export interface Round { stat: Stat; mine: string; theirs: BattleCard; mine_value: number; theirs_value: number; winner: "you" | "them" | "draw" }
 export interface Battle {
   id: string; kind: "campaign" | "online" | "practice"; stage: number | null; name: string; boss: boolean; hand: BattleCard[]; rounds: Round[];
@@ -258,8 +258,7 @@ export interface UCard extends UCardSummary {
   attributes: { label: string; value: number }[]; season_line: StatLine[]; career_line: StatLine[];
   history: string; table: Record<string, number | string | null>[]; columns: { label: string; key: string }[];
   rating_source: string; formula: string; headshot: string | null;
-  photo: { url: string; author: string; license: string; page_url: string } | null;
-}
+  }
 export interface Completion { key: string; owned: number; total: number }
 export interface CardBook { cards: Card[]; positions: Completion[]; teams: Completion[] }
 export interface AvatarState {

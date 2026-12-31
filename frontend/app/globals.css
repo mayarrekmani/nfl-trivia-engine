@@ -286,7 +286,6 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .field-board .who { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--surface); padding: 0 3px; border-radius: 3px; }
 .field-board .face { width: 100%; height: 100%; }
 .face { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: top; fill: var(--on-chyron); background: var(--chyron); }
-.credits p { margin: 0; }
 .pick-card { margin: auto; width: min(92vw, 340px); max-height: 92vh; overflow: auto; color: var(--ink); justify-items: center; text-align: center; }
 .pick-card::backdrop { background: rgb(0 0 0 / .6); }
 .pick-card > .face { width: 120px; height: 120px; }
@@ -460,7 +459,7 @@ dialog.zoom::backdrop { background: rgb(0 0 0 / .7); }
   .headshot { max-width: 112px; }
   main .r-wheel svg { width: min(100%, 220px); margin-top: 8px; } /* the wheel and the lineup board share one screen */
   .draft .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); order: 1; } /* the answer box comes first, the slot choice just below it */
-  .draft > .field-board, .draft > .credits { order: 1; } /* and the field below the answer box (R251) */
+  .draft > .field-board { order: 1; } /* and the field below the answer box (R251) */
   .draft > .row:last-child { order: 2; }
   .draft .spin-card { padding: var(--s-3); gap: var(--s-2); }
   .draft .slot { min-height: 40px; gap: var(--s-2); }

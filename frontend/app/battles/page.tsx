@@ -8,7 +8,6 @@ import SquadBuilder from "@/components/squad/SquadBuilder";
 import { api, ApiError, type Battle, type BattleView, type OwnedCard, type Ranked, type Stat } from "@/lib/api";
 import { useMeta } from "@/lib/useMeta";
 import ButtonLink from "@/components/ButtonLink";
-import External from "@/components/External";
 
 function Trophies({ title, rows }: { title: string; rows: Ranked[] }) {
   return (
@@ -152,7 +151,6 @@ export default function Battles() {
               <Photo url={c.picture} loading="lazy" fallback={<span className="blank" aria-hidden="true" />} />
               <b>{c.name}</b> <span className="num">{c.position} {c.rating}</span>
               <dl className="five-stats num">{Object.entries(STATS).map(([k, [short, long]]) => <div key={k}><dt><abbr title={long}>{short}</abbr></dt><dd>{c.values[k as Stat]}</dd></div>)}</dl>
-              {c.credit && c.credit_url && <span className="small"><External href={c.credit_url}>{c.credit}</External></span>}
             </li>
           ))}
         </ul>

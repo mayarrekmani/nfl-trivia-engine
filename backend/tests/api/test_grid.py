@@ -105,4 +105,4 @@ def test_R662_headers_say_their_crest_and_R661_a_filled_cell_has_a_picture(
     guess = {"challenge_id": body["challenge_id"], "row": 0, "col": 0, "player_id": pid}
     cell = client.post("/grid/guess", json=guess).json()["cells"][0]
     head = db.get_one(Player, pid).headshot_url
-    assert cell["player_id"] == pid and (cell["picture"] == head or cell["credit"])
+    assert cell["player_id"] == pid and cell["picture"] == head

@@ -8,7 +8,7 @@ BACKEND = Path(__file__).resolve().parent.parent
 
 def test_R323_only_grant_writes_ownership_and_only_packs_call_it() -> None:
     writers, callers = [], []
-    for folder in ("app", "ingest", "catalogue", "photos", "fame", "rollcall_data"):
+    for folder in ("app", "ingest", "catalogue", "fame", "rollcall_data"):
         for f in (BACKEND / folder).rglob("*.py"):
             text = f.read_text(encoding="utf-8")
             name = f.relative_to(BACKEND).as_posix()

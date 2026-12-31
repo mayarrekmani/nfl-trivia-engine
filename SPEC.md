@@ -175,7 +175,7 @@ Tuning numbers live in docs/game-design.md and `backend/app/engine/tuning.py`.
 - [x] R221 Ratings are `custom` v1, position-aware, versioned, with stored inputs and six attributes. Test: `test_catalogue.py`.
 - [x] R222 Card front and flippable back (click, tap, F; cross-fade under reduced motion) for every position, rarity and series; readable at 360 px; rarity not shown by colour alone. Test: `ultimate.spec.ts`.
 - [x] R223 Stats and history come only from stored data through templates. Test: `test_catalogue.py`.
-- [x] R224 Photos are recorded URLs with a free licence only, credited on the back, with a silhouette fallback; no image files in the repo. Test: `test_photos.py`, `ultimate.spec.ts`.
+- [x] R224 Photos are recorded URLs with a free licence only, credited on the back, with a silhouette fallback; no image files in the repo. Test: `test_photos.py`, `ultimate.spec.ts`. (Superseded by R1141-R1142 where it speaks of portraits.)
 - [x] R225 Inventory with source and time, filters, progress, visible duplicates, persistence after re-login. Test: `test_inventory.py`, `ultimate.spec.ts`.
 - [x] R226 One-time starter grant for accounts and anonymous players; earlier earned cards are all kept. Test: `test_inventory.py`.
 
@@ -463,11 +463,11 @@ Plan in PLAN.md. PHASE9_PROMPT.md asks for R800+, which Phase 8 already uses (P6
 R900-R962 belong to Phase 9, so Phase 10 starts at R1000.
 
 ## P1 Headshots
-- [x] R1001 One picture priority everywhere: nflverse headshot, else a licence-checked Commons portrait with its credit, else the silhouette. A round whose question is the photo uses the headshot only.
-- [x] R1002 No action shots: gone from the photo script, the stored list and the selection.
-- [x] R1003 A picture link always belongs to the matching player id; nothing is guessed.
+- [x] R1001 One picture priority everywhere: nflverse headshot, else a licence-checked Commons portrait with its credit, else the silhouette. A round whose question is the photo uses the headshot only. (Superseded by R1141-R1142 where it speaks of portraits.)
+- [x] R1002 No action shots: gone from the photo script, the stored list and the selection. (Superseded by R1141-R1142 where it speaks of portraits.)
+- [x] R1003 A picture link always belongs to the matching player id; nothing is guessed. (Superseded by R1141-R1142 where it speaks of portraits.)
 - [x] R1004 A missing or broken image shows the silhouette at once without moving the layout, and is retried once.
-- [x] R1005 Coverage before and after (all cards and each rarity) and the largest gaps are in docs/image-sources.md.
+- [x] R1005 Coverage before and after (all cards and each rarity) and the largest gaps are in docs/image-sources.md. (Superseded by R1141-R1142 where it speaks of portraits.)
 
 ## P2 Buttons instead of text links
 - [x] R1011 Every anchor and link-styled element is listed in docs/audit/link-audit.md.
@@ -536,8 +536,8 @@ R1000-R1063 belong to Phase 10, so Phase 11 starts at R1101.
 - [x] R1137 Earlier Roll Call rules (R1041-R1050) still hold.
 
 ## Q5 Headshots only
-- [ ] R1141 One function picks every picture: the nflverse headshot or the silhouette; the Wikimedia fallback and its credits are removed.
-- [ ] R1142 Ingestion loads no portraits and removes the old portrait links; docs/image-sources.md reports the single source, coverage and players without a headshot.
+- [x] R1141 One function picks every picture: the nflverse headshot or the silhouette; the Wikimedia fallback and its credits are removed.
+- [x] R1142 Ingestion loads no portraits and removes the old portrait links; docs/image-sources.md reports the single source, coverage and players without a headshot.
 
 ## Q6 Phones
 - [ ] R1151 iOS Safari and Android Chrome fixes: safe areas, `dvh`, no focus zoom, 44 px targets, sound unlock, haptics where supported, proxied sign-in cookie, overscroll, back button, both orientations.

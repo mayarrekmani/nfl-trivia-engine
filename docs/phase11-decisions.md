@@ -14,3 +14,4 @@
 | U10 | The speed bonus is measured from the start against the attempt's own limit | Time left against the deadline | Added seconds must not raise the bonus |
 | U11 | The hint points at the first missing entry and costs 50 points, never taking a score below zero | A random entry | Nothing to reroll |
 | U12 | A wrong name ends the row; repeating a name does not | Repeats end it too | A repeat is a typing slip, not a wrong answer |
+| U13 | `card_photos` and its model stay; ingest empties the table. `backend/photos/` is deleted | Drop the table | Migrations are additive only |

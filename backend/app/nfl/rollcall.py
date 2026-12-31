@@ -311,7 +311,7 @@ def view(db: Session, a: RollcallAttempt) -> dict[str, Any]:
         if done or pid in have:
             slot |= {
                 "name": x["name"],
-                "headshot_url": None if faces[pid]["credit"] else faces[pid]["picture"],
+                "headshot_url": faces[pid]["picture"],
             }
             slot["color"] = colors.get(pid)
         elif pid == hinted(a):

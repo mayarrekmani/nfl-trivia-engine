@@ -3,7 +3,6 @@ import Photo from "../Photo";
 import Rarity from "./Rarity";
 import { useEffect, useRef, useState } from "react";
 import type { UCard } from "@/lib/api";
-import External from "@/components/External";
 
 // Rarity is shown by shape (pips), a written label and its own finish, never by colour alone.
 const FOIL = new Set(["Elite", "Iconic"]);
@@ -24,7 +23,7 @@ function Silhouette() {
 }
 
 function Face({ c }: { c: UCard }) {
-  const url = c.photo?.url ?? c.headshot;
+  const url = c.headshot;
   const line = (c.season_line.length ? c.season_line : c.career_line).slice(0, 4);
   return (
     <div className="ucard-front">
@@ -61,9 +60,7 @@ function Back({ c, used }: { c: UCard; used?: number }) {
           <tbody>{c.table.map((r) => <tr key={String(r.season)}><th scope="row">{r.season}</th>{c.columns.map((k) => <td key={k.key} className="n">{Number(r[k.key] ?? 0).toLocaleString()}</td>)}</tr>)}</tbody>
         </table>
       </div>
-      <p className="ucard-credit">{c.formula}, from {c.rating_source} data. {c.photo
-        ? <>Photo: {c.photo.author}, <External href={c.photo.page_url}>{c.photo.license}</External>.</>
-        : c.headshot
+      <p className="ucard-credit">{c.formula}, from {c.rating_source} data. {c.headshot
           ? <>Headshot: {new URL(c.headshot).hostname}, linked from nflverse data.</>
           : "No photo: original drawing."}</p>
       {used != null && <p>Used {used} {used === 1 ? "time" : "times"} for a card bonus.</p>}

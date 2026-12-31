@@ -6,7 +6,7 @@
 - Done (R1001-R1063): headshot first, buttons, shared squad builder, double spin, Roll Call behind `rollcall`
 
 ## Phase 11 (v1.9.0, PHASE11_PROMPT.md)
-- Q0-Q4 done (name, loading screen, keep-alive, Roll Call 5 minutes; no migration). Next: Q5
+- Q0-Q5 done (name, loading screen, keep-alive, Roll Call 5 minutes, headshots only; no migration). Next: Q6
 
 ## Owner to do
 - docs/DEPLOY-STEPS.md: any of I to M not done, then N. Read docs/rollcall-puzzles.md before turning Roll Call on
@@ -18,9 +18,10 @@
 
 ## Known issues and blockers
 - Awards categories (P9, R66): no openly licensed awards data (docs/data-sources.md)
-- 64 cards have no photo; Roll Call has no Pro Bowl lists, and a throwaway browser can see today's list first (T19)
+- 113 of 538 cards have no headshot (docs/image-sources.md); Roll Call has no Pro Bowl lists, and a throwaway browser can see today's list first (T19)
 - Phase 8 did not improve: home layout shift, phone page heights, button style count, bytes; Lighthouse performance is noisy (docs/backlog.md)
 - nflverse differs from published records by up to 11 career yards and half a sack; nicknames missing from it are refused
+- Seen once under a full local run, pass alone: battles R691 (mobile) and endless R302 (phone-webkit)
 - Test notes: FEATURES=everything and SURPRISE_CHANCE=0 in tests; toasts can cover the card; WebKit e2e can fail locally under a full parallel run and passes alone
 - Almost no player whose last season was 2016 or earlier has a real headshot, so Mode 1 leaves them out
 - GitHub turns off the weekly data refresh after 60 days without a commit (docs/deployment.md)

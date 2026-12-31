@@ -58,7 +58,7 @@ def collection(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
     cards = inventory.open_book(db, row)
     faces = pictures(db, [c["player_id"] for c in cards])
     for c in cards:
-        c.update({k: faces[c["player_id"]][k] for k in ("picture", "credit", "credit_url")})
+        c["picture"] = faces[c["player_id"]]["picture"]
     if settings.enabled("packs"):
         rewards = upgrades.settle(db, row, calendar.puzzle_date(clock.now()))
     out = {
