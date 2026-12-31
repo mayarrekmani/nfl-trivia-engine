@@ -219,6 +219,7 @@ The browser sends names; the list and the clock stay on the server. Anonymous pl
 | `GET /rollcall` | | today's title, size, seconds, `status` (new, running, done), the attempt if any, the 30 practice days |
 | `POST /rollcall/start` | `{day?}` | the attempt; an open one is returned as it stands. A past `day` is practice |
 | `POST /rollcall/guess` | `{attempt, text}` or `{attempt, player_id}` | `result` (correct, repeat, wrong, choose, vague), `choices`, the attempt; 409 after time |
+| `POST /rollcall/hint` | `{attempt}` | the attempt with `letter` on one missing slot; 409 on a second hint or after time |
 | `POST /rollcall/finish` | `{attempt}` | the attempt with the full list, `rule` and `source` |
 | `GET /rollcall/board` | | `today` and `all` top tens (accounts only) |
 

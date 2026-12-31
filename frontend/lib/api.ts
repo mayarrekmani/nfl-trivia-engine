@@ -240,7 +240,8 @@ export interface BattleView {
 }
 export interface RollAttempt {
   id: string; day: string; ranked: boolean; title: string; hint: string; difficulty: string;
-  slots: { hint: string; name: string | null; missed?: boolean }[]; found: number; total: number; score: number;
+  slots: { hint: string; name: string | null; missed?: boolean; letter?: string; headshot_url?: string | null; color?: string | null }[];
+  streak: number; extra: number; hint_used: boolean; hint_cost: number; found: number; total: number; score: number;
   ends_at: string; server_now: string; seconds: number; done: boolean; rule: string | null; source: string | null; paid: Paid | null;
 }
 export interface RollCall {
@@ -390,6 +391,7 @@ export const api = {
   rollcall: () => mine<RollCall>("/rollcall"),
   rollcallStart: (day?: string) => mine<RollAttempt>("/rollcall/start", { day }),
   rollcallGuess: (attempt: string, said: { text?: string; player_id?: string }) => mine<RollGuess>("/rollcall/guess", { attempt, ...said }),
+  rollcallHint: (attempt: string) => mine<RollAttempt>("/rollcall/hint", { attempt }),
   rollcallFinish: (attempt: string) => mine<RollAttempt>("/rollcall/finish", { attempt }),
   rollcallBoard: () => mine<RollBoard>("/rollcall/board"),
   seasonStart: () => mine<SeasonView>("/season/start", {}),

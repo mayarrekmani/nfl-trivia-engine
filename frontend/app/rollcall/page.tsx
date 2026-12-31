@@ -4,14 +4,36 @@ import AnswerInput, { type Answer } from "@/components/AnswerInput";
 import { confetti } from "@/components/arcade/Arcade";
 import ButtonLink from "@/components/ButtonLink";
 import ErrorPanel from "@/components/ErrorPanel";
+import Face from "@/components/Face";
+import RollClock from "@/components/rollcall/RollClock";
 import Skeleton from "@/components/Skeleton";
-import Timer from "@/components/Timer";
 import { api, ApiError, type RollAttempt, type RollBoard, type RollCall, type RollChoice } from "@/lib/api";
 import { APP_NAME } from "@/lib/brand";
 import { cue } from "@/lib/sound";
 
 const asError = (e: unknown) => (e instanceof ApiError ? e : new ApiError(0, "Something went wrong. Retry."));
 const dayName = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+/** The score counts up to its new value. */
+function useRollUp(to: number) {
+  const [shown, setShown] = useState(to);
+  const from = useRef(to);
+  useEffect(() => {
+    const start = from.current;
+    from.current = to;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(to); return; } // eslint-disable-line react-hooks/set-state-in-effect
+    let raf = 0;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 500);
+      setShown(Math.round(start + (to - start) * k));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to]);
+  return shown;
+}
 
 export default function RollCallPage() {
   const [over, setOver] = useState<RollCall | null>(null);
@@ -20,7 +42,6 @@ export default function RollCallPage() {
   const [choices, setChoices] = useState<RollChoice[]>([]);
   const [note, setNote] = useState("");
   const [flash, setFlash] = useState(0);
-  const [row, setRow] = useState(0); // correct names in a row
   const [board, setBoard] = useState<RollBoard | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
@@ -35,7 +56,7 @@ export default function RollCallPage() {
   const load = useCallback(async () => {
     try {
       const o = await api.rollcall();
-      setOver(o); setError(null); setRun(null); setChoices([]); setNote(""); setRow(0);
+      setOver(o); setError(null); setRun(null); setChoices([]); setNote("");
       if (o.attempt) show(o.attempt);
     } catch (e) { setError(asError(e)); }
   }, [show]);
@@ -52,13 +73,13 @@ export default function RollCallPage() {
     if (!played.current) return;
     played.current = false;
     window.dispatchEvent(new Event("account")); // coins and XP in the header
-    cue(full ? "levelup" : "end");
+    cue(full ? "fanfare" : "end", true);
     if (full && finale.current) confetti(finale.current);
   }, [running, done, full]);
 
   const start = async (day?: string) => {
     setBusy(true);
-    try { setBoard(null); setNote(""); setRow(0); setRun(null); show(await api.rollcallStart(day)); setError(null); }
+    try { setBoard(null); setNote(""); setRun(null); show(await api.rollcallStart(day)); setError(null); }
     catch (e) { setError(asError(e)); }
     setBusy(false);
   };
@@ -67,8 +88,24 @@ export default function RollCallPage() {
     try { show(await api.rollcallFinish(id)); setChoices([]); setNote(""); }
     catch (e) { setError(asError(e)); }
   }, [id, show]);
-  // a moment after zero, so a name sent on the last second still lands
-  const timeUp = useCallback(() => { setTimeout(() => void finish(), 700); }, [finish]);
+  // the panel and its suggestions stay inside what the phone's keyboard leaves visible
+  useEffect(() => {
+    const view = window.visualViewport, style = document.documentElement.style;
+    if (!running || !view) return;
+    const fit = () => { style.setProperty("--vv-top", `${view.offsetTop}px`); style.setProperty("--vv-height", `${view.height}px`); };
+    fit();
+    view.addEventListener("resize", fit);
+    view.addEventListener("scroll", fit);
+    return () => { view.removeEventListener("resize", fit); view.removeEventListener("scroll", fit); style.removeProperty("--vv-top"); style.removeProperty("--vv-height"); };
+  }, [running]);
+  const hint = async () => {
+    try { show(await api.rollcallHint(run!.id)); entry.current?.querySelector("input")?.focus(); }
+    catch (e) {
+      if (e instanceof ApiError && e.status === 409 && !run!.hint_used) void finish();
+      else setNote(asError(e).message);
+    }
+  };
+  const score = useRollUp(run?.score ?? 0);
 
   const say = async (a: Answer) => {
     if (!run) return;
@@ -77,15 +114,15 @@ export default function RollCallPage() {
       const r = await api.rollcallGuess(run.id, a.player_id ? { player_id: a.player_id } : { text: a.answer });
       show(r.attempt);
       if (r.result === "correct") {
-        setRow(row + 1);
-        setNote(row + 1 > 2 ? `Yes. ${row + 1} in a row.` : "Yes. That one is on the list.");
-        cue((row + 1) % 3 === 0 ? "streak" : "correct", true); // no banner: it would hide the count
+        const { streak, extra } = r.attempt, added = extra - run.extra;
+        setNote(added > 0 ? `Yes. ${streak} in a row: ${added} seconds added.` : streak > 2 ? `Yes. ${streak} in a row.` : "Yes. That one is on the list.");
+        cue(added > 0 || streak % 3 === 0 ? "streak" : "correct", true); // no banner: it would hide the count
       } else if (r.result === "choose") {
         setChoices(r.choices ?? []);
         setNote("More than one player has that name. Pick one.");
       } else if (r.result === "vague") setNote("Too many players have that name. Add a first name.");
       else if (r.result === "repeat") setNote("You already said that one.");
-      else { setRow(0); setFlash((f) => f + 1); setNote("Not on the list."); cue("wrong", true); }
+      else { setFlash((f) => f + 1); setNote("Not on the list."); cue("wrong", true); }
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) void finish();
       else setNote(asError(e).message);
@@ -93,13 +130,14 @@ export default function RollCallPage() {
   };
 
   const share = async () => {
-    const text = `${APP_NAME} Roll Call ${run!.day}: ${run!.found}/${run!.total} found, ${run!.score} points\n${location.origin}/rollcall`;
+    const text = `${APP_NAME} Roll Call ${run!.day}: ${run!.found}/${run!.total} found, ${run!.score} points\n${marks}\n${location.origin}/rollcall`;
     await navigator.clipboard.writeText(text).then(() => setNote("Result copied."), () => setNote(text));
   };
 
   if (!over) return error ? <ErrorPanel error={error} onRetry={load} /> : <div aria-busy="true"><Skeleton lines={4} height={40} /></div>;
 
   const paid = run?.paid;
+  const marks = run?.slots.map((s) => (s.missed ? "○" : "●")).join("") ?? "";
   return (
     <div className="stack rollcall">
       <h1>Roll Call</h1>
@@ -108,8 +146,8 @@ export default function RollCallPage() {
       {!run && (
         <section className="rc-card" aria-labelledby="rc-title">
           <h2 id="rc-title">{over.title}</h2>
-          <p className="num">{over.total} names to find in {over.seconds} seconds. {over.difficulty}.</p>
-          <p className="muted">Type every name you know. A last name is enough when only one player has it. Wrong guesses cost nothing. You get one ranked try a day.</p>
+          <p className="num">{over.total} names to find in {Math.round(over.seconds / 60)} minutes. {over.difficulty}.</p>
+          <p className="muted">Type every name you know. A last name is enough when only one player has it. Wrong guesses cost nothing. Five right in a row add 10 seconds, and you have one hint. You get one ranked try a day. The clock cannot be paused.</p>
           <div className="row"><button type="button" className="btn" disabled={busy} aria-busy={busy} onClick={() => start()}>Start the clock</button></div>
         </section>
       )}
@@ -120,9 +158,16 @@ export default function RollCallPage() {
           {running && (
             <div className="rc-play" ref={entry}>
               <div className="rc-meter">
-                <p className="num"><strong>{run.found}</strong> of {run.total} found</p>
-                <p className="num">{run.score} points</p>
-                <Timer key={run.id} startsAt={new Date(Date.parse(run.ends_at) - run.seconds * 1000).toISOString()} endsAt={run.ends_at} offsetMs={offset} onExpire={timeUp} />
+                <RollClock key={run.id} endsAt={run.ends_at} offsetMs={offset} seconds={run.seconds} onExpire={finish} />
+                <div className="rc-numbers">
+                  <p className="num"><strong>{run.found}</strong> of {run.total} found</p>
+                  <p className="num rc-score">{score} points</p>
+                  <p className="rc-combo num">
+                    <span aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <i key={n} className={run.streak && n <= ((run.streak - 1) % 5) + 1 ? "on" : undefined} />)}</span>
+                    {run.streak} in a row
+                  </p>
+                  {run.extra > 0 && <span key={run.extra} className="rc-plus" aria-hidden="true">+10s</span>}
+                </div>
               </div>
               <AnswerInput key={run.id} label="Player name" onSubmit={say} flash={flash} />
               {choices.length > 0 && (
@@ -136,6 +181,7 @@ export default function RollCallPage() {
               )}
               <div className="rc-foot">
                 <p role="status">{note}</p>
+                <button type="button" className="btn ghost" onClick={hint} disabled={run.hint_used}>{run.hint_used ? "Hint used" : `Hint, ${run.hint_cost} points`}</button>
                 <button type="button" className="btn quiet" onClick={finish}>Give up</button>
               </div>
             </div>
@@ -145,6 +191,12 @@ export default function RollCallPage() {
             <section className="rc-card" aria-labelledby="rc-end">
               <h2 id="rc-end" className="num">{full ? "Full list!" : `${run.found} of ${run.total} found`}</h2>
               <p className="num">{run.score} points.{paid ? ` You earned ${paid.coins} coins and ${paid.xp} XP.` : run.ranked ? "" : " Practice is unranked and pays nothing."}</p>
+              <div className="rc-share">
+                <p className="rc-share-name">{APP_NAME}, Roll Call {dayName(run.day)}</p>
+                <p className="rc-share-big num">{run.found}/{run.total}</p>
+                <p className="num">{run.score} points</p>
+                <p className="rc-marks" aria-hidden="true">{marks}</p>
+              </div>
               <p className="small muted">{run.rule} Source: {run.source}.</p>
               <div className="row">
                 {run.ranked && <button type="button" className="btn" onClick={share}>Share result</button>}
@@ -157,10 +209,11 @@ export default function RollCallPage() {
 
           <ol className="rc-slots" aria-label="The list">
             {run.slots.map((s, i) => (
-              <li key={i} className={s.name ? (s.missed ? "missed" : "got") : ""}>
-                <span className="small">{s.hint}</span>
-                <span className="rc-name">{s.name ?? <span className="sr-only">not found yet</span>}</span>
-                {s.missed && <span className="small">Missed</span>}
+              <li key={i} className={s.name ? (s.missed ? "missed" : "got") : ""} style={{ "--i": i, "--team": s.color ?? undefined } as React.CSSProperties}>
+                {s.name ? <Face url={s.headshot_url} /> : <span className="rc-blank" aria-hidden="true">{i + 1}</span>}
+                <span className="small rc-hint">{s.hint}</span>
+                <span className="rc-name">{s.name ?? (s.letter ? `Starts with ${s.letter}` : <span className="sr-only">not found yet</span>)}</span>
+                {s.missed && <span className="small rc-miss">Missed</span>}
               </li>
             ))}
           </ol>

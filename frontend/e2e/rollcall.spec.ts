@@ -44,6 +44,28 @@ test("R1041 R1042 R1043 R1045 a whole Roll Call: start, name, resume, give up, r
   await expect(page.getByRole("link", { name: /You found 1 of/ })).toBeVisible();
 });
 
+test("R1132 R1134 the five-minute clock, the time checks, the hint and the end", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/rollcall");
+  await page.getByRole("button", { name: "Start the clock" }).click();
+  const clock = page.getByRole("timer", { name: "Time left" });
+  await expect(clock).toHaveText(/^(5:00|4:5\d)$/);
+  await page.getByRole("button", { name: /^Hint,/ }).click();
+  await expect(page.locator(".rc-slots")).toContainText("Starts with " + answers()[0][0]);
+  await expect(page.getByRole("button", { name: "Hint used" })).toBeDisabled();
+  await noHorizontalOverflow(page);
+  for (const [run, said] of [[181_000, "2 minutes left"], [56_000, "1 minute left"], [26_000, "30 seconds left"]] as const) {
+    await page.clock.fastForward(run);
+    await expect(page.getByText(said)).toBeVisible();
+    await page.clock.runFor(4000); // the notice goes away by itself
+  }
+  await expect(page.locator(".rc-glow")).toBeVisible();
+  await page.clock.fastForward(40_000);
+  await page.clock.runFor(2000);
+  await expect(page.getByRole("heading", { name: `0 of ${answers().length} found` })).toBeVisible();
+  await expect(page.locator(".rc-slots li.missed .face")).toHaveCount(answers().length);
+});
+
 test("R1047 practice finds the whole list and pays nothing", async ({ page }) => {
   await page.goto("/rollcall");
   await page.getByText("Practice a past list").click();
@@ -56,5 +78,6 @@ test("R1047 practice finds the whole list and pays nothing", async ({ page }) =>
     await expect(page.locator(".rc-slots")).toContainText(name);
   }
   await expect(page.getByRole("heading", { name: "Full list!" })).toBeVisible();
+  await expect(page.locator(".rc-slots li.got .face")).toHaveCount(answers().length);
   await expect(page.getByText("Practice is unranked and pays nothing.")).toBeVisible();
 });

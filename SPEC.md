@@ -527,13 +527,13 @@ R1000-R1063 belong to Phase 10, so Phase 11 starts at R1101.
 - [x] R1123 DEPLOY-STEPS states how to set the variable and the limits honestly.
 
 ## Q4 Roll Call
-- [ ] R1131 The clock is 300 s from one server constant, stored on each attempt; a running attempt keeps its old limit; speed bonus rescaled, best score and rewards unchanged.
-- [ ] R1132 Server-decided timing help: clock ring and bar, last-30 s pulse, last-10 s heartbeat, time checks at 2:00, 1:00, 0:30; no pause.
-- [ ] R1133 Every 5th correct answer in a row adds 10 s, at most 60 s per attempt, decided and recorded by the server.
-- [ ] R1134 One hint per attempt (first letter and position of one missing slot) for a configured point cost.
-- [ ] R1135 Scoreboard look: flipping slots with headshot or silhouette, combo meter, rolling score, low-time glow, full-list celebration, reveal with headshots, share card, highlighted leaderboard row; gentle wrong-guess shake.
-- [ ] R1136 Keyboard-only play, input never covered by the mobile keyboard, 16 px inputs, reduced motion, mute, 360 px.
-- [ ] R1137 Earlier Roll Call rules (R1041-R1050) still hold.
+- [x] R1131 The clock is 300 s from one server constant, stored on each attempt; a running attempt keeps its old limit; speed bonus rescaled, best score and rewards unchanged.
+- [x] R1132 Server-decided timing help: clock ring and bar, last-30 s pulse, last-10 s heartbeat, time checks at 2:00, 1:00, 0:30; no pause.
+- [x] R1133 Every 5th correct answer in a row adds 10 s, at most 60 s per attempt, decided and recorded by the server.
+- [x] R1134 One hint per attempt (first letter and position of one missing slot) for a configured point cost.
+- [x] R1135 Scoreboard look: flipping slots with headshot or silhouette, combo meter, rolling score, low-time glow, full-list celebration, reveal with headshots, share card, highlighted leaderboard row; gentle wrong-guess shake.
+- [x] R1136 Keyboard-only play, input never covered by the mobile keyboard, 16 px inputs, reduced motion, mute, 360 px.
+- [x] R1137 Earlier Roll Call rules (R1041-R1050) still hold.
 
 ## Q5 Headshots only
 - [ ] R1141 One function picks every picture: the nflverse headshot or the silhouette; the Wikimedia fallback and its credits are removed.
