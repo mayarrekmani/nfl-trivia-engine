@@ -5,6 +5,26 @@ import { friendly } from "./errors";
 import { cue, type Cue } from "./sound";
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
+// The free server sleeps: one cheap, cookie-free request wakes it and says when it answers (R1111, R1113).
+export const WAKE_LIMIT_MS = 90_000;
+let waking: Promise<boolean> | null = null;
+let awake = false;
+
+async function ping(): Promise<boolean> {
+  const end = Date.now() + WAKE_LIMIT_MS;
+  for (let pause = 1000; ; pause = Math.min(pause * 2, 8000)) {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), Math.min(30_000, end - Date.now()));
+    try {
+      if ((await fetch(`${API_URL}/health`, { cache: "no-store", credentials: "omit", signal: stop.signal })).ok) return (awake = true);
+    } catch { /* still asleep */ } finally { clearTimeout(timer); }
+    if (Date.now() + pause >= end) return false;
+    await new Promise((go) => setTimeout(go, pause));
+  }
+}
+/** Starts once per page load; `again` asks a new round after a failed one. */
+export const wake = (again = false): Promise<boolean> => (waking = (!again && waking) || ping());
+
 export type Mode = "player_identification" | "statistical_roulette" | "random_generator" | "career_detective" | "dream_team" | "grid" | "daily" | "endless" | "grid_cell" | "connections" | "milestone";
 export type Difficulty = "easy" | "medium" | "hard" | "expert" | "random";
 export type Level = "easy" | "medium" | "hard" | "expert";
@@ -110,7 +130,8 @@ export class ApiError extends Error {
   }
 }
 
-async function call<T>(path: string, init?: RequestInit & { json?: unknown; viaSite?: boolean }): Promise<T> {
+async function call<T>(path: string, init?: RequestInit & { json?: unknown; viaSite?: boolean }, again = true): Promise<T> {
+  const asleep = again && !awake && !init?.method;
   // signed-in and account requests go through this website, where the sign-in cookie lives
   const me = signedIn();
   const own = init?.viaSite || me !== null || path.startsWith("/account") || path.startsWith("/boards");
@@ -129,9 +150,11 @@ async function call<T>(path: string, init?: RequestInit & { json?: unknown; viaS
     });
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
+    if (asleep && (await wake())) return call<T>(path, init, false);
     throw new ApiError(0, "Could not reach the game server. Check it is running, then retry.");
   }
   if (!res.ok) {
+    if (asleep && [502, 503, 504].includes(res.status) && (await wake())) return call<T>(path, init, false);
     const body = await res.json().catch(() => null);
     const d = body?.detail;
     throw new ApiError(res.status, typeof d === "string" ? d : `Request failed (${res.status}).`);
@@ -294,7 +317,7 @@ const qs = (o: Record<string, string | number | undefined>) =>
 const spent = <T>(request: Promise<T>) => request.then((r) => { window.dispatchEvent(new Event("wallet")); return r; });
 
 export const api = {
-  meta: () => call<Meta>("/meta"),
+  meta: () => call<Meta>("/meta", { signal: AbortSignal.timeout(30_000) }), // a hung one is asked again
   categories: () => call<Category[]>("/stats/categories"),
   teams: () => call<Team[]>("/teams"),
   search: (q: string, signal?: AbortSignal) => call<SearchHit[]>("/players/search" + qs({ q }), { signal }),

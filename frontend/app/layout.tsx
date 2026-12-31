@@ -8,6 +8,7 @@ import "./globals.css";
 import "@/components/prize-wheel.css";
 import "@/components/roulette/roulette.css";
 import HowTo from "@/components/HowTo";
+import Waking from "@/components/Waking";
 import { APP_NAME } from "@/lib/brand";
 
 const display = Big_Shoulders({ subsets: ["latin"], display: "swap", variable: "--font-display", fallback: ["Impact", "sans-serif"] });
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <Arcade />
         <HowTo />
+        <Waking />
         <main id="game" tabIndex={-1}><div className="wrap">{children}</div></main>
         <SiteFooter />
       </body>
