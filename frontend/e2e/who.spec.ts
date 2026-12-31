@@ -184,6 +184,7 @@ test("R38 the theme toggle switches and persists", async ({ page }) => {
 
 test("R39 an unreachable API shows an error and retry recovers", async ({ page, net }) => {
   await page.goto("/who");
+  await page.waitForLoadState("networkidle"); // cut the API after the page has woken it
   net.down = true;
   await page.getByRole("button", { name: "Start round" }).click();
   const alert = page.getByRole("alert").filter({ hasText: "Could not reach" });

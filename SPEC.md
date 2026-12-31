@@ -515,11 +515,11 @@ R1000-R1063 belong to Phase 10, so Phase 11 starts at R1101.
 - [ ] R1103 Original text/CSS/SVG wordmark and tagline; the footer says it is a fan-made game not affiliated with or endorsed by the NFL or any team, and keeps the privacy note; downloaded file names use `4th-and-knowledge`.
 
 ## Q2 Waiting for a sleeping server
-- [ ] R1111 The page shell and loading screen render without the API; one cookie-free `/health` wake-up request per session starts with the app.
-- [ ] R1112 A full-screen loading screen appears only after about 1.5 s without an answer: original football animation, field-line progress bar, name, rotating tips, step list, elapsed-time hint, and honest wake-up text after about 5 s.
-- [ ] R1113 Retries with backoff up to about 90 s, then a friendly error with "Try again"; never a blank page, raw error or wordless spinner.
-- [ ] R1114 Reduced motion, 360 px, dark and light, `role="status"` with polite announcements.
-- [ ] R1115 Skeletons for the hub and lists, with measured layout shift.
+- [x] R1111 The page shell and loading screen render without the API; one cookie-free `/health` wake-up request per session starts with the app.
+- [x] R1112 A full-screen loading screen appears only after about 1.5 s without an answer: original football animation, field-line progress bar, name, rotating tips, step list, elapsed-time hint, and honest wake-up text after about 5 s.
+- [x] R1113 Retries with backoff up to about 90 s, then a friendly error with "Try again"; never a blank page, raw error or wordless spinner.
+- [x] R1114 Reduced motion, 360 px, dark and light, `role="status"` with polite announcements.
+- [x] R1115 Skeletons for the hub and lists, with measured layout shift.
 
 ## Q3 Keep-alive
 - [ ] R1121 `/health` returns ok, app version and migration head, runs one read-only `SELECT 1`, leaks nothing and is not blocked by request limits for normal pinging.

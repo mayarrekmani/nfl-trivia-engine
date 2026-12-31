@@ -53,7 +53,8 @@ export default function HomeMenu() {
     const m = progress.modes[t.mode];
     return m ? <span className="tile-note num">Best {m.best_xp} XP</span> : <strong className="tile-note new">New!</strong>;
   };
-  const group = (id: string, title: string, tiles: Tile[]) => tiles.length > 0 && (
+  // `coming` placeholder tiles hold the room of modes the server has not named yet (R1115)
+  const group = (id: string, title: string, tiles: Tile[], coming: number) => (tiles.length > 0 || !meta) && (
     <section className={`tiles-group go-${id}`} aria-labelledby={`g-${id}`}>
       <h2 id={`g-${id}`}>{title}</h2>
       <ul className="tiles">
@@ -67,6 +68,7 @@ export default function HomeMenu() {
             </Link>
           </li>
         ))}
+        {!meta && Array.from({ length: coming }, (_, i) => <li key={i} className="skel tile-wait" aria-hidden="true" />)}
       </ul>
     </section>
   );
@@ -84,9 +86,9 @@ export default function HomeMenu() {
           )}
         </div>
       )}
-      {group("play", "Play", play)}
-      {group("collect", "Collect", collect)}
-      {group("compete", "Compete", compete)}
+      {group("play", "Play", play, 5)}
+      {group("collect", "Collect", collect, 3)}
+      {group("compete", "Compete", compete, 4)}
       {/* below the groups, so no tile moves when the rest arrive */}
       <p role="status" className="muted">{meta ? "" : "Waking up the game server. More modes appear here in up to a minute."}</p>
     </>
