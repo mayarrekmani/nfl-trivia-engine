@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Big_Shoulders, Public_Sans } from "next/font/google";
 import Arcade from "@/components/arcade/Arcade";
 import SiteFooter from "@/components/SiteFooter";
@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   title: APP_NAME,
   description: "Football trivia and card battles, built from real nflverse data.",
 };
+
+// lets the page reach under a notch; globals.css pads for it
+export const viewport: Viewport = { viewportFit: "cover" };
 
 // Runs before first paint so the stored theme never flashes.
 const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;

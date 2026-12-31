@@ -32,6 +32,16 @@ export const setHapticsOff = (off: boolean) => { try { localStorage.setItem(HAPT
 
 let ctx: AudioContext | null = null;
 
+// iOS only starts audio from inside a tap or a key press, and most cues follow a server reply.
+function unlock(): void {
+  if (isMuted()) return;
+  try {
+    ctx ??= new AudioContext();
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+  } catch { /* no audio on this device */ }
+}
+if (typeof window !== "undefined") for (const e of ["pointerup", "keydown"]) window.addEventListener(e, unlock, true);
+
 export function cue(name: Cue, quiet = false): void {
   if (typeof window === "undefined") return;
   if (!quiet) window.dispatchEvent(new CustomEvent("cue", { detail: name })); // banners, with or without sound
