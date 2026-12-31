@@ -80,7 +80,7 @@ export default function HomeMenu() {
           {roll && (
             <Link href="/rollcall" className="rc-card">
               <h2>Today&apos;s Roll Call</h2>
-              <span>{roll.title}. {roll.total} names, {roll.seconds} seconds.</span>
+              <span>{roll.title}. {roll.total} names, {Math.round(roll.seconds / 60)} minutes.</span>
               <strong className="num">{roll.status === "new" ? "Not played yet" : roll.status === "running" ? "The clock is running" : `You found ${roll.found} of ${roll.total}`}</strong>
             </Link>
           )}

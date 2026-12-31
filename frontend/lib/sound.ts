@@ -1,5 +1,5 @@
 /** Short synthesized effects (Web Audio, no files) and phone vibration. Muted choice is remembered. */
-export type Cue = "correct" | "wrong" | "streak" | "tick" | "reveal" | "end" | "levelup" | "warning" | "surprise" | "buy" | "charge" | "burst";
+export type Cue = "correct" | "wrong" | "streak" | "tick" | "reveal" | "end" | "levelup" | "warning" | "surprise" | "buy" | "charge" | "burst" | "heart" | "fanfare";
 
 const KEY = "nfl-trivia-muted";
 export const isMuted = () => { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } };
@@ -19,6 +19,9 @@ const NOTES: Record<Cue, [number, number, number][]> = {
   buy: [[988, 0, 0.06], [1319, 0.06, 0.18]],
   charge: [[131, 0, 0.3], [165, 0.3, 0.3], [208, 0.6, 0.3], [262, 0.9, 0.3], [330, 1.2, 0.25], [415, 1.45, 0.3]],
   burst: [[1047, 0, 0.05], [1568, 0.04, 0.08], [2093, 0.1, 0.35]],
+  heart: [[150, 0, 0.09], [120, 0.14, 0.12]],
+  // a short brass call for a full Roll Call list
+  fanfare: [[523, 0, 0.12], [523, 0.13, 0.09], [523, 0.23, 0.09], [659, 0.33, 0.26], [523, 0.62, 0.1], [784, 0.74, 0.6]],
   surprise: [[784, 0, 0.07], [1175, 0.07, 0.07], [784, 0.14, 0.07], [1175, 0.21, 0.14]],
 };
 const BUZZ: Partial<Record<Cue, number | number[]>> = { correct: 30, streak: [30, 40, 30], wrong: [60, 40, 60], reveal: 20, levelup: [40, 40, 80], buy: 20, charge: [20, 250, 30, 200, 45, 150, 60, 100, 80], burst: 120 };
@@ -39,9 +42,9 @@ export function cue(name: Cue, quiet = false): void {
     if (ctx.state === "suspended") ctx.resume().catch(() => {}); // Firefox rejects if the page leaves first
     for (const [freq, at, len] of NOTES[name]) {
       const osc = ctx.createOscillator(), gain = ctx.createGain(), t = ctx.currentTime + at;
-      osc.type = name === "wrong" ? "sawtooth" : "triangle";
+      osc.type = name === "wrong" || name === "fanfare" ? "sawtooth" : name === "heart" ? "sine" : "triangle";
       osc.frequency.value = freq;
-      gain.gain.setValueAtTime(name === "tick" ? 0.03 : 0.08, t);
+      gain.gain.setValueAtTime(name === "tick" ? 0.03 : name === "heart" ? 0.16 : name === "fanfare" ? 0.05 : 0.08, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + len);
       osc.connect(gain).connect(ctx.destination);
       osc.start(t);

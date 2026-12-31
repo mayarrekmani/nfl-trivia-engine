@@ -215,7 +215,11 @@ OBJECTIVES: dict[str, tuple[str, int, int, str | None]] = {
 OBJECTIVES_PER_DAY = 3
 
 # Roll Call (R1041-R1047): a daily list to recall against the clock. Flat, modest rewards.
-ROLLCALL_SECONDS = 90
+ROLLCALL_SECONDS = 300
+ROLLCALL_STREAK = 5  # every this many right in a row adds time (R1133)
+ROLLCALL_STREAK_SECONDS = 10
+ROLLCALL_STREAK_CAP = 60  # most extra seconds in one attempt
+ROLLCALL_HINT_COST = 50  # points taken for the one hint (R1134)
 ROLLCALL_GRACE_SECONDS = 2  # for an answer already on its way when the clock ran out
 ROLLCALL_POINTS = 100  # per name
 ROLLCALL_SPEED_BONUS = 50  # more per name, in proportion to the time left when it was given

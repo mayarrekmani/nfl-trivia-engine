@@ -29,6 +29,10 @@ class AttemptIn(BaseModel):
     attempt: uuid.UUID
 
 
+class FinishIn(AttemptIn):
+    expired: bool = False  # the screen's clock reached zero, as opposed to giving up
+
+
 class GuessIn(AttemptIn):
     text: Annotated[Clean, Field(max_length=60)] | None = None
     player_id: Annotated[Clean, Field(max_length=40)] | None = None
@@ -70,7 +74,7 @@ def overview(db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
         "total": len(puzzle["answers"]), "seconds": t.ROLLCALL_SECONDS,
         "seconds_to_next": calendar.seconds_to_next(clock.now()), "status": status,
         "found": a.correct if a else 0, "score": a.score if a else 0,
-        "attempt": rollcall.view(a) if a else None,
+        "attempt": rollcall.view(db, a) if a else None,
         "archive": [
             date.fromordinal(day.toordinal() - k) for k in range(1, rollcall.ARCHIVE_DAYS + 1)
         ],
@@ -85,7 +89,7 @@ def start(body: StartIn, db: Db, user: User, x_player: Anon = None) -> dict[str,
     except LookupError as e:
         db.rollback()
         raise HTTPException(409, str(e)) from None
-    out = rollcall.view(a)
+    out = rollcall.view(db, a)
     db.commit()
     return out
 
@@ -101,19 +105,38 @@ def guess(body: GuessIn, db: Db, user: User, x_player: Anon = None) -> dict[str,
         db.commit()  # the timeout stands even though the name is refused
         raise HTTPException(409, "time is up")
     out = rollcall.guess(db, row, a, body.text, body.player_id)
-    out["attempt"] = rollcall.view(a)
+    out["attempt"] = rollcall.view(db, a)
+    db.commit()
+    return out
+
+
+@router.post("/hint")
+def hint(body: AttemptIn, db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
+    row = _row(db, user, x_player)  # locked: a double click buys one hint
+    a = _own(db, row, body.attempt)
+    rollcall.expire(db, row, a)
+    if a.finished_at is not None:
+        db.commit()
+        raise HTTPException(409, "time is up")
+    if rollcall.hinted(a):
+        db.rollback()
+        raise HTTPException(409, "you already used your hint")
+    rollcall.hint(db, a)
+    out = rollcall.view(db, a)
     db.commit()
     return out
 
 
 @router.post("/finish")
-def finish(body: AttemptIn, db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
+def finish(body: FinishIn, db: Db, user: User, x_player: Anon = None) -> dict[str, Any]:
     """Give up, or the clock ran out on the screen."""
     row = _row(db, user, x_player)
     a = _own(db, row, body.attempt)
     rollcall.expire(db, row, a)
-    rollcall.finish(db, row, a, clock.now())
-    out = rollcall.view(a)
+    # a name still on its way may have added time: then the screen's clock was early
+    if not (body.expired and clock.now() < a.ends_at):
+        rollcall.finish(db, row, a, clock.now())
+    out = rollcall.view(db, a)
     db.commit()
     return out
 

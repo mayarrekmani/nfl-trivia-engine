@@ -22,7 +22,7 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 
 ## v1.8.0: Roll Call and polish
 
-- **Roll Call.** A new daily game: name everyone on a list in 90 seconds. The server keeps the list and the clock, one ranked try a day, a leaderboard, and unranked practice with past lists. Lists come from nflverse data and Wikipedia's All-Pro pages ([docs/data-sources.md](docs/data-sources.md)).
+- **Roll Call.** A new daily game: name everyone on a list in 5 minutes, with extra seconds for a streak and one hint. The server keeps the list and the clock, one ranked try a day, a leaderboard, and unranked practice with past lists. Lists come from nflverse data and Wikipedia's All-Pro pages ([docs/data-sources.md](docs/data-sources.md)).
 - **Pictures.** The headshot first, else a checked free portrait with its credit, else a silhouette.
 - **Buttons.** Every in-app link is a button.
 - **Battles** use the same squad builder as Season, with **Generate my best lineup**.

@@ -6,7 +6,7 @@
 - Done (R1001-R1063): headshot first, buttons, shared squad builder, double spin, Roll Call behind `rollcall`
 
 ## Phase 11 (v1.9.0, PHASE11_PROMPT.md)
-- Q0-Q3 done (new name, loading screen, keep-alive and /health). Next: Q4
+- Q0-Q4 done (name, loading screen, keep-alive, Roll Call 5 minutes; no migration). Next: Q5
 
 ## Owner to do
 - docs/DEPLOY-STEPS.md: any of I to M not done, then N. Read docs/rollcall-puzzles.md before turning Roll Call on
