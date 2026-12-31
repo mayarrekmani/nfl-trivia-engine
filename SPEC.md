@@ -504,3 +504,60 @@ R900-R962 belong to Phase 9, so Phase 10 starts at R1000.
 - [x] R1061 Full gate and playthroughs pass in chromium, firefox, webkit and the 360 px phone viewport.
 - [x] R1062 README and DEPLOY-STEPS section N are complete.
 - [x] R1063 v1.8.0 is released.
+
+# Phase 11: launch readiness (v1.9.0, PHASE11_PROMPT.md)
+
+R1000-R1063 belong to Phase 10, so Phase 11 starts at R1101.
+
+## Q1 Name
+- [ ] R1101 The public name is "4th & Knowledge", from one constant on the web side and one on the API side, on every screen, title, metadata, share text and image, README and docs; repo, package, domain, database and variable names do not change.
+- [ ] R1102 A test fails if "Huddle Up" appears in user-facing code.
+- [ ] R1103 Original text/CSS/SVG wordmark and tagline; the footer says it is a fan-made game not affiliated with or endorsed by the NFL or any team, and keeps the privacy note; downloaded file names use `4th-and-knowledge`.
+
+## Q2 Waiting for a sleeping server
+- [ ] R1111 The page shell and loading screen render without the API; one cookie-free `/health` wake-up request per session starts with the app.
+- [ ] R1112 A full-screen loading screen appears only after about 1.5 s without an answer: original football animation, field-line progress bar, name, rotating tips, step list, elapsed-time hint, and honest wake-up text after about 5 s.
+- [ ] R1113 Retries with backoff up to about 90 s, then a friendly error with "Try again"; never a blank page, raw error or wordless spinner.
+- [ ] R1114 Reduced motion, 360 px, dark and light, `role="status"` with polite announcements.
+- [ ] R1115 Skeletons for the hub and lists, with measured layout shift.
+
+## Q3 Keep-alive
+- [ ] R1121 `/health` returns ok, app version and migration head, runs one read-only `SELECT 1`, leaks nothing and is not blocked by request limits for normal pinging.
+- [ ] R1122 `keepalive.yml` requests the `KEEPALIVE_URLS` every 10 minutes with a timeout and no secrets, and says it does nothing when the variable is unset.
+- [ ] R1123 DEPLOY-STEPS states how to set the variable and the limits honestly.
+
+## Q4 Roll Call
+- [ ] R1131 The clock is 300 s from one server constant, stored on each attempt; a running attempt keeps its old limit; speed bonus rescaled, best score and rewards unchanged.
+- [ ] R1132 Server-decided timing help: clock ring and bar, last-30 s pulse, last-10 s heartbeat, time checks at 2:00, 1:00, 0:30; no pause.
+- [ ] R1133 Every 5th correct answer in a row adds 10 s, at most 60 s per attempt, decided and recorded by the server.
+- [ ] R1134 One hint per attempt (first letter and position of one missing slot) for a configured point cost.
+- [ ] R1135 Scoreboard look: flipping slots with headshot or silhouette, combo meter, rolling score, low-time glow, full-list celebration, reveal with headshots, share card, highlighted leaderboard row; gentle wrong-guess shake.
+- [ ] R1136 Keyboard-only play, input never covered by the mobile keyboard, 16 px inputs, reduced motion, mute, 360 px.
+- [ ] R1137 Earlier Roll Call rules (R1041-R1050) still hold.
+
+## Q5 Headshots only
+- [ ] R1141 One function picks every picture: the nflverse headshot or the silhouette; the Wikimedia fallback and its credits are removed.
+- [ ] R1142 Ingestion loads no portraits and removes the old portrait links; docs/image-sources.md reports the single source, coverage and players without a headshot.
+
+## Q6 Phones
+- [ ] R1151 iOS Safari and Android Chrome fixes: safe areas, `dvh`, no focus zoom, 44 px targets, sound unlock, haptics where supported, proxied sign-in cookie, overscroll, back button, both orientations.
+- [ ] R1152 iPhone-sized WebKit and Android-sized Chromium touch projects run sign-up, daily Roll Call, a pack, a battle and the loading screen.
+- [ ] R1153 docs/phone-check.md has at most 15 real-device checks and says real devices were not tested by the build.
+
+## Q7 Performance
+- [ ] R1161 First paint, largest paint, layout shift, bytes and requests for home, Play, Roll Call and a pack opening are measured before and after in docs/performance.md.
+- [ ] R1162 The worst offenders are fixed and CI enforces budgets.
+
+## Q8 Ready to share
+- [ ] R1171 Title, description, generated `og:image`, `twitter:card` and canonical metadata.
+- [ ] R1172 README top section and docs/LAUNCH-CHECKLIST.md with a plain draft post; screenshots only with silhouettes.
+- [ ] R1173 Privacy and safety pass: no stored emails or identifying analytics, friendly 429 and errors, username profanity check, account deletion, visible privacy link.
+
+## Q9 Backup
+- [ ] R1181 `python -m backup` writes every public table, read-only, to a gzip JSONL file outside the repository, prints row counts, and refuses a path inside the repository.
+- [ ] R1182 DEPLOY-STEPS documents it, warns about password hashes and says there is no restore tool.
+
+## Q10 Release
+- [ ] R1191 Full gate and playthroughs in all five browser projects.
+- [ ] R1192 DEPLOY-STEPS section O is complete.
+- [ ] R1193 v1.9.0 is released.

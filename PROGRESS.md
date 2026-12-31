@@ -1,13 +1,13 @@
 # Progress
 ## Done
-- v1.0.0 to v1.3.1 (Phases 1-5), v1.4.0 (Phase 6), v1.5.0 (Phase 7)
-- Phase 8, v1.6.0 (M0-M8, R800-R870, docs/sprints/): hub and shared design, round summaries, pack flow, daily goals, recaps, guided first session, aggregate counters (migration 0018). Results: docs/phase8-results.md
-- Phase 9, v1.7.0 (docs/phase9-results.md)
+- v1.0.0 to v1.7.0 (Phases 1-9); results in docs/phase8-results.md and docs/phase9-results.md
 
 ## Phase 10 (v1.8.0, PHASE10_PROMPT.md)
-- P0-P4 done: R1001-R1063; headshot first (88% of cards have a photo); no text links; battles share the squad builder; one press spins both wheels.
-- P5 done: Roll Call behind `rollcall`, 364 lists.
-- P6 done: full local run in all five browser projects, DEPLOY-STEPS N, v1.8.0.
+- Done (R1001-R1063): headshot first, buttons, shared squad builder, double spin, Roll Call behind `rollcall`
+
+## Phase 11 (v1.9.0, PHASE11_PROMPT.md)
+- Q0 done: R1101-R1193, PLAN.md, issues #220-#229. Next: Q1
+- Docker Desktop was off at Q0; start it before database tests
 
 ## Owner to do
 - docs/DEPLOY-STEPS.md: any of I to M not done, then N. Read docs/rollcall-puzzles.md before turning Roll Call on

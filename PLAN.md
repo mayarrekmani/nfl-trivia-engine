@@ -169,3 +169,21 @@ One branch `phase10/pN-name` and one PR per milestone; loop in PHASE10_PROMPT.md
 | P4 | Double spin spins both wheels at once | R1031-R1034 |
 | P5 | Roll Call daily mini game | R1041-R1050 |
 | P6 | Release v1.8.0 | R1061-R1063 |
+
+# Phase 11: launch readiness (v1.9.0)
+
+One branch `phase11/qN-name` and one PR per milestone; loop in PHASE11_PROMPT.md. Decisions: docs/phase11-decisions.md. No new game modes.
+
+| Milestone | Goal | Requirements |
+|---|---|---|
+| Q0 | Kickoff (docs only) | |
+| Q1 | New name: 4th & Knowledge | R1101-R1103 |
+| Q2 | Loading screen for the sleeping server | R1111-R1115 |
+| Q3 | Keep-alive and `/health` | R1121-R1123 |
+| Q4 | Roll Call: 5 minutes, timing help, new look | R1131-R1137 |
+| Q5 | Headshots only | R1141-R1142 |
+| Q6 | Phones and Safari | R1151-R1153 |
+| Q7 | First-impression speed | R1161-R1162 |
+| Q8 | Ready to share | R1171-R1173 |
+| Q9 | Backup without Docker | R1181-R1182 |
+| Q10 | Release v1.9.0 | R1191-R1193 |
