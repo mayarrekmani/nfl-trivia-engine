@@ -1,4 +1,4 @@
-# Huddle Up
+# 4th & Knowledge
 
 A football trivia and card game (the repository keeps its first name, nfl-trivia-engine).
 

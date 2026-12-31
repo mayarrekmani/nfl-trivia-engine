@@ -1,4 +1,5 @@
 import type { Squad } from "./api";
+import { APP_NAME } from "./brand";
 
 /** The squad drawn in code: eight plain cards on a field-green board. No logos, photos or fonts beyond the system's. */
 export function squadImage(squad: Squad): Promise<Blob | null> {
@@ -9,7 +10,7 @@ export function squadImage(squad: Squad): Promise<Blob | null> {
   if (!g) return Promise.resolve(null);
   g.fillStyle = "#14532d"; g.fillRect(0, 0, W, H);
   g.fillStyle = "#fff"; g.font = "bold 40px sans-serif";
-  g.fillText(`My squad: ${squad.overall} overall`, 40, 62);
+  g.fillText(`${APP_NAME}: my squad, ${squad.overall} overall`, 40, 62);
   squad.slots.forEach((s, i) => {
     const x = 40 + (i % 4) * (cw + 25), y = 110 + Math.floor(i / 4) * (ch + 30);
     g.fillStyle = "#f8fafc"; g.fillRect(x, y, cw, ch);
@@ -21,6 +22,6 @@ export function squadImage(squad: Squad): Promise<Blob | null> {
     g.font = "18px sans-serif"; g.fillText(`${s.card.position}, ${s.card.rarity}, ${s.card.series}`, x + 14, y + 196, cw - 28);
   });
   g.fillStyle = "#d1fae5"; g.font = "16px sans-serif";
-  g.fillText("Unofficial fan project. Not affiliated with the NFL, its teams, players or EA SPORTS.", 40, H - 24);
+  g.fillText("A fan-made trivia game. Not affiliated with or endorsed by the NFL or any team.", 40, H - 24);
   return new Promise((done) => c.toBlob(done, "image/png"));
 }

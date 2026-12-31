@@ -59,6 +59,7 @@ main > .wrap, .stack { display: flex; flex-direction: column; gap: var(--s-5); }
 .brand { font: 800 1.5rem/1 var(--font-display); letter-spacing: .01em; white-space: nowrap; color: inherit; text-decoration: none; margin-right: auto; }
 .card { min-width: 0; }
 @media (max-width: 479px) { .brand { font-size: 1.25rem; } .bar .wrap { gap: var(--s-2); } .bar .navbtn { padding-inline: var(--s-1); } }
+@media (max-width: 479px) { .brand .wordmark { gap: var(--s-1); } .brand .wordmark > span { display: grid; font-size: .95rem; line-height: 1; } .iconbtn { flex: none; } h1 .wordmark svg { width: 48px; height: 48px; } }
 .nav a, .navbtn, .nav-toggle { color: inherit; text-decoration: none; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; gap: var(--s-2); padding-inline: var(--s-3); border: 0; border-bottom: 3px solid transparent; }
 .nav-toggle { background: none; font: 600 1rem var(--font-text); cursor: pointer; }
 .nav a:hover, .navbtn:hover, .navbtn.here, .nav a[aria-current=page] { border-bottom-color: var(--yard); }
@@ -498,7 +499,7 @@ dialog.zoom::backdrop { background: rgb(0 0 0 / .7); }
 .gift-pack { display: block; font-weight: 700; }
 @keyframes gift-in { from { opacity: 0; transform: scale(.6) rotate(-4deg); } }
 
-/* Huddle Up: wordmark, home, walkthrough */
+/* Wordmark, home, walkthrough */
 .quick-wait { min-height: 276px; } /* about the quick start card */
 @media (max-width: 479px) { .quick-wait { min-height: 340px; } }
 .wordmark { display: inline-flex; align-items: center; gap: var(--s-2); text-transform: uppercase; }

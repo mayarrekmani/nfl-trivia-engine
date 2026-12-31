@@ -36,7 +36,7 @@ ACHIEVEMENTS: dict[str, list[tuple[str, str, str, str, int]]] = {
     "speed": [
         ("fast_1", "Quick slant", "Answer within 5 seconds", "fast5", 1),
         ("fast_10", "Hurry-up offense", "10 answers within 5 seconds", "fast5", 10),
-        ("fast_50", "No huddle", "50 answers within 5 seconds", "fast5", 50),
+        ("fast_50", "Hurry-up offense", "50 answers within 5 seconds", "fast5", 50),
         ("blitz_1", "Blitz", "Answer within 3 seconds", "fast3", 1),
         ("blitz_10", "Edge rusher", "10 answers within 3 seconds", "fast3", 10),
         ("blitz_25", "Unfair reflexes", "25 answers within 3 seconds", "fast3", 25),

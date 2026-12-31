@@ -5,7 +5,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test("R612 a first visit walks through the game once, by keyboard, and can be reopened", async ({ page }) => {
   await page.goto("/");
   const tour = page.getByRole("dialog");
-  await expect(tour.getByRole("heading", { name: "Welcome to Huddle Up" })).toBeVisible();
+  await expect(tour.getByRole("heading", { name: "Welcome to 4th & Knowledge" })).toBeVisible();
   await noHorizontalOverflow(page);
   await page.keyboard.press("Enter"); // Next has the focus
   await expect(tour.getByText("Card 2 of 7")).toBeAttached();
@@ -14,7 +14,7 @@ test("R612 a first visit walks through the game once, by keyboard, and can be re
   await tour.getByRole("button", { name: "Skip" }).click();
   await expect(tour).toBeHidden();
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: "Huddle Up" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "4th & Knowledge" })).toBeVisible();
   await expect(tour).toBeHidden();
   await page.getByRole("button", { name: "How to play" }).click();
   for (let i = 0; i < 6; i++) await tour.getByRole("button", { name: "Next" }).click();
