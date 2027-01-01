@@ -60,7 +60,7 @@ export default function HomeMenu() {
       <ul className="tiles">
         {tiles.map((t) => (
           <li key={t.href}>
-            <Link href={t.href} className="tile">
+            <Link href={t.href} className="tile" prefetch={false}>
               <span className="tile-icon"><Icon name={t.icon} /></span>
               <span className="tile-title">{t.title}</span>
               <span className="tile-text">{status[t.href] ?? t.text}</span>
@@ -78,7 +78,7 @@ export default function HomeMenu() {
       {(!meta || rolls) && (
         <div className="rc-hold">
           {roll && (
-            <Link href="/rollcall" className="rc-card">
+            <Link href="/rollcall" className="rc-card" prefetch={false}>
               <h2>Today&apos;s Roll Call</h2>
               <span>{roll.title}. {roll.total} names, {Math.round(roll.seconds / 60)} minutes.</span>
               <strong className="num">{roll.status === "new" ? "Not played yet" : roll.status === "running" ? "The clock is running" : `You found ${roll.found} of ${roll.total}`}</strong>
