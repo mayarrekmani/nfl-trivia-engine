@@ -316,8 +316,10 @@ const qs = (o: Record<string, string | number | undefined>) =>
 /** A purchase or opening changes the wallet the header shows. */
 const spent = <T>(request: Promise<T>) => request.then((r) => { window.dispatchEvent(new Event("wallet")); return r; });
 
+let metaOnce: Promise<Meta> | null = null;
 export const api = {
-  meta: () => call<Meta>("/meta", { signal: AbortSignal.timeout(30_000) }), // a hung one is asked again
+  // asked once per page load and shared; a failed or hung one is asked again
+  meta: () => (metaOnce ??= call<Meta>("/meta", { signal: AbortSignal.timeout(30_000) }).catch((e: unknown) => { metaOnce = null; throw e; })),
   categories: () => call<Category[]>("/stats/categories"),
   teams: () => call<Team[]>("/teams"),
   search: (q: string, signal?: AbortSignal) => call<SearchHit[]>("/players/search" + qs({ q }), { signal }),

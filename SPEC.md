@@ -545,8 +545,8 @@ R1000-R1063 belong to Phase 10, so Phase 11 starts at R1101.
 - [x] R1153 docs/phone-check.md has at most 15 real-device checks and says real devices were not tested by the build.
 
 ## Q7 Performance
-- [ ] R1161 First paint, largest paint, layout shift, bytes and requests for home, Play, Roll Call and a pack opening are measured before and after in docs/performance.md.
-- [ ] R1162 The worst offenders are fixed and CI enforces budgets.
+- [x] R1161 First paint, largest paint, layout shift, bytes and requests for home, Play, Roll Call and a pack opening are measured before and after in docs/performance.md.
+- [x] R1162 The worst offenders are fixed and CI enforces budgets.
 
 ## Q8 Ready to share
 - [ ] R1171 Title, description, generated `og:image`, `twitter:card` and canonical metadata.

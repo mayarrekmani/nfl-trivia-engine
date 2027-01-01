@@ -74,12 +74,12 @@ export default function Arcade() {
         <section className="hud" aria-label="Your progress">
           <div className="wrap">
             {hasAvatar && (
-              <Link href="/profile" className="hud-me num" title={`Edit profile${p.avatar?.team_name ? `: ${p.avatar.team_name}` : ""}`}>
+              <Link prefetch={false} href="/profile" className="hud-me num" title={`Edit profile${p.avatar?.team_name ? `: ${p.avatar.team_name}` : ""}`}>
                 <Avatar look={p.avatar} size={40} />
                 <span>#{p.avatar?.number ?? 0} <small>Edit<span className="sr-only"> profile</span></small></span>
               </Link>
             )}
-            <Link href="/" className="hud-level num">Lv {p.level}<span className="hud-title"> {p.title}</span></Link>
+            <Link prefetch={false} href="/" className="hud-level num">Lv {p.level}<span className="hud-title"> {p.title}</span></Link>
             <XpBar p={p} />
             <HudStatus />
             {p.next_gift && (
@@ -91,7 +91,7 @@ export default function Arcade() {
             <span className="num hud-run" title="Correct rounds in a row"><Icon name="flame" /> <span className="sr-only">Streak </span>{p.streak}<span aria-hidden="true"> in a row</span></span>
             <span className="num hud-day">{p.day_streak}<span className="sr-only">{p.day_streak === 1 ? " day" : " days"} played in a row</span><span aria-hidden="true">-day streak</span></span>
             {p.quests && p.quests.length > 0 && (
-              <Link href="/" className="hud-quests num">
+              <Link prefetch={false} href="/" className="hud-quests num">
                 <span className="hud-title">Quests </span>{p.quests.filter((q) => !q.weekly && q.value >= q.goal).length}/3
                 <progress max={3} value={p.quests.filter((q) => !q.weekly && q.value >= q.goal).length} aria-label="Daily quests done" />
               </Link>
