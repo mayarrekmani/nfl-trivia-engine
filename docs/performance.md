@@ -16,18 +16,18 @@ Measured by `frontend/e2e/perf.spec.ts`: local production build, Chromium at 360
 | Pack opening after | 896 ms | 2812 ms | 0.067 | 276 | 40 |
 
 Budgets (first paint, largest paint, shift, KiB, requests): home 5 s, 8 s, 0.1, 380, 60; Play and Roll Call 5 s, 8 s,
-0.1, 350, 45; pack 5 s, 8 s, 0.1, 350, 55. Times are loose on purpose, because CI machines differ.
+0.1, 350, 36 (Play) and 34 (Roll Call); pack 5 s, 8 s, 0.1, 350, 46. Times are loose on purpose, because CI machines differ.
 
 ## What was changed
-- The home tiles and the status bar no longer fetch their pages ahead of a tap (about 20 requests on a first visit). The
+- The home tiles and the status bar no longer fetch their pages ahead of a tap (most of the drop in requests). The
   cost: the first tap on one of them loads its code then.
-- The server's feature list is asked for once per page load, not once per part of the page.
+- The server's feature list is asked for once per page load; one part of the page asked for it again.
 - Small player pictures ask the image host for 240 px instead of 480 px.
-- The Roll Call card's room is reserved at phone width.
 
 ## What the numbers leave out
 - Tests replace player pictures with a tiny local one, so headshot bytes are not counted.
 - A sleeping server adds up to a minute before content arrives; the loading screen covers that wait.
 - The live site, real phones and Lighthouse were not measured here. Phase 8's Lighthouse noise still stands.
-- The largest paint on Roll Call and the pack page did not improve: both wait for the API's reply.
+- The largest paint on Roll Call and the pack page did not improve: both wait for the API's reply. The pack page's is
+  the shop screen before the tap; the opening itself is not timed.
 - Fonts (two files, about 63 KiB) and the framework's scripts are now most of the weight; nothing more was cut.

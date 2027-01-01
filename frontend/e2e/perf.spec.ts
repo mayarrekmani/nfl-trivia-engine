@@ -36,9 +36,9 @@ async function meter(page: Page) {
 // Budgets (R1162). Weight and shift are stable; paint times are loose, because CI machines differ.
 const BUDGET: Record<string, Omit<Seen, "shifts">> = {
   home: { fcp: 5000, lcp: 8000, cls: 0.1, kib: 380, requests: 60 },
-  play: { fcp: 5000, lcp: 8000, cls: 0.1, kib: 350, requests: 45 },
-  rollcall: { fcp: 5000, lcp: 8000, cls: 0.1, kib: 350, requests: 45 },
-  pack: { fcp: 5000, lcp: 8000, cls: 0.1, kib: 350, requests: 55 },
+  play: { fcp: 5000, lcp: 8000, cls: 0.1, kib: 350, requests: 36 },
+  rollcall: { fcp: 5000, lcp: 8000, cls: 0.1, kib: 350, requests: 34 },
+  pack: { fcp: 5000, lcp: 8000, cls: 0.1, kib: 350, requests: 46 },
 };
 
 test.describe.configure({ mode: "serial" });

@@ -825,7 +825,6 @@ a.rc-card { text-decoration: none; }
 .rc-past summary::-webkit-details-marker { display: none; }
 .rc-past p { margin-block: var(--s-3); }
 .rc-hold { min-height: 132px; }
-@media (max-width: 479px) { .rc-hold { min-height: 172px; } }
 .tiles .tile-wait { min-height: 96px; height: 100%; border-radius: var(--r-3); }
 
 /* Loading screen for a sleeping server (R1112) */
