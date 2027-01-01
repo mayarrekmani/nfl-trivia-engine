@@ -549,9 +549,9 @@ R1000-R1063 belong to Phase 10, so Phase 11 starts at R1101.
 - [x] R1162 The worst offenders are fixed and CI enforces budgets.
 
 ## Q8 Ready to share
-- [ ] R1171 Title, description, generated `og:image`, `twitter:card` and canonical metadata.
-- [ ] R1172 README top section and docs/LAUNCH-CHECKLIST.md with a plain draft post; screenshots only with silhouettes.
-- [ ] R1173 Privacy and safety pass: no stored emails or identifying analytics, friendly 429 and errors, username profanity check, account deletion, visible privacy link.
+- [x] R1171 Title, description, generated `og:image`, `twitter:card` and canonical metadata.
+- [x] R1172 README top section and docs/LAUNCH-CHECKLIST.md with a plain draft post; screenshots only with silhouettes.
+- [x] R1173 Privacy and safety pass: no stored emails or identifying analytics, friendly 429 and errors, username profanity check, account deletion, visible privacy link.
 
 ## Q9 Backup
 - [ ] R1181 `python -m backup` writes every public table, read-only, to a gzip JSONL file outside the repository, prints row counts, and refuses a path inside the repository.

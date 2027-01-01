@@ -1,10 +1,32 @@
 # 4th & Knowledge
 
-A football trivia and card game (the repository keeps its first name, nfl-trivia-engine).
+A free, fan-made football trivia and card game that builds every question from real NFL statistics: name players,
+fill grids, collect cards and play them against each other, with the server checking every answer.
 
-A trivia game that builds its questions from real NFL statistics. Every round is generated from data, and the server checks every answer. It is an unofficial fan project with no affiliation with the NFL.
+**[Play it](https://nfl-trivia-engine.vercel.app)** (the free server sleeps when idle, so a first visit can take up to a minute)
 
-**Play it: https://nfl-trivia-engine.vercel.app** (the free server sleeps when idle, so the first load can take up to a minute)
+Not affiliated with or endorsed by the NFL or any team. The repository keeps its first name, nfl-trivia-engine.
+
+## Features
+- Eight trivia modes, a daily run and a daily timed Roll Call, with leaderboards.
+- Collectible cards rated by one published formula, a squad builder, a season mode and card battles.
+- Optional accounts with no email address; play works without one.
+- Works on phones and by keyboard, with reduced motion, mute, light and dark themes.
+
+## Tech stack
+Next.js, React and TypeScript; Python 3.14, FastAPI, Pydantic and SQLAlchemy; PostgreSQL; Pandas and nflreadpy for
+ingestion; Pytest and Playwright. Hosted on Vercel, Render and Supabase.
+
+## How it was built
+Built with Claude Code in numbered phases. Each phase starts from written requirements ([SPEC.md](SPEC.md)), each
+milestone writes tests first, passes lint, type checks, backend tests and browser tests in CI, gets a separate review
+pass and merges through a pull request. Choices are logged in [DECISIONS.md](DECISIONS.md) and docs/.
+
+## Data and photos
+Statistics come from [nflverse](https://github.com/nflverse). The only player photos are the headshot links in that data,
+loaded by your browser and never stored here; a player without one gets a drawn silhouette
+([docs/image-sources.md](docs/image-sources.md)). Crests, card art and the link preview are drawn in code. What the game
+stores about you is on its Privacy page. Limits are listed [below](#known-limitations).
 
 ## The modes
 
@@ -21,8 +43,10 @@ A trivia game that builds its questions from real NFL statistics. Every round is
 - **Dream Team spin draft.** A wheel sets the rule for each of the eight picks.
 
 ## v1.9.0: ready to share
-
-- **Pictures.** The nflverse headshot, else a drawn silhouette. No other source.
+- The name 4th & Knowledge, a loading screen for the sleeping server, and a keep-alive workflow.
+- Roll Call runs five minutes, with a streak time bonus and one hint.
+- Headshots are the only photos. Phone and Safari fixes, a lighter first visit, link previews, a privacy page.
+- A backup command that needs no Docker (`python -m backup`).
 
 ## v1.8.0: Roll Call and polish
 
@@ -45,9 +69,6 @@ Results and what was not measured: [docs/phase9-results.md](docs/phase9-results.
 
 A home hub with one Play button and your level, coins, daily run and packs in view; clear verdicts and round summaries; pack reveals that mark what is new; daily goals and personal bests; battle and season recaps; a guided first session. No new modes. What improved and what did not: [docs/phase8-results.md](docs/phase8-results.md).
 
-| Home on a phone |
-|---|
-| ![Home hub](docs/screenshots/arcade-home-mobile.png) |
 
 ## v1.5.0: card battles, a squad builder and the Ultimate Run
 
@@ -57,9 +78,6 @@ A home hub with one Play button and your level, coins, daily run and packs in vi
 - **Cards** now carry five stats (strength, speed, skill, defense, clutch) computed from real statistics.
 - Rewards are only coins, XP, training points, trophies and unopened packs, decided by the server. No money, and a loss costs nothing. Rules: [docs/game-design.md](docs/game-design.md). The flags are `season`, `battles` and `pvp`.
 
-| Season mode | Card battles |
-|---|---|
-| ![Season mode](docs/screenshots/season-mobile.png) | ![Card battles](docs/screenshots/battles-mobile.png) |
 
 These pictures were taken with a made-up test league.
 
@@ -88,34 +106,15 @@ The modes after the first three are switched on by the `FEATURES` setting ([docs
 Rounds can have one answer, unlimited answers or a time limit. Points, streaks and the timer bonus are computed on the server.
 
 ## Screenshots
+Made from an invented test league, so there are no real players or photos.
 
-Player photos are left out of these pictures on purpose. The game shows them from their original address.
-
-![Home](docs/screenshots/home.png)
-![Who's that player?](docs/screenshots/who.png)
-![Statistical Roulette](docs/screenshots/statistical-roulette.png)
-
-| Career Detective | Dream Team | Grid | Daily |
-|---|---|---|---|
-| ![Career Detective](docs/screenshots/detective-mobile.png) | ![Dream Team](docs/screenshots/dreamteam-mobile.png) | ![Grid](docs/screenshots/grid-mobile.png) | ![Daily Challenge](docs/screenshots/daily-mobile.png) |
-
-| Shared result | Account | Leaderboard |
+| Home | Who's that player? | Roll Call |
 |---|---|---|
-| ![Shared result](docs/screenshots/share-mobile.png) | ![Account](docs/screenshots/account-mobile.png) | ![Leaderboard](docs/screenshots/leaderboard-mobile.png) |
+| ![Home](docs/screenshots/home.png) | ![Who's that player?](docs/screenshots/who.png) | ![Roll Call](docs/screenshots/rollcall.png) |
 
-| Arcade home | Hall of Fame | Profile |
+| Pack opening | Season | Card battles |
 |---|---|---|
-| ![Arcade home](docs/screenshots/arcade-home-mobile.png) | ![Hall of Fame](docs/screenshots/hall-mobile.png) | ![Profile](docs/screenshots/profile-mobile.png) |
-
-| Spin draft | Endless | Connections |
-|---|---|---|
-| ![Spin draft](docs/screenshots/spindraft-mobile.png) | ![Endless](docs/screenshots/endless-mobile.png) | ![Connections](docs/screenshots/connections-mobile.png) |
-
-| Collection | Packs | |
-|---|---|---|
-| ![Collection](docs/screenshots/collection-mobile.png) | ![Packs](docs/screenshots/packs-mobile.png) | |
-
-The pictures use a made-up test league. None contains a photo or a real player.
+| ![Pack opening](docs/screenshots/pack.png) | ![Season](docs/screenshots/season.png) | ![Card battles](docs/screenshots/battles.png) |
 
 ## Prerequisites
 
@@ -209,6 +208,7 @@ Headshots are linked from the URLs in the nflverse data. They are never download
 - Leaderboards cannot stop players from looking answers up, or from using a second account.
 - Totals can differ slightly from published records: up to 11 career yards and half a sack.
 - The data source has real photos for few players whose last season was 2016 or earlier, so Who's that player? mostly covers recent players.
+- Real phones were not tested by the build (docs/phone-check.md).
 - 425 of the 538 cards have a headshot (see docs/image-sources.md); the others show a silhouette. K, P and OL have no cards because the data holds no stats for them.
 - Ratings are our own formula, not any video game's, so they will not match them.
 - Nicknames the source does not hold, such as Hollywood Brown, are not accepted.

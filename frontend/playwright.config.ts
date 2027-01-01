@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { API_PORT, PY, WEB_PORT, backendDir, e2eDatabaseUrl } from "./e2e/env";
 
-const CROSS = /(hub|newplayer|responsive|nav|howto|squad|endless|rollcall|who|dreamspin|battles|waking|phone)\.spec\.ts/;
+const CROSS = /(hub|newplayer|responsive|nav|howto|squad|endless|rollcall|who|dreamspin|battles|waking|phone|share)\.spec\.ts/;
 // sign-up too on the two phone-sized projects (R1152)
 const PHONE = [CROSS, /accounts\.spec\.ts/];
 
