@@ -14,7 +14,7 @@ import { APP_NAME, SITE_URL } from "@/lib/brand";
 const display = Big_Shoulders({ subsets: ["latin"], display: "swap", variable: "--font-display", fallback: ["Impact", "sans-serif"] });
 const text = Public_Sans({ subsets: ["latin"], display: "swap", variable: "--font-text", fallback: ["system-ui"] });
 
-const DESCRIPTION = "A free fan-made football trivia and card game. Every question is built from real nflverse statistics.";
+const DESCRIPTION = "A free fan-made football trivia and card game. Every question is built from real NFL data.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

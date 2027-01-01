@@ -45,6 +45,9 @@ def test_R1181_a_path_inside_the_repository_is_refused(tmp_path: Path) -> None:
         with pytest.raises(SystemExit, match="inside the repository"):
             backup.target(str(inside))
     assert backup.target(str(tmp_path)).parent == tmp_path
+    (tmp_path / "old.gz").write_bytes(b"x")
+    with pytest.raises(SystemExit, match="already exists"):
+        backup.target(str(tmp_path / "old.gz"))
     default = backup.target(None)
     assert default.parent == Path.home() and default.name.startswith("4th-and-knowledge-backup-")
     assert default.name.endswith(".jsonl.gz") and "&" not in default.name

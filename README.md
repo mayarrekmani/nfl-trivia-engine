@@ -1,6 +1,6 @@
 # 4th & Knowledge
 
-A free, fan-made football trivia and card game that builds every question from real NFL statistics: name players,
+A free, fan-made football trivia and card game that builds every question from real NFL data: name players,
 fill grids, collect cards and play them against each other, with the server checking every answer.
 
 **[Play it](https://nfl-trivia-engine.vercel.app)** (the free server sleeps when idle, so a first visit can take up to a minute)
@@ -78,8 +78,6 @@ A home hub with one Play button and your level, coins, daily run and packs in vi
 - **Cards** now carry five stats (strength, speed, skill, defense, clutch) computed from real statistics.
 - Rewards are only coins, XP, training points, trophies and unopened packs, decided by the server. No money, and a loss costs nothing. Rules: [docs/game-design.md](docs/game-design.md). The flags are `season`, `battles` and `pvp`.
 
-
-These pictures were taken with a made-up test league.
 
 ## v1.3.1: fixes from playing the live site
 

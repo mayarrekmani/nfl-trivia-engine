@@ -121,9 +121,10 @@ Check your plan on each dashboard. These points are about the free plans, as doc
   **Without Docker (v1.9.0 on):** do steps 1 and 2 (they set `DATABASE_URL`), then:
 
   ```powershell
-  cd backend
   .venv\Scripts\python -m backup
   ```
+
+  Check the first line names the live host, then do step 5.
 
   It only reads, writes `4th-and-knowledge-backup-DATE.jsonl.gz` to your home folder (`--out` picks another place
   outside the repository) and prints the rows per table. The file holds password hashes: keep it private. It keeps the
