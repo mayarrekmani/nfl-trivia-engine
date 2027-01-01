@@ -79,6 +79,7 @@ test("R1047 practice finds the whole list and pays nothing", async ({ page }) =>
     await box.press("Escape");
     await box.press("Enter");
     await expect(page.locator(".rc-slots")).toContainText(name);
+    if (name === answers()[4]) await expect(page.locator(".rc-plus")).toHaveText("+10s"); // five in a row (R1133)
   }
   await expect(page.getByRole("heading", { name: "Full list!" })).toBeVisible();
   await expect(page.locator(".rc-slots li.got .face")).toHaveCount(answers().length);

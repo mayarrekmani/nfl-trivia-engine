@@ -1,9 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { API_PORT, PY, WEB_PORT, backendDir, e2eDatabaseUrl } from "./e2e/env";
 
-const CROSS = /(hub|newplayer|responsive|nav|howto|squad|endless|rollcall|who|dreamspin|battles|waking|phone|share)\.spec\.ts/;
-// sign-up too on the two phone-sized projects (R1152)
-const PHONE = [CROSS, /accounts\.spec\.ts/];
+const CROSS = /(hub|newplayer|responsive|nav|howto|squad|endless|rollcall|who|dreamspin|battles|waking|phone|share|accounts|season)\.spec\.ts/;
 
 // Own ports and database: e2e never collides with `npm run dev` or touches the development data.
 export default defineConfig({
@@ -25,8 +23,8 @@ export default defineConfig({
     // the other engines run the journeys and layout checks; the full suite runs in Chromium (phase9-decisions)
     { name: "firefox", testMatch: CROSS, use: { ...devices["Desktop Firefox"] } },
     { name: "webkit", testMatch: CROSS, use: { ...devices["Desktop Safari"] } },
-    { name: "phone-webkit", testMatch: PHONE, use: { ...devices["iPhone 13"], viewport: { width: 360, height: 740 } } },
-    { name: "phone-android", testMatch: PHONE, use: { ...devices["Pixel 7"] } },
+    { name: "phone-webkit", testMatch: CROSS, use: { ...devices["iPhone 13"], viewport: { width: 360, height: 740 } } },
+    { name: "phone-android", testMatch: CROSS, use: { ...devices["Pixel 7"] } },
   ],
   webServer: [
     {

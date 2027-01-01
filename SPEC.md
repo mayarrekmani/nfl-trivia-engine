@@ -558,6 +558,6 @@ R1000-R1063 belong to Phase 10, so Phase 11 starts at R1101.
 - [x] R1182 DEPLOY-STEPS documents it, warns about password hashes and says there is no restore tool.
 
 ## Q10 Release
-- [ ] R1191 Full gate and playthroughs in all five browser projects.
-- [ ] R1192 DEPLOY-STEPS section O is complete.
-- [ ] R1193 v1.9.0 is released.
+- [x] R1191 Full gate and playthroughs in all five browser projects.
+- [x] R1192 DEPLOY-STEPS section O is complete.
+- [x] R1193 v1.9.0 is released.

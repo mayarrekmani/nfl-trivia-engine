@@ -561,22 +561,6 @@ gh pr create --fill
 
 Merge it with the command in `CLAUDE.md`.
 
-## Keeping the live site warm (v1.9.0)
-
-A GitHub Actions workflow (`keepalive`) can request your site every 10 minutes, so the free API server does not fall asleep. It does nothing until you set one repository variable. Either run this, with your own two addresses:
-
-    gh variable set KEEPALIVE_URLS --body "https://YOUR-API.onrender.com/health https://YOUR-SITE.vercel.app/"
-
-or click: GitHub repository, **Settings**, **Secrets and variables**, **Actions**, the **Variables** tab, **New repository variable**, name `KEEPALIVE_URLS`, value the two addresses separated by a space. To check: **Actions**, **keepalive**, **Run workflow**; the log shows `200` for each. To stop: delete the variable.
-
-What to expect:
-
-- `/health` also runs one tiny read on the database, so the database counts as active.
-- GitHub runs schedules late when it is busy, sometimes by more than 15 minutes, so the server can still sleep now and then. The loading screen covers that.
-- GitHub turns scheduled workflows off after 60 days with no repository activity. Turn it on again under **Actions**, **keepalive**, **Enable workflow**.
-- Render's free monthly hours are enough for one service that is always awake, not for several.
-- An external uptime monitor that requests `/health` every 10 minutes is an alternative; set it to send GET requests, not HEAD.
-
 ## N. Turn on v1.8.0
 
 Do this after section M. Vercel and Render deploy `main` by themselves, so the new screens are probably live already.
@@ -664,3 +648,86 @@ gh pr create --fill
 ```
 
 Merge it with the command in `CLAUDE.md`.
+
+## O. Turn on v1.9.0
+
+Do this after section N. Vercel and Render deploy `main` by themselves, so the new name and screens are probably live
+already. There is **no database migration** and no new table, so there is nothing to lock. Plan about 20 minutes.
+
+### O1. Back up
+
+Use either command from section F: `python -m backup` (no Docker) or `pg_dump` (Docker). For the first one:
+
+1. Do steps 1 and 2 of section A. First run `git pull` in the project folder.
+2. In the `backend` folder:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m backup
+   ```
+
+   The first line must name the Supabase host, not `localhost`. The last lines show the row total and the file in your
+   home folder. The file holds password hashes: keep it private. There is no restore tool.
+
+### O2. Reload the pictures
+
+In the same window:
+
+```powershell
+.\.venv\Scripts\python.exe -m ingest
+Remove-Item Env:DATABASE_URL
+```
+
+It takes one to two minutes and the last line starts with `loaded`. This empties the old portrait links: a player
+without an NFL headshot now shows the silhouette. Then close the window.
+
+### O3. Keep the site warm
+
+A GitHub Actions workflow (`keepalive`) can request your site every 10 minutes, so the free API server does not fall asleep. It does nothing until you set one repository variable. Either run this, with your own two addresses:
+
+    gh variable set KEEPALIVE_URLS --body "https://YOUR-API.onrender.com/health https://YOUR-SITE.vercel.app/"
+
+or click: GitHub repository, **Settings**, **Secrets and variables**, **Actions**, the **Variables** tab, **New repository variable**, name `KEEPALIVE_URLS`, value the two addresses separated by a space. To check: **Actions**, **keepalive**, **Run workflow**; the log shows `200` for each. To stop: delete the variable.
+
+What to expect:
+
+- `/health` also runs one tiny read on the database, so the database counts as active.
+- GitHub runs schedules late when it is busy, sometimes by more than 15 minutes, so the server can still sleep now and then. The loading screen covers that.
+- GitHub turns scheduled workflows off after 60 days with no repository activity. Turn it on again under **Actions**, **keepalive**, **Enable workflow**.
+- Render's free monthly hours are enough for one service that is always awake, not for several.
+- An external uptime monitor that requests `/health` every 10 minutes is an alternative; set it to send GET requests, not HEAD.
+
+Then run `gh variable list`: it must show `KEEPALIVE_URLS`.
+
+### O4. Check the live site
+
+Open the site in a private window.
+
+| Do this | What to see |
+|---|---|
+| Home | The name **4th & Knowledge**, a footer saying it is fan-made, and **Privacy**. |
+| `https://YOUR-API.onrender.com/health` | `"status":"ok"`, `"version":"1.9.0"`, `"migration":"0020"`. |
+| Open the site after a quiet spell, with keep-alive off | A loading screen with words, then the home page. |
+| **Roll Call** (if its flag is on) | 5:00 on the clock, a **Hint** button, slots that flip when you name someone. |
+| Open a card in **Collection** | A headshot or the silhouette, and no photo credit line. |
+| Paste the address into LinkedIn's Post Inspector | Title, description and a drawn picture. |
+| On your phones | Work through docs/phone-check.md. Real phones were not tested by the build. |
+
+Then read docs/LAUNCH-CHECKLIST.md before you post.
+
+### O5. Undo
+
+Keep-alive: delete the `KEEPALIVE_URLS` variable. The code: there are no new tables, so a revert is enough.
+
+```powershell
+git checkout main
+git pull
+git checkout -b undo-v1.9.0
+git revert --no-commit v1.8.0..v1.9.0
+git commit -m "revert: go back to v1.8.0"
+git push -u origin undo-v1.9.0
+gh pr create --fill
+```
+
+Merge it with the command in `CLAUDE.md`. The old portraits come back with the next `python -m ingest` of the reverted
+code. Do not run `alembic downgrade`.
