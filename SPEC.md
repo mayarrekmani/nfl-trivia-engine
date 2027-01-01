@@ -512,7 +512,7 @@ R1000-R1063 belong to Phase 10, so Phase 11 starts at R1101.
 ## Q1 Name
 - [x] R1101 The public name is "4th & Knowledge", from one constant on the web side and one on the API side, on every screen, title, metadata, share text and image, README and docs; repo, package, domain, database and variable names do not change.
 - [x] R1102 A test fails if "Huddle Up" appears in user-facing code.
-- [ ] R1103 Original text/CSS/SVG wordmark and tagline; the footer says it is a fan-made game not affiliated with or endorsed by the NFL or any team, and keeps the privacy note; downloaded file names use `4th-and-knowledge`.
+- [x] R1103 Original text/CSS/SVG wordmark and tagline; the footer says it is a fan-made game not affiliated with or endorsed by the NFL or any team, and keeps the privacy note; downloaded file names use `4th-and-knowledge`.
 
 ## Q2 Waiting for a sleeping server
 - [x] R1111 The page shell and loading screen render without the API; one cookie-free `/health` wake-up request per session starts with the app.
@@ -558,6 +558,6 @@ R1000-R1063 belong to Phase 10, so Phase 11 starts at R1101.
 - [x] R1182 DEPLOY-STEPS documents it, warns about password hashes and says there is no restore tool.
 
 ## Q10 Release
-- [ ] R1191 Full gate and playthroughs in all five browser projects.
-- [ ] R1192 DEPLOY-STEPS section O is complete.
-- [ ] R1193 v1.9.0 is released.
+- [x] R1191 Full gate and playthroughs in all five browser projects.
+- [x] R1192 DEPLOY-STEPS section O is complete.
+- [x] R1193 v1.9.0 is released.
