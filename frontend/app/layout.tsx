@@ -9,14 +9,20 @@ import "@/components/prize-wheel.css";
 import "@/components/roulette/roulette.css";
 import HowTo from "@/components/HowTo";
 import Waking from "@/components/Waking";
-import { APP_NAME } from "@/lib/brand";
+import { APP_NAME, SITE_URL } from "@/lib/brand";
 
 const display = Big_Shoulders({ subsets: ["latin"], display: "swap", variable: "--font-display", fallback: ["Impact", "sans-serif"] });
 const text = Public_Sans({ subsets: ["latin"], display: "swap", variable: "--font-text", fallback: ["system-ui"] });
 
+const DESCRIPTION = "A free fan-made football trivia and card game. Every question is built from real NFL data.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: APP_NAME,
-  description: "Football trivia and card battles, built from real nflverse data.",
+  description: DESCRIPTION,
+  alternates: { canonical: "./" },
+  openGraph: { title: APP_NAME, description: DESCRIPTION, siteName: APP_NAME, type: "website", url: "./" },
+  twitter: { card: "summary_large_image", title: APP_NAME, description: DESCRIPTION },
 };
 
 // lets the page reach under a notch; globals.css pads for it

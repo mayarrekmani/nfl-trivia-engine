@@ -1,6 +1,6 @@
 import { expect, metaLoaded, noHorizontalOverflow, openStarter, test } from "./helpers";
 
-const ROUTES = ["/", "/who", "/roulette", "/detective", "/dreamteam", "/grid", "/connections", "/endless", "/daily", "/rollcall", "/leaderboard", "/hall", "/packs", "/collection", "/season", "/battles", "/account", "/profile", "/nope"];
+const ROUTES = ["/", "/who", "/roulette", "/detective", "/dreamteam", "/grid", "/connections", "/endless", "/daily", "/rollcall", "/leaderboard", "/hall", "/packs", "/collection", "/season", "/battles", "/account", "/profile", "/privacy", "/nope"];
 
 /** Controls shorter or narrower than 44 px. A link inside a sentence is exempt, as is a control whose label is big enough. */
 const small = () =>

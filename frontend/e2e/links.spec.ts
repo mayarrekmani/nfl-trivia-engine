@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { expect, metaLoaded, openStarter, test } from "./helpers";
 
-const ROUTES = ["/", "/who", "/roulette", "/detective", "/dreamteam", "/grid", "/connections", "/endless", "/daily", "/rollcall", "/leaderboard", "/hall", "/packs", "/collection", "/season", "/battles", "/account", "/profile", "/s/none", "/nope"];
+const ROUTES = ["/", "/who", "/roulette", "/detective", "/dreamteam", "/grid", "/connections", "/endless", "/daily", "/rollcall", "/leaderboard", "/hall", "/packs", "/collection", "/season", "/battles", "/account", "/profile", "/privacy", "/s/none", "/nope"];
 
 /** Every anchor, and every element drawn with an underline, with what kind of control it is. */
 const links = () =>

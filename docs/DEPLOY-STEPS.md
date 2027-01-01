@@ -118,6 +118,19 @@ Check your plan on each dashboard. These points are about the free plans, as doc
   docker run --rm -e DB=$env:DATABASE_URL -v "${HOME}:/out" postgres:17 sh -c 'pg_dump -n public -f /out/nfl-trivia-backup.sql $DB'
   ```
 
+  **Without Docker (v1.9.0 on):** do steps 1 and 2 (they set `DATABASE_URL`), then:
+
+  ```powershell
+  .venv\Scripts\python -m backup
+  ```
+
+  Check the first line names the live host, then do step 5.
+
+  It only reads, writes `4th-and-knowledge-backup-DATE.jsonl.gz` to your home folder (`--out` picks another place
+  outside the repository) and prints the rows per table. The file holds password hashes: keep it private. It keeps the
+  data, not the schema, and **there is no restore tool**: restoring it would take a script written for the purpose. For
+  a file that `psql` can restore, use `pg_dump` above.
+
 - **Pausing:** Supabase pauses a free project after about a week with little activity, and emails first ([project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)). The whole game stops until you restore it on the dashboard. The weekly refresh may not be enough to prevent this.
 - **Size:** the free limit is 500 MB. After the upgrade the database is about 80 MB. Each round stores about 2 to 3 KB, and old anonymous rounds are never deleted, so there is room for very roughly 100,000 rounds. Look at the database size in Supabase every month.
 - **Sleep:** a free Render service sleeps after 15 minutes without visitors and needs up to a minute to wake. It has 750 hours a month for all your free services together, enough for one that never sleeps ([Render free plan](https://render.com/docs/free)).

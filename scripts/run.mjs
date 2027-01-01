@@ -55,7 +55,7 @@ const parts = {
     ["npm run lint", frontend],
   ],
   typecheck: () => [
-    [cmd(py, "-m", "mypy", "app", "ingest"), backend],
+    [cmd(py, "-m", "mypy", "app", "ingest", "backup"), backend],
     ["npm run typecheck", frontend],
   ],
   test: () => [[cmd(py, "-m", "pytest", "-q", "-n", "4", "--cov=app", "--cov=ingest", "--cov-report=term:skip-covered"), backend]],
