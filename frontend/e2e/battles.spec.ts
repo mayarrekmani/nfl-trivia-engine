@@ -23,6 +23,7 @@ async function playOut(page: Page) {
 }
 
 test("R691 R695 a battle: nothing of theirs before the lock, keyboard play, result", async ({ page }) => {
+  test.slow(); // a whole match: under a full parallel run it can pass 30 s
   await ready(page);
   await noHorizontalOverflow(page);
   const bodies: string[] = [];

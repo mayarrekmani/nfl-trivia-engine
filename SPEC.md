@@ -540,9 +540,9 @@ R1000-R1063 belong to Phase 10, so Phase 11 starts at R1101.
 - [x] R1142 Ingestion loads no portraits and removes the old portrait links; docs/image-sources.md reports the single source, coverage and players without a headshot.
 
 ## Q6 Phones
-- [ ] R1151 iOS Safari and Android Chrome fixes: safe areas, `dvh`, no focus zoom, 44 px targets, sound unlock, haptics where supported, proxied sign-in cookie, overscroll, back button, both orientations.
-- [ ] R1152 iPhone-sized WebKit and Android-sized Chromium touch projects run sign-up, daily Roll Call, a pack, a battle and the loading screen.
-- [ ] R1153 docs/phone-check.md has at most 15 real-device checks and says real devices were not tested by the build.
+- [x] R1151 iOS Safari and Android Chrome fixes: safe areas, `dvh`, no focus zoom, 44 px targets, sound unlock, haptics where supported, proxied sign-in cookie, overscroll, back button, both orientations.
+- [x] R1152 iPhone-sized WebKit and Android-sized Chromium touch projects run sign-up, daily Roll Call, a pack, a battle and the loading screen.
+- [x] R1153 docs/phone-check.md has at most 15 real-device checks and says real devices were not tested by the build.
 
 ## Q7 Performance
 - [ ] R1161 First paint, largest paint, layout shift, bytes and requests for home, Play, Roll Call and a pack opening are measured before and after in docs/performance.md.
